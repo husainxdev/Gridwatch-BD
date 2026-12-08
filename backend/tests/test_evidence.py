@@ -143,14 +143,23 @@ def test_lifecycle_visibility_versions_and_revision(setup):
         == 200
     )
     assert c.get("/api/schedules/" + sid).status_code == 404
-    assert (
-        len(
-            c.get(
-                "/api/admin/evidence/schedules/" + sid + "/revisions", headers=a
-            ).json()["items"]
-        )
-        == 5
-    )
+    revisions = c.get(
+        f"/api/admin/evidence/schedules/{sid}/revisions", headers=a
+    ).json()["items"]
+    publication_entries = [
+        entry for entry in revisions if entry["action"] == "public_window_change"
+    ]
+    assert len(revisions) == 6
+    assert len(publication_entries) == 1
+    assert publication_entries[0]["snapshot"] == {
+        "notice_id": key,
+        "version": 2,
+        "change_type": "created",
+        "previous_starts_at": None,
+        "previous_ends_at": None,
+        "new_starts_at": payload["starts_at"],
+        "new_ends_at": payload["ends_at"],
+    }
     assert (
         c.post(
             "/api/admin/schedules/" + sid + "/publish", headers=a, json={"version": 3}
