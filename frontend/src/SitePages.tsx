@@ -1,79 +1,30 @@
-import { Card } from "./components/ui";
-import { Link } from "./navigation";
+import { useTranslations } from "./language";
+import { useId, useState } from "react";
+import { AreaControl } from "./components/AreaControl";
+import { SkeletonLine } from "./components/Skeleton";
+import { formatNumber, banglaDigits } from "./bangla";
+import { shortTime } from "./client";
+import { usePolling } from "./polling";
+import { useSelectedArea } from "./selected-area";
+import {
+  LuArrowRight,
+  LuBookOpen,
+  LuCalendar,
+  LuChevronDown,
+  LuCircleCheck,
+  LuMapPin,
+  LuUsers,
+} from "./icons";
+import {
+  Card,
+  Button,
+  PageBanner,
+  PageHeading,
+  ButtonLink,
+  SectionHeading,
+  Surface,
+} from "./components/ui";
 
-export function Sources() {
-  return (
-    <>
-      <p className="eyebrow">স্বচ্ছতা ও আস্থা</p>
-      <h1>তথ্যের উৎস ও সীমাবদ্ধতা</h1>
-      <p className="page-intro">
-        কোন তথ্য কোথা থেকে এসেছে, কখন দেখা হয়েছে এবং কতটুকু বোঝায়—সেটি জেনেই
-        সিদ্ধান্ত নিন।
-      </p>
-      <div className="reading">
-        <Card title="সিলেট বিভাগের প্রশাসনিক ও ঐতিহাসিক তালিকা">
-          <p>
-            প্রদত্ত database-এ ৪ জেলা, ৪১ উপজেলা, ৩৩৯ ইউনিয়ন, সিটি কর্পোরেশন ও
-            ৪২ ওয়ার্ডসহ ৪২৮টি portal record আছে। মূল portal-এর সঙ্গে ৪১৯টি
-            entry মিলেছে; ৯টির যাচাই বাকি। বিদ্যমান Admin review বা পরিবর্তন
-            import দিয়ে overwrite করা হয় না।
-          </p>
-          <p>
-            আলাদা তালিকায় সিলেট জেলার ২০২২ census extraction-এর ৫,৭৬৫টি place
-            record আছে। এগুলো ঐতিহাসিক reference; বর্তমান ward, thana বা feeder
-            mapping নয়। প্রতিটি PDF row/page পুনরায় যাচাই সম্পন্ন হয়নি। অন্য
-            তিন জেলার গ্রাম এই extraction-এ নেই।
-          </p>
-          <p>
-            কিছু মূল নাম শুধু বাংলায় বা শুধু English-এ আছে। অনুপস্থিত অনুবাদ বা
-            বর্তমান সীমানা বানিয়ে যোগ করা হয় না। তালিকায় record-এর পূর্বসূরি,
-            source ও যাচাইয়ের সীমা দেখুন।
-          </p>
-          <Link to="/areas" className="btn btn-outline">
-            বড় তালিকা ও ১৯টি source link দেখুন →
-          </Link>
-        </Card>
-        <Card title="তিন ধরনের তথ্য, তিনটি অর্থ">
-          <ul>
-            <li>
-              <strong>ঘোষিত সময়সূচি:</strong> মূল নোটিশে প্রকাশিত পরিকল্পনা;
-              বাস্তব বিভ্রাটের প্রমাণ নয়। নির্ধারিত সময় শেষ হলেই বিদ্যুৎ
-              ফিরেছে বলা হয় না।
-            </li>
-            <li>
-              <strong>ব্যক্তিগত রিপোর্ট:</strong> একজন ব্যবহারকারীর সংযোগের
-              অভিজ্ঞতা; পুরো এলাকার অবস্থা নয়। রিপোর্ট না থাকা মানে বিদ্যুৎ আছে
-              নয়।
-            </li>
-            <li>
-              <strong>যাচাইকৃত ঘটনা:</strong> প্রমাণসহ পর্যালোচিত বিভ্রাট।
-              বিদ্যুৎ ফেরার জন্যও আলাদা প্রমাণ লাগে।
-            </li>
-          </ul>
-        </Card>
-        <Card title="নোটিশের উৎস কীভাবে দেখবেন?">
-          <p>
-            প্রতিটি প্রকাশিত নোটিশে প্রকাশক, মূল উৎসের লিংক, যাচাইয়ের অবস্থা ও
-            হালনাগাদের সময় দেখুন। সংশোধিত বা বাতিল ঘোষণা আলাদা করে চিহ্নিত
-            থাকে। সরকারি সরাসরি API বর্তমানে যুক্ত নেই; মূল নোটিশ পর্যালোচনা করে
-            প্রকাশ করা হয়।
-          </p>
-          <Link to="/notices" className="btn btn-outline">
-            নোটিশ দেখুন →
-          </Link>
-        </Card>
-        <Card title="রিপোর্টের সময় ও আওতা">
-          <p>
-            সময় বাংলাদেশ সময়ে (Asia/Dhaka, UTC+6) দেখানো হয়। সাম্প্রতিক
-            কমিউনিটি হিসাবের সময়সীমা ও আসল পর্যবেক্ষণের সময় আলাদা। নতুন করে
-            পাতা লোড করা পুরোনো পর্যবেক্ষণকে নতুন করে না। প্রশাসনিক সীমানা থেকে
-            ফিডার বা বিদ্যুতের আওতা অনুমান করা হয় না।
-          </p>
-        </Card>
-      </div>
-    </>
-  );
-}
 const questions = [
   [
     "এলাকা খুঁজে পাচ্ছি না কেন?",
@@ -93,111 +44,315 @@ const questions = [
   ],
   [
     "ইতিহাসে পুরো দিনের হিসাব নেই কেন?",
-    "ইতিহাস শুধু আপনার গ্রহণযোগ্য রেকর্ড থেকে তৈরি। শুরুর বা ফেরার সময় অজানা থাকলে তা অজানাই থাকে। আলাদা বাড়ির সময় যোগ করে এলাকার মোট downtime বলা হয় না।",
+    "ইতিহাস শুধু আপনার গ্রহণযোগ্য রেকর্ড থেকে তৈরি। শুরুর বা ফেরার সময় অজানা থাকলে তা অজানাই থাকে। আলাদা বাড়ির সময় যোগ করে এলাকার মোট বিভ্রাটের সময় বলা হয় না।",
   ],
   [
     "পাসওয়ার্ড রিসেটের ইমেইল পাচ্ছি না",
-    "ইমেইলের বানান ও spam folder দেখুন। লিংক পেলে সেটি একবার ব্যবহার করা যায়। নতুন পাসওয়ার্ড সেট হলে আগের সেশন বন্ধ হয়; আবার প্রবেশ করুন। ইমেইল সেবা কনফিগার করা না থাকলে রিসেট পাঠানো সম্ভব হবে না।",
+    "ইমেইলের বানান ও অবাঞ্ছিত ইমেইলের ফোল্ডার দেখুন। লিংক পেলে সেটি একবার ব্যবহার করা যায়। নতুন পাসওয়ার্ড সেট হলে আগের সেশন বন্ধ হয়; আবার প্রবেশ করুন। ইমেইল সেবা কনফিগার করা না থাকলে রিসেট পাঠানো সম্ভব হবে না।",
   ],
 ];
+function Accordion({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  const id = useId();
+  const [expanded, setExpanded] = useState(false);
+  return (
+    <Surface as="div" className="civic-accordion">
+      <Button
+        type="button"
+        className="btn-ghost"
+        aria-expanded={expanded}
+        aria-controls={id}
+        onClick={() => setExpanded(!expanded)}
+      >
+        {title}
+        <LuChevronDown aria-hidden="true" />
+      </Button>
+      <div id={id} hidden={!expanded}>
+        {children}
+      </div>
+    </Surface>
+  );
+}
+
 export function Help() {
+  const t = useTranslations();
+  const { open } = useSelectedArea();
   return (
     <>
-      <p className="eyebrow">ব্যবহার নির্দেশনা</p>
-      <h1>শুরু করুন তিনটি সহজ ধাপে</h1>
-      <p className="page-intro">
-        এলাকার খবর দেখা থেকে নিজের সংযোগের রিপোর্ট—দরকারি কাজগুলো এক জায়গায়।
-      </p>
+      <PageBanner>
+        <PageHeading>{t("ব্যবহার নির্দেশনা")}</PageHeading>
+        <p>{t("শুরু করুন তিনটি সহজ ধাপে।")}</p>
+      </PageBanner>
+      <AreaControl />
       <div className="help-steps">
-        <Card title="১. আপনার এলাকা খুঁজুন">
+        <Surface className="panel help-step">
+          <LuMapPin aria-hidden="true" />
+          <SectionHeading>{t("১. এলাকা বাছুন")}</SectionHeading>
+          <p>{t("এলাকার নাম লিখে খুঁজুন বা বিভাগ থেকে ধাপে ধাপে বাছুন।")}</p>
+          <Button
+            className="btn-outline"
+            type="button"
+            onClick={(event) => open(event.currentTarget)}
+          >
+            {t("এলাকা বাছুন ")}
+            <LuArrowRight aria-hidden="true" />
+          </Button>
+        </Surface>
+        <Surface className="panel help-step">
+          <LuBookOpen aria-hidden="true" />
+          <SectionHeading>{t("২. সংযোগের খবর জানান")}</SectionHeading>
           <p>
-            হোম পেজে নাম দিয়ে খুঁজুন বা প্রশাসনিক ধাপ বেছে নিন। ঘোষিত সময়সূচি
-            ও তার মূল উৎস দেখুন।
+            {t(
+              "ড্যাশবোর্ডে নিজের সংযোগে বিদ্যুৎ আছে কি না জানান। ঘোষিত সময় ও মূল উৎসও দেখুন।",
+            )}
           </p>
-          <Link to="/#area-picker" className="btn btn-outline">
-            এলাকা খুঁজুন →
-          </Link>
-        </Card>
-        <Card title="২. সংযোগের খবর জানান">
-          <p>
-            অ্যাকাউন্ট খুলে এলাকা সংরক্ষণ করুন। বিদ্যুৎ গেলে, ফিরলে বা এখনো না
-            এলে নিজের সংযোগের রিপোর্ট দিন।
-          </p>
-          <Link to="/dashboard" className="btn btn-outline">
-            আমার ড্যাশবোর্ড →
-          </Link>
-        </Card>
-        <Card title="৩. কাজের সময় মিলিয়ে নিন">
-          <p>
-            পড়াশোনা, অফিস বা অন্য কাজের সময় সংরক্ষণ করুন। ঘোষিত বন্ধের সঙ্গে
-            সময় মিলে গেলে বিস্তারিত দেখুন।
-          </p>
-          <Link to="/activities" className="btn btn-outline">
-            কাজের সময় →
-          </Link>
-        </Card>
+          <ButtonLink to="/dashboard" className="btn-outline">
+            {t("আমার ড্যাশবোর্ড ")}
+            <LuArrowRight aria-hidden="true" />
+          </ButtonLink>
+        </Surface>
+        <Surface className="panel help-step">
+          <LuCalendar aria-hidden="true" />
+          <SectionHeading>{t("৩. কাজের সময় মেলান")}</SectionHeading>
+          <p>{t("কাজের সময় সংরক্ষণ করে প্রকাশিত সূচির সঙ্গে মিলিয়ে নিন।")}</p>
+          <ButtonLink to="/activities" className="btn-outline">
+            {t("কাজের সময় ")}
+            <LuArrowRight aria-hidden="true" />
+          </ButtonLink>
+        </Surface>
       </div>
-      <section className="reading faq" aria-labelledby="faq-title">
-        <h2 id="faq-title">সাধারণ প্রশ্ন</h2>
+      <section className="faq civic-wide-faq" aria-labelledby="faq-title">
+        <SectionHeading id="faq-title">{t("সাধারণ প্রশ্ন")}</SectionHeading>
         {questions.map(([question, answer]) => (
-          <details className="panel" key={question}>
-            <summary>{question}</summary>
-            <p>{answer}</p>
-          </details>
+          <Accordion key={question} title={t(question)}>
+            <p>{t(answer)}</p>
+          </Accordion>
         ))}
       </section>
-      <p className="safety-note">
-        জরুরি পরিস্থিতিতে এই সাইটের রিপোর্টের অপেক্ষা করবেন না। বিদ্যুৎ
-        সরবরাহকারী বা স্থানীয় জরুরি সেবার সাহায্য নিন।
-      </p>
+      <Surface className="civic-report-banner">
+        <div>
+          <SectionHeading>{t("আপনার এলাকার তথ্য দেখুন")}</SectionHeading>
+        </div>
+        <Button
+          className="btn-primary"
+          type="button"
+          onClick={(event) => open(event.currentTarget)}
+        >
+          {t("এখনই এলাকা বাছুন")}
+        </Button>
+      </Surface>
+    </>
+  );
+}
+
+type DirectorySummary = {
+  available: boolean;
+  counts: { portal?: number; census2022?: number };
+  districts: number;
+  pending: number;
+  sources: {
+    id: string;
+    title: string;
+    url: string;
+    last_checked_at: string | null;
+  }[];
+};
+export function Sources() {
+  const t = useTranslations();
+  const directory = usePolling<DirectorySummary>(
+    "/api/directory/summary",
+    "public",
+  );
+  const data = directory.data?.available ? directory.data : null;
+  return (
+    <>
+      <PageBanner>
+        <PageHeading>{t("তথ্যের উৎস ও সীমাবদ্ধতা")}</PageHeading>
+        <p>
+          {t("মূল নোটিশ, এলাকার তালিকা ও ব্যক্তিগত রিপোর্ট কীভাবে পড়বেন।")}
+        </p>
+      </PageBanner>
+      <AreaControl />
+      <section
+        className="source-stat-grid"
+        aria-label={t("এলাকার তালিকার হিসাব")}
+      >
+        {[
+          [t("জেলা"), data?.districts],
+          [t("পোর্টাল রেকর্ড"), data?.counts.portal],
+          [t("যাচাই বাকি"), data?.pending],
+        ].map(([label, count]) => (
+          <Card key={label} title={label}>
+            {directory.loading ? (
+              <SkeletonLine width="short" />
+            ) : typeof count === "number" ? (
+              <strong>{formatNumber(count)}</strong>
+            ) : (
+              t("তথ্য নেই")
+            )}
+          </Card>
+        ))}
+      </section>
+      <section className="civic-wide-faq" aria-labelledby="directory-notes">
+        <SectionHeading id="directory-notes">
+          {t("এলাকার তালিকা")}
+        </SectionHeading>
+        <Accordion title={t("আগের জনগণনার তালিকা · বিস্তারিত দেখুন")}>
+          <p>
+            {t("২০২২ সালে মানুষ গণনার জন্য তৈরি সিলেট জেলার পুরোনো তালিকায়")}{" "}
+            {data?.counts.census2022
+              ? t(
+                  "{0}টি স্থানের নাম আছে।",
+                  formatNumber(data.counts.census2022),
+                )
+              : t("স্থানের নাম সংগ্রহ করা হয়েছিল।")}{" "}
+            {t(
+              "এটি দিয়ে বর্তমান ওয়ার্ড বা কোন বিদ্যুৎ লাইন কোথায় যায়, তা ঠিক করা হয় না।",
+            )}
+          </p>
+        </Accordion>
+        <Accordion title={t("এলাকার নাম ও যাচাই · বিস্তারিত দেখুন")}>
+          <p>
+            {t(
+              "কিছু নাম সরকারি তালিকায় শুধু বাংলায় বা শুধু ইংরেজিতে আছে। যে নামগুলো মূল তালিকার সঙ্গে মেলেনি, সেগুলোতে যাচাই বাকি দেখানো হয়।",
+            )}
+          </p>
+        </Accordion>
+        <ButtonLink to="/areas" className="btn-outline">
+          {t("এলাকার তালিকা দেখুন ")}
+          <LuArrowRight aria-hidden="true" />
+        </ButtonLink>
+      </section>
+      <section aria-labelledby="meaning-title">
+        <SectionHeading id="meaning-title">
+          {t("তিন ধরনের তথ্য, তিনটি অর্থ")}
+        </SectionHeading>
+        <div className="source-stat-grid">
+          {[
+            [
+              LuCalendar,
+              t("ঘোষিত সময়সূচি"),
+              t("সরবরাহকারীর প্রকাশিত পরিকল্পনা।"),
+              t("সময় শেষ হলেই বিদ্যুৎ ফিরেছে, এমন প্রমাণ।"),
+            ],
+            [
+              LuUsers,
+              t("ব্যক্তিগত রিপোর্ট"),
+              t("একটি সংযোগের অভিজ্ঞতা।"),
+              t("পুরো এলাকার বিদ্যুৎ পরিস্থিতি।"),
+            ],
+            [
+              LuCircleCheck,
+              t("যাচাইকৃত ঘটনা"),
+              t("প্রমাণ দেখে পর্যালোচনা করা বিভ্রাট।"),
+              t("প্রমাণ ছাড়া বিদ্যুৎ ফেরার খবর।"),
+            ],
+          ].map(([Icon, title, meaning, limit]) => {
+            const Graphic = Icon as typeof LuCalendar;
+            return (
+              <Surface className="panel help-step" key={String(title)}>
+                <Graphic aria-hidden="true" />
+                <SectionHeading>{String(title)}</SectionHeading>
+                <dl>
+                  <dt>{t("এর মানে")}</dt>
+                  <dd>{String(meaning)}</dd>
+                  <dt>{t("এর মানে নয়")}</dt>
+                  <dd>{String(limit)}</dd>
+                </dl>
+              </Surface>
+            );
+          })}
+        </div>
+      </section>
+      <Card title={t("নোটিশের উৎস কীভাবে দেখবেন?")}>
+        <ol>
+          <li>{t("এলাকা বেছে নিয়ে নোটিশ খুলুন।")}</li>
+          <li>{t("প্রকাশকের নাম ও যাচাইয়ের চিহ্ন দেখুন।")}</li>
+          <li>{t("মূল উৎস খুলে প্রকাশের সময় ও ঘোষিত সময় মিলিয়ে নিন।")}</li>
+        </ol>
+        <ButtonLink to="/notices" className="btn-outline">
+          {t("নোটিশ দেখুন ")}
+          <LuArrowRight aria-hidden="true" />
+        </ButtonLink>
+      </Card>
+      <Card title={t("এলাকার তালিকার মূল উৎস")}>
+        {directory.loading && <SkeletonLine />}
+        {directory.error && <p role="alert">{t(directory.error)}</p>}
+        {data?.sources.length ? (
+          <ul className="source-link-list">
+            {data.sources.map((source) => (
+              <li key={source.id}>
+                <a href={source.url} target="_blank" rel="noopener noreferrer">
+                  {banglaDigits(source.title)}
+                </a>
+                <span>
+                  {t("সর্বশেষ খোঁজা:")}{" "}
+                  {source.last_checked_at
+                    ? shortTime(source.last_checked_at)
+                    : t("রেকর্ড নেই")}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          !directory.loading && (
+            <p>{t("এলাকার তালিকার উৎসের তথ্য পাওয়া যায়নি।")}</p>
+          )
+        )}
+      </Card>
     </>
   );
 }
 export function Privacy() {
+  const t = useTranslations();
   return (
     <>
-      <p className="eyebrow">আপনার তথ্য</p>
-      <h1>গোপনীয়তা ও নিরাপদ ব্যবহার</h1>
+      <p className="eyebrow">{t("আপনার তথ্য")}</p>
+      <PageHeading>{t("গোপনীয়তা ও নিরাপদ ব্যবহার")}</PageHeading>
       <p className="page-intro">
-        কী প্রকাশ্যে দেখা যায় আর কী আপনার অ্যাকাউন্টের মধ্যে থাকে, তা
-        পরিষ্কারভাবে জানুন।
+        {t(
+          "কী প্রকাশ্যে দেখা যায় আর কী আপনার অ্যাকাউন্টের মধ্যে থাকে, তা পরিষ্কারভাবে জানুন।",
+        )}
       </p>
       <div className="reading">
-        <Card title="কোন তথ্য রাখা হয়?">
+        <Card title={t("কোন তথ্য রাখা হয়?")}>
           <p>
-            অ্যাকাউন্টের নাম, ইমেইল, সুরক্ষিত পাসওয়ার্ড হ্যাশ, লগইন সেশন,
-            সংরক্ষিত এলাকা, কাজের সময় ও আপনার জমা দেওয়া রিপোর্ট রাখা হয়।
-            পাসওয়ার্ড পাঠযোগ্য আকারে সংরক্ষণ করা হয় না।
+            {t(
+              "অ্যাকাউন্টের নাম, ইমেইল, সুরক্ষিত পাসওয়ার্ড হ্যাশ, লগইন সেশন, সংরক্ষিত এলাকা, কাজের সময় ও আপনার জমা দেওয়া রিপোর্ট রাখা হয়। পাসওয়ার্ড পাঠযোগ্য আকারে সংরক্ষণ করা হয় না।",
+            )}
           </p>
         </Card>
-        <Card title="প্রকাশ্যে কী দেখা যায়?">
+        <Card title={t("প্রকাশ্যে কী দেখা যায়?")}>
           <p>
-            এলাকার সাম্প্রতিক রিপোর্টের ধরন ও পর্যবেক্ষণের সময় এবং কমিউনিটি
-            হিসাব প্রকাশ্যে দেখা যেতে পারে। প্রকাশ্য এলাকার সারাংশে আপনার ইমেইল,
-            ব্যবহারকারী ID, ব্যক্তিগত নোট, সংরক্ষিত কাজ বা ব্যক্তিগত ইতিহাস
-            দেখানো হয় না।
+            {t(
+              "এলাকার সাম্প্রতিক রিপোর্টের ধরন ও পর্যবেক্ষণের সময় এবং কমিউনিটি হিসাব প্রকাশ্যে দেখা যেতে পারে। প্রকাশ্য এলাকার সারাংশে আপনার ইমেইল, ব্যবহারকারীর পরিচয় নম্বর, ব্যক্তিগত নোট, সংরক্ষিত কাজ বা ব্যক্তিগত ইতিহাস দেখানো হয় না।",
+            )}
           </p>
         </Card>
-        <Card title="অ্যাকাউন্ট ও কুকি">
+        <Card title={t("অ্যাকাউন্ট ও কুকি")}>
           <p>
-            সেশন বজায় রাখতে প্রয়োজনীয় সুরক্ষিত কুকি ব্যবহার হয়। লগআউট করলে
-            বর্তমান সেশন বাতিল হয়। পাসওয়ার্ড রিসেট করলে বিদ্যমান সেশনগুলো
-            বাতিল হয়। শেয়ার করা কম্পিউটারে কাজ শেষে লগআউট করুন।
+            {t(
+              "সেশন বজায় রাখতে প্রয়োজনীয় সুরক্ষিত কুকি ব্যবহার হয়। লগআউট করলে বর্তমান সেশন বাতিল হয়। পাসওয়ার্ড রিসেট করলে বিদ্যমান সেশনগুলো বাতিল হয়। শেয়ার করা কম্পিউটারে কাজ শেষে লগআউট করুন।",
+            )}
           </p>
         </Card>
-        <Card title="রিপোর্টে যা লিখবেন না">
+        <Card title={t("রিপোর্টে যা লিখবেন না")}>
           <p>
-            ফোন নম্বর, সম্পূর্ণ বাড়ির ঠিকানা, মিটার বা গ্রাহক নম্বর, পাসওয়ার্ড
-            এবং অন্যের ব্যক্তিগত তথ্য লিখবেন না। রিপোর্টের জন্য ডিভাইসের নির্ভুল
-            অবস্থান বা ছবি আপলোড চাওয়া হয় না।
+            {t(
+              "ফোন নম্বর, সম্পূর্ণ বাড়ির ঠিকানা, মিটার বা গ্রাহক নম্বর, পাসওয়ার্ড এবং অন্যের ব্যক্তিগত তথ্য লিখবেন না। রিপোর্টের জন্য ডিভাইসের নির্ভুল অবস্থান বা ছবি আপলোড চাওয়া হয় না।",
+            )}
           </p>
         </Card>
-        <Card title="সংরক্ষণ ও পরিচালনা">
+        <Card title={t("সংরক্ষণ ও পরিচালনা")}>
           <p>
-            নিজের সংরক্ষিত এলাকা ও কাজ অ্যাকাউন্ট থেকে মুছতে পারেন। রিপোর্টের
-            ধারাবাহিকতা, পর্যালোচনা ও পরিবর্তনের ইতিহাস রেকর্ডে থাকে।
-            স্বয়ংক্রিয় account deletion বা সব তথ্য মুছে দেওয়ার সুবিধা
-            বর্তমানে নেই।
+            {t(
+              "নিজের সংরক্ষিত এলাকা ও কাজ অ্যাকাউন্ট থেকে মুছতে পারেন। রিপোর্টের ধারাবাহিকতা, পর্যালোচনা ও পরিবর্তনের ইতিহাস রেকর্ডে থাকে। স্বয়ংক্রিয় অ্যাকাউন্ট মুছে ফেলা বা সব তথ্য মুছে দেওয়ার সুবিধা বর্তমানে নেই।",
+            )}
           </p>
         </Card>
       </div>

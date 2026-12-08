@@ -1,0 +1,284 @@
+"""Shared response contracts. Nullable evidence fields represent unavailable facts."""
+
+from datetime import datetime
+from typing import Any, Literal
+from uuid import UUID
+
+from pydantic import BaseModel, Field
+
+PublicationStatus = Literal["draft", "published", "expired"]
+
+
+class EvidenceResponse(BaseModel):
+    source_name: str | None
+    source_url: str | None
+    published_at_source: datetime | None
+    fetched_at: datetime | None
+    valid_from: datetime | None
+    valid_to: datetime | None
+    status: PublicationStatus
+    verified: bool
+
+
+class Page[T](BaseModel):
+    items: list[T]
+    total: int
+    page: int
+    page_size: int
+
+
+class SchedulePreview(BaseModel):
+    location_name: str
+    coverage: list[dict[str, Any]]
+    category: str
+    starts_at: datetime
+    ends_at: datetime
+    status: str
+    status_label: str
+    category_label: str
+    status_badge: str | None
+    previous_starts_at: datetime | None = None
+    previous_ends_at: datetime | None = None
+
+
+class Notice(EvidenceResponse):
+    source_name: str
+    source_url: str
+    id: UUID
+    title: str
+    body: str | None = None
+    publisher: str
+    published_at: datetime | None
+    lifecycle: str
+    verification_status: str
+    verified_at: datetime | None
+    is_demo: bool
+    version: int
+    created_at: datetime
+    updated_at: datetime
+    created_by: UUID | None = None
+    updated_by: UUID | None = None
+    verified_by: UUID | None = None
+    schedule: SchedulePreview | None = None
+
+
+class NoticeSourceStatus(BaseModel):
+    state: Literal[
+        "unchecked", "no_notices", "stale", "fetch_failed", "verified_notice"
+    ]
+    checked_at: datetime | None
+    last_successful_check_at: datetime | None
+
+
+class NoticePage(Page[Notice]):
+    source_status: NoticeSourceStatus
+
+
+class Report(EvidenceResponse):
+    id: UUID
+    location_id: UUID
+    location_name: str
+    age_minutes: int
+    kind: str
+    kind_label: str
+    observed_at: datetime
+    created_at: datetime
+    updated_at: datetime
+    scope: Literal["individual_connection"]
+    is_demo: bool
+    moderation: str | None = None
+    moderation_label: str
+    episode_id: UUID | None = None
+    candidate_event_id: UUID | None = None
+    user_id: UUID | None = None
+    idempotency_key: UUID | None = None
+    note: str | None = None
+    version: int
+
+
+class Schedule(BaseModel):
+    id: UUID
+    notice_id: UUID
+    location_id: UUID
+    starts_at: datetime
+    ends_at: datetime
+    status: str
+    lifecycle: str
+    is_demo: bool
+    created_at: datetime
+    updated_at: datetime
+    version: int
+    category: str
+    category_label: str
+    coverage: list[dict[str, Any]]
+    coverage_scope: str
+    coverage_scope_label: str
+    window_state: str
+    status_label: str
+    overview_label: str
+    status_badge: str | None
+    location_name: str | None = None
+    partial_coverage: bool | None = None
+    coverage_label: str | None = None
+    notice: Notice | None = None
+
+
+class SchedulePage(Page[Schedule]):
+    from_: datetime = Field(alias="from")
+    until: datetime
+
+
+class CommunitySummary(BaseModel):
+    low_confidence: bool
+    window_minutes: int
+    without_power: int
+    with_power: int
+    counts: dict[str, int]
+    unique_reporters: int
+    evidence_label: str
+    window_start: datetime
+    window_end: datetime
+    latest_observed_at: datetime | None
+    retrieved_at: datetime
+    scope: str
+    area_status: str
+
+
+class AreaIdentity(BaseModel):
+    version: int
+    id: UUID
+    parent_id: UUID | None
+    aliases: list[str]
+    kind: str
+    name_bn: str
+    name_en: str | None
+    slug: str
+    verification_status: Literal["verified", "unverified"]
+    source_url: str | None
+    verified_at: datetime | None
+    updated_at: datetime
+
+
+class BreadcrumbItem(BaseModel):
+    id: UUID
+    name_bn: str
+
+
+class AreaStatus(EvidenceResponse):
+    notice_source_status: NoticeSourceStatus
+    area: AreaIdentity
+    available: bool
+    breadcrumb: list[BreadcrumbItem]
+    retrieved_at: datetime
+    schedules: SchedulePage
+    community: CommunitySummary
+    instance_mode: Literal["demo", "pilot"]
+    recent_reports: list[Report]
+    older_reports: list[Report]
+    older_reports_total: int
+    restoration_estimate: None
+
+
+class Episode(BaseModel):
+    id: UUID
+    started_at: datetime | None
+    ended_at: datetime | None
+    last_observed_at: datetime
+    is_open: bool
+    duration_seconds: int | None
+    created_at: datetime
+    updated_at: datetime
+    location_id: UUID
+    user_id: UUID
+
+
+class PersonalStatus(BaseModel):
+    status_label: str
+    mixed_with_community: bool
+    latest_report: Report | None
+    recent: list[Report]
+    episode: Episode | None
+    history: list[Episode]
+
+
+class PlanWindow(BaseModel):
+    starts_at: datetime
+    ends_at: datetime
+
+
+class AnnouncedPlanWindow(PlanWindow):
+    id: UUID
+    title: str
+    source_name: str
+    source_url: str
+    is_demo: bool
+
+
+class DailyPlanEntry(PlanWindow):
+    id: UUID
+    kind: Literal["outage", "task"]
+    title: str
+    offset_minutes: float
+    duration_minutes: float
+    lane: int
+    is_demo: bool
+    source_url: str | None = None
+    clash_status: Literal["conflict", "uncertain", "clear", "unknown"] | None = None
+    alternative: PlanWindow | None = None
+
+
+class DailyPlan(BaseModel):
+    day_start: datetime
+    day_end: datetime
+    upcoming: AnnouncedPlanWindow | None
+    entries: list[DailyPlanEntry]
+    suggestions_available: bool
+
+
+class DashboardStatus(AreaStatus):
+    today_plan: DailyPlan
+    personal: PersonalStatus
+
+
+class TaskMatch(BaseModel):
+    id: UUID
+    version: int
+    starts_at: datetime
+    ends_at: datetime
+    affected_start: datetime
+    affected_end: datetime
+    affected_minutes: float
+    coverage: list[dict[str, Any]]
+    coverage_scope: str
+    coverage_confirmed: bool
+    coverage_label: str
+    updated_at: datetime
+    notice: Notice
+
+
+class TaskClashResult(EvidenceResponse):
+    conflicts: list[TaskMatch]
+    uncertain: list[TaskMatch]
+    announced_overlap: bool
+    affected_minutes: float
+    checked_at: datetime
+    verdict: Literal["conflict", "uncertain", "clear"]
+    verdict_label: str
+    message: str
+    disclaimer: str
+    plan: DailyPlan | None = None
+
+
+class ActivityDetail(BaseModel):
+    id: UUID
+    user_id: UUID
+    location_id: UUID
+    title: str
+    starts_at: datetime
+    ends_at: datetime
+    created_at: datetime
+    updated_at: datetime
+    version: int
+    reminder_enabled: bool
+    status_label: str
+    check: TaskClashResult

@@ -1,3 +1,4 @@
+import { openArea } from "./area-drawer";
 import { test, expect } from "@playwright/test";
 
 test("source-reviewed Sylhet wards can be found, selected and saved through the real backend", async ({
@@ -9,8 +10,12 @@ test("source-reviewed Sylhet wards can be found, selected and saved through the 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   const picker = page.locator(".home-picker");
+  await picker.getByRole("button", { name: "সিলেট", exact: true }).click();
   await picker
-    .getByRole("button", { name: "সিলেট সিটি কর্পোরেশন", exact: true })
+    .locator(".location-search-results")
+    .getByRole("button", {
+      name: /সিলেট সিটি কর্পোরেশন Sylhet City Corporation/,
+    })
     .click();
   await expect(
     picker.getByRole("region", { name: "ওয়ার্ড বাছুন" }),
@@ -71,24 +76,27 @@ test("source-reviewed Sylhet wards can be found, selected and saved through the 
     }),
   ).toBeVisible();
   await expect(page.locator(".selected-area")).toContainText("১ নম্বর ওয়ার্ড");
-  await page
-    .getByRole("button", { name: "এলাকা সংরক্ষণ", exact: true })
+  const savedDrawer = await openArea(page);
+  await savedDrawer
+    .getByRole("button", { name: "সংরক্ষণ করুন", exact: true })
     .click();
-  await expect(
-    page.getByRole("button", { name: "সরান", exact: true }),
-  ).toBeVisible();
+  await expect(savedDrawer.locator(".saved-area-chip")).toContainText(
+    "১ নম্বর ওয়ার্ড",
+  );
   await page.reload();
   await expect(page.locator(".selected-area")).toContainText("১ নম্বর ওয়ার্ড");
-  const dashboardPicker = page.locator(".panel").filter({
-    has: page.getByRole("heading", { name: "এলাকা নির্বাচন", exact: true }),
-  });
+  const dashboardPicker = await openArea(page);
   await dashboardPicker.getByLabel("এলাকার নাম খুঁজুন").fill("Ward 2");
   await expect(
-    dashboardPicker.locator(".location-search-results li").first(),
+    dashboardPicker.getByRole("listbox").getByRole("option").first(),
   ).toContainText("২ নম্বর ওয়ার্ড");
   await dashboardPicker
-    .locator(".location-search-results button")
+    .getByRole("listbox")
+    .getByRole("option")
     .first()
+    .click();
+  await dashboardPicker
+    .getByRole("button", { name: "এলাকা নিশ্চিত করুন" })
     .click();
   await expect(page.locator(".selected-area")).toContainText("২ নম্বর ওয়ার্ড");
   await page.goBack();
@@ -109,8 +117,12 @@ test("actual 42-ward selection grid stays usable and accessible at four widths",
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
     const picker = page.locator(".home-picker");
+    await picker.getByRole("button", { name: "সিলেট", exact: true }).click();
     await picker
-      .getByRole("button", { name: "সিলেট সিটি কর্পোরেশন", exact: true })
+      .locator(".location-search-results")
+      .getByRole("button", {
+        name: /সিলেট সিটি কর্পোরেশন Sylhet City Corporation/,
+      })
       .click();
     await expect(picker.locator(".ward-grid button")).toHaveCount(42);
     expect(

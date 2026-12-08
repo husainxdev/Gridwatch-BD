@@ -1,12 +1,13 @@
 """Private activities and recorded personal history. All intervals are half open."""
 
 import uuid
-from datetime import datetime, timedelta
+from datetime import date, datetime, time, timedelta
+from types import SimpleNamespace
 from typing import Literal
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
@@ -14,17 +15,26 @@ from .api import ActivityInput, aware, find, list_page
 from .config import get_settings
 from .data_mode import evidence_visibility
 from .db import get_db
-from .evidence import serialize, visible_notice
+from .evidence_contracts import ActivityDetail, TaskClashResult
+from .evidence_service import (
+    announced_schedules,
+    area_coverage,
+    effective_window,
+    intersect_windows,
+    notice_json,
+    notice_source_status,
+    serialize,
+)
 from .models import (
     Activity,
     EvidenceAudit,
     Location,
-    Notice,
     PersonalEpisode,
     Report,
     Schedule,
     User,
 )
+from .notification_service import lock_notification_changes, notify_task
 from .security import current_user, now
 
 router = APIRouter(prefix="/api", tags=["activities and personal history"])
@@ -33,12 +43,12 @@ DHAKA = ZoneInfo("Asia/Dhaka")
 
 def interval(start, end, maximum=366):
     if start.tzinfo is None or end.tzinfo is None:
-        raise HTTPException(422, "Timezone offset required")
+        raise HTTPException(422, "সময়ের সঙ্গে সময় অঞ্চলের ব্যবধান দিন।")
     aware(start)
     aware(end)
     if end <= start or end - start > timedelta(days=maximum):
         raise HTTPException(
-            422, f"Positive interval of at most {maximum} days required"
+            422, f"শেষের সময় শুরুর পরে হতে হবে এবং সময়সীমা {maximum} দিনের মধ্যে রাখতে হবে।"
         )
 
 
@@ -62,53 +72,30 @@ def check_activity(db, location_id, start, end):
     interval(start, end, 7)
     location = find(db, Location, location_id)
     if location.verification_status != "verified":
-        raise HTTPException(
-            422, "Location is unavailable; coverage cannot be confirmed"
-        )
-    # Snapshot ancestry is evidence at publication time, never an inferred feeder.
-    ancestors = []
-    ancestry_changed_at = location.updated_at
-    cursor = location
-    while cursor.parent_id and cursor.parent_id not in ancestors:
-        ancestors.append(cursor.parent_id)
-        cursor = find(db, Location, cursor.parent_id)
-        ancestry_changed_at = max(ancestry_changed_at, cursor.updated_at)
-    conditions = [
-        Schedule.location_id == location_id,
-        Schedule.coverage.contains([{"id": str(location_id)}]),
-        Schedule.coverage.contains([{"ancestor_ids": [str(location_id)]}]),
-    ]
-    # A parent named without an explicit whole-area claim is uncertain coverage.
-    for key in ancestors:
-        conditions.append(Schedule.coverage.contains([{"id": str(key)}]))
+        raise HTTPException(422, "এলাকার তথ্য যাচাই করা যায়নি। আওতা নিশ্চিত করা যাচ্ছে না।")
+    coverage = area_coverage(db, location)
+    instant = now()
+    statement, effective_start, effective_end = announced_schedules()
     rows = db.execute(
-        select(Schedule, Notice)
-        .join(Notice)
-        .where(
-            *visible_notice(),
-            Schedule.lifecycle == "published",
-            Schedule.status == "announced",
-            evidence_visibility(Schedule),
-            Schedule.starts_at < end,
-            Schedule.ends_at > start,
-            or_(*conditions),
+        statement.where(
+            effective_start < end,
+            effective_end > start,
+            coverage.candidates(),
         )
         .order_by(Schedule.starts_at, Schedule.id)
         .limit(501)
     ).all()
     if len(rows) > 500:
-        raise HTTPException(422, "Too many announcements; narrow the activity interval")
+        raise HTTPException(422, "অনেকগুলো ঘোষণা মিলেছে। কাজের সময়সীমা ছোট করুন।")
     conflicts, uncertain, ranges = [], [], []
     for s, n in rows:
-        exact = s.location_id == location_id or any(
-            x.get("id") == str(location_id) for x in s.coverage
-        )
-        whole_parent = (
-            s.coverage_scope == "entire_administrative_area"
-            and ancestry_changed_at <= s.created_at
-            and any(x.get("id") in {str(a) for a in ancestors} for x in s.coverage)
-        )
-        a, b = max(start, s.starts_at), min(end, s.ends_at)
+        match = coverage.match(s)
+        confirmed = coverage.confirms(match)
+        valid_start, valid_end = effective_window(s, n)
+        overlap = intersect_windows(start, end, valid_start, valid_end)
+        if overlap is None:
+            continue
+        a, b = overlap
         data = {
             "id": s.id,
             "version": s.version,
@@ -119,38 +106,42 @@ def check_activity(db, location_id, start, end):
             "affected_minutes": (b - a).total_seconds() / 60,
             "coverage": s.coverage,
             "coverage_scope": s.coverage_scope,
-            "coverage_confirmed": exact or whole_parent,
+            "coverage_confirmed": confirmed,
+            "coverage_label": "ঘোষণায় আওতা মেলে"
+            if confirmed
+            else "আংশিক / অনিশ্চিত আওতা · মোট সময়ে যোগ হয়নি",
             "updated_at": s.updated_at,
-            "notice": {
-                k: getattr(n, k)
-                for k in (
-                    "id",
-                    "title",
-                    "source_url",
-                    "publisher",
-                    "published_at",
-                    "updated_at",
-                    "verified_at",
-                )
-            },
+            "notice": notice_json(n, instant, include_body=False),
         }
-        if exact or whole_parent:
+        if confirmed:
             conflicts.append(data)
             ranges.append((a, b))
         else:
             uncertain.append(data)
+    verdict = "conflict" if conflicts else "uncertain" if uncertain else "clear"
+    verdict_label = {
+        "conflict": "আপনার কাজ ঘোষিত বিদ্যুৎ-বিরতির সময়ের সঙ্গে মিলেছে",
+        "uncertain": "আওতা নিশ্চিত করা যায়নি",
+        "clear": "মিলে যায় এমন প্রকাশিত বিদ্যুৎ-বিরতির ঘোষণা পাওয়া যায়নি",
+    }[verdict]
     return {
+        "source_name": None,
+        "source_url": None,
+        "published_at_source": None,
+        "fetched_at": instant,
+        "valid_from": start,
+        "valid_to": end,
+        "status": "published",
+        "verified": bool(conflicts) and not uncertain,
         "conflicts": conflicts,
         "uncertain": uncertain,
         "announced_overlap": bool(conflicts),
         "affected_minutes": minutes(ranges),
-        "checked_at": now(),
-        "message": "Your activity overlaps an announced interruption."
-        if conflicts
-        else "Coverage could not be confirmed."
-        if uncertain
-        else "No matching published interruption was found.",
-        "disclaimer": "Announcements are plans; electricity availability is not guaranteed.",
+        "checked_at": instant,
+        "verdict": verdict,
+        "verdict_label": verdict_label,
+        "message": verdict_label,
+        "disclaimer": "এটি ঘোষিত সময়সূচির সঙ্গে তুলনা। বিদ্যুৎ থাকার নিশ্চয়তা বা বাস্তব বিভ্রাটের পূর্বাভাস এতে পাওয়া যায় না।",
     }
 
 
@@ -158,6 +149,7 @@ class ActivityBody(ActivityInput):
     model_config = ConfigDict(extra="forbid")
     title: str = Field(min_length=1, max_length=160)
     version: int = Field(default=1, ge=1)
+    repeat: Literal["none", "daily", "weekdays"] = "none"
 
     @model_validator(mode="after")
     def valid(self):
@@ -168,21 +160,68 @@ class ActivityBody(ActivityInput):
         return self
 
 
-@router.post("/activities/check")
+class ActivityPreview(ActivityInput):
+    activity_id: uuid.UUID | None = None
+
+
+def checked_plan(db, user, location_id, start, end, activity_id=None):
+    from .daily_plan import build_daily_plan
+
+    result = check_activity(db, location_id, start, end)
+    coverage = area_coverage(db, find(db, Location, location_id))
+    instant = now()
+    source = notice_source_status(db, instant, coverage)
+    result["plan"] = build_daily_plan(
+        db,
+        user.id,
+        coverage,
+        instant,
+        source["state"],
+        True,
+        day=start,
+        draft=SimpleNamespace(
+            id=activity_id or uuid.UUID(int=0),
+            starts_at=start,
+            ends_at=end,
+            title="বাছাই করা কাজ",
+        ),
+    )
+    return result
+
+
+@router.post(
+    "/activities/check",
+    response_model=TaskClashResult,
+    response_model_exclude_unset=True,
+)
 def check(
-    body: ActivityInput,
+    body: ActivityPreview,
     db: Session = Depends(get_db),
     user: User = Depends(current_user),
 ):
-    return check_activity(db, body.location_id, body.starts_at, body.ends_at)
+    return checked_plan(
+        db, user, body.location_id, body.starts_at, body.ends_at, body.activity_id
+    )
 
 
 def owned(db, key, user, lock=False):
     stmt = select(Activity).where(Activity.id == key, Activity.user_id == user.id)
     item = db.scalar(stmt.with_for_update() if lock else stmt)
     if not item:
-        raise HTTPException(404, "Activity not found")
+        raise HTTPException(404, "কাজটি পাওয়া যায়নি।")
     return item
+
+
+def activity_json(item):
+    instant = now()
+    status = (
+        "শেষ"
+        if item.ends_at <= instant
+        else "চলছে"
+        if item.starts_at <= instant
+        else "আসছে"
+    )
+    return serialize(item) | {"status_label": status}
 
 
 @router.get("/activities")
@@ -205,7 +244,70 @@ def activities(
         "oldest": Activity.created_at,
         "start": Activity.starts_at,
     }[sort]
-    return list_page(db, stmt.order_by(order, Activity.id), page, page_size, serialize)
+    return list_page(
+        db, stmt.order_by(order, Activity.id), page, page_size, activity_json
+    )
+
+
+class AutoTask(BaseModel):
+    title: str = Field(min_length=1, max_length=160)
+    minutes: int = Field(ge=15, le=480)
+
+
+class AutoPlanRequest(BaseModel):
+    location_id: uuid.UUID
+    day: date
+    tasks: list[AutoTask] = Field(min_length=1, max_length=8)
+
+
+@router.post("/activities/auto-plan")
+def recommend_plan(
+    body: AutoPlanRequest,
+    db: Session = Depends(get_db),
+    user: User = Depends(current_user),
+):
+    from .daily_plan import next_free_window
+
+    instant = now()
+    start = datetime.combine(body.day, time.min, DHAKA)
+    end = start + timedelta(days=1)
+    if end <= instant or start > instant + timedelta(days=7):
+        raise HTTPException(422, "আজ থেকে পরের ৭ দিনের মধ্যে একটি দিন বেছে নিন।")
+    location = find(db, Location, body.location_id)
+    coverage = area_coverage(db, location)
+    source = notice_source_status(db, instant, coverage)
+    if location.verification_status != "verified" or source["state"] not in {
+        "no_notices",
+        "verified_notice",
+    }:
+        return {"items": [], "reason": "বিকল্প সময় সাজাতে সাম্প্রতিক যাচাই করা উৎসের তথ্য দরকার।"}
+    statement, start_column, end_column = announced_schedules()
+    rows = db.execute(
+        statement.where(
+            coverage.candidates(),
+            start_column < end,
+            end_column > start,
+        ).limit(501)
+    ).all()
+    if len(rows) > 500:
+        raise HTTPException(422, "অনেকগুলো ঘোষণা রয়েছে। সময়ের প্রস্তাব তৈরি করা যায়নি।")
+    blocked = [effective_window(schedule, notice) for schedule, notice in rows]
+    saved = db.scalars(
+        select(Activity).where(
+            Activity.user_id == user.id,
+            Activity.starts_at < end,
+            Activity.ends_at > start,
+        )
+    )
+    blocked.extend((item.starts_at, item.ends_at) for item in saved)
+    earliest = max(start.replace(hour=8), instant)
+    items = []
+    for task in body.tasks:
+        slot = next_free_window(earliest, end, timedelta(minutes=task.minutes), blocked)
+        if slot:
+            earliest = slot["ends_at"]
+        items.append({"title": task.title, "slot": slot})
+    return {"items": items, "reason": None}
 
 
 @router.post("/activities", status_code=201)
@@ -214,20 +316,87 @@ def save_activity(
     db: Session = Depends(get_db),
     user: User = Depends(current_user),
 ):
+    lock_notification_changes(db)
     check_activity(db, body.location_id, body.starts_at, body.ends_at)
-    item = Activity(**body.model_dump(exclude={"version"}), user_id=user.id)
-    db.add(item)
+    values = body.model_dump(exclude={"version", "repeat"})
+    offsets = [0] if body.repeat == "none" else list(range(7))
+    items = []
+    for offset in offsets:
+        start = body.starts_at + timedelta(days=offset)
+        if body.repeat == "weekdays" and start.astimezone(DHAKA).weekday() in (4, 5):
+            continue
+        item = Activity(
+            **(
+                values
+                | {"starts_at": start, "ends_at": body.ends_at + timedelta(days=offset)}
+            ),
+            user_id=user.id,
+        )
+        db.add(item)
+        notify_task(db, item)
+        items.append(item)
+    db.commit()
+    return activity_json(items[0]) | {"saved_count": len(items)}
+
+
+class ReminderBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    enabled: bool
+    version: int = Field(ge=1)
+
+
+@router.get("/activities/reminders")
+def due_reminders(
+    location_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    user: User = Depends(current_user),
+):
+    instant = now()
+    reminders = db.scalars(
+        select(Activity)
+        .where(
+            Activity.user_id == user.id,
+            Activity.location_id == location_id,
+            Activity.reminder_enabled.is_(True),
+            Activity.starts_at <= instant + timedelta(minutes=30),
+            Activity.ends_at > instant,
+        )
+        .order_by(Activity.starts_at, Activity.id)
+        .limit(10)
+    ).all()
+    return {"items": [serialize(item) for item in reminders]}
+
+
+@router.put("/activities/{key}/reminder")
+def set_reminder(
+    key: uuid.UUID,
+    body: ReminderBody,
+    db: Session = Depends(get_db),
+    user: User = Depends(current_user),
+):
+    item = owned(db, key, user, True)
+    if item.version != body.version:
+        raise HTTPException(409, "কাজের তথ্য বদলেছে। তালিকা হালনাগাদ করে আবার চেষ্টা করুন।")
+    if item.reminder_enabled != body.enabled:
+        item.reminder_enabled = body.enabled
+        item.version += 1
     db.commit()
     return serialize(item)
 
 
-@router.get("/activities/{key}")
+@router.get(
+    "/activities/{key}",
+    response_model=ActivityDetail,
+    response_model_exclude_unset=True,
+)
 def activity(
     key: uuid.UUID, db: Session = Depends(get_db), user: User = Depends(current_user)
 ):
     item = owned(db, key, user)
-    return serialize(item) | {
-        "check": check_activity(db, item.location_id, item.starts_at, item.ends_at)
+    return activity_json(item) | {
+        "check": checked_plan(
+            db, user, item.location_id, item.starts_at, item.ends_at, item.id
+        )
     }
 
 
@@ -238,13 +407,15 @@ def edit_activity(
     db: Session = Depends(get_db),
     user: User = Depends(current_user),
 ):
+    lock_notification_changes(db)
     item = owned(db, key, user, True)
     if body.version != item.version:
-        raise HTTPException(409, "Activity changed; reload before editing")
+        raise HTTPException(409, "কাজের তথ্য বদলেছে। সম্পাদনার আগে হালনাগাদ করুন।")
     check_activity(db, body.location_id, body.starts_at, body.ends_at)
-    for k, v in body.model_dump(exclude={"version"}).items():
+    for k, v in body.model_dump(exclude={"version", "repeat"}).items():
         setattr(item, k, v)
     item.version += 1
+    notify_task(db, item)
     db.commit()
     return serialize(item)
 
@@ -258,7 +429,7 @@ def delete_activity(
 ):
     item = owned(db, key, user, True)
     if version != item.version:
-        raise HTTPException(409, "Activity changed; reload before deleting")
+        raise HTTPException(409, "কাজের তথ্য বদলেছে। মোছার আগে হালনাগাদ করুন।")
     db.delete(item)
     db.commit()
 

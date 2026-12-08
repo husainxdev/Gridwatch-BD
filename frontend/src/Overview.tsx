@@ -1,127 +1,83 @@
-import { useEffect, useRef, useState } from "react";
+import { usePlaceLabel, useTranslations } from "./language";
 import {
-  FiArrowRight,
-  FiCalendar,
-  FiMapPin,
-  FiRefreshCw,
-  FiShield,
-  FiZap,
-} from "react-icons/fi";
+  CommunityConfidence,
+  CommunityReportBadge,
+  CommunityReportHistory,
+} from "./components/CommunityReports";
 import {
-  api,
-  shortTime,
-  type Location,
-  type Notice,
-  type Page,
-  type Report,
-  type Schedule,
-} from "./client";
-import { LocationPicker } from "./components/LocationPicker";
-import { Card, EmptyState, EvidenceBadge } from "./components/ui";
+  NoticeProvenance,
+  NoticeSourcePanel,
+} from "./components/NoticeEvidence";
+import { formatNumber } from "./bangla";
+import type { AreaStatus, NoticePage } from "./evidence-types";
+import { useState } from "react";
+import { LuArrowRight, LuRefreshCw, LuZap } from "./icons";
+import { shortTime } from "./client";
+import { HomeAreaSearch } from "./components/HomeAreaSearch";
+import { QuickReport } from "./components/QuickReport";
+import { AreaControl } from "./components/AreaControl";
+import { useSelectedArea } from "./selected-area";
+import {
+  CivicTrust,
+  CivicQuickAccess,
+  CivicNoticeCard,
+  CivicNoticeEmpty,
+  CivicHowAndFaq,
+  type HomeSummary,
+} from "./components/CivicHomeSections";
+import {
+  Card,
+  EmptyState,
+  EvidenceBadge,
+  PageHeading,
+  SectionHeading,
+  Button,
+  ButtonLink,
+  RecordCard,
+} from "./components/ui";
 import { Link, useSearchParams } from "./navigation";
 import { usePolling } from "./polling";
 import { useSession } from "./session";
 
-type AreaOverview = {
-  area: Location;
-  available: boolean;
-  retrieved_at: string;
-  instance_mode: "demo" | "pilot";
-  schedules: {
-    items: (Schedule & {
-      notice: Notice;
-      partial_coverage: boolean;
-      window_state: string;
-    })[];
-    total: number;
-    page: number;
-    page_size: number;
-  };
-  community: {
-    counts: Record<string, number>;
-    unique_reporters: number;
-    latest_observed_at: string | null;
-    window_start: string;
-    window_end: string;
-    evidence_label: string;
-  };
-  recent_reports: Report[];
-};
 const labels: Record<string, string> = {
-  power_off: "বিদ্যুৎ নেই",
-  power_back: "বিদ্যুৎ ফিরেছে",
-  still_off: "আমার এখনো আসেনি",
   mixed: "মিশ্র রিপোর্ট",
   interruptions_reported: "বিভ্রাটের রিপোর্ট আছে",
-  restoration_reports: "বিদ্যুৎ ফেরার রিপোর্ট আছে",
+  restoration_reports: "বিদ্যুৎ আছে বলে রিপোর্ট এসেছে",
   no_recent_reports: "সাম্প্রতিক পর্যবেক্ষণ নেই",
 };
 
 export function Overview() {
+  const placeLabel = usePlaceLabel();
+  const t = useTranslations();
   const { user } = useSession();
   const [params, setParams] = useSearchParams();
-  const selected = params.get("location_id") || "";
+  const selection = useSelectedArea();
+  const selected = selection.loading ? "" : (selection.area?.id ?? "");
   const requestedPage = Number(params.get("page") || 1);
   const page =
     Number.isSafeInteger(requestedPage) && requestedPage >= 1
       ? requestedPage
       : 1;
-  const automatic = useRef(false);
-  const [selectionError, setSelectionError] = useState("");
   const [refreshing, setRefreshing] = useState(false);
   const demo = process.env.NEXT_PUBLIC_DEMO_INSTANCE === "true";
-  const board = usePolling<AreaOverview>(
+  const board = usePolling<AreaStatus>(
     selected
       ? `/api/area-overview?location_id=${encodeURIComponent(selected)}&page=${page}`
       : null,
     "public",
   );
-  const notices = usePolling<Page<Notice>>(
-    selected ? null : "/api/notices?page_size=3",
+  const notices = usePolling<NoticePage>(
+    selected ? null : "/api/notices?page_size=3&include_schedule=true",
     "public",
   );
-  function choose(id: string) {
-    automatic.current = true;
-    setParams((old) => {
-      const next = new URLSearchParams(old);
-      if (id) next.set("location_id", id);
-      else next.delete("location_id");
-      next.delete("page");
-      return next;
-    });
-  }
-  useEffect(() => {
-    if (!demo || selected || automatic.current) return;
-    const controller = new AbortController();
-    api<Page<Location>>(
-      "/api/locations?kind=neighborhood&status=verified&page_size=1",
-      { signal: controller.signal },
-    )
-      .then((result) => {
-        if (!controller.signal.aborted && result.items[0]) {
-          automatic.current = true;
-          setParams((old) =>
-            old.has("location_id")
-              ? old
-              : new URLSearchParams({ location_id: result.items[0].id }),
-          );
-        }
-      })
-      .catch(() => {
-        if (!controller.signal.aborted)
-          setSelectionError(
-            "ডেমো এলাকা স্বয়ংক্রিয়ভাবে লোড হয়নি। নিচে নাম দিয়ে খুঁজুন বা আবার চেষ্টা করুন।",
-          );
-      });
-    return () => controller.abort();
-  }, [demo, selected, setParams]);
+  const summary = usePolling<HomeSummary>("/api/home-summary", "public");
   const snapshot = board.data;
   const fictional = demo || snapshot?.instance_mode === "demo";
   const target = selected ? board : notices;
   async function refresh() {
     setRefreshing(true);
     try {
-      await target.refresh();
+      await Promise.all([target.refresh(), summary.refresh()]);
     } finally {
       setRefreshing(false);
     }
@@ -129,191 +85,207 @@ export function Overview() {
   const dashboard = selected
     ? `/dashboard?location_id=${encodeURIComponent(selected)}`
     : "/dashboard";
+  const activities = selected
+    ? `/activities?location_id=${encodeURIComponent(selected)}`
+    : "/activities";
   return (
-    <>
-      <section className="home-intro" aria-labelledby="home-title">
-        <div>
-          <p className="eyebrow">GRIDWATCH BD · বিদ্যুৎ তথ্য ও কমিউনিটি</p>
-          <h1 id="home-title">আপনার এলাকার বিদ্যুতের খবর</h1>
-          <p>এলাকা বাছুন, ঘোষিত বন্ধের সময় দেখুন, নিজের সংযোগের খবর জানান।</p>
-        </div>
-        <Link className="btn btn-primary" to={dashboard}>
-          <FiZap aria-hidden="true" />
-          {user ? "আমার সংযোগের রিপোর্ট" : "প্রবেশ করে রিপোর্ট দিন"}
-        </Link>
-      </section>
-      <Card title="কোন এলাকার তথ্য দেখতে চান?" className="home-picker">
-        <div id="area-picker" tabIndex={-1}>
-          <p className="hint">
-            বাংলা বা ইংরেজি নাম দিয়ে খুঁজুন, অথবা নিচে ধাপে ধাপে এলাকা বাছুন।
+    <div className="civic-home">
+      <section className="home-intro civic-hero" aria-labelledby="home-title">
+        <div
+          role="img"
+          aria-label={t(
+            "সন্ধ্যায় বাংলাদেশের একটি আবাসিক এলাকা ও বিদ্যুতের খুঁটি",
+          )}
+          className="civic-hero-photo"
+        />
+        <div className="civic-hero-content">
+          <PageHeading id="home-title">
+            {t("আপনার এলাকার ")}
+            <span>{t("বিদ্যুতের খবর")}</span>
+          </PageHeading>
+          <p className="civic-tagline">
+            {t("শুধু নোটিশ নয়, আপনার দিনের পরিকল্পনা।")}
           </p>
-          {selectionError && <p role="status">{selectionError}</p>}
-          <LocationPicker value={selected} onChange={choose} />
+          <HomeAreaSearch cities={summary.data?.quick_cities ?? []} />
+          <Link className="civic-report-link" to={dashboard}>
+            <LuZap aria-hidden="true" />
+            {user ? t("আমার সংযোগের রিপোর্ট") : t("প্রবেশ করে রিপোর্ট দিন")}
+          </Link>
         </div>
-      </Card>
+      </section>
+      <AreaControl />
+      <QuickReport key={selected} onReport={() => board.refresh()} />
+      <CivicTrust
+        data={summary.data}
+        isDemo={fictional}
+        stale={summary.stale}
+      />
+      <CivicQuickAccess activities={activities} />
       <section
-        className="home-board"
-        aria-label="নির্বাচিত এলাকার প্রকাশ্য তথ্য"
+        id="area-overview"
+        className="home-board civic-section"
+        aria-label={t("নির্বাচিত এলাকার প্রকাশ্য তথ্য")}
+        tabIndex={-1}
       >
         <div className="home-board-heading">
           <div>
-            <p className="eyebrow">
-              {fictional
-                ? "কাল্পনিক অনুশীলন · বাস্তব বিদ্যুৎ তথ্য নয়"
-                : "উৎসসহ প্রকাশিত তথ্য"}
-            </p>
-            <h2>
-              {snapshot?.area.name_bn ||
-                (selected ? "এলাকার তথ্য" : "প্রকাশিত সাম্প্রতিক নোটিশ")}
-            </h2>
+            {fictional && (
+              <p className="eyebrow">
+                {t("কাল্পনিক অনুশীলন · বাস্তব বিদ্যুৎ তথ্য নয়")}
+              </p>
+            )}
+            <SectionHeading>
+              {placeLabel(snapshot?.area.name_bn, snapshot?.area.name_en) ||
+                (selected ? t("এলাকার তথ্য") : t("প্রকাশিত সাম্প্রতিক নোটিশ"))}
+            </SectionHeading>
           </div>
-          <button
-            className="btn btn-sm btn-outline"
-            onClick={() => void refresh()}
-            disabled={target.loading || refreshing}
-          >
-            <FiRefreshCw aria-hidden="true" />{" "}
-            {refreshing ? "হালনাগাদ হচ্ছে…" : "হালনাগাদ করুন"}
-          </button>
+          <div className="home-board-actions">
+            <Button
+              className="btn-sm btn-primary"
+              onClick={() => void refresh()}
+              disabled={target.loading || refreshing}
+            >
+              <LuRefreshCw aria-hidden="true" />{" "}
+              {refreshing ? t("হালনাগাদ হচ্ছে…") : t("হালনাগাদ করুন")}
+            </Button>
+          </div>
         </div>
+        {(target.data || target.error) && (
+          <NoticeSourcePanel
+            source={
+              selected
+                ? snapshot?.notice_source_status
+                : notices.data?.source_status
+            }
+            failed={!!target.error}
+          />
+        )}
         {target.loading && (
-          <p className="loading-state" role="status">
-            প্রকাশিত তথ্য লোড হচ্ছে…
-          </p>
+          <div role="status" className="civic-loading">
+            <span>{t("প্রকাশিত তথ্য লোড হচ্ছে…")}</span>
+            <div className="civic-skeleton" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </div>
+          </div>
         )}
         {target.error && (
           <div className="alert alert-error" role="alert">
             <span>
-              তথ্য হালনাগাদ হয়নি। {target.error}{" "}
+              {t("তথ্য হালনাগাদ হয়নি। ")}
+              {t(target.error)}{" "}
               {target.data
-                ? "আগের তথ্য পুরোনো হিসেবে দেখানো হচ্ছে।"
-                : "কোনো সংখ্যা ধরে নেওয়া হচ্ছে না।"}
+                ? t("আগের তথ্য পুরোনো হিসেবে দেখানো হচ্ছে।")
+                : t("কোনো সংখ্যা ধরে নেওয়া হচ্ছে না।")}
             </span>
-            <button className="btn btn-sm" onClick={() => void refresh()}>
-              আবার চেষ্টা করুন
-            </button>
+            <Button className="btn-sm" onClick={() => void refresh()}>
+              {t("আবার চেষ্টা করুন")}
+            </Button>
           </div>
         )}
         {target.stale && target.data && !target.error && (
           <p role="status" className="freshness-warning">
-            আগের সংগ্রহ করা তথ্য দেখানো হচ্ছে; নিচের উৎস ও পর্যবেক্ষণের সময়
-            মিলিয়ে নিন।
+            {t(
+              "আগের সংগ্রহ করা তথ্য দেখানো হচ্ছে; নিচের উৎস ও পর্যবেক্ষণের সময় মিলিয়ে নিন।",
+            )}
           </p>
         )}
         {selected && snapshot && (
           <div className={board.stale ? "outdated" : ""}>
-            <p className="hint">
-              সর্বশেষ সফল সংগ্রহ: {shortTime(board.retrievedAt)} · পর্যবেক্ষণের
-              সময় নিচে আলাদা আছে।
-            </p>
             {!snapshot.available && (
               <p role="status">
-                এলাকার যাচাই বর্তমানে উপলব্ধ নয়; নতুন রিপোর্টের আগে যাচাইকৃত
-                এলাকা বাছুন।
+                {t(
+                  "এলাকার যাচাই বর্তমানে উপলব্ধ নয়; নতুন রিপোর্টের আগে যাচাইকৃত এলাকা বাছুন।",
+                )}
               </p>
             )}
             <div className="home-evidence-grid">
-              <Card title="কমিউনিটির পর্যবেক্ষণ">
-                <EvidenceBadge>এলাকার বিদ্যুৎ অবস্থা: অজানা</EvidenceBadge>
+              <Card
+                title={t("কমিউনিটির পর্যবেক্ষণ")}
+                className="community-evidence"
+              >
+                <CommunityReportBadge />
+                <EvidenceBadge>
+                  {t("এলাকার বিদ্যুৎ অবস্থা: অজানা")}
+                </EvidenceBadge>
                 <h3>
-                  {labels[snapshot.community.evidence_label] ||
-                    "পর্যবেক্ষণের সারাংশ"}
+                  {t(labels[snapshot.community.evidence_label]) ||
+                    t("পর্যবেক্ষণের সারাংশ")}
                 </h3>
                 <p>
-                  সময়ের সীমা: {shortTime(snapshot.community.window_start)} →{" "}
+                  {t("সময়ের সীমা: ")}
+                  {shortTime(snapshot.community.window_start)} →{" "}
                   {shortTime(snapshot.community.window_end)}
                 </p>
                 <dl className="home-counts">
                   <div>
-                    <dt>নেই / এখনো আসেনি</dt>
-                    <dd>
-                      {(
-                        snapshot.community.counts.power_off +
-                        snapshot.community.counts.still_off
-                      ).toLocaleString("bn-BD")}
-                    </dd>
+                    <dt>{t("নেই / এখনো আসেনি")}</dt>
+                    <dd>{formatNumber(snapshot.community.without_power)}</dd>
                   </div>
                   <div>
-                    <dt>ফিরেছে বলে রিপোর্ট</dt>
-                    <dd>
-                      {snapshot.community.counts.power_back.toLocaleString(
-                        "bn-BD",
-                      )}
-                    </dd>
+                    <dt>{t("আছে বলে রিপোর্ট")}</dt>
+                    <dd>{formatNumber(snapshot.community.with_power)}</dd>
                   </div>
                   <div>
-                    <dt>স্বতন্ত্র রিপোর্টকারী</dt>
-                    <dd>
-                      {snapshot.community.unique_reporters.toLocaleString(
-                        "bn-BD",
-                      )}
-                    </dd>
+                    <dt>{t("স্বতন্ত্র রিপোর্টকারী")}</dt>
+                    <dd>{formatNumber(snapshot.community.unique_reporters)}</dd>
                   </div>
                 </dl>
-                <p className="hint">
-                  প্রতি ব্যক্তির সর্বশেষ গৃহীত পর্যবেক্ষণ একবার গণনা। সবাইকে যোগ
-                  করে area-wide downtime বলা হচ্ছে না।
-                </p>
+                <CommunityConfidence summary={snapshot.community} />
                 <p>
-                  সর্বশেষ পর্যবেক্ষণ:{" "}
+                  {t("সর্বশেষ পর্যবেক্ষণ:")}{" "}
                   {snapshot.community.latest_observed_at
                     ? shortTime(snapshot.community.latest_observed_at)
-                    : "সময়ের সীমায় কোনো রিপোর্ট নেই"}
+                    : t("সময়ের সীমায় কোনো রিপোর্ট নেই")}
                 </p>
-                <Link className="btn btn-primary" to={dashboard}>
-                  নিজের সংযোগের খবর দিন
-                </Link>
+                <ButtonLink className="btn-primary" to={dashboard}>
+                  {t("নিজের সংযোগের খবর দিন")}
+                </ButtonLink>
               </Card>
-              <Card title="আজ ও আগামী সাত দিনের ঘোষণা">
+              <Card title={t("আজ ও আগামী সাত দিনের ঘোষণা")}>
                 <p className="hint">
-                  বাংলাদেশ সময়। নির্ধারিত শেষ সময় পেরোনো বিদ্যুৎ ফেরার প্রমাণ
-                  নয়।
+                  {t(
+                    "বাংলাদেশ সময়। নির্ধারিত শেষ সময় পেরোনো বিদ্যুৎ ফেরার প্রমাণ নয়।",
+                  )}
                 </p>
                 {!snapshot.schedules.items.length && (
-                  <EmptyState title="এই সময়ে প্রকাশিত ঘোষণা নেই">
-                    বিদ্যুৎ থাকার নিশ্চয়তা নয়। পুরোনো প্রকাশিত নোটিশ নোটিশ
-                    পাতায় পাবেন।
+                  <EmptyState
+                    title={t("এই সময়ের জন্য সংরক্ষিত ঘোষণা নেই")}
+                    action={{ label: t("নোটিশ দেখুন"), to: "/notices" }}
+                  >
+                    {t(
+                      "বিদ্যুৎ থাকার নিশ্চয়তা নয়। পুরোনো প্রকাশিত নোটিশ নোটিশ পাতায় পাবেন।",
+                    )}
                   </EmptyState>
                 )}
                 {snapshot.schedules.items.map((schedule) => (
-                  <article className="record" key={schedule.id}>
+                  <RecordCard as="article" key={schedule.id}>
                     <strong>{schedule.notice.title}</strong>
-                    <EvidenceBadge>
-                      {schedule.status === "cancelled"
-                        ? "বাতিল · পরিকল্পনায় গণ্য নয়"
-                        : schedule.status === "superseded"
-                          ? "পরিবর্তিত ঘোষণা"
-                          : schedule.window_state === "announced_window_ended"
-                            ? "ঘোষিত সময় শেষ"
-                            : "ঘোষিত সময়সূচি"}
-                    </EvidenceBadge>
+                    <p className="civic-schedule-meta">
+                      <span>{t(schedule.category_label)}</span>
+                      {schedule.coverage
+                        .map((area) => placeLabel(area.name_bn))
+                        .filter(Boolean)
+                        .join(" · ") ||
+                        placeLabel(
+                          snapshot.area.name_bn,
+                          snapshot.area.name_en,
+                        )}
+                    </p>
+                    <EvidenceBadge>{t(schedule.overview_label)}</EvidenceBadge>
                     <p>
                       {shortTime(schedule.starts_at)} →{" "}
                       {shortTime(schedule.ends_at)}
                     </p>
-                    <p>
-                      {schedule.partial_coverage
-                        ? "এই প্রশাসনিক এলাকার আংশিক আওতা; নিজের পাড়া মিলিয়ে নিন।"
-                        : "নোটিশে এই এলাকার নাম রয়েছে।"}
-                    </p>
-                    <a
-                      href={schedule.notice.source_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {schedule.notice.publisher} ·{" "}
-                      {fictional ? "কাল্পনিক নমুনা উৎস" : "মূল উৎস"} ↗
-                    </a>
-                    <small>
-                      প্রকাশ: {shortTime(schedule.notice.published_at)} ·
-                      পরিবর্তন: {shortTime(schedule.updated_at)}
-                    </small>
-                  </article>
+                    <p>{t(schedule.coverage_label)}</p>
+                    <NoticeProvenance notice={schedule.notice} />
+                  </RecordCard>
                 ))}
                 {snapshot.schedules.total > 10 && (
                   <div className="pager">
-                    <button
-                      className="btn btn-sm"
+                    <Button
+                      className="btn-sm"
                       disabled={page <= 1}
                       onClick={() =>
                         setParams((old) => {
@@ -323,13 +295,14 @@ export function Overview() {
                         })
                       }
                     >
-                      পূর্ববর্তী ঘোষণা
-                    </button>
+                      {t("পূর্ববর্তী ঘোষণা")}
+                    </Button>
                     <span>
-                      মোট {snapshot.schedules.total.toLocaleString("bn-BD")}
+                      {t("মোট ")}
+                      {formatNumber(snapshot.schedules.total)}
                     </span>
-                    <button
-                      className="btn btn-sm"
+                    <Button
+                      className="btn-sm"
                       disabled={page * 10 >= snapshot.schedules.total}
                       onClick={() =>
                         setParams((old) => {
@@ -339,97 +312,45 @@ export function Overview() {
                         })
                       }
                     >
-                      পরবর্তী ঘোষণা
-                    </button>
+                      {t("পরবর্তী ঘোষণা")}
+                    </Button>
                   </div>
                 )}
               </Card>
             </div>
-            <Card title="সর্বশেষ পাঁচটি গৃহীত পর্যবেক্ষণ">
-              {!snapshot.recent_reports.length ? (
-                <EmptyState title="এই এলাকায় কোনো গৃহীত রিপোর্ট নেই">
-                  অনুপস্থিত রিপোর্ট থেকে বিদ্যুৎ থাকার সিদ্ধান্ত নেওয়া যায় না।
-                </EmptyState>
-              ) : (
-                <ul className="home-report-list">
-                  {snapshot.recent_reports.map((report) => (
-                    <li key={report.id}>
-                      <strong>{labels[report.kind] || report.kind}</strong>
-                      <span>{shortTime(report.observed_at)}</span>
-                      <small>
-                        একজনের সংযোগ · ব্যক্তিগত পরিচয় প্রকাশিত নয়
-                      </small>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Card>
+            <CommunityReportHistory
+              key={snapshot.area.id}
+              snapshot={snapshot}
+            />
           </div>
         )}
-        {!selected && notices.data && (
+        {!selection.loading && !selected && notices.data && (
           <>
-            <p className="hint">
-              উপরের এলাকা বাছলে শুধু সেই এলাকার ঘোষণা ও community evidence
-              দেখাবে।
-            </p>
             {!notices.data.items.length && !notices.error && (
-              <EmptyState title="প্রকাশিত নোটিশ যোগ হয়নি">
-                যাচাইকৃত মূল উৎসসহ Admin প্রকাশ করলে এখানে দেখা যাবে। কোনো
-                সরকারি live API সংযুক্ত নেই।
-              </EmptyState>
+              <CivicNoticeEmpty />
             )}
-            <div className="home-notices">
-              {notices.data.items.map((notice) => (
-                <Card key={notice.id} title={notice.title}>
-                  {notice.is_demo && (
-                    <EvidenceBadge>কাল্পনিক অনুশীলন</EvidenceBadge>
-                  )}
-                  <p>{notice.publisher}</p>
-                  <p>
-                    প্রকাশ: {shortTime(notice.published_at)} · পরিবর্তন:{" "}
-                    {shortTime(notice.updated_at)}
-                  </p>
-                  <a
-                    href={notice.source_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {demo || notice.is_demo
-                      ? "কাল্পনিক নমুনা উৎস"
-                      : "মূল নোটিশের উৎস"}{" "}
-                    ↗
-                  </a>
-                </Card>
-              ))}
-            </div>
-            <Link className="btn btn-outline" to="/notices">
-              সব প্রকাশিত নোটিশ দেখুন <FiArrowRight aria-hidden="true" />
-            </Link>
+            {notices.data.items.length > 0 && (
+              <div className="home-notices">
+                {notices.data.items.map((notice) => (
+                  <CivicNoticeCard key={notice.id} notice={notice} />
+                ))}
+              </div>
+            )}
           </>
         )}
+        <ButtonLink
+          className="btn-primary civic-all-notices"
+          to={
+            selected
+              ? `/notices?location_id=${encodeURIComponent(selected)}`
+              : "/notices"
+          }
+        >
+          {t("সব প্রকাশিত নোটিশ দেখুন ")}
+          <LuArrowRight aria-hidden="true" />
+        </ButtonLink>
       </section>
-      <p className="home-trust-note">
-        <FiShield aria-hidden="true" />
-        ঘোষণা একটি পরিকল্পনা; একজনের রিপোর্ট তাঁর সংযোগের খবর। রিপোর্ট না থাকলে
-        অবস্থা অজানা। <Link to="/sources">তথ্য কীভাবে যাচাই হয় →</Link>
-      </p>
-      <div className="home-workflows" aria-label="ব্যবহারের ধাপ">
-        <Link to={dashboard}>
-          <FiMapPin aria-hidden="true" />
-          <strong>এলাকা ও নিজের সংযোগ</strong>
-          <span>এলাকা সংরক্ষণ ও বিদ্যুতের খবর জানান</span>
-        </Link>
-        <Link to="/activities">
-          <FiCalendar aria-hidden="true" />
-          <strong>কাজের সময় মিলিয়ে নিন</strong>
-          <span>ঘোষিত বন্ধের সঙ্গে সময় মেলে কি না দেখুন</span>
-        </Link>
-        <Link to="/history">
-          <FiZap aria-hidden="true" />
-          <strong>নিজের ইতিহাস</strong>
-          <span>জানা ও অসম্পূর্ণ সময় আলাদা</span>
-        </Link>
-      </div>
-    </>
+      <CivicHowAndFaq report={dashboard} signedIn={!!user} />
+    </div>
   );
 }

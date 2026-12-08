@@ -1,3 +1,4 @@
+import { openArea } from "./area-drawer";
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
@@ -11,8 +12,8 @@ for (const width of [360, 390, 768, 1440]) {
     page.on("pageerror", (e) => errors.push(e.message));
     async function inspect(path: string) {
       await page.goto(path);
-      await expect(page.locator("main")).toBeVisible();
-      await expect(page.locator("main .loading-state")).toHaveCount(0);
+      await expect(page.locator("#main")).toBeVisible();
+      await expect(page.locator("#main .loading-state")).toHaveCount(0);
       const result = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
         .analyze();
@@ -75,7 +76,8 @@ for (const width of [360, 390, 768, 1440]) {
     ).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page.locator("#main")).toBeFocused();
-    const search = page.getByLabel("এলাকার নাম খুঁজুন");
+    const drawer = await openArea(page);
+    const search = drawer.getByLabel("এলাকার নাম খুঁজুন");
     await search.fill("Browser district alias");
     const choice = page
       .getByRole("button")
@@ -84,6 +86,7 @@ for (const width of [360, 390, 768, 1440]) {
     await page.keyboard.press("Tab");
     await expect(choice).toBeFocused();
     await page.keyboard.press("Enter");
+    await drawer.getByRole("button", { name: "এলাকা নিশ্চিত করুন" }).click();
     await expect(
       page.getByRole("button", { name: "বিদ্যুৎ নেই", exact: true }),
     ).toBeEnabled();

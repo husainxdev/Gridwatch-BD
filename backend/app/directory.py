@@ -53,13 +53,28 @@ def summary(db: Session = Depends(get_db)):
             .group_by(DirectoryPlace.branch)
         ).all()
     )
+    districts, pending = db.execute(
+        select(
+            func.count().filter(DirectoryPlace.kind == "district"),
+            func.count().filter(DirectoryPlace.review_status == "needs_review"),
+        ).where(DirectoryPlace.dataset_id == item.id, DirectoryPlace.branch == "portal")
+    ).one()
+    checked = {
+        row["source_id"]: row.get("retrieved_at")
+        for row in item.review.get("sources", [])
+    }
     return {
         "available": True,
         "counts": counts,
         "imported_at": item.created_at,
         "checksum": item.checksum,
         "reviewed_at": item.review["reviewed_at"],
-        "sources": item.sources,
+        "districts": districts,
+        "pending": pending,
+        "sources": [
+            source | {"last_checked_at": checked.get(source["id"])}
+            for source in item.sources
+        ],
         "review_queue": item.ancillary["review_queue"],
         "electricity_references": item.ancillary["electricity_references"],
         "warning": "Census 2022 is a separate historical supplied extraction; no current ward or electrical crosswalk is approved.",

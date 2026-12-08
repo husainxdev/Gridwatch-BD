@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "./language";
+
 import NextLink from "next/link";
 import {
   usePathname,
@@ -52,11 +54,12 @@ export function Navigate({
   to: string;
   replace?: boolean;
 }) {
+  const t = useTranslations();
   const navigate = useNavigate();
   useEffect(() => navigate(to, { replace }), [navigate, to, replace]);
   return (
     <div className="loading-state" role="status">
-      পাতা খোলা হচ্ছে…
+      {t("পাতা খোলা হচ্ছে…")}
     </div>
   );
 }
@@ -97,10 +100,13 @@ const returnRoutes = new Set([
   "/history",
   "/admin",
   "/notices",
+  "/notifications",
+  "/notifications/settings",
   "/sources",
   "/help",
   "/privacy",
   "/areas",
+  "/tools",
 ]);
 export function safeReturnPath(value: string | null): string {
   if (
@@ -115,7 +121,10 @@ export function safeReturnPath(value: string | null): string {
     const parsed = new URL(value, "https://gridwatch.invalid");
     if (
       parsed.origin !== "https://gridwatch.invalid" ||
-      !returnRoutes.has(parsed.pathname)
+      (!returnRoutes.has(parsed.pathname) &&
+        !/^\/notifications\/[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}\/notice$/i.test(
+          parsed.pathname,
+        ))
     )
       return "/dashboard";
     return parsed.pathname + parsed.search;

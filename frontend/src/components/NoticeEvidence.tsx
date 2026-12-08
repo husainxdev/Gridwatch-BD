@@ -1,0 +1,126 @@
+import { useTranslations } from "../language";
+import { shortTime } from "../client";
+import type { Notice, NoticeSourceStatus } from "../evidence-types";
+import {
+  LuBookOpen,
+  LuCircleAlert,
+  LuCircleCheck,
+  LuClock,
+  LuInfo,
+} from "../icons";
+import { Badge, ExternalLinkIcon } from "./ui";
+
+const statusText = {
+  unchecked: [
+    LuInfo,
+    "উৎস যাচাইয়ের তথ্য নেই",
+    "এই এলাকার উৎস সর্বশেষ কবে খোঁজা হয়েছে, তার রেকর্ড নেই।",
+  ],
+  no_notices: [
+    LuBookOpen,
+    "নোটিশ নেই",
+    "খোঁজা উৎসের জন্য কোনো কার্যকর যাচাইকৃত নোটিশ পাওয়া যায়নি।",
+  ],
+  stale: [LuClock, "তথ্য পুরোনো", "উৎসের আগের তথ্য দেখানো হচ্ছে।"],
+  fetch_failed: [
+    LuCircleAlert,
+    "তথ্য আনতে সমস্যা",
+    "আগের তথ্য থাকলে তা পুরোনো হিসেবে দেখানো হচ্ছে।",
+  ],
+  verified_notice: [
+    LuCircleCheck,
+    "যাচাইকৃত নোটিশ আছে",
+    "মূল উৎস ও ঘোষণার সময় নোটিশে দেখুন।",
+  ],
+} as const;
+
+export function SourceCheckTime({ value }: { value?: string | null }) {
+  const t = useTranslations();
+  return <>{value ? shortTime(value) : t("রেকর্ড নেই")}</>;
+}
+
+export function NoticeSourcePanel({
+  source,
+  failed = false,
+}: {
+  source?: NoticeSourceStatus;
+  failed?: boolean;
+}) {
+  const t = useTranslations();
+  const state = failed ? "fetch_failed" : (source?.state ?? "unchecked");
+  const [Icon, title, description] = statusText[state];
+  return (
+    <div className={`notice-source-state notice-source-${state}`} role="status">
+      <Icon aria-hidden="true" />
+      <div>
+        <strong>{t(title)}</strong>
+        <p>{t(description)}</p>
+        <p>
+          {t("সর্বশেষ খোঁজা হয়েছে: ")}
+          <SourceCheckTime value={source?.checked_at} />
+        </p>
+        {state === "fetch_failed" && (
+          <p>
+            {t("সর্বশেষ সফল খোঁজ:")}{" "}
+            <SourceCheckTime value={source?.last_successful_check_at} />
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function NoticeProvenance({
+  notice,
+  linkLabel = "মূল উৎস",
+}: {
+  notice: Notice;
+  linkLabel?: string;
+}) {
+  const t = useTranslations();
+  return (
+    <div className="notice-provenance">
+      <div className="inline-actions">
+        {notice.is_demo ? (
+          <Badge>{t("নমুনা")}</Badge>
+        ) : notice.verified ? (
+          <Badge>
+            <LuCircleCheck aria-hidden="true" />
+            {t(" উৎস যাচাই করা হয়েছে")}
+          </Badge>
+        ) : (
+          <Badge>{t("যাচাই বাকি")}</Badge>
+        )}
+        {notice.status === "expired" && <Badge>{t("মেয়াদ শেষ")}</Badge>}
+      </div>
+      <p>
+        {t("উৎস: ")}
+        {notice.source_name}
+      </p>
+      {notice.source_url && (
+        <a href={notice.source_url} target="_blank" rel="noopener noreferrer">
+          {t(linkLabel)}
+          <ExternalLinkIcon />
+        </a>
+      )}
+      <p>
+        {t("উৎসে প্রকাশ:")}{" "}
+        {notice.published_at_source
+          ? shortTime(notice.published_at_source)
+          : t("সময় দেওয়া নেই")}
+      </p>
+      <p>
+        {t("সর্বশেষ খোঁজা হয়েছে: ")}
+        <SourceCheckTime value={notice.fetched_at} />
+      </p>
+      <p>
+        {t("মেয়াদ:")}{" "}
+        {notice.valid_from
+          ? shortTime(notice.valid_from)
+          : t("শুরু দেওয়া নেই")}
+        {" — "}
+        {notice.valid_to ? shortTime(notice.valid_to) : t("শেষ দেওয়া নেই")}
+      </p>
+    </div>
+  );
+}

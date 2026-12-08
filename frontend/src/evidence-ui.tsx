@@ -1,3 +1,12 @@
+import { useTranslations } from "./language";
+import {
+  CommunityConfidence,
+  CommunityReportBadge,
+  ReportTimeAndArea,
+} from "./components/CommunityReports";
+import type { CommunitySummary } from "./evidence-types";
+import { uiLabel, formatNumber } from "./bangla";
+import { Button, SectionHeading, Select, TextInput } from "./components/ui";
 import { useEffect, useState } from "react";
 import { api, shortTime, type Page, type Report } from "./client";
 import toast from "react-hot-toast";
@@ -10,21 +19,24 @@ export function PublicationActions({
   item: { id: string; version: number; lifecycle: string };
   reload: () => void;
 }) {
+  const t = useTranslations();
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   return (
     <div className="form-stack">
       <span>
-        {item.lifecycle} · সংস্করণ {item.version}
+        {uiLabel(item.lifecycle, t)}
+        {t(" · সংস্করণ ")}
+        {formatNumber(item.version)}
       </span>
       <div className="inline-actions">
         {(kind === "notices"
           ? ["publish", "withdraw", "archive"]
           : ["publish", "cancel", "archive"]
         ).map((action) => (
-          <button
+          <Button
             type="button"
-            className="btn btn-sm"
+            className="btn-sm"
             disabled={busy}
             key={action}
             onClick={async () => {
@@ -33,7 +45,9 @@ export function PublicationActions({
                 action === "publish"
                   ? ""
                   : prompt(
-                      "কারণ লিখুন (কমপক্ষে ৫ অক্ষর)। ঘোষণা ইতিহাসে থাকবে; ব্যক্তিগত episode বদলাবে না।",
+                      t(
+                        "কারণ লিখুন (কমপক্ষে ৫ অক্ষর)। ঘোষণা ইতিহাসে থাকবে; ব্যক্তিগত বিভ্রাটের রেকর্ড বদলাবে না।",
+                      ),
                     );
               if (
                 reason === null ||
@@ -43,8 +57,10 @@ export function PublicationActions({
               if (
                 !confirm(
                   action === "publish"
-                    ? "এই ঘোষণা ব্যবহারকারীদের জন্য প্রকাশ করবেন?"
-                    : "ঘোষণার অবস্থা বদলাবে এবং পরের activity check নতুন অবস্থা দেখাবে। নিশ্চিত করবেন?",
+                    ? t("এই ঘোষণা ব্যবহারকারীদের জন্য প্রকাশ করবেন?")
+                    : t(
+                        "ঘোষণার অবস্থা বদলাবে এবং পরের বার কাজের সময় মেলালে নতুন অবস্থা দেখাবে। নিশ্চিত করবেন?",
+                      ),
                 )
               )
                 return;
@@ -55,7 +71,7 @@ export function PublicationActions({
                   method: "POST",
                   body: JSON.stringify({ version: item.version, reason }),
                 });
-                toast.success("পরিবর্তন সংরক্ষিত");
+                toast.success(t("পরিবর্তন সংরক্ষিত"));
                 reload();
               } catch (e) {
                 setError((e as Error).message);
@@ -66,24 +82,22 @@ export function PublicationActions({
           >
             {
               {
-                publish: "প্রকাশ",
-                cancel: "বাতিল চিহ্নিত",
-                withdraw: "প্রত্যাহার",
-                archive: "আর্কাইভ",
+                publish: t("প্রকাশ"),
+                cancel: t("বাতিল চিহ্নিত"),
+                withdraw: t("প্রত্যাহার"),
+                archive: t("আর্কাইভ"),
               }[action]
             }
-          </button>
+          </Button>
         ))}
       </div>
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{t(error)}</p>}
     </div>
   );
 }
 export function ObservationPanel({ areaId }: { areaId: string }) {
-  const [summary, setSummary] = useState<{
-      counts: Record<string, number>;
-      latest_observed_at: string | null;
-    } | null>(null),
+  const t = useTranslations();
+  const [summary, setSummary] = useState<CommunitySummary | null>(null),
     [reports, setReports] = useState<Report[]>([]),
     [episodes, setEpisodes] = useState<
       {
@@ -123,153 +137,46 @@ export function ObservationPanel({ areaId }: { areaId: string }) {
   }, [areaId, version]);
   return (
     <section className="section-gap">
-      <button className="btn btn-sm" onClick={() => setVersion(version + 1)}>
-        রিপোর্ট ও ইতিহাস রিফ্রেশ
-      </button>
-      {error && <p role="alert">{error}</p>}
-      <h2>ব্যবহারকারীর রিপোর্ট · গত এক ঘণ্টা</h2>
+      <Button className="btn-sm" onClick={() => setVersion(version + 1)}>
+        {t("রিপোর্ট ও ইতিহাস রিফ্রেশ")}
+      </Button>
+      {error && <p role="alert">{t(error)}</p>}
+      <SectionHeading>{t("ব্যবহারকারীর রিপোর্ট")}</SectionHeading>
+      <CommunityReportBadge />
       {summary ? (
-        <p>
-          বিদ্যুৎ নেই: {summary.counts.power_off} · এসেছে:{" "}
-          {summary.counts.power_back} · এখনো নেই: {summary.counts.still_off}।
-          সর্বশেষ:{" "}
-          {summary.latest_observed_at
-            ? shortTime(summary.latest_observed_at)
-            : "তথ্য অনুপস্থিত"}
-          । এটি এলাকার যাচাইকৃত অবস্থা নয়।
-        </p>
+        <CommunityConfidence summary={summary} />
       ) : (
-        <p>এলাকা বাছুন; তথ্য অনুপস্থিত মানে বিদ্যুৎ আছে নয়।</p>
+        <p>{t("এলাকা বাছুন।")}</p>
       )}
-      <h2>আমার রিপোর্ট</h2>
+      <SectionHeading>{t("আমার রিপোর্ট")}</SectionHeading>
       {reports.length ? (
         reports.map((r) => (
           <p key={r.id}>
-            {r.kind} · {shortTime(r.observed_at)} ·{" "}
-            {(r as Report & { moderation: string }).moderation}
+            {t(r.kind_label)} · <ReportTimeAndArea report={r} /> ·{" "}
+            {t(r.moderation_label)}
           </p>
         ))
       ) : (
-        <p>কোনো ব্যক্তিগত রিপোর্ট নেই।</p>
+        <p>{t("কোনো ব্যক্তিগত রিপোর্ট নেই।")}</p>
       )}
-      <h2>আমার সংযোগের বিভ্রাট ইতিহাস</h2>
+      <SectionHeading>{t("আমার সংযোগের বিভ্রাট ইতিহাস")}</SectionHeading>
       {episodes.map((e) => (
         <p key={e.id}>
-          শুরু: {e.started_at ? shortTime(e.started_at) : "অজানা"} → শেষ:{" "}
-          {e.ended_at ? shortTime(e.ended_at) : "অজানা"} · সময়কাল:{" "}
+          {t("শুরু: ")}
+          {e.started_at ? shortTime(e.started_at) : t("অজানা")}
+          {t(" → শেষ:")} {e.ended_at ? shortTime(e.ended_at) : t("অজানা")}
+          {t(" · সময়কাল:")}{" "}
           {e.duration_seconds === null
-            ? "অজানা"
-            : `${e.duration_seconds / 60} মিনিট`}
+            ? t("অজানা")
+            : t("{0} মিনিট", formatNumber(e.duration_seconds / 60))}
         </p>
-      ))}
-    </section>
-  );
-}
-
-export function PublishedSchedules() {
-  const [items, setItems] = useState<
-      (import("./client").Schedule & {
-        window_state: string;
-        notice: Pick<
-          import("./client").Notice,
-          "source_url" | "publisher" | "published_at" | "updated_at"
-        >;
-      })[]
-    >([]),
-    [error, setError] = useState(""),
-    [loading, setLoading] = useState(true),
-    [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    const c = new AbortController();
-    setLoading(true);
-    setError("");
-    api<
-      Page<
-        import("./client").Schedule & {
-          window_state: string;
-          notice: Pick<
-            import("./client").Notice,
-            "source_url" | "publisher" | "published_at" | "updated_at"
-          >;
-        }
-      >
-    >("/api/schedules?page_size=20", { signal: c.signal })
-      .then((r) => {
-        if (!c.signal.aborted) setItems(r.items);
-      })
-      .catch((e) => {
-        if (!c.signal.aborted) setError(e.message);
-      })
-      .finally(() => {
-        if (!c.signal.aborted) setLoading(false);
-      });
-    return () => c.abort();
-  }, [attempt]);
-  return (
-    <section className="section-gap">
-      <h2>ঘোষিত সময়সূচি</h2>
-      <p>
-        সময়সূচি বাস্তবে বিদ্যুৎ বন্ধ বা ফেরার প্রমাণ নয়। সময় বাংলাদেশ
-        (UTC+6)।
-      </p>
-      {error && <p role="alert">{error}</p>}
-      {loading && <p role="status">সময়সূচি লোড হচ্ছে…</p>}
-      {!loading && !error && !items.length && (
-        <p>
-          কোনো প্রকাশিত সময়সূচি পাওয়া যায়নি; বিদ্যুৎ থাকার নিশ্চয়তা নয়।
-        </p>
-      )}
-      {error && (
-        <button className="btn" onClick={() => setAttempt((x) => x + 1)}>
-          সময়সূচি আবার লোড করুন
-        </button>
-      )}
-      {items.map((s) => (
-        <details key={s.id} className="record">
-          <summary>
-            {shortTime(s.starts_at)} → {shortTime(s.ends_at)} · {s.status}
-          </summary>
-          <p>
-            {
-              {
-                upcoming: "আসন্ন",
-                within_announced_window: "ঘোষিত সময়ের মধ্যে",
-                announced_window_ended: "ঘোষিত সময় শেষ",
-              }[s.window_state]
-            }{" "}
-            · {s.category}
-          </p>
-          <p>
-            আওতা:{" "}
-            {s.coverage_scope === "named_locations"
-              ? "শুধু নামযুক্ত এলাকা"
-              : "সমগ্র নির্বাচিত প্রশাসনিক এলাকা"}{" "}
-            · {s.coverage.map((x) => x.name_bn).join(" / ")}
-          </p>
-          {s.notice && (
-            <>
-              <a
-                className="btn btn-sm"
-                href={s.notice.source_url}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                মূল নোটিশের উৎস ↗
-              </a>
-              <p>
-                {s.notice.publisher} · প্রকাশ:{" "}
-                {shortTime(s.notice.published_at)} · সর্বশেষ পরিবর্তন:{" "}
-                {shortTime(s.updated_at)}
-              </p>
-            </>
-          )}
-        </details>
       ))}
     </section>
   );
 }
 
 export function ReportReview() {
+  const t = useTranslations();
   const [items, setItems] = useState<(Report & { moderation: string })[]>([]),
     [page, setPage] = useState(1),
     [total, setTotal] = useState(0),
@@ -295,8 +202,10 @@ export function ReportReview() {
   }, [page, version]);
   return (
     <details className="section-gap">
-      <summary>ব্যক্তিগত রিপোর্ট পর্যালোচনা · প্রাথমিক grouping</summary>
-      {error && <p role="alert">{error}</p>}
+      <summary>
+        {t("ব্যক্তিগত রিপোর্ট পর্যালোচনা · প্রাথমিক শ্রেণিবিন্যাস")}
+      </summary>
+      {error && <p role="alert">{t(error)}</p>}
       {items.map((r) => (
         <form
           key={r.id}
@@ -315,7 +224,7 @@ export function ReportReview() {
                   candidate_event_id: data.get("event") || null,
                 }),
               });
-              toast.success("পর্যালোচনা সংরক্ষিত");
+              toast.success(t("পর্যালোচনা সংরক্ষিত"));
               setVersion(version + 1);
             } catch (e) {
               setError((e as Error).message);
@@ -324,50 +233,48 @@ export function ReportReview() {
             }
           }}
         >
+          <CommunityReportBadge />
           <p>
-            {r.kind} · {shortTime(r.observed_at)} · {r.moderation}
+            {t(r.kind_label)} · <ReportTimeAndArea report={r} /> ·{" "}
+            {uiLabel(r.moderation, t)}
           </p>
           <label>
-            পর্যালোচনার সিদ্ধান্ত
-            <select name="state" className="select" defaultValue={r.moderation}>
-              <option value="accepted">গৃহীত ব্যক্তিগত পর্যবেক্ষণ</option>
-              <option value="pending">পর্যালোচনাধীন</option>
-              <option value="rejected">সারাংশ থেকে বাদ</option>
-            </select>
+            {t("পর্যালোচনার সিদ্ধান্ত")}
+            <Select name="state" defaultValue={r.moderation}>
+              <option value="accepted">
+                {t("গৃহীত ব্যক্তিগত পর্যবেক্ষণ")}
+              </option>
+              <option value="pending">{t("পর্যালোচনাধীন")}</option>
+              <option value="rejected">{t("সারাংশ থেকে বাদ")}</option>
+            </Select>
           </label>
           <label>
-            কারণ
-            <input
-              className="input"
-              name="reason"
-              minLength={5}
-              maxLength={500}
-              required
-            />
+            {t("কারণ")}
+            <TextInput name="reason" minLength={5} maxLength={500} required />
           </label>
           <label>
-            সংশ্লিষ্ট প্রাথমিক event ID (ঐচ্ছিক)
-            <input className="input" name="event" />
+            {t("সংশ্লিষ্ট প্রাথমিক ঘটনার পরিচয় নম্বর (ঐচ্ছিক)")}
+            <TextInput name="event" />
           </label>
-          <button className="btn btn-sm" disabled={busy}>
-            পর্যালোচনা সংরক্ষণ
-          </button>
+          <Button className="btn-sm" disabled={busy}>
+            {t("পর্যালোচনা সংরক্ষণ")}
+          </Button>
         </form>
       ))}
-      <button
-        className="btn btn-sm"
+      <Button
+        className="btn-sm"
         disabled={page === 1}
         onClick={() => setPage(page - 1)}
       >
-        পূর্ববর্তী রিপোর্ট
-      </button>
-      <button
-        className="btn btn-sm"
+        {t("পূর্ববর্তী রিপোর্ট")}
+      </Button>
+      <Button
+        className="btn-sm"
         disabled={page * 20 >= total}
         onClick={() => setPage(page + 1)}
       >
-        পরবর্তী রিপোর্ট
-      </button>
+        {t("পরবর্তী রিপোর্ট")}
+      </Button>
     </details>
   );
 }

@@ -19,6 +19,11 @@ class Settings(BaseSettings):
         default="unversioned", pattern=r"^(unversioned|[0-9a-f]{40})$"
     )
     demo_instance: bool = False
+    notice_cache_seconds: int = Field(default=15, ge=0, le=60)
+    notice_feed_url: str | None = None
+    notice_feed_area_slug: str | None = None
+    notice_source_stale_hours: int = Field(default=24, ge=1, le=720)
+    community_min_reporters: int = Field(default=3, ge=2, le=100)
     community_window_minutes: int = Field(default=60, ge=5, le=1440)
     report_backdate_hours: int = Field(default=24, ge=1, le=168)
     report_future_seconds: int = Field(default=300, ge=0, le=600)

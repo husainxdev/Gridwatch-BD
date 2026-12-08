@@ -54,7 +54,7 @@ for (const width of [1440, 390]) {
         `/admin?tab=notices&search=${encodeURIComponent(fixture.title)}`,
       );
       await admin.getByRole("button", { name: "প্রকাশ", exact: true }).click();
-      await expect(admin.getByText("published · সংস্করণ 3")).toBeVisible();
+      await expect(admin.getByText("প্রকাশিত · সংস্করণ ৩")).toBeVisible();
       const schedule = await admin.evaluate(async ({ area, notice }) => {
         const { api, localInputTime } = window.__gridwatchTest!;
         const start = new Date(Date.now() + 86400000);
@@ -77,7 +77,7 @@ for (const width of [1440, 390]) {
       }, fixture);
       await admin.goto(`/admin?tab=schedules&search=${schedule.id}`);
       await admin.getByRole("button", { name: "প্রকাশ", exact: true }).click();
-      await expect(admin.getByText("published · সংস্করণ 2")).toBeVisible();
+      await expect(admin.getByText("প্রকাশিত · সংস্করণ ২")).toBeVisible();
       // Debounced filter and browser navigation restore URL state.
       await admin
         .getByLabel("খুঁজুন", { exact: true })
@@ -90,7 +90,7 @@ for (const width of [1440, 390]) {
       await expect(admin.getByLabel("খুঁজুন", { exact: true })).toHaveValue(
         schedule.id,
       );
-      await expect(admin.getByText("published · সংস্করণ 2")).toBeVisible();
+      await expect(admin.getByText("প্রকাশিত · সংস্করণ ২")).toBeVisible();
       await user.goto("/register");
       await user.locator("input[name=name]").fill("Planning user");
       await user
@@ -125,7 +125,7 @@ for (const width of [1440, 390]) {
       await admin
         .getByRole("button", { name: "বাতিল চিহ্নিত", exact: true })
         .click();
-      await expect(admin.getByText("published · সংস্করণ 3")).toBeVisible();
+      await expect(admin.getByText("প্রকাশিত · সংস্করণ ৩")).toBeVisible();
       await user
         .getByRole("button", { name: "খুলুন ও নতুন করে পরীক্ষা", exact: true })
         .click();
@@ -162,7 +162,7 @@ for (const width of [1440, 390]) {
       await expect(
         user.locator(".record strong").filter({ hasText: /^সম্পূর্ণ$/ }),
       ).toBeVisible();
-      await expect(user.getByText(/Duration: ৩০ মিনিট/)).toBeVisible();
+      await expect(user.getByText(/^সময়কাল: ৩০ মিনিট/)).toBeVisible();
       const summary = await user.evaluate(
         async ({ area, start }) => {
           const { api } = window.__gridwatchTest!;

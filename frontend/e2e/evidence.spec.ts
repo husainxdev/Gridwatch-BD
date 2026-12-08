@@ -1,3 +1,4 @@
+import { chooseArea } from "./area-drawer";
 import { test, expect } from "@playwright/test";
 test("admin publication and personal outage restoration use real backend", async ({
   page,
@@ -34,7 +35,7 @@ test("admin publication and personal outage restoration use real backend", async
   await page.goto("/admin");
   await page.getByRole("button", { name: "নোটিশ", exact: true }).click();
   await page.getByRole("button", { name: "প্রকাশ", exact: true }).click();
-  await expect(page.getByText("published · সংস্করণ 3")).toBeVisible();
+  await expect(page.getByText("প্রকাশিত · সংস্করণ ৩")).toBeVisible();
   await page.evaluate(async ({ notice, area }) => {
     const { api } = window.__gridwatchTest!;
     const start = new Date(Date.now() + 3600000).toISOString(),
@@ -51,12 +52,12 @@ test("admin publication and personal outage restoration use real backend", async
   }, ids);
   await page.getByRole("button", { name: "সময়সূচি", exact: true }).click();
   await page.getByRole("button", { name: "প্রকাশ", exact: true }).click();
-  await expect(page.getByText("published · সংস্করণ 2")).toBeVisible();
+  await expect(page.getByText("প্রকাশিত · সংস্করণ ২")).toBeVisible();
   await page.getByRole("button", { name: "লগআউট", exact: true }).click();
   // Full-document navigation must wait for confirmed server-side logout,
   // otherwise it can cancel the queued session request before it is sent.
   await expect(
-    page.getByRole("link", { name: "প্রবেশ", exact: true }),
+    page.getByRole("banner").getByRole("link", { name: "প্রবেশ", exact: true }),
   ).toBeVisible();
   await page.goto("/register");
   await page.locator("input[name=name]").fill("Observation tester");
@@ -81,20 +82,21 @@ test("admin publication and personal outage restoration use real backend", async
     .filter({ has: page.locator('a[href="https://example.com/browser.pdf"]') });
   await sourceRecord.locator("summary").click();
   await expect(
-    sourceRecord.getByRole("link", { name: "মূল নোটিশের উৎস ↗" }),
+    sourceRecord.getByRole("link", { name: "মূল নোটিশের উৎস" }),
   ).toHaveAttribute("target", "_blank");
   await expect(
-    sourceRecord.getByRole("link", { name: "মূল নোটিশের উৎস ↗" }),
+    sourceRecord.getByRole("link", { name: "মূল নোটিশের উৎস" }),
   ).toHaveAttribute("rel", /noopener/);
   await page.goto("/dashboard");
-  await page.getByLabel("এলাকার নাম খুঁজুন").fill("Browser district alias");
-  await page
-    .getByRole("button", { name: /পরীক্ষামূলক বিভাগ \/ পরীক্ষামূলক জেলা/ })
-    .click();
+  await chooseArea(page, "Browser district alias", /^পরীক্ষামূলক জেলা/);
   await page.getByRole("button", { name: "বিদ্যুৎ নেই", exact: true }).click();
   await expect(
     page.getByText("আপনার সংযোগের রিপোর্ট জমা হয়েছে"),
   ).toBeVisible();
+  await page.getByRole("button", { name: "বিদ্যুৎ নেই", exact: true }).click();
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "আপনি ইতিমধ্যে রিপোর্ট করেছেন, ১০ মিনিট পরে আবার চেষ্টা করুন",
+  );
   // Replaying exactly the same request returns the existing report.
   await page.evaluate(async () => {
     const { api } = window.__gridwatchTest!;
@@ -111,9 +113,7 @@ test("admin publication and personal outage restoration use real backend", async
     });
     if (replay.id !== r.id) throw Error("Retry created another observation");
   });
-  await page
-    .getByRole("button", { name: "বিদ্যুৎ ফিরেছে", exact: true })
-    .click();
+  await page.getByRole("button", { name: "বিদ্যুৎ আছে", exact: true }).click();
   await page.getByRole("button", { name: "রিপোর্ট ও ইতিহাস রিফ্রেশ" }).click();
   await expect(
     page.getByRole("heading", { name: "আমার সংযোগের বিভ্রাট ইতিহাস" }),

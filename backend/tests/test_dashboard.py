@@ -414,7 +414,7 @@ def test_partial_coverage_snapshot_survives_location_move_and_queries_are_bounde
             == 1
         )
         # The number of database requests stays bounded even with different notices.
-        assert len(queries) <= 14
+        assert len(queries) <= 17
     finally:
         event.remove(engine, "before_cursor_execute", count)
     assert (

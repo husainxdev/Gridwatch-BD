@@ -1,66 +1,19 @@
+import { documentLocale, translate } from "./locale";
+import { displayDigits, apiErrorLabel } from "./bangla";
+
 export type User = {
   id: string;
   email: string;
   display_name: string;
   role: "admin" | "user";
 };
-export type Page<T> = {
-  items: T[];
-  total: number;
-  page: number;
-  page_size: number;
-};
-export type Location = {
-  version: number;
-  id: string;
-  parent_id: string | null;
-  ancestor_names?: string[];
-  aliases: string[];
-  kind: string;
-  name_bn: string;
-  name_en: string | null;
-  slug: string;
-  verification_status: "verified" | "unverified";
-  source_url: string | null;
-  verified_at?: string | null;
-  updated_at: string;
-};
-export type Notice = {
-  version: number;
-  lifecycle: string;
-  is_demo: boolean;
-  id: string;
-  title: string;
-  body: string;
-  source_url: string;
-  publisher: string;
-  published_at: string | null;
-  verification_status: string;
-  updated_at: string;
-};
-export type Schedule = {
-  location_name?: string;
-  version: number;
-  lifecycle: string;
-  category: string;
-  coverage: { id: string; name_bn: string }[];
-  coverage_scope: string;
-  id: string;
-  notice_id: string;
-  location_id: string;
-  starts_at: string;
-  ends_at: string;
-  status: string;
-  updated_at: string;
-};
-export type Report = {
-  id: string;
-  location_id: string;
-  kind: string;
-  observed_at: string;
-  created_at: string;
-  scope: string;
-};
+export type {
+  Location,
+  Notice,
+  Page,
+  Report,
+  Schedule,
+} from "./evidence-types";
 export type Event = {
   version: number;
   id: string;
@@ -257,7 +210,7 @@ export async function api<T>(
   ) {
     if (attemptedUserId && credentials?.user.id !== attemptedUserId)
       throw new ApiError(
-        "Account changed; submit again from the current account.",
+        "অ্যাকাউন্ট বদলেছে। বর্তমান অ্যাকাউন্ট থেকে আবার জমা দিন।",
         409,
       );
     try {
@@ -265,7 +218,7 @@ export async function api<T>(
       if (attemptedAccessToken === accessToken) await renewToken();
       if (attemptedUserId && credentials?.user.id !== attemptedUserId)
         throw new ApiError(
-          "Account changed; submit again from the current account.",
+          "অ্যাকাউন্ট বদলেছে। বর্তমান অ্যাকাউন্ট থেকে আবার জমা দিন।",
           409,
         );
       return api<T>(path, options, false);
@@ -289,17 +242,16 @@ export async function api<T>(
           ? data.detail
           : detail;
     } catch {}
-    throw new ApiError(detail, response.status);
+    throw new ApiError(apiErrorLabel(response.status, detail), response.status);
   }
   return response.status === 204 ? (undefined as T) : response.json();
 }
 export function shortTime(value: string | null) {
-  if (!value) return "প্রকাশের সময় অজানা";
-  return new Intl.DateTimeFormat("bn-BD", {
-    timeZone: "Asia/Dhaka",
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(value));
+  if (!value) return translate(documentLocale(), "প্রকাশের সময় অজানা");
+  const timestamp = new Date(value);
+  return Number.isFinite(timestamp.valueOf())
+    ? displayDigits(localInputTime(timestamp).replace("T", " "))
+    : translate(documentLocale(), "সময় অজানা");
 }
 export function localInputTime(date: Date) {
   const parts = new Intl.DateTimeFormat("en-CA", {

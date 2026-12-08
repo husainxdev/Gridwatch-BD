@@ -98,3 +98,11 @@ From CMD or PowerShell, close earlier API/frontend terminals, pull, and use `C:\
 `/areas` now searches both source branches by default as you type; results retain their current/historical labels. Name parts, ancestor names, Bengali digits and English case are supported, with exact names before broad ancestor matches. Filters, breadcrumbs, keyboard access and URL-restored searches work against PostgreSQL. Missing Bengali translations or unprovided villages cannot be found under invented names.
 
 A 404/422 on the directory API means the web/API versions may differ, not that no area exists. Stop both earlier server terminals with Ctrl+C, pull the matching code, then run START-WEBSITE.cmd. Startup verifies the unified search directly and through the frontend proxy before opening the website. It never kills unrelated processes or resets existing records.
+
+### নোটিশের উৎস খোঁজার রেকর্ড
+
+উৎসে প্রকাশ ও উৎস খোঁজার সময় আলাদা। নোটিশের `fetched_at` শুধু মূল নোটিশটি কবে সংগ্রহ করা হয়েছে তা জানায়। পুরোনো রেকর্ডে এই সময় জানা না থাকলে খালি থাকে। পেজ বা API খুললে কোনো উৎস খোঁজার রেকর্ড তৈরি হয় না।
+
+অ্যাডমিন বা অ্যাডমিন হিসেবে অনুমোদিত তথ্য সংগ্রাহক আসল উৎস খোঁজার পর `POST /api/admin/notice-source-checks`-এ `source_url`, সময় অঞ্চলসহ `checked_at` এবং `succeeded` পাঠান। ওয়ার্ডের জন্য যাচাই হলে তার `location_id` দিন। `location_id` বাদ দিলে রেকর্ডটি সাধারণ তালিকার জন্য প্রযোজ্য। সাধারণ বা পাশের এলাকার রেকর্ড থেকে কোনো ওয়ার্ডে উৎস খোঁজা হয়েছে ধরে নেওয়া হয় না। সফল খোঁজে নোটিশ না পাওয়া এবং উৎসে পৌঁছাতে না পারা আলাদা ফল।
+
+`NOTICE_SOURCE_STALE_HOURS` দিয়ে পুরোনো তথ্যের সীমা ঠিক করা যায়। ডিফল্ট ২৪ ঘণ্টা। সিলেটের নির্দিষ্ট ওয়ার্ডের সঙ্গে যাচাইযোগ্য মূল নোটিশ মিললে তবেই তা প্রকাশের জন্য যোগ করা হয়।

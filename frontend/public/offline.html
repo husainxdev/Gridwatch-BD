@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>অফলাইন · GridWatch BD</title>
+    <style>
+      body {
+        background: #fafaf5;
+        color: #1b4d3e;
+        padding: 24px;
+        line-height: 1.7;
+      }
+      a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 48px;
+        color: #1b4d3e;
+      }
+      a:focus-visible {
+        outline: 2px solid #1b4d3e;
+        outline-offset: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>অফলাইন</h1>
+      <p>
+        এই পাতা আগে সংরক্ষিত হয়নি। আগে দেখা প্রকাশিত তথ্য পাওয়া গেলে হোম পেজে
+        দেখুন।
+      </p>
+      <a href="/">এলাকার তথ্যে যান</a>
+    </main>
+    <script>
+      try {
+        if (localStorage.getItem("gridwatch-language") === "en") {
+          document.documentElement.lang = "en";
+          document.title = "Offline · GridWatch BD";
+          document.querySelector("h1").textContent = "Offline";
+          document.querySelector("main p").textContent =
+            "This page has not been saved for offline use. Previously viewed public information may still be available on the homepage.";
+          document.querySelector("main a").textContent =
+            "Go to area information";
+        }
+      } catch {}
+    </script>
+  </body>
+</html>

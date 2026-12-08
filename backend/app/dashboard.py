@@ -4,23 +4,35 @@ import uuid
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, Query
-from sqlalchemy import func, or_, select, text
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .api import find, loc_json
 from .config import get_settings
+from .daily_plan import build_daily_plan
 from .data_mode import evidence_visibility
 from .db import get_db
-from .evidence import report_json, schedule_json, serialize, summary, visible_notice
+from .evidence import area_report_timeline, build_community_summary
+from .evidence_contracts import AreaStatus, DashboardStatus
+from .evidence_service import (
+    area_coverage,
+    coverage_result,
+    notice_json,
+    notice_source_status,
+    public_schedules,
+    report_json,
+    schedule_json,
+    serialize,
+    started_notices,
+)
 from .models import Location, Notice, PersonalEpisode, Report, Schedule, User
 from .security import current_user, now
 
 router = APIRouter(prefix="/api", tags=["user dashboard"])
 
 
-def build_area_overview(db, location_id, page):
-    area = find(db, Location, location_id)
-    instant = now()
+def build_area_overview(db, area, coverage, instant, page):
+    location_id = area.id
     dhaka = timezone(timedelta(hours=6))
     day_start = datetime.combine(
         instant.astimezone(dhaka).date(), datetime.min.time(), tzinfo=dhaka
@@ -30,14 +42,9 @@ def build_area_overview(db, location_id, page):
         select(Schedule, Notice)
         .join(Notice, Notice.id == Schedule.notice_id)
         .where(
-            *visible_notice(),
-            Schedule.lifecycle == "published",
-            evidence_visibility(Schedule),
-            or_(
-                Schedule.location_id == location_id,
-                Schedule.coverage.contains([{"id": str(location_id)}]),
-                Schedule.coverage.contains([{"ancestor_ids": [str(location_id)]}]),
-            ),
+            *public_schedules(),
+            started_notices(instant),
+            coverage.candidates(),
             Schedule.ends_at > day_start,
             Schedule.starts_at < horizon,
         )
@@ -53,57 +60,32 @@ def build_area_overview(db, location_id, page):
     schedules = [
         {
             k: v
-            for k, v in schedule_json(s).items()
+            for k, v in schedule_json(s, instant, n).items()
             if k not in {"created_by", "updated_by"}
         }
-        | {
-            "partial_coverage": s.location_id != location_id
-            and not any(x.get("id") == str(location_id) for x in s.coverage),
-            "notice": {
-                "id": n.id,
-                "title": n.title,
-                "publisher": n.publisher,
-                "source_url": n.source_url,
-                "published_at": n.published_at,
-                "updated_at": n.updated_at,
-                "verification_status": n.verification_status,
-                "verified_at": n.verified_at,
-            },
-        }
+        | coverage_result(coverage, s)
+        | {"notice": notice_json(n, instant, include_body=False)}
         for s, n in rows
     ]
-    ancestors = (
-        db.execute(
-            text("""
-        WITH RECURSIVE ancestors AS (
-          SELECT id,parent_id,name_bn,0 AS depth,ARRAY[id] AS path FROM locations WHERE id=:key
-          UNION ALL
-          SELECT p.id,p.parent_id,p.name_bn,a.depth+1,a.path || p.id
-          FROM locations p JOIN ancestors a ON p.id=a.parent_id
-          WHERE NOT p.id=ANY(a.path)
-        ) SELECT id,name_bn FROM ancestors ORDER BY depth DESC
-    """),
-            {"key": location_id},
-        )
-        .mappings()
-        .all()
+    community = build_community_summary(db, location_id, instant)
+    current_reports, older_reports, older_total = area_report_timeline(
+        db, area, instant
     )
-    community = summary(location_id, db)
-    observations = db.scalars(
-        select(Report)
-        .where(
-            Report.location_id == location_id,
-            Report.moderation == "accepted",
-            evidence_visibility(Report),
-            Report.observed_at <= instant,
-        )
-        .order_by(Report.observed_at.desc(), Report.created_at.desc(), Report.id.desc())
-        .limit(5)
-    ).all()
+    verified = area.verification_status == "verified"
+    source_status = notice_source_status(db, instant, coverage)
     return {
         "area": loc_json(area),
-        "available": area.verification_status == "verified",
-        "breadcrumb": [dict(a) for a in ancestors],
+        "available": verified,
+        "source_name": None,
+        "source_url": None,
+        "notice_source_status": source_status,
+        "published_at_source": None,
+        "fetched_at": source_status["last_successful_check_at"],
+        "valid_from": None,
+        "valid_to": None,
+        "status": "published" if verified else "draft",
+        "verified": verified,
+        "breadcrumb": coverage.breadcrumb,
         "retrieved_at": instant,
         "schedules": {
             "items": schedules,
@@ -115,30 +97,18 @@ def build_area_overview(db, location_id, page):
         },
         "community": community,
         "instance_mode": "demo" if get_settings().demo_instance else "pilot",
-        "recent_reports": [
-            {
-                k: v
-                for k, v in report_json(r).items()
-                if k
-                in {
-                    "id",
-                    "kind",
-                    "location_id",
-                    "observed_at",
-                    "created_at",
-                    "scope",
-                    "is_demo",
-                }
-            }
-            for r in observations
-        ],
+        "recent_reports": current_reports,
+        "older_reports": older_reports,
+        "older_reports_total": older_total,
         "restoration_estimate": None,
     }
 
 
 def build_dashboard(db, user_id, location_id, page):
-    common = build_area_overview(db, location_id, page)
-    instant = common["retrieved_at"]
+    area = find(db, Location, location_id)
+    coverage = area_coverage(db, area)
+    instant = now()
+    common = build_area_overview(db, area, coverage, instant, page)
     latest = db.scalar(
         select(Report)
         .where(
@@ -179,17 +149,53 @@ def build_dashboard(db, user_id, location_id, page):
         .order_by(PersonalEpisode.last_observed_at.desc(), PersonalEpisode.id.desc())
         .limit(5)
     ).all()
+
+    def episode_json(item):
+        end = item.ended_at or instant
+        duration = (
+            max(0, int((end - item.started_at).total_seconds()))
+            if item.started_at
+            else None
+        )
+        return serialize(item) | {"duration_seconds": duration}
+
+    location_name = common["area"]["name_bn"]
+    latest_report = (
+        report_json(latest, instant, private=True, location_name=location_name)
+        if latest
+        else None
+    )
+    mixed_with_community = bool(
+        episode and episode.is_open and common["community"]["counts"]["power_back"]
+    )
     return common | {
+        "today_plan": build_daily_plan(
+            db,
+            user_id,
+            coverage,
+            instant,
+            common["notice_source_status"]["state"],
+            common["available"],
+        ),
         "personal": {
-            "latest_report": serialize(latest) if latest else None,
-            "episode": serialize(episode) if episode else None,
-            "recent": [serialize(r) for r in recent],
-            "history": [serialize(e) for e in history],
-        }
+            "latest_report": latest_report,
+            "status_label": latest_report["kind_label"]
+            if latest_report
+            else "আপনার গৃহীত রিপোর্ট নেই",
+            "mixed_with_community": mixed_with_community,
+            "episode": episode_json(episode) if episode else None,
+            "recent": [
+                report_json(r, instant, private=True, location_name=location_name)
+                for r in recent
+            ],
+            "history": [episode_json(e) for e in history],
+        },
     }
 
 
-@router.get("/dashboard")
+@router.get(
+    "/dashboard", response_model=DashboardStatus, response_model_exclude_unset=True
+)
 def dashboard(
     location_id: uuid.UUID,
     page: int = Query(1, ge=1),
@@ -210,7 +216,9 @@ def dashboard(
             return build_dashboard(snapshot, user_id, location_id, page)
 
 
-@router.get("/area-overview")
+@router.get(
+    "/area-overview", response_model=AreaStatus, response_model_exclude_unset=True
+)
 def area_overview(
     location_id: uuid.UUID,
     page: int = Query(1, ge=1),
@@ -223,4 +231,7 @@ def area_overview(
         .execution_options(isolation_level="REPEATABLE READ") as connection
     ):
         with Session(bind=connection) as snapshot:
-            return build_area_overview(snapshot, location_id, page)
+            area = find(snapshot, Location, location_id)
+            return build_area_overview(
+                snapshot, area, area_coverage(snapshot, area), now(), page
+            )
