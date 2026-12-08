@@ -78,6 +78,24 @@ export function Overview() {
     ? snapshot?.notice_source_status
     : notices.data?.source_status;
   const failed = Boolean(target.error) || source?.state === "fetch_failed";
+  const statistics = summary.data;
+  const hasStatistics = Boolean(
+    statistics &&
+    (statistics.verified_areas ||
+      statistics.verified_notices ||
+      statistics.scheduled_load_shedding_areas ||
+      statistics.notice_source_status?.checked_at),
+  );
+  const hasNotices = Boolean(
+    snapshot?.schedules.items.length || notices.data?.items.length,
+  );
+  const pending = selection.loading || summary.loading || target.loading;
+  const noData =
+    !pending &&
+    !hasStatistics &&
+    !hasNotices &&
+    !source?.checked_at &&
+    !snapshot?.community.unique_reporters;
   async function refresh() {
     setRefreshing(true);
     try {
@@ -120,9 +138,9 @@ export function Overview() {
       <AreaControl />
       <QuickReport key={selected} onReport={() => board.refresh()} />
       <CivicTrust
-        data={summary.data}
+        data={hasStatistics ? statistics : null}
         isDemo={fictional}
-        stale={summary.stale}
+        cachedAt={summary.stale ? summary.retrievedAt : null}
       />
       <CivicQuickAccess activities={activities} />
       <section
@@ -143,7 +161,7 @@ export function Overview() {
                 (selected ? t("এলাকার তথ্য") : t("প্রকাশিত সাম্প্রতিক নোটিশ"))}
             </SectionHeading>
           </div>
-          {!failed && (
+          {!failed && !noData && (
             <div className="home-board-actions">
               <Button
                 className="btn-sm btn-primary"
@@ -156,10 +174,11 @@ export function Overview() {
             </div>
           )}
         </div>
-        {(target.data || target.error) && (
+        {(noData || target.error || (!pending && target.data)) && (
           <NoticeSourcePanel
             source={source}
-            failed={failed}
+            empty={noData}
+            failed={failed || (noData && Boolean(summary.error))}
             onRetry={() => void refresh()}
             retrying={refreshing}
           />
@@ -181,7 +200,7 @@ export function Overview() {
             )}
           </p>
         )}
-        {selected && snapshot && (
+        {selected && snapshot && !noData && (
           <div className={board.stale ? "outdated" : ""}>
             {!snapshot.available && (
               <p role="status">
@@ -316,7 +335,9 @@ export function Overview() {
         )}
         {!selection.loading && !selected && notices.data && (
           <>
-            {!notices.data.items.length && !failed && <CivicNoticeEmpty />}
+            {!notices.data.items.length && !failed && !noData && (
+              <CivicNoticeEmpty />
+            )}
             {notices.data.items.length > 0 && (
               <div className="home-notices">
                 {notices.data.items.map((notice) => (

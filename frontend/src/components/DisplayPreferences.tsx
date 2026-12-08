@@ -2,14 +2,38 @@
 
 import { useLanguage } from "../language";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { setNumeralStyle } from "../bangla";
+import { LuCheck, LuChevronDown, LuX } from "../icons";
 import { Button } from "./ui";
 
 type Size = "normal" | "large" | "larger";
 
 export function DisplayPreferences() {
   const { locale, choose, t } = useLanguage();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const id = useId();
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const position = () => {
+      const rect = trigger.current?.getBoundingClientRect();
+      const panel = dialog.current;
+      if (!rect || !panel) return;
+      const viewportWidth = document.documentElement.clientWidth;
+      panel.style.setProperty(
+        "--settings-left",
+        `${Math.max(12, Math.min(viewportWidth - panel.offsetWidth - 12, rect.right - panel.offsetWidth))}px`,
+      );
+      panel.style.setProperty("--settings-top", `${rect.bottom + 8}px`);
+    };
+    position();
+    window.addEventListener("resize", position);
+    return () => window.removeEventListener("resize", position);
+  }, [open]);
+
   const [size, setSize] = useState<Size>("normal");
   const [lowData, setLowData] = useState(false);
   const [ready, setReady] = useState(false);
@@ -52,85 +76,186 @@ export function DisplayPreferences() {
       window.localStorage.setItem("gridwatch-low-data", lowData ? "1" : "0");
     } catch {}
   }, [ready, size, lowData, latin]);
+  function chooseNumerals(nextLatin: boolean) {
+    setNumberStyle({ locale, latin: nextLatin });
+    try {
+      localStorage.setItem(
+        `gridwatch-numerals-${locale}`,
+        nextLatin ? "latin" : "bangla",
+      );
+    } catch {}
+  }
+
   return (
-    <>
-      <div
-        className="inline-actions display-preferences"
+    <div className="reading-menu">
+      <Button
+        ref={trigger}
+        type="button"
+        className="reading-trigger btn-outline"
+        disabled={!ready}
         aria-label={t("পড়ার সুবিধা")}
+        aria-haspopup="dialog"
+        aria-controls={id}
+        aria-expanded={open}
+        onClick={() => {
+          dialog.current?.showModal();
+          setOpen(true);
+        }}
       >
-        <div
-          className="language-switch"
-          role="group"
-          aria-label={t("ওয়েবসাইটের ভাষা")}
-        >
+        Aa <LuChevronDown aria-hidden="true" />
+      </Button>
+      <dialog
+        ref={dialog}
+        id={id}
+        className="reading-panel"
+        aria-labelledby={`${id}-title`}
+        onClose={() => {
+          setOpen(false);
+          trigger.current?.focus();
+        }}
+        onClick={(event) => {
+          if (event.target !== event.currentTarget) return;
+          const { left, right, top, bottom } =
+            event.currentTarget.getBoundingClientRect();
+          if (
+            event.clientX < left ||
+            event.clientX > right ||
+            event.clientY < top ||
+            event.clientY > bottom
+          ) {
+            event.currentTarget.close();
+          }
+        }}
+        onKeyDown={(event) => {
+          if (event.key !== "Tab") return;
+          const controls =
+            event.currentTarget.querySelectorAll<HTMLButtonElement>(
+              "button:not(:disabled)",
+            );
+          const first = controls[0];
+          const last = controls[controls.length - 1];
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last?.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first?.focus();
+          }
+        }}
+      >
+        <div className="reading-panel-heading">
+          <h2 id={`${id}-title`}>{t("পড়ার সুবিধা")}</h2>
           <Button
             type="button"
-            lang="bn"
-            className="btn-outline"
-            aria-pressed={locale === "bn"}
-            onClick={() => choose("bn")}
+            aria-label={t("সেটিংস বন্ধ করুন")}
+            onClick={() => dialog.current?.close()}
           >
-            বাংলা
-          </Button>
-          <Button
-            type="button"
-            lang="en"
-            className="btn-outline"
-            aria-pressed={locale === "en"}
-            onClick={() => choose("en")}
-          >
-            English
+            <LuX aria-hidden="true" />
           </Button>
         </div>
-        <Button
-          type="button"
-          className="btn-outline"
-          aria-label={t("অ− লেখা ছোট করুন")}
-          disabled={size === "normal"}
-          onClick={() => setSize(size === "larger" ? "large" : "normal")}
-        >
-          {locale === "en" ? "A−" : "অ−"}
-        </Button>
-        <Button
-          type="button"
-          className="btn-outline"
-          aria-label={t("অ+ লেখা বড় করুন")}
-          disabled={size === "larger"}
-          onClick={() => setSize(size === "normal" ? "large" : "larger")}
-        >
-          {locale === "en" ? "A+" : "অ+"}
-        </Button>
-        <Button
-          type="button"
-          className="btn-outline"
-          aria-pressed={lowData}
-          onClick={() => setLowData(!lowData)}
-        >
-          {t("কম ডেটা")}
-        </Button>
-        <Button
-          type="button"
-          className="btn-outline"
-          aria-pressed={latin}
-          aria-label={
-            locale === "en"
-              ? `১২৩ / 123 ${t("সংখ্যার অঙ্ক বদলান")}`
-              : t("১২৩ / 123 সংখ্যার অঙ্ক বদলান")
-          }
-          onClick={() => {
-            setNumberStyle({ locale, latin: !latin });
-            try {
-              localStorage.setItem(
-                `gridwatch-numerals-${locale}`,
-                latin ? "bangla" : "latin",
-              );
-            } catch {}
-          }}
-        >
-          ১২৩ / 123
-        </Button>
-      </div>
-    </>
+        <div className="reading-settings-row">
+          <span id={`${id}-language`}>{t("ভাষা")}</span>
+          <div
+            role="group"
+            aria-labelledby={`${id}-language`}
+            className="reading-segments"
+          >
+            <Button
+              type="button"
+              lang="bn"
+              aria-pressed={locale === "bn"}
+              onClick={() => choose("bn")}
+            >
+              {locale === "bn" && <LuCheck aria-hidden="true" />} বাংলা
+            </Button>
+            <Button
+              type="button"
+              lang="en"
+              aria-pressed={locale === "en"}
+              onClick={() => choose("en")}
+            >
+              {locale === "en" && <LuCheck aria-hidden="true" />} English
+            </Button>
+          </div>
+        </div>
+        <div className="reading-settings-row">
+          <div>
+            <span id={`${id}-size`}>{t("লেখার আকার")}</span>
+            <small aria-live="polite">
+              {t(
+                { normal: "স্বাভাবিক", large: "বড়", larger: "আরও বড়" }[size],
+              )}
+            </small>
+          </div>
+          <div
+            role="group"
+            aria-labelledby={`${id}-size`}
+            className="reading-segments"
+          >
+            <Button
+              type="button"
+              aria-label={t("অ− লেখা ছোট করুন")}
+              disabled={size === "normal"}
+              aria-disabled={size === "normal"}
+              onClick={() => setSize(size === "larger" ? "large" : "normal")}
+            >
+              অ−
+            </Button>
+            <Button
+              type="button"
+              aria-label={t("অ+ লেখা বড় করুন")}
+              disabled={size === "larger"}
+              aria-disabled={size === "larger"}
+              onClick={() => setSize(size === "normal" ? "large" : "larger")}
+            >
+              অ+
+            </Button>
+          </div>
+        </div>
+        <div className="reading-settings-row">
+          <div>
+            <span id={`${id}-data`}>{t("কম ডেটা")}</span>
+            <small id={`${id}-data-help`}>{t("ছবি ও অ্যানিমেশন কমান")}</small>
+          </div>
+          <Button
+            type="button"
+            className="reading-switch"
+            role="switch"
+            aria-checked={lowData}
+            aria-labelledby={`${id}-data`}
+            aria-describedby={`${id}-data-help`}
+            onClick={() => setLowData((value) => !value)}
+          >
+            <span className="reading-switch-track" aria-hidden="true">
+              <span>{lowData && <LuCheck />}</span>
+            </span>
+          </Button>
+        </div>
+        <div className="reading-settings-row">
+          <span id={`${id}-numbers`}>{t("সংখ্যা")}</span>
+          <div
+            role="group"
+            aria-labelledby={`${id}-numbers`}
+            className="reading-segments"
+          >
+            <Button
+              type="button"
+              aria-pressed={!latin}
+              onClick={() => chooseNumerals(false)}
+            >
+              {!latin && <LuCheck aria-hidden="true" />} ১২৩
+            </Button>
+            <Button
+              type="button"
+              aria-pressed={latin}
+              onClick={() => chooseNumerals(true)}
+            >
+              {latin && <LuCheck aria-hidden="true" />} 123
+            </Button>
+          </div>
+        </div>
+      </dialog>
+    </div>
   );
 }
 

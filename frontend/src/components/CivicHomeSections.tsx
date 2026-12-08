@@ -1,5 +1,5 @@
 import { usePlaceLabel, useTranslations } from "../language";
-import { NoticeProvenance, SourceCheckTime } from "./NoticeEvidence";
+import { NoticeProvenance } from "./NoticeEvidence";
 import type { NoticeSourceStatus } from "../evidence-types";
 import { formatNumber } from "../bangla";
 import {
@@ -13,6 +13,7 @@ import {
 import {
   LuActivity,
   LuArrowRight,
+  LuRefreshCw,
   LuBookOpen,
   LuCalendar,
   LuChevronDown,
@@ -29,9 +30,9 @@ import { Link } from "../navigation";
 export type HomeSummary = {
   quick_cities: string[];
   scheduled_area_names: string[];
-  verified_areas: number;
-  verified_notices: number;
-  scheduled_load_shedding_areas: number;
+  verified_areas: number | null;
+  verified_notices: number | null;
+  scheduled_load_shedding_areas: number | null;
   notice_source_status?: NoticeSourceStatus;
 };
 
@@ -40,11 +41,11 @@ const number = (value: number) => formatNumber(value);
 export function CivicTrust({
   data,
   isDemo,
-  stale,
+  cachedAt,
 }: {
   data: HomeSummary | null;
   isDemo: boolean;
-  stale: boolean;
+  cachedAt: string | null;
 }) {
   const placeLabel = usePlaceLabel();
   const t = useTranslations();
@@ -65,61 +66,76 @@ export function CivicTrust({
         </div>
         <small>{t("প্রকাশকের উদাহরণ · সরাসরি তথ্যফিড নয়")}</small>
       </Surface>
-      <dl className="civic-trust-stats">
-        <div>
-          <dt>{t("যাচাইকৃত প্রশাসনিক এলাকা")}</dt>
-          <dd>{data ? t("{0}টি", number(data.verified_areas)) : "—"}</dd>
-        </div>
-        <div>
-          <dt>{t("যাচাই করা প্রকাশিত নোটিশ")}</dt>
-          <dd>
-            {data
-              ? data.verified_notices
-                ? t("{0}টি", number(data.verified_notices))
-                : t("শুরু হচ্ছে")
-              : t("তথ্য পাওয়া যায়নি")}
-          </dd>
-        </div>
-        <div>
-          <dt>{t("সর্বশেষ খোঁজা হয়েছে")}</dt>
-          <dd>
-            <SourceCheckTime value={data?.notice_source_status?.checked_at} />
-          </dd>
-        </div>
-      </dl>
-      {stale && (
-        <p role="status" className="hint">
-          {t("আগের হিসাব দেখানো হচ্ছে।")}
-        </p>
-      )}
-      <Surface as="div" className="civic-daily">
-        <LuActivity aria-hidden="true" />
-        <div>
-          <SectionHeading>
-            {isDemo ? t("অনুশীলন · ") : ""}
-            {t("আজকের ঘোষিত লোডশেডিং")}
-          </SectionHeading>
-          <p className="civic-daily-count">
-            {data
-              ? t("{0}টি এলাকা", number(data.scheduled_load_shedding_areas))
-              : t("হিসাব পাওয়া যায়নি")}
-          </p>
-          {!!data?.scheduled_area_names?.length && (
-            <p>
-              {data.scheduled_area_names
-                .map((name) => placeLabel(name))
-                .join(" · ")}
+      {data && (
+        <>
+          <dl className="civic-trust-stats">
+            <div>
+              <dt>{t("যাচাইকৃত প্রশাসনিক এলাকা")}</dt>
+              <dd>
+                {data.verified_areas != null
+                  ? t("{0}টি", number(data.verified_areas))
+                  : t("এখনো তথ্য নেই")}
+              </dd>
+            </div>
+            <div>
+              <dt>{t("যাচাই করা প্রকাশিত নোটিশ")}</dt>
+              <dd>
+                {data.verified_notices != null
+                  ? t("{0}টি", number(data.verified_notices))
+                  : t("এখনো তথ্য নেই")}
+              </dd>
+            </div>
+            <div>
+              <dt>{t("সর্বশেষ খোঁজা হয়েছে")}</dt>
+              <dd>
+                {data.notice_source_status?.checked_at
+                  ? shortTime(data.notice_source_status.checked_at)
+                  : t("এখনো তথ্য নেই")}
+              </dd>
+            </div>
+          </dl>
+          {cachedAt && (
+            <p className="hint civic-cached-summary">
+              {t("আগের হিসাব দেখানো হচ্ছে।")} {t("শেষ দেখা হয়েছে:")}{" "}
+              {shortTime(cachedAt)}
             </p>
           )}
-          <p>
-            {t("আজকের প্রকাশিত সময়সূচির হিসাব। বাস্তব বিভ্রাটের প্রমাণ নয়।")}
-          </p>
-        </div>
-        <ButtonLink className="btn-outline" to="/notices">
-          {t("সময়সূচি দেখুন ")}
-          <LuArrowRight aria-hidden="true" />
-        </ButtonLink>
-      </Surface>
+          <Surface as="div" className="civic-daily">
+            <div>
+              <SectionHeading>
+                <LuActivity aria-hidden="true" />
+                <span>
+                  {isDemo ? t("নমুনা · ") : ""}
+                  {t("আজকের ঘোষিত লোডশেডিং")}
+                </span>
+              </SectionHeading>
+              {data.scheduled_load_shedding_areas == null ? (
+                <Badge>{t("এখনো তথ্য নেই")}</Badge>
+              ) : (
+                <p className="civic-daily-count">
+                  {t("{0}টি এলাকা", number(data.scheduled_load_shedding_areas))}
+                </p>
+              )}
+              {!!data.scheduled_area_names?.length && (
+                <p>
+                  {data.scheduled_area_names
+                    .map((name) => placeLabel(name))
+                    .join(" · ")}
+                </p>
+              )}
+              <p>
+                {t(
+                  "আজকের প্রকাশিত সময়সূচির হিসাব। বাস্তব বিভ্রাটের প্রমাণ নয়।",
+                )}
+              </p>
+            </div>
+            <ButtonLink className="btn-outline" to="/notices">
+              {t("সময়সূচি দেখুন ")}
+              <LuArrowRight aria-hidden="true" />
+            </ButtonLink>
+          </Surface>
+        </>
+      )}
     </section>
   );
 }
@@ -267,17 +283,23 @@ export function CivicHowAndFaq({
         <ol>
           <li>
             <LuMapPin aria-hidden="true" />
-            <h3>{t("এলাকা নির্বাচন")}</h3>
+            <h3>
+              <span className="civic-step-number">১</span> {t("এলাকা নির্বাচন")}
+            </h3>
             <p>{t("নাম লিখে বা তালিকা থেকে এলাকা বাছুন।")}</p>
           </li>
           <li>
-            <LuBookOpen aria-hidden="true" />
-            <h3>{t("আপডেট দেখুন")}</h3>
+            <LuRefreshCw aria-hidden="true" />
+            <h3>
+              <span className="civic-step-number">২</span> {t("আপডেট দেখুন")}
+            </h3>
             <p>{t("ঘোষিত সময়সূচি ও সাম্প্রতিক পর্যবেক্ষণ দেখুন।")}</p>
           </li>
           <li>
             <LuZap aria-hidden="true" />
-            <h3>{t("রিপোর্ট করুন")}</h3>
+            <h3>
+              <span className="civic-step-number">৩</span> {t("রিপোর্ট করুন")}
+            </h3>
             <p>{t("নিজের সংযোগের অবস্থার খবর জানান।")}</p>
           </li>
         </ol>
@@ -289,8 +311,8 @@ export function CivicHowAndFaq({
         <SectionHeading id="civic-faq-title">
           {t("সাধারণ প্রশ্ন")}
         </SectionHeading>
-        {faq.slice(0, 4).map(([question, answer]) => (
-          <details key={question}>
+        {faq.slice(0, 4).map(([question, answer], index) => (
+          <details key={question} open={index === 0 ? true : undefined}>
             <summary>
               {t(question)}
               <LuChevronDown aria-hidden="true" />
@@ -310,12 +332,12 @@ export function CivicHowAndFaq({
           <p>{t("নিজের সংযোগের পর্যবেক্ষণ জমা দিন।")}</p>
         </div>
         <div className="inline-actions">
-          <ButtonLink to={report}>
+          <ButtonLink className="btn-primary" to={report}>
             {signedIn ? t("রিপোর্ট করুন") : t("রিপোর্ট দিতে প্রবেশ করুন")}{" "}
             <LuArrowRight aria-hidden="true" />
           </ButtonLink>
           <Button
-            className="btn-primary"
+            className="btn-outline"
             type="button"
             onClick={(event) => open(event.currentTarget)}
           >

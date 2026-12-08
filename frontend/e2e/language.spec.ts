@@ -25,8 +25,9 @@ test("switches the site to English and back without losing the selected area or 
   await expect(page.locator(".account-name")).toHaveText("Alex");
   await page.goto("/notices");
   await chooseArea(page, "Ward 29", /২৯ নম্বর ওয়ার্ড|ওয়ার্ড ২৯/);
-  await page.locator(".reading-menu summary").click();
+  await page.locator(".reading-trigger").click();
   await page.getByRole("button", { name: "English", exact: true }).click();
+  await page.keyboard.press("Escape");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.locator(".shared-area")).toContainText("Ward 29");
   await expect(
@@ -54,7 +55,7 @@ test("switches the site to English and back without losing the selected area or 
     await expect(
       page.getByRole("heading", { level: 1, name: title }),
     ).toBeVisible();
-    await page.locator(".reading-menu summary").click();
+    await page.locator(".reading-trigger").click();
     await expect(
       page.getByRole("button", { name: "English", exact: true }),
     ).toHaveAttribute("aria-pressed", "true");
@@ -85,7 +86,7 @@ test("switches the site to English and back without losing the selected area or 
   await page.goto("/activities");
   const task = page.getByRole("textbox", { name: "Task name" });
   await task.fill("Keep this draft");
-  await page.locator(".reading-menu summary").click();
+  await page.locator(".reading-trigger").click();
   await page.getByRole("button", { name: "বাংলা", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "bn");
   await expect(page.getByRole("textbox", { name: "কাজের নাম" })).toHaveValue(
@@ -102,15 +103,16 @@ test("the public English homepage passes automated accessibility checks", async 
   page,
 }) => {
   await page.goto("/");
-  await page.locator(".reading-menu summary").click();
+  await page.locator(".reading-trigger").click();
   await page.getByRole("button", { name: "English", exact: true }).focus();
   await page.keyboard.press("Enter");
   await expect(
-    page.getByRole("heading", { name: /Power updates for\s*your area/ }),
-  ).toBeVisible();
-  await expect(
     page.getByRole("button", { name: "English", exact: true }),
   ).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(
+    page.getByRole("heading", { name: /Power updates for\s*your area/ }),
+  ).toBeVisible();
   const report = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze();

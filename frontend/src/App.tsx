@@ -188,10 +188,7 @@ export default function App({ children }: { children: ReactNode }) {
             className="account-actions"
             data-checking={checking || undefined}
           >
-            <details className="reading-menu">
-              <summary aria-label={t("পড়ার সুবিধা")}>Aa</summary>
-              <DisplayPreferences />
-            </details>
+            <DisplayPreferences />
             {user ? (
               <>
                 <span className="account-name" title={user.display_name}>
