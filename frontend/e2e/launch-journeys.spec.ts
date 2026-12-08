@@ -370,9 +370,10 @@ async function startJourney(
   } finally {
     release?.();
   }
+  await controls.activate(page.getByRole("button", { name: "মেনু খুলুন" }));
   await controls.activate(
     page
-      .getByRole("banner")
+      .getByRole("dialog", { name: "মেনু", exact: true })
       .getByRole("link", { name: "অ্যাকাউন্ট খুলুন", exact: true }),
   );
   await controls.enter(

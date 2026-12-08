@@ -5866,3 +5866,320 @@ html[data-font-size="larger"]
     max-height: calc(100dvh - 24px);
   }
 }
+
+/* Editorial surfaces and restrained motion share the civic design tokens. */
+.civic-hero.home-intro {
+  border: 1px solid #315e50;
+  box-shadow: 0 12px 32px #163f3218;
+}
+.civic-hero-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 20px;
+  color: #d9edb8;
+  font-size: 14px;
+  font-weight: 600;
+}
+.civic-hero-eyebrow svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+}
+.home-section-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-block-start: 28px;
+  padding-block: 12px;
+  border-block: 1px solid var(--civic-line);
+}
+.home-section-nav > span {
+  color: var(--civic-muted);
+  margin-inline-end: 8px;
+  font-size: 14px;
+}
+.home-section-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  color: var(--civic-green);
+  font-weight: 600;
+  text-decoration: none;
+}
+.home-section-nav a:hover,
+.home-section-nav a:focus-visible {
+  background: var(--civic-surface-muted);
+}
+#civic-how-title,
+#civic-faq-title,
+#main {
+  scroll-margin-top: 110px;
+}
+.civic-quick {
+  gap: 24px;
+}
+.civic-quick > a {
+  padding: clamp(20px, 2.5vw, 28px);
+  border-color: #cbdccf;
+  background: linear-gradient(125deg, #fff 65%, #f2f7ee);
+  text-decoration: none;
+}
+.civic-quick strong {
+  margin-bottom: 6px;
+  font-size: clamp(19px, 2vw, 22px);
+}
+.civic-quick .civic-feature-icon {
+  border: 1px solid #d3e3d2;
+}
+.civic-source-strip {
+  background: #f0f4ed;
+  padding: 16px 20px;
+}
+.civic-trust-stats {
+  box-shadow: var(--civic-shadow);
+  border-block-start: 3px solid #6a8a67;
+}
+.civic-daily {
+  background: linear-gradient(120deg, #e9f2e4, #f4f8ed);
+  border-color: #c9dcc5;
+  padding: clamp(20px, 3vw, 32px);
+}
+.civic-home :is(.civic-how, .civic-faq) > h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.civic-home :is(.civic-how, .civic-faq) > h2::before {
+  content: "";
+  flex: 0 0 4px;
+  height: 28px;
+  border-radius: 4px;
+  background: #6a8a67;
+}
+.civic-how ol {
+  gap: 24px;
+  margin-block-start: 24px;
+}
+.civic-how li {
+  position: relative;
+  padding: 24px;
+  box-shadow: var(--civic-shadow);
+  border-block-start: 3px solid #d3e3c4;
+}
+.civic-how li > svg {
+  box-sizing: content-box;
+  padding: 12px;
+  background: var(--civic-surface-muted);
+  border-radius: 14px;
+  margin-bottom: 12px;
+}
+.civic-step-number {
+  position: absolute;
+  inset-inline-end: 24px;
+  top: 24px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--civic-line);
+  border-radius: 50%;
+  font-size: 16px;
+  font-weight: 600;
+}
+.civic-how h3 {
+  margin: 0 0 8px;
+}
+.civic-how p {
+  color: var(--civic-muted);
+}
+.civic-faq details {
+  padding: 8px 20px;
+  margin-bottom: 12px;
+}
+.civic-faq details[open] {
+  border-color: #8fae96;
+  box-shadow: var(--civic-shadow);
+}
+.civic-faq summary {
+  cursor: pointer;
+  min-height: 56px;
+}
+.civic-faq details p {
+  max-width: 72ch;
+  padding-block: 8px;
+}
+.civic-report-banner {
+  background: linear-gradient(115deg, #173f33, #285d47);
+  border: 1px solid #42765b;
+  box-shadow: var(--civic-shadow-raised);
+  gap: 24px;
+}
+.civic-footer .back-to-top {
+  margin-inline-start: auto;
+  gap: 8px;
+}
+.back-to-top svg {
+  transform: rotate(180deg);
+}
+@keyframes civic-enter {
+  from {
+    opacity: 0.65;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes civic-panel-enter {
+  from {
+    opacity: 0.7;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-low-data="true"]) {
+    scroll-behavior: smooth;
+  }
+  [data-motion="entered"] {
+    animation: civic-enter 240ms var(--civic-motion-ease) backwards;
+  }
+  [data-motion="entered"]:focus-within {
+    animation: none;
+  }
+  .civic-how li:nth-child(2)[data-motion="entered"] {
+    animation-delay: 40ms;
+  }
+  .civic-how li:nth-child(3)[data-motion="entered"] {
+    animation-delay: 80ms;
+  }
+  .civic-dropdown:not([hidden]) {
+    animation: civic-panel-enter 200ms var(--civic-motion-ease) backwards;
+  }
+  .home-section-nav a,
+  .civic-faq details,
+  .civic-faq summary svg,
+  .civic-quick > a,
+  .civic-quick > a > svg,
+  .btn {
+    transition:
+      transform 200ms ease-out,
+      background-color 200ms ease-out,
+      border-color 200ms ease-out,
+      box-shadow 200ms ease-out;
+  }
+  .btn:not(:disabled):active {
+    transform: translateY(1px);
+  }
+  .civic-faq details[open] > p {
+    animation: civic-panel-enter 180ms ease-out;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .civic-quick > a:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--civic-shadow-raised);
+    border-color: #7c9e85;
+  }
+  .civic-quick > a:hover > svg:last-child {
+    transform: translateX(4px);
+  }
+  .btn-primary:not(:disabled):hover {
+    box-shadow: 0 4px 12px #173e3424;
+  }
+}
+@media (max-width: 480px) {
+  .home-section-nav {
+    gap: 4px;
+  }
+  .home-section-nav > span {
+    flex-basis: 100%;
+  }
+  .home-section-nav a {
+    padding-inline: 10px;
+  }
+  .civic-quick > a {
+    gap: 10px;
+    padding: 20px 16px;
+  }
+  .civic-quick .civic-feature-icon {
+    font-size: 22px;
+    padding: 9px;
+  }
+  .civic-faq details {
+    padding-inline: 16px;
+  }
+  .civic-footer .back-to-top {
+    margin-inline-start: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  .civic-quick > a:hover,
+  .btn:not(:disabled):active {
+    transform: none;
+  }
+}
+html[data-low-data="true"] {
+  scroll-behavior: auto !important;
+}
+html[data-low-data="true"] .civic-quick > a:hover,
+html[data-low-data="true"] .btn:not(:disabled):active {
+  transform: none;
+}
+
+@keyframes civic-fade {
+  from {
+    opacity: 0.65;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reading-panel[open] {
+    animation: civic-fade 180ms ease-out;
+  }
+}
+.mobile-account-menu {
+  display: none;
+}
+@media (max-width: 640px) {
+  .civic-header .account-actions > a:not(.notification-bell),
+  .civic-header .account-actions > button,
+  .civic-header .account-name {
+    display: none;
+  }
+  .civic-header .site-header-inner {
+    gap: 8px;
+  }
+  .civic-header .civic-mobile-toggle {
+    width: 48px;
+    min-height: 48px;
+  }
+  .mobile-account-menu {
+    display: grid;
+    gap: 12px;
+    margin-block-start: 24px;
+    padding-block-start: 24px;
+    border-top: 1px solid var(--civic-line);
+  }
+  .mobile-account-menu .btn {
+    width: 100%;
+    min-height: 48px;
+  }
+  .mobile-account-name {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}

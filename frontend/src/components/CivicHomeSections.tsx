@@ -54,7 +54,7 @@ export function CivicTrust({
       className="civic-trust civic-section"
       aria-label={t("উৎস ও যাচাই")}
     >
-      <Surface as="div" className="civic-source-strip">
+      <Surface as="div" className="civic-source-strip" data-reveal>
         <Link to="/sources">
           <LuShield aria-hidden="true" />
           {t(" মূল প্রকাশকের নোটিশ")}
@@ -100,7 +100,7 @@ export function CivicTrust({
               {shortTime(cachedAt)}
             </p>
           )}
-          <Surface as="div" className="civic-daily">
+          <Surface as="div" className="civic-daily" data-reveal>
             <div>
               <SectionHeading>
                 <LuActivity aria-hidden="true" />
@@ -144,7 +144,7 @@ export function CivicQuickAccess({ activities }: { activities: string }) {
   const t = useTranslations();
   return (
     <nav className="civic-quick civic-section" aria-label={t("দ্রুত লিংক")}>
-      <Link to="/notices">
+      <Link to="/notices" data-reveal>
         <LuCalendar className="civic-feature-icon" aria-hidden="true" />
         <span>
           <strong>{t("নোটিশ ও সময়সূচি")}</strong>
@@ -152,7 +152,7 @@ export function CivicQuickAccess({ activities }: { activities: string }) {
         </span>
         <LuArrowRight aria-hidden="true" />
       </Link>
-      <Link to={activities}>
+      <Link to={activities} data-reveal>
         <LuClipboard className="civic-feature-icon" aria-hidden="true" />
         <span>
           <strong>{t("কাজের সময় মিলিয়ে নিন")}</strong>
@@ -174,7 +174,7 @@ export function CivicNoticeCard({ notice }: { notice: Notice }) {
     ?.map((area) => placeLabel(area.name_bn))
     .filter(Boolean);
   return (
-    <Surface as="article" className="civic-notice">
+    <Surface as="article" className="civic-notice" data-reveal>
       <div className="civic-notice-badges">
         <Badge>{schedule?.category_label ?? t("ঘোষণা")}</Badge>
         {schedule?.status_badge && <Badge>{t(schedule.status_badge)}</Badge>}
@@ -277,25 +277,25 @@ export function CivicHowAndFaq({
         className="civic-section civic-how"
         aria-labelledby="civic-how-title"
       >
-        <SectionHeading id="civic-how-title">
+        <SectionHeading id="civic-how-title" tabIndex={-1}>
           {t("কীভাবে কাজ করে")}
         </SectionHeading>
         <ol>
-          <li>
+          <li data-reveal>
             <LuMapPin aria-hidden="true" />
             <h3>
               <span className="civic-step-number">১</span> {t("এলাকা নির্বাচন")}
             </h3>
             <p>{t("নাম লিখে বা তালিকা থেকে এলাকা বাছুন।")}</p>
           </li>
-          <li>
+          <li data-reveal>
             <LuRefreshCw aria-hidden="true" />
             <h3>
               <span className="civic-step-number">২</span> {t("আপডেট দেখুন")}
             </h3>
             <p>{t("ঘোষিত সময়সূচি ও সাম্প্রতিক পর্যবেক্ষণ দেখুন।")}</p>
           </li>
-          <li>
+          <li data-reveal>
             <LuZap aria-hidden="true" />
             <h3>
               <span className="civic-step-number">৩</span> {t("রিপোর্ট করুন")}
@@ -308,7 +308,7 @@ export function CivicHowAndFaq({
         className="civic-section civic-faq"
         aria-labelledby="civic-faq-title"
       >
-        <SectionHeading id="civic-faq-title">
+        <SectionHeading id="civic-faq-title" tabIndex={-1}>
           {t("সাধারণ প্রশ্ন")}
         </SectionHeading>
         {faq.slice(0, 4).map(([question, answer], index) => (
@@ -323,6 +323,7 @@ export function CivicHowAndFaq({
       </section>
       <Surface
         className="civic-section civic-report-banner"
+        data-reveal
         aria-labelledby="civic-report-title"
       >
         <div>

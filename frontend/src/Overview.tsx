@@ -11,7 +11,7 @@ import {
 import { formatNumber } from "./bangla";
 import type { AreaStatus, NoticePage } from "./evidence-types";
 import { useState } from "react";
-import { LuArrowRight, LuRefreshCw, LuZap } from "./icons";
+import { LuArrowRight, LuRefreshCw, LuShield, LuZap } from "./icons";
 import { shortTime } from "./client";
 import { HomeAreaSearch } from "./components/HomeAreaSearch";
 import { QuickReport } from "./components/QuickReport";
@@ -120,7 +120,11 @@ export function Overview() {
           )}
           className="civic-hero-photo"
         />
-        <div className="civic-hero-content">
+        <div className="civic-hero-content" data-reveal>
+          <p className="civic-hero-eyebrow">
+            <LuShield aria-hidden="true" />
+            {t("উৎস দেখে জানুন, সময় মিলিয়ে চলুন")}
+          </p>
           <PageHeading id="home-title">
             {t("আপনার এলাকার ")}
             <span>{t("বিদ্যুতের খবর")}</span>
@@ -137,6 +141,12 @@ export function Overview() {
       </section>
       <AreaControl />
       <QuickReport key={selected} onReport={() => board.refresh()} />
+      <nav className="home-section-nav" aria-label={t("এই পাতায় দ্রুত যান")}>
+        <span>{t("দ্রুত যান")}</span>
+        <a href="#area-overview">{t("নোটিশ")}</a>
+        <a href="#civic-how-title">{t("কীভাবে কাজ করে")}</a>
+        <a href="#civic-faq-title">{t("সাধারণ প্রশ্ন")}</a>
+      </nav>
       <CivicTrust
         data={hasStatistics ? statistics : null}
         isDemo={fictional}
@@ -146,6 +156,7 @@ export function Overview() {
       <section
         id="area-overview"
         className="home-board civic-section"
+        data-reveal
         aria-label={t("নির্বাচিত এলাকার প্রকাশ্য তথ্য")}
         tabIndex={-1}
       >
