@@ -1,3 +1,4 @@
+import { expectNoStoredSession } from "./session-storage";
 import { chooseArea, openArea } from "./area-drawer";
 import { test, expect } from "@playwright/test";
 
@@ -84,9 +85,7 @@ for (const width of [1440, 390]) {
     await expect(page.locator(".shared-area")).toContainText(
       "পরীক্ষামূলক জেলা",
     );
-    expect(
-      await page.evaluate(() => localStorage.length + sessionStorage.length),
-    ).toBe(0);
+    await expectNoStoredSession(page);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth > innerWidth,

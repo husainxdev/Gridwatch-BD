@@ -1,5 +1,8 @@
 import { useTranslations } from "./language";
-import { DisplayPreferences } from "./components/DisplayPreferences";
+import {
+  DisplayPreferences,
+  OfflineBanner,
+} from "./components/DisplayPreferences";
 import { getNumeralStyle, subscribeNumerals } from "./bangla";
 import { Button, ButtonLink, SectionHeading, Surface } from "./components/ui";
 import {
@@ -271,6 +274,7 @@ export default function App({ children }: { children: ReactNode }) {
           </div>
         </dialog>
       </header>
+      <OfflineBanner />
       {process.env.NEXT_PUBLIC_DEMO_INSTANCE === "true" && (
         <p className="demo-banner" role="note">
           {t(

@@ -12,7 +12,6 @@ export function DisplayPreferences() {
   const { locale, choose, t } = useLanguage();
   const [size, setSize] = useState<Size>("normal");
   const [lowData, setLowData] = useState(false);
-  const [offline, setOffline] = useState(false);
   const [ready, setReady] = useState(false);
   const [numberStyle, setNumberStyle] = useState<{
     locale: typeof locale;
@@ -28,17 +27,9 @@ export function DisplayPreferences() {
       setLowData(window.localStorage.getItem("gridwatch-low-data") === "1");
     } catch {}
     setReady(true);
-    const status = () => setOffline(!navigator.onLine);
-    status();
-    window.addEventListener("online", status);
-    window.addEventListener("offline", status);
     if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
       void navigator.serviceWorker.register("/gridwatch-sw.js").catch(() => {});
     }
-    return () => {
-      window.removeEventListener("online", status);
-      window.removeEventListener("offline", status);
-    };
   }, []);
   useEffect(() => {
     try {
@@ -63,11 +54,6 @@ export function DisplayPreferences() {
   }, [ready, size, lowData, latin]);
   return (
     <>
-      {offline && (
-        <p className="offline-banner" role="status">
-          {t("অফলাইন, সর্বশেষ সংরক্ষিত তথ্য দেখানো হচ্ছে।")}
-        </p>
-      )}
       <div
         className="inline-actions display-preferences"
         aria-label={t("পড়ার সুবিধা")}
@@ -146,4 +132,26 @@ export function DisplayPreferences() {
       </div>
     </>
   );
+}
+
+export function OfflineBanner() {
+  const { t } = useLanguage();
+  const [offline, setOffline] = useState(false);
+
+  useEffect(() => {
+    const update = () => setOffline(!navigator.onLine);
+    update();
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    return () => {
+      window.removeEventListener("online", update);
+      window.removeEventListener("offline", update);
+    };
+  }, []);
+
+  return offline ? (
+    <p className="offline-banner" role="status">
+      {t("অফলাইন, সর্বশেষ সংরক্ষিত তথ্য দেখানো হচ্ছে।")}
+    </p>
+  ) : null;
 }
