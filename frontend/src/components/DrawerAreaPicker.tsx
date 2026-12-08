@@ -88,6 +88,7 @@ function displayMatch(label: string, query: string, exact: boolean): ReactNode {
 export function DrawerAreaPicker({
   area,
   searchId,
+  selectedAreaId,
   initialQuery,
   recent,
   onChange,
@@ -95,6 +96,7 @@ export function DrawerAreaPicker({
 }: {
   area: Location | null;
   searchId: string;
+  selectedAreaId?: string;
   initialQuery?: string;
   recent: Location[];
   onChange: (area: Location | null) => void;
@@ -153,6 +155,7 @@ export function DrawerAreaPicker({
     const timer = setTimeout(async () => {
       try {
         const params = new URLSearchParams({ q: term, limit: "8" });
+        if (selectedAreaId) params.set("selected_area", selectedAreaId);
         const result = await api<{ items: Suggestion[] }>(
           `/api/areas/suggest?${params}`,
           { signal: controller.signal },
@@ -175,7 +178,7 @@ export function DrawerAreaPicker({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [term, open, attempt]);
+  }, [term, open, attempt, selectedAreaId]);
 
   function choose({ area, ancestors }: Suggestion) {
     resolved.current = area.id;
@@ -315,11 +318,28 @@ export function DrawerAreaPicker({
                 </Button>
               </div>
             ) : !items.length ? (
-              <p className="area-picker-inline" role="status">
-                {t(
-                  "কোনো এলাকা পাওয়া যায়নি। নাম বা নম্বর বদলে দেখুন, অথবা নিচের তালিকা থেকে বাছুন।",
-                )}
-              </p>
+              <div className="area-picker-inline">
+                <p role="status">
+                  {t(
+                    "কোনো এলাকা পাওয়া যায়নি। নাম বা নম্বর বদলে দেখুন, অথবা নিচের তালিকা থেকে বাছুন।",
+                  )}
+                </p>
+                <a
+                  className="btn btn-outline"
+                  href={`#${searchId}-cascade`}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    document
+                      .getElementById(`${searchId}-cascade`)
+                      ?.querySelector<HTMLSelectElement>(
+                        "select:not(:disabled)",
+                      )
+                      ?.focus();
+                  }}
+                >
+                  {t("তালিকা থেকে বাছুন")}
+                </a>
+              </div>
             ) : (
               <ul
                 id={listId}
@@ -402,21 +422,23 @@ export function DrawerAreaPicker({
           </Button>
         </div>
       )}
-      <AreaCascade
-        chain={chain}
-        onChoose={(node, nextChain) => {
-          const picked =
-            node?.verification_status === "verified" &&
-            selectableKinds.includes(node.kind)
-              ? node
-              : null;
-          resolved.current = picked?.id ?? null;
-          setChain(nextChain);
-          onChange(picked);
-          setOpen(false);
-          setChainError(false);
-        }}
-      />
+      <div id={`${searchId}-cascade`}>
+        <AreaCascade
+          chain={chain}
+          onChoose={(node, nextChain) => {
+            const picked =
+              node?.verification_status === "verified" &&
+              selectableKinds.includes(node.kind)
+                ? node
+                : null;
+            resolved.current = picked?.id ?? null;
+            setChain(nextChain);
+            onChange(picked);
+            setOpen(false);
+            setChainError(false);
+          }}
+        />
+      </div>
       {!!term && savedContent}
     </>
   );

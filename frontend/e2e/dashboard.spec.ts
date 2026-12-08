@@ -10,7 +10,7 @@ async function signup(page, suffix: string) {
   await page.locator("input[name=password]").fill("dashboard-test-password");
   await page.getByRole("button", { name: "অ্যাকাউন্ট খুলুন" }).click();
   await expect(
-    page.getByRole("heading", { name: "স্বাগতম, Dashboard " + suffix }),
+    page.getByRole("heading", { name: /, Dashboard$/ }),
   ).toBeVisible();
 }
 async function select(page, alias = "Browser district alias") {

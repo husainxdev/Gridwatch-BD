@@ -337,3 +337,27 @@ def offices(
         "page_size": page_size,
         "registry_status": "Notice publisher metadata only; source-reviewed offices and mappings are managed separately under /admin/registry",
     }
+
+
+@router.put("/users/{key}/admin-role")
+def grant_admin_role(
+    key: uuid.UUID,
+    db: Session = Depends(get_db),
+    actor: User = Depends(admin_user),
+):
+    account = db.scalar(select(User).where(User.id == key).with_for_update())
+    if account is None or not account.is_active:
+        raise HTTPException(404, "সক্রিয় অ্যাকাউন্ট পাওয়া যায়নি।")
+    if account.role != "admin":
+        db.add(
+            EvidenceAudit(
+                actor_id=actor.id,
+                entity_type="users",
+                entity_id=account.id,
+                action="grant_admin",
+                snapshot={"role": {"before": account.role, "after": "admin"}},
+            )
+        )
+        account.role = "admin"
+        db.commit()
+    return {"role": account.role}

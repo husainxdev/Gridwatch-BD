@@ -69,6 +69,7 @@ from .notice_cache import cached_public_notice
 from .notification_service import (
     lock_notification_changes,
     notify_publication,
+    record_schedule_cancellation,
     remember_published_schedule,
 )
 from .security import admin_user, current_user, now
@@ -360,6 +361,21 @@ def notice_list(
             .order_by(EvidenceAudit.created_at.desc(), EvidenceAudit.id)
         ):
             previous.setdefault(entry.entity_id, entry.snapshot)
+        history = {}
+        for entry in db.scalars(
+            select(EvidenceAudit)
+            .where(
+                EvidenceAudit.entity_type == "schedules",
+                EvidenceAudit.action == "public_window_change",
+                EvidenceAudit.entity_id.in_(
+                    [schedule.id for schedule, _, _ in schedules]
+                ),
+            )
+            .order_by(EvidenceAudit.created_at.desc(), EvidenceAudit.id.desc())
+        ):
+            items = history.setdefault(entry.entity_id, [])
+            if len(items) < 20:
+                items.append(entry.snapshot | {"changed_at": entry.created_at})
         by_notice = {
             schedule.notice_id: {
                 "location_name": name,
@@ -369,6 +385,7 @@ def notice_list(
                 "ends_at": schedule.ends_at,
                 "status": schedule.status,
                 "category_label": category_label(schedule.category),
+                "history": history.get(schedule.id, []),
                 "previous_starts_at": previous.get(schedule.id, {}).get("starts_at"),
                 "previous_ends_at": previous.get(schedule.id, {}).get("ends_at"),
                 **schedule_state(schedule, instant, notice),
@@ -816,6 +833,9 @@ def schedule_action(
         item.lifecycle = "published"
         item.status = "announced"
     elif action == "cancel":
+        record_schedule_cancellation(
+            db, item, find(db, Notice, item.notice_id), actor.id, now()
+        )
         item.status = "cancelled"
     else:
         item.lifecycle = "archived"

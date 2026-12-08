@@ -72,7 +72,7 @@ test("source-reviewed Sylhet wards can be found, selected and saved through the 
     .click();
   await expect(
     page.getByRole("heading", {
-      name: "স্বাগতম, Fictional catalog journey user",
+      name: /, Fictional$/,
     }),
   ).toBeVisible();
   await expect(page.locator(".selected-area")).toContainText("১ নম্বর ওয়ার্ড");

@@ -83,8 +83,9 @@ test("seven civic pages use one selected area and fit a 375px viewport", async (
       path,
     ).toEqual([]);
   }
+  await page.locator(".reading-menu summary").click();
   const numeralButton = page.getByRole("button", {
-    name: "সংখ্যার অঙ্ক বদলান",
+    name: /সংখ্যার অঙ্ক বদলান/,
   });
   await numeralButton.click();
   await expect(numeralButton).toHaveAttribute("aria-pressed", "true");

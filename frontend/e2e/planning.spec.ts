@@ -26,7 +26,7 @@ for (const width of [1440, 390]) {
         .getByRole("button", { name: "প্রবেশ করুন", exact: true })
         .click();
       await expect(
-        admin.getByRole("heading", { name: "স্বাগতম, Phase test admin" }),
+        admin.getByRole("heading", { name: /, Phase$/ }),
       ).toBeVisible();
       const fixture = await admin.evaluate(async () => {
         const { api } = window.__gridwatchTest!;
@@ -99,7 +99,7 @@ for (const width of [1440, 390]) {
       await user.locator("input[name=password]").fill("test-user-password");
       await user.getByRole("button", { name: "অ্যাকাউন্ট খুলুন" }).click();
       await expect(
-        user.getByRole("heading", { name: "স্বাগতম, Planning user" }),
+        user.getByRole("heading", { name: /, Planning$/ }),
       ).toBeVisible();
       await user.goto(`/activities?location_id=${fixture.area}`);
       await user

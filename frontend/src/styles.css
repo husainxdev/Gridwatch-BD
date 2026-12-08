@@ -5668,3 +5668,69 @@ html[data-font-size="larger"]
 .area-drawer-body > .civic-cascade {
   margin-top: 16px;
 }
+
+.civic-home {
+  --civic-section-gap: clamp(48px, 5vw, 64px);
+}
+.civic-hero + .shared-area {
+  margin-block-start: 28px;
+}
+.shared-area .dashboard-area-copy strong {
+  font-weight: 750;
+}
+.notice-source-fetch_failed {
+  color: #664209;
+  background: #fff4d9;
+  border-color: #dfc287;
+}
+.home-board .civic-all-notices {
+  margin-block-start: 20px;
+}
+.civic-hero .civic-report-link {
+  padding-inline: 16px;
+  border: 1px solid currentColor;
+  color: white;
+  background: #184d3e;
+}
+.civic-daily {
+  align-items: flex-start;
+}
+.reading-menu {
+  position: relative;
+}
+.reading-menu summary {
+  display: grid;
+  place-items: center;
+  min-width: 48px;
+  min-height: 48px;
+  cursor: pointer;
+}
+.reading-menu .display-preferences {
+  position: absolute;
+  z-index: 10;
+  inset-block-start: 100%;
+  right: 0;
+  width: min(280px, 90vw);
+  padding: 12px;
+  background: #fafaf5;
+  border: 1px solid #b4c5bb;
+  border-radius: 12px;
+}
+@media (max-width: 700px) {
+  .reading-menu {
+    position: static;
+  }
+  .reading-menu .display-preferences {
+    right: 12px;
+  }
+}
+.civic-daily {
+  flex-wrap: nowrap;
+}
+.civic-daily > div {
+  min-width: 0;
+}
+.reading-menu summary:focus-visible {
+  outline: 2px solid #1b4d3e;
+  outline-offset: 2px;
+}

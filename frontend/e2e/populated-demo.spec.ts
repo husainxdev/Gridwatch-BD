@@ -24,7 +24,7 @@ for (const width of [390, 1440]) {
       .getByRole("button", { name: "প্রবেশ করুন", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "স্বাগতম, কাল্পনিক ডেমো user" }),
+      page.getByRole("heading", { name: /, কাল্পনিক$/ }),
     ).toBeVisible();
     await expect(page.getByText(/বিচ্ছিন্ন অনুশীলন পরিবেশ/)).toBeVisible();
     await expect(

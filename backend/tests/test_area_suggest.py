@@ -67,6 +67,7 @@ def test_drawer_browse_routes_work_for_guest(catalog):
     [
         ("ওয়ার্ড ১", "sylhet-city-ward-01"),
         ("Ward 01", "sylhet-city-ward-01"),
+        ("ward 1", "sylhet-city-ward-01"),
         ("  WARD-００１ ", "sylhet-city-ward-01"),
         ("১ নম্বর ওয়ার্ড", "sylhet-city-ward-01"),
         ("সিলেট ওয়ার্ড ০০১", "sylhet-city-ward-01"),
@@ -92,6 +93,7 @@ def test_exact_ward_and_ancestors(catalog, query, slug):
     [
         ("স", "prefix"),
         ("sy", "prefix"),
+        ("সি", "prefix"),
         ("sylhet", "exact"),
         ("সিলেট", "exact"),
         ("sylht", "fuzzy"),
@@ -102,6 +104,8 @@ def test_first_character_and_rank_tiers(catalog, query, classification):
     assert response.status_code == 200, response.text
     items = response.json()["items"]
     assert 0 < len(items) <= 2
+    if query in {"সি", "sylhet"}:
+        assert "সিলেট" in items[0]["area"]["name_bn"]
     assert items[0]["match"] == classification
     assert all(row["area"]["verification_status"] == "verified" for row in items)
 
@@ -119,3 +123,47 @@ def test_limit_is_bounded(limit):
         client.get("/api/areas/suggest", params={"q": "স", "limit": limit}).status_code
         == 422
     )
+
+
+def test_selected_city_wins_between_exact_ward_matches(catalog):
+    from app.models import Location
+
+    db = app.dependency_overrides[get_db]()
+    first = client.get("/api/areas/suggest", params={"q": "Ward 1"}).json()["items"][0]
+    original = db.get(Location, first["area"]["id"])
+    city = Location(
+        name_bn="নমুনা সিটি কর্পোরেশন",
+        parent_id=db.get(Location, original.parent_id).parent_id,
+        slug="fixture-suggestion-city",
+        kind="city_corporation",
+        verification_status="verified",
+        source_url="https://example.com/",
+        verified_at=original.verified_at,
+    )
+    db.add(city)
+    db.flush()
+    ward = Location(
+        name_bn=original.name_bn,
+        name_en=original.name_en,
+        aliases=["ওয়ার্ড ১", "ward 1"],
+        parent_id=city.id,
+        slug="fixture-suggestion-ward",
+        kind="ward",
+        verification_status="verified",
+        source_url=city.source_url,
+        verified_at=original.verified_at,
+    )
+    db.add(ward)
+    db.flush()
+    result = client.get(
+        "/api/areas/suggest",
+        params={"q": "ওয়ার্ড ১", "selected_area": str(ward.id)},
+    )
+    assert result.status_code == 200
+    assert result.json()["items"][0]["area"]["slug"] == ward.slug
+    qualified = client.get(
+        "/api/areas/suggest",
+        params={"q": "সিলেট ওয়ার্ড ১", "selected_area": str(ward.id)},
+    )
+    # Do not attribute another city's ward to Sylhet.
+    assert qualified.json()["items"][0]["area"]["slug"] == original.slug

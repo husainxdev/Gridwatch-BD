@@ -15,9 +15,7 @@ test("site inbox, read state, notice link and per-area preferences", async ({
     .getByLabel("পাসওয়ার্ড", { exact: true })
     .fill("notification-test-password");
   await page.getByRole("button", { name: "অ্যাকাউন্ট খুলুন" }).click();
-  await expect(
-    page.getByRole("heading", { name: /বার্তা পরীক্ষক/ }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: /, বার্তা$/ })).toBeVisible();
   await chooseArea(page, "Browser district alias", /^পরীক্ষামূলক জেলা/);
   const area = await page.evaluate(async () => {
     const result = await window.__gridwatchTest!.api<{ area: { id: string } }>(

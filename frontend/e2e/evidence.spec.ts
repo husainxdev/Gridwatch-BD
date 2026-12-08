@@ -10,9 +10,7 @@ test("admin publication and personal outage restoration use real backend", async
     .locator("input[name=password]")
     .fill(process.env.BROWSER_TEST_PASSWORD!);
   await page.getByRole("button", { name: "প্রবেশ করুন", exact: true }).click();
-  await expect(
-    page.getByRole("heading", { name: "স্বাগতম, Phase test admin" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: /, Phase$/ })).toBeVisible();
   const ids = await page.evaluate(async () => {
     const { api } = window.__gridwatchTest!;
     const areas = await api("/api/locations?search=Browser%20test%20district");
@@ -67,7 +65,7 @@ test("admin publication and personal outage restoration use real backend", async
   await page.locator("input[name=password]").fill("test-user-password");
   await page.getByRole("button", { name: "অ্যাকাউন্ট খুলুন" }).click();
   await expect(
-    page.getByRole("heading", { name: "স্বাগতম, Observation tester" }),
+    page.getByRole("heading", { name: /, Observation$/ }),
   ).toBeVisible();
   await page.goto("/notices");
   // Allow cookie rotation/session restoration to finish before the next

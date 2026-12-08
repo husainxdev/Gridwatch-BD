@@ -50,9 +50,7 @@ for (const width of [360, 390, 768, 1440]) {
     await page
       .getByRole("button", { name: "প্রবেশ করুন", exact: true })
       .click();
-    await expect(
-      page.getByRole("heading", { name: "স্বাগতম, Phase test admin" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: /, Phase$/ })).toBeVisible();
     for (const path of [
       "/dashboard",
       "/activities",
@@ -67,9 +65,7 @@ for (const width of [360, 390, 768, 1440]) {
     ])
       await inspect(path);
     await page.goto("/dashboard");
-    await expect(
-      page.getByRole("heading", { name: "স্বাগতম, Phase test admin" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: /, Phase$/ })).toBeVisible();
     await page.keyboard.press("Tab");
     await expect(
       page.getByRole("link", { name: "মূল তথ্যে যান" }),

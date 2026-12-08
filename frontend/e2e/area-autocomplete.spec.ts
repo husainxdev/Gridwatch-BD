@@ -186,3 +186,22 @@ test("a newer query cancels a stale suggestion request", async ({ page }) => {
     finishPrevious();
   }
 });
+
+test("no results link moves keyboard focus to the cascading list", async ({
+  page,
+}) => {
+  await page.route("**/api/areas/suggest?**", (route) =>
+    route.fulfill({ json: { items: [] } }),
+  );
+  await page.goto("/notices");
+  const drawer = await openArea(page);
+  await drawer
+    .getByRole("combobox", { name: "এলাকার নাম খুঁজুন" })
+    .fill("অমিল");
+  const chooseFromList = drawer.getByRole("link", {
+    name: "তালিকা থেকে বাছুন",
+  });
+  await chooseFromList.focus();
+  await page.keyboard.press("Enter");
+  await expect(drawer.getByLabel("বিভাগ", { exact: true })).toBeFocused();
+});
