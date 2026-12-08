@@ -1,3 +1,4 @@
+import { PageMotion } from "./components/PageMotion";
 import { useTranslations } from "./language";
 import {
   DisplayPreferences,
@@ -127,6 +128,7 @@ export default function App({ children }: { children: ReactNode }) {
   );
   return (
     <div className="app">
+      <PageMotion />
       <a className="skip-link" href="#main">
         {t("মূল তথ্যে যান")}
       </a>
@@ -268,6 +270,40 @@ export default function App({ children }: { children: ReactNode }) {
               {primaryLinks}
               {moreLinks}
             </nav>
+            <div className="mobile-account-menu">
+              {user ? (
+                <>
+                  <p className="mobile-account-name">{user.display_name}</p>
+                  <Button
+                    className="btn-outline"
+                    disabled={signingOut}
+                    onClick={() => {
+                      drawer.current?.close();
+                      void logout();
+                    }}
+                  >
+                    {signingOut ? t("লগআউট হচ্ছে…") : t("লগআউট")}
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <ButtonLink
+                    className="btn-primary"
+                    to="/register"
+                    onClick={() => drawer.current?.close()}
+                  >
+                    {t("অ্যাকাউন্ট খুলুন")}
+                  </ButtonLink>
+                  <ButtonLink
+                    className="btn-outline"
+                    to="/login"
+                    onClick={() => drawer.current?.close()}
+                  >
+                    {t("প্রবেশ")}
+                  </ButtonLink>
+                </>
+              )}
+            </div>
           </div>
         </dialog>
       </header>
@@ -322,6 +358,10 @@ export default function App({ children }: { children: ReactNode }) {
           <Link to="/sources">{t("তথ্যের উৎস")}</Link>
           <Link to="/privacy">{t("গোপনীয়তা")}</Link>
           <a href="#emergency-contact">{t("যোগাযোগ")}</a>
+          <a className="back-to-top" href="#main">
+            <LuChevronDown aria-hidden="true" />
+            {t("উপরে ফিরুন")}
+          </a>
         </nav>
       </footer>
     </div>
