@@ -74,6 +74,10 @@ export function Overview() {
   const snapshot = board.data;
   const fictional = demo || snapshot?.instance_mode === "demo";
   const target = selected ? board : notices;
+  const source = selected
+    ? snapshot?.notice_source_status
+    : notices.data?.source_status;
+  const failed = Boolean(target.error) || source?.state === "fetch_failed";
   async function refresh() {
     setRefreshing(true);
     try {
@@ -107,7 +111,7 @@ export function Overview() {
             {t("শুধু নোটিশ নয়, আপনার দিনের পরিকল্পনা।")}
           </p>
           <HomeAreaSearch cities={summary.data?.quick_cities ?? []} />
-          <Link className="civic-report-link" to={dashboard}>
+          <Link className="btn btn-outline civic-report-link" to={dashboard}>
             <LuZap aria-hidden="true" />
             {user ? t("আমার সংযোগের রিপোর্ট") : t("প্রবেশ করে রিপোর্ট দিন")}
           </Link>
@@ -139,28 +143,28 @@ export function Overview() {
                 (selected ? t("এলাকার তথ্য") : t("প্রকাশিত সাম্প্রতিক নোটিশ"))}
             </SectionHeading>
           </div>
-          <div className="home-board-actions">
-            <Button
-              className="btn-sm btn-primary"
-              onClick={() => void refresh()}
-              disabled={target.loading || refreshing}
-            >
-              <LuRefreshCw aria-hidden="true" />{" "}
-              {refreshing ? t("হালনাগাদ হচ্ছে…") : t("হালনাগাদ করুন")}
-            </Button>
-          </div>
+          {!failed && (
+            <div className="home-board-actions">
+              <Button
+                className="btn-sm btn-primary"
+                onClick={() => void refresh()}
+                disabled={target.loading || refreshing}
+              >
+                <LuRefreshCw aria-hidden="true" />{" "}
+                {refreshing ? t("হালনাগাদ হচ্ছে…") : t("হালনাগাদ করুন")}
+              </Button>
+            </div>
+          )}
         </div>
         {(target.data || target.error) && (
           <NoticeSourcePanel
-            source={
-              selected
-                ? snapshot?.notice_source_status
-                : notices.data?.source_status
-            }
-            failed={!!target.error}
+            source={source}
+            failed={failed}
+            onRetry={() => void refresh()}
+            retrying={refreshing}
           />
         )}
-        {target.loading && (
+        {target.loading && !failed && (
           <div role="status" className="civic-loading">
             <span>{t("প্রকাশিত তথ্য লোড হচ্ছে…")}</span>
             <div className="civic-skeleton" aria-hidden="true">
@@ -170,21 +174,7 @@ export function Overview() {
             </div>
           </div>
         )}
-        {target.error && (
-          <div className="alert alert-error" role="alert">
-            <span>
-              {t("তথ্য হালনাগাদ হয়নি। ")}
-              {t(target.error)}{" "}
-              {target.data
-                ? t("আগের তথ্য পুরোনো হিসেবে দেখানো হচ্ছে।")
-                : t("কোনো সংখ্যা ধরে নেওয়া হচ্ছে না।")}
-            </span>
-            <Button className="btn-sm" onClick={() => void refresh()}>
-              {t("আবার চেষ্টা করুন")}
-            </Button>
-          </div>
-        )}
-        {target.stale && target.data && !target.error && (
+        {target.stale && target.data && !failed && (
           <p role="status" className="freshness-warning">
             {t(
               "আগের সংগ্রহ করা তথ্য দেখানো হচ্ছে; নিচের উৎস ও পর্যবেক্ষণের সময় মিলিয়ে নিন।",
@@ -326,9 +316,7 @@ export function Overview() {
         )}
         {!selection.loading && !selected && notices.data && (
           <>
-            {!notices.data.items.length && !notices.error && (
-              <CivicNoticeEmpty />
-            )}
+            {!notices.data.items.length && !failed && <CivicNoticeEmpty />}
             {notices.data.items.length > 0 && (
               <div className="home-notices">
                 {notices.data.items.map((notice) => (

@@ -25,7 +25,7 @@ const statusText = {
   fetch_failed: [
     LuCircleAlert,
     "তথ্য আনতে সমস্যা",
-    "আগের তথ্য থাকলে তা পুরোনো হিসেবে দেখানো হচ্ছে।",
+    "তথ্য আনতে সমস্যা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।",
   ],
   verified_notice: [
     LuCircleCheck,
@@ -42,9 +42,13 @@ export function SourceCheckTime({ value }: { value?: string | null }) {
 export function NoticeSourcePanel({
   source,
   failed = false,
+  onRetry,
+  retrying,
 }: {
   source?: NoticeSourceStatus;
   failed?: boolean;
+  onRetry?: () => void;
+  retrying?: boolean;
 }) {
   const t = useTranslations();
   const state = failed ? "fetch_failed" : (source?.state ?? "unchecked");
@@ -55,15 +59,32 @@ export function NoticeSourcePanel({
       <div>
         <strong>{t(title)}</strong>
         <p>{t(description)}</p>
-        <p>
-          {t("সর্বশেষ খোঁজা হয়েছে: ")}
-          <SourceCheckTime value={source?.checked_at} />
-        </p>
-        {state === "fetch_failed" && (
+        {source?.checked_at && (
+          <p>
+            {t("সর্বশেষ খোঁজা হয়েছে: ")}
+            <SourceCheckTime value={source?.checked_at} />
+          </p>
+        )}
+        {source?.last_successful_check_at && (
           <p>
             {t("সর্বশেষ সফল খোঁজ:")}{" "}
             <SourceCheckTime value={source?.last_successful_check_at} />
           </p>
+        )}
+        {!source?.checked_at && !source?.last_successful_check_at && (
+          <p>{t("এখনো কোনো উৎস থেকে তথ্য আনা হয়নি।")}</p>
+        )}
+        {state === "fetch_failed" && source?.last_successful_check_at && (
+          <p>{t("উৎসের আগের তথ্য দেখানো হচ্ছে।")}</p>
+        )}
+        {state === "fetch_failed" && onRetry && (
+          <button
+            className="btn btn-outline"
+            disabled={retrying}
+            onClick={onRetry}
+          >
+            {t("আবার চেষ্টা করুন")}
+          </button>
         )}
       </div>
     </div>

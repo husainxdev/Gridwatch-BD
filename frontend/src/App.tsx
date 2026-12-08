@@ -175,6 +175,7 @@ export default function App({ children }: { children: ReactNode }) {
               </div>
             </div>
           </nav>
+
           {checking && (
             <span className="sr-only" role="status">
               {t("সেশন যাচাই হচ্ছে…")}
@@ -184,6 +185,10 @@ export default function App({ children }: { children: ReactNode }) {
             className="account-actions"
             data-checking={checking || undefined}
           >
+            <details className="reading-menu">
+              <summary aria-label={t("পড়ার সুবিধা")}>Aa</summary>
+              <DisplayPreferences />
+            </details>
             {user ? (
               <>
                 <span className="account-name" title={user.display_name}>
@@ -273,7 +278,6 @@ export default function App({ children }: { children: ReactNode }) {
           )}
         </p>
       )}
-      <DisplayPreferences />
       <main id="main" tabIndex={-1}>
         {children}
       </main>

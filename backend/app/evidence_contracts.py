@@ -27,6 +27,15 @@ class Page[T](BaseModel):
     page_size: int
 
 
+class ScheduleChange(BaseModel):
+    change_type: Literal["created", "rescheduled", "cancelled", "extended"]
+    changed_at: datetime
+    previous_starts_at: datetime | None
+    previous_ends_at: datetime | None
+    new_starts_at: datetime | None
+    new_ends_at: datetime | None
+
+
 class SchedulePreview(BaseModel):
     location_name: str
     coverage: list[dict[str, Any]]
@@ -39,6 +48,7 @@ class SchedulePreview(BaseModel):
     status_badge: str | None
     previous_starts_at: datetime | None = None
     previous_ends_at: datetime | None = None
+    history: list[ScheduleChange] = Field(default_factory=list)
 
 
 class Notice(EvidenceResponse):

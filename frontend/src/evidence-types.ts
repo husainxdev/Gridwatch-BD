@@ -37,6 +37,14 @@ export type SchedulePreview = {
   status: string;
   status_label: string;
   status_badge: string | null;
+  history?: {
+    change_type: "created" | "rescheduled" | "cancelled" | "extended";
+    changed_at: string;
+    previous_starts_at: string | null;
+    previous_ends_at: string | null;
+    new_starts_at: string | null;
+    new_ends_at: string | null;
+  }[];
   previous_starts_at?: string | null;
   previous_ends_at?: string | null;
 };

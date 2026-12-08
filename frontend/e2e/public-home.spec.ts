@@ -194,15 +194,17 @@ test("public home renders real area evidence, preserves stale facts and changes 
       : route.continue(),
   );
   await page.getByRole("button", { name: "হালনাগাদ করুন" }).click();
-  await expect(page.locator("main").getByRole("alert")).toContainText(
-    "আগের তথ্য পুরোনো",
-  );
+  await expect(
+    page.locator("#area-overview .notice-source-fetch_failed"),
+  ).toContainText("তথ্য আনতে সমস্যা হয়েছে");
   await expect(page.locator(".home-counts dd")).toHaveText(["১", "১", "২"]);
   fail = false;
   await page
     .getByRole("button", { name: "আবার চেষ্টা করুন", exact: true })
     .click();
-  await expect(page.locator("main").getByRole("alert")).toHaveCount(0);
+  await expect(
+    page.locator("#area-overview .notice-source-fetch_failed"),
+  ).toHaveCount(0);
   expect(
     await page.locator(".home-report-list li span").first().textContent(),
   ).toBe(observed);

@@ -12,7 +12,7 @@ test("reset email browser journey is single-use and revokes another live session
   await page.getByLabel("পাসওয়ার্ড", { exact: true }).fill("qa-old-password");
   await page.getByRole("button", { name: "অ্যাকাউন্ট খুলুন" }).click();
   await expect(
-    page.getByRole("heading", { name: "স্বাগতম, Fictional QA reset user" }),
+    page.getByRole("heading", { name: /, Fictional$/ }),
   ).toBeVisible();
   const resetContext = await browser.newContext();
   try {
@@ -82,7 +82,7 @@ test("reset email browser journey is single-use and revokes another live session
       .getByRole("button", { name: "প্রবেশ করুন", exact: true })
       .click();
     await expect(
-      reset.getByRole("heading", { name: "স্বাগতম, Fictional QA reset user" }),
+      reset.getByRole("heading", { name: /, Fictional$/ }),
     ).toBeVisible();
   } finally {
     await resetContext.close();

@@ -65,6 +65,10 @@ def test_revised_notice_exposes_previous_window_and_accepts_private_feedback(acc
         item["schedule"]["previous_ends_at"]
     ) == datetime.fromisoformat(fields["ends_at"])
     assert datetime.fromisoformat(item["schedule"]["ends_at"]) == next_end
+    history = item["schedule"]["history"]
+    assert history[0]["change_type"] == "extended"
+    assert datetime.fromisoformat(history[0]["new_ends_at"]) == next_end
+    assert "actor_id" not in history[0]
     feedback = f"/api/notices/{published['id']}/feedback"
     assert client.post(feedback, json={"reason": "time"}).status_code == 401
     assert (
@@ -84,6 +88,41 @@ def test_revised_notice_exposes_previous_window_and_accepts_private_feedback(acc
         row["action"] == "feedback" and row["snapshot"]["reason"] == "time"
         for row in audit.json()["items"]
     )
+
+    schedule = revision.json()["managed_schedule"]
+    moved = client.put(
+        path,
+        headers=headers[0],
+        json=fields
+        | {
+            "starts_at": (
+                datetime.fromisoformat(fields["starts_at"]) + timedelta(hours=1)
+            ).isoformat(),
+            "ends_at": (next_end + timedelta(hours=1)).isoformat(),
+            "version": revision.json()["version"],
+            "schedule_version": schedule["version"],
+        },
+    )
+    assert moved.status_code == 200, moved.text
+    schedule = moved.json()["managed_schedule"]
+    cancelled = client.post(
+        f"/api/admin/schedules/{schedule['id']}/cancel",
+        json={"version": schedule["version"], "reason": "নমুনা বাতিল"},
+        headers=headers[0],
+    )
+    assert cancelled.status_code == 200, cancelled.text
+    notices = client.get(
+        "/api/notices", params={"location_id": areas[0], "include_schedule": "true"}
+    ).json()
+    item = next(
+        notice for notice in notices["items"] if notice["id"] == published["id"]
+    )
+    assert item["schedule"]["status"] == "cancelled"
+    assert [entry["change_type"] for entry in item["schedule"]["history"][:3]] == [
+        "cancelled",
+        "rescheduled",
+        "extended",
+    ]
 
 
 def test_task_series_and_auto_plan_use_stored_schedules(accounts):

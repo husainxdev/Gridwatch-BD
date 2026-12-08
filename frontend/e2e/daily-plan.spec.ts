@@ -84,7 +84,7 @@ test("dashboard displays a two-row plan and a chronological mobile view", async 
     .fill("plan-test-password");
   await page.getByRole("button", { name: "অ্যাকাউন্ট খুলুন" }).click();
   await expect(
-    page.getByRole("heading", { name: /পরিকল্পনা পরীক্ষক/ }),
+    page.getByRole("heading", { name: /, পরিকল্পনা$/ }),
   ).toBeVisible();
   await chooseArea(page, "Browser district alias", /^পরীক্ষামূলক জেলা/);
 

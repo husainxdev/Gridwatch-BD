@@ -214,6 +214,7 @@ export function AreaDrawer({
           <DrawerAreaPicker
             area={draft}
             searchId={searchId}
+            selectedAreaId={area?.id}
             initialQuery={initialQuery}
             recent={area ? [area, ...recent].slice(0, 5) : recent}
             onChange={(location) => {

@@ -11,6 +11,7 @@ from .config import get_settings
 from .evidence_service import announced_schedules, area_coverage, effective_window
 from .models import (
     Activity,
+    EvidenceAudit,
     Location,
     Notification,
     NotificationNoticeState,
@@ -178,12 +179,65 @@ def notification_values(notice, location_id, user_id, version, instant, **flags)
     )
 
 
+def record_window_change(db, schedule, notice, actor_id, before, after, kind):
+    db.add(
+        EvidenceAudit(
+            actor_id=actor_id,
+            entity_id=schedule.id,
+            entity_type="schedules",
+            action="public_window_change",
+            snapshot={
+                "notice_id": str(notice.id),
+                "version": schedule.version,
+                "change_type": kind,
+                "previous_starts_at": before[0],
+                "previous_ends_at": before[1],
+                "new_starts_at": after[0],
+                "new_ends_at": after[1],
+            },
+        )
+    )
+
+
+def record_schedule_cancellation(db, schedule, notice, actor_id, instant):
+    if visible(schedule, notice, instant):
+        record_window_change(
+            db,
+            schedule,
+            notice,
+            actor_id,
+            snapshot(schedule, notice)["times"],
+            (None, None),
+            "cancelled",
+        )
+
+
 def notify_publication(db, schedule, notice, instant):
     if not visible(schedule, notice, instant):
         return
     state = notice_state(db, notice)
     key = str(schedule.id)
     signature = snapshot(schedule, notice)
+    previous = state.publications.get(key)
+    before = previous["signature"]["times"][:2] if previous else [None, None]
+    after = signature["times"][:2]
+    if before != after:
+        kind = "created" if previous is None else "rescheduled"
+        if (
+            previous
+            and before[0] == after[0]
+            and datetime.fromisoformat(after[1]) > datetime.fromisoformat(before[1])
+        ):
+            kind = "extended"
+        record_window_change(
+            db,
+            schedule,
+            notice,
+            schedule.updated_by or notice.updated_by,
+            before,
+            after,
+            kind,
+        )
     prior = list(state.publications.values())
     equivalent = next((item for item in prior if item["signature"] == signature), None)
     if equivalent is not None:

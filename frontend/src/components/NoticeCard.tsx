@@ -54,6 +54,41 @@ export function NoticeCard({
             {schedule.previous_starts_at && t("এখন ")}
             {shortTime(schedule.starts_at)} — {shortTime(schedule.ends_at)}
           </p>
+          {!!schedule.history?.length && (
+            <details>
+              <summary>{t("পরিবর্তনের ইতিহাস")}</summary>
+              <ul>
+                {schedule.history.map((change, index) => (
+                  <li key={`${change.changed_at}-${index}`}>
+                    <LuClock aria-hidden="true" />{" "}
+                    {t(
+                      {
+                        created: "প্রকাশিত হয়েছে",
+                        rescheduled: "সময় পরিবর্তিত",
+                        cancelled: "বাতিল",
+                        extended: "সময় বাড়ানো হয়েছে",
+                      }[change.change_type],
+                    )}{" "}
+                    · {shortTime(change.changed_at)}
+                    {change.previous_starts_at && change.new_starts_at && (
+                      <p>
+                        {t("শুরুর সময়")} ·{" "}
+                        <del>{shortTime(change.previous_starts_at)}</del> →{" "}
+                        {shortTime(change.new_starts_at)}
+                      </p>
+                    )}
+                    {change.previous_ends_at && change.new_ends_at && (
+                      <p>
+                        {t("শেষের সময়")} ·{" "}
+                        <del>{shortTime(change.previous_ends_at)}</del> →{" "}
+                        {shortTime(change.new_ends_at)}
+                      </p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
         </>
       )}
       {notice.body && <p>{notice.body}</p>}

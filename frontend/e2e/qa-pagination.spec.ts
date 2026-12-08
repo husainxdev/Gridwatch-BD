@@ -11,7 +11,7 @@ test("large saved collection pages preserve selection and activity picker access
     .fill(process.env.BROWSER_TEST_PASSWORD!);
   await page.getByRole("button", { name: "প্রবেশ করুন", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "স্বাগতম, Fictional QA paging user" }),
+    page.getByRole("heading", { name: /, Fictional$/ }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "বিদ্যুৎ নেই", exact: true }),

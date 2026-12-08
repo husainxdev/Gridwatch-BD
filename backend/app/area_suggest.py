@@ -1,6 +1,7 @@
 """Verified administrative area suggestions for the area picker."""
 
 import re
+import uuid
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import select, text
@@ -14,8 +15,13 @@ router = APIRouter(prefix="/api/areas", tags=["area suggestions"])
 
 # The same PostgreSQL functions normalize the query, candidate index and ranked aliases.
 RANKED_SUGGESTIONS = text(r"""
-    WITH candidates AS (
-        SELECT id, name_bn, name_en, aliases
+    WITH RECURSIVE selected_path AS (
+        SELECT id, parent_id, kind FROM locations WHERE id = :selected_area
+        UNION
+        SELECT node.id, node.parent_id, node.kind
+        FROM locations node JOIN selected_path path ON node.id = path.parent_id
+    ), candidates AS (
+        SELECT id, parent_id, kind, name_bn, name_en, aliases
         FROM locations
         WHERE verification_status = 'verified'
           AND (
@@ -45,7 +51,16 @@ RANKED_SUGGESTIONS = text(r"""
             WHERE value IS NOT NULL
         ) names
     ) best
-    ORDER BY best.rank, best.score DESC, best.shortest, candidates.name_bn, id
+    ORDER BY best.rank,
+             CASE WHEN :ward_pattern <> '' AND best.rank = 0
+                       AND candidates.kind = 'ward'
+                       AND candidates.parent_id IN (
+                           SELECT id FROM selected_path WHERE kind = 'city_corporation'
+                       )
+                  THEN 0 ELSE 1 END,
+             (starts_with(area_suggest_normalize(name_bn), :term) OR
+              starts_with(area_suggest_normalize(coalesce(name_en, '')), :term)) DESC,
+             best.score DESC, best.shortest, candidates.name_bn, id
     LIMIT :limit
 """)
 
@@ -66,6 +81,7 @@ ANCESTORS = text("""
 def suggest(
     q: str = Query("", max_length=100),
     limit: int = Query(8, ge=1, le=8),
+    selected_area: uuid.UUID | None = None,
     db: Session = Depends(get_db),
 ):
     term = db.scalar(text("SELECT area_suggest_normalize(:query)"), {"query": q})
@@ -80,6 +96,7 @@ def suggest(
             "fuzzy": len(term) >= 3,
             "ward_pattern": rf"\mward {ward[1]}\M" if ward else "",
             "limit": limit,
+            "selected_area": selected_area,
         },
     ).all()
     if not matches:

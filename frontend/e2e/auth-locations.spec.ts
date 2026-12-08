@@ -20,7 +20,7 @@ for (const width of [1440, 390]) {
     await page.locator("input[name=password]").fill(password);
     await page.getByRole("button", { name: "অ্যাকাউন্ট খুলুন" }).click();
     await expect(
-      page.getByRole("heading", { name: "স্বাগতম, Browser Test" }),
+      page.getByRole("heading", { name: /, Browser$/ }),
     ).toBeVisible();
     const cascade = await openArea(page);
     await cascade
@@ -79,7 +79,7 @@ for (const width of [1440, 390]) {
     await page.unroute("**/api/auth/me");
     await page.reload();
     await expect(
-      page.getByRole("heading", { name: "স্বাগতম, Browser Test" }),
+      page.getByRole("heading", { name: /, Browser$/ }),
     ).toBeVisible();
     await expect(page.locator(".shared-area")).toContainText(
       "পরীক্ষামূলক জেলা",
@@ -102,7 +102,7 @@ for (const width of [1440, 390]) {
       .getByRole("button", { name: "প্রবেশ করুন", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "স্বাগতম, Browser Test" }),
+      page.getByRole("heading", { name: /, Browser$/ }),
     ).toBeVisible();
     const settings = await openArea(page);
     await settings.getByText("সংরক্ষিত এলাকার সেটিংস", { exact: true }).click();

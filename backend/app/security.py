@@ -91,7 +91,7 @@ def current_user(
     db: Session = Depends(get_db),
 ):
     if credentials is None:
-        raise HTTPException(401, "Sign in required")
+        raise HTTPException(401, "প্রবেশ করুন।")
     try:
         claims = jwt.decode(
             credentials.credentials,
@@ -106,7 +106,7 @@ def current_user(
         uid = uuid.UUID(claims["sub"])
         sid = uuid.UUID(claims["sid"])
     except (jwt.PyJWTError, ValueError, KeyError):
-        raise HTTPException(401, "Invalid or expired token") from None
+        raise HTTPException(401, "সেশনের মেয়াদ শেষ হয়েছে। আবার প্রবেশ করুন।") from None
     session = db.get(RefreshSession, sid)
     if (
         not session
@@ -114,10 +114,10 @@ def current_user(
         or session.revoked_at
         or session.expires_at <= now()
     ):
-        raise HTTPException(401, "Session expired")
+        raise HTTPException(401, "সেশনের মেয়াদ শেষ হয়েছে। আবার প্রবেশ করুন।")
     user = db.get(User, uid)
     if user is None or not user.is_active:
-        raise HTTPException(401, "Account inactive")
+        raise HTTPException(401, "অ্যাকাউন্টটি সক্রিয় নেই।")
     return user
 
 
@@ -136,7 +136,7 @@ def owned_saved_area(
 
 def admin_user(user: User = Depends(current_user), db: Session = Depends(get_db)):
     if user.role != "admin":
-        raise HTTPException(403, "Admin access required")
+        raise HTTPException(403, "এই কাজের জন্য অ্যাডমিনের অনুমতি প্রয়োজন।")
     db.info["audit_actor"] = user.id
     return user
 
