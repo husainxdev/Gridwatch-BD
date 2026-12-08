@@ -23,17 +23,19 @@ test("public home uses real published notices and treats backend failure as an e
   page,
 }) => {
   let failed = true;
-  await page.route("**/api/notices?page_size=3", (route) =>
-    failed
-      ? route.fulfill({ status: 503, json: { detail: "Controlled failure" } })
-      : route.continue(),
+  await page.route(
+    "**/api/notices?page_size=3&include_schedule=true",
+    (route) =>
+      failed
+        ? route.fulfill({ status: 503, json: { detail: "Controlled failure" } })
+        : route.continue(),
   );
   await page.goto("/");
   await expect(page.locator("main").getByRole("alert")).toContainText(
     "কোনো সংখ্যা ধরে নেওয়া হচ্ছে না",
   );
   await expect(
-    page.getByRole("heading", { name: "প্রকাশিত নোটিশ যোগ হয়নি" }),
+    page.getByRole("heading", { name: "এখনো কোনো নোটিশ সংরক্ষিত নেই" }),
   ).toHaveCount(0);
   failed = false;
   await page

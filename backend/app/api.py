@@ -126,13 +126,13 @@ class ScheduleInput(BaseModel):
 class ReportInput(BaseModel):
     location_id: uuid.UUID
     kind: Literal["power_off", "power_back", "still_off"]
-    observed_at: datetime
+    observed_at: datetime | None = None
     idempotency_key: uuid.UUID
 
     @field_validator("observed_at")
     @classmethod
     def check_time(cls, v):
-        return aware(v)
+        return aware(v) if v is not None else None
 
 
 class EventInput(BaseModel):
@@ -200,43 +200,6 @@ def loc_json(r):
         "source_url": r.source_url,
         "verified_at": r.verified_at,
         "updated_at": r.updated_at,
-    }
-
-
-def notice_json(r):
-    return {
-        "id": r.id,
-        "title": r.title,
-        "body": r.body,
-        "source_url": r.source_url,
-        "publisher": r.publisher,
-        "published_at": r.published_at,
-        "verification_status": r.verification_status,
-        "verified_at": r.verified_at,
-        "updated_at": r.updated_at,
-    }
-
-
-def schedule_json(r):
-    return {
-        "id": r.id,
-        "notice_id": r.notice_id,
-        "location_id": r.location_id,
-        "starts_at": r.starts_at,
-        "ends_at": r.ends_at,
-        "status": r.status,
-        "updated_at": r.updated_at,
-    }
-
-
-def report_json(r):
-    return {
-        "id": r.id,
-        "location_id": r.location_id,
-        "kind": r.kind,
-        "observed_at": r.observed_at,
-        "created_at": r.created_at,
-        "scope": "individual_connection",
     }
 
 
@@ -498,6 +461,55 @@ def delete_location(
         raise HTTPException(409, "Location is in use")
     db.delete(item)
     db.commit()
+
+
+class SelectedAreaInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    location_id: uuid.UUID
+
+
+def area_preference(db: Session, user: User):
+    if user.selected_location_id is not None:
+        area = db.get(Location, user.selected_location_id)
+        if area and area.verification_status == "verified":
+            return {"area": loc_json(area), "unavailable": None}
+        return {"area": None, "unavailable": "selected"}
+    default = db.scalar(
+        select(Location)
+        .join(SavedArea, SavedArea.location_id == Location.id)
+        .where(SavedArea.user_id == user.id, SavedArea.is_default.is_(True))
+    )
+    if default and default.verification_status != "verified":
+        return {"area": None, "unavailable": "default"}
+    return {"area": loc_json(default) if default else None, "unavailable": None}
+
+
+@router.get("/me/selected-area")
+def get_selected_area(
+    db: Session = Depends(get_db), user: User = Depends(current_user)
+):
+    return area_preference(db, user)
+
+
+@router.put("/me/selected-area")
+def set_selected_area(
+    body: SelectedAreaInput,
+    db: Session = Depends(get_db),
+    user: User = Depends(current_user),
+):
+    # Refresh the identity-map copy after acquiring the same lock as saved-area writes.
+    owner = db.scalar(
+        select(User)
+        .where(User.id == user.id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+    area = db.get(Location, body.location_id)
+    if area is None or area.verification_status != "verified":
+        raise HTTPException(422, "এলাকাটি এখন যাচাইকৃত নয়। অন্য এলাকা বাছুন।")
+    owner.selected_location_id = area.id
+    db.commit()
+    return {"area": loc_json(area), "unavailable": None}
 
 
 class SavedAreaInput(BaseModel):

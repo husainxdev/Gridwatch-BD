@@ -1,4 +1,19 @@
-import { FiEye, FiEyeOff, FiLock } from "react-icons/fi";
+import { usePlaceLabel, useTranslations } from "./language";
+import { AdminNotices } from "./AdminNotices";
+import { NoticeSourcePanel } from "./components/NoticeEvidence";
+import { NoticeCard } from "./components/NoticeCard";
+import { BanglaDatePicker } from "./components/BanglaDatePicker";
+import type { NoticePage } from "./evidence-types";
+import { usePolling } from "./polling";
+import {
+  ResultRegion,
+  SkeletonLine,
+  SkeletonMessage,
+} from "./components/Skeleton";
+import { AreaControl } from "./components/AreaControl";
+import { useSelectedArea } from "./selected-area";
+import { formatNumber, uiLabel } from "./bangla";
+import { LuEye, LuEyeOff, LuLock } from "./icons";
 import { RegistryWorkspace } from "./Registry";
 import {
   NoticeSelector,
@@ -11,7 +26,7 @@ import {
   useList,
 } from "./management";
 import { DashboardView } from "./Dashboard";
-import { PublicationActions, PublishedSchedules } from "./evidence-ui";
+import { PublicationActions } from "./evidence-ui";
 import { LocationPicker } from "./components/LocationPicker";
 import {
   Fragment,
@@ -38,33 +53,48 @@ import {
   setAccessToken,
   type Event,
   type Location,
-  type Notice,
   type Page,
   type Schedule,
 } from "./client";
 import { useSession } from "./session";
-import { Card, EmptyState, EvidenceBadge } from "./components/ui";
+import {
+  Card,
+  EmptyState,
+  Button,
+  Field,
+  TextInput,
+  ButtonLink,
+  PageHeading,
+  Select,
+  RecordCard,
+  TextArea,
+  PageBanner,
+  Surface,
+} from "./components/ui";
 
 function ErrorBox({ message }: { message: string }) {
+  const t = useTranslations();
   return message ? (
     <div className="alert alert-error" role="alert">
-      {message}
+      {t(message)}
     </div>
   ) : null;
 }
 function Submit({ busy, children }: { busy: boolean; children: ReactNode }) {
+  const t = useTranslations();
   return (
-    <button className="btn btn-primary" disabled={busy}>
-      {busy ? "অপেক্ষা করুন…" : children}
-    </button>
+    <Button className="btn-primary" disabled={busy}>
+      {busy ? t("অপেক্ষা করুন…") : children}
+    </Button>
   );
 }
-function useData<T>(path: string) {
+function useData<T>(path: string | null) {
   const [data, setData] = useState<T | null>(null),
     [error, setError] = useState(""),
     [loading, setLoading] = useState(true),
     [version, setVersion] = useState(0);
   useEffect(() => {
+    if (!path) return;
     let active = true;
     const controller = new AbortController();
     setLoading(true);
@@ -88,12 +118,13 @@ function useData<T>(path: string) {
   return { data, error, loading, reload: () => setVersion((x) => x + 1) };
 }
 function useAsyncAction(reload?: () => void) {
+  const t = useTranslations();
   const inFlight = useRef(false);
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   async function run(
     action: () => Promise<unknown>,
-    success = "সংরক্ষণ হয়েছে",
+    success = t("সংরক্ষণ হয়েছে"),
   ) {
     if (inFlight.current) return false;
     inFlight.current = true;
@@ -108,7 +139,11 @@ function useAsyncAction(reload?: () => void) {
         "warning" in result &&
         result.warning
       )
-        toast(String(result.warning));
+        toast(
+          t(
+            "ঘোষিত সময়ের সঙ্গে অন্য একটি সময়সূচি মিলে গেছে। একই ঘোষণা কি না মিলিয়ে দেখুন।",
+          ),
+        );
       reload?.();
       return true;
     } catch (e) {
@@ -121,45 +156,46 @@ function useAsyncAction(reload?: () => void) {
   }
   return { busy, error, run };
 }
-function Field({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <label className="field">
-      <span>{label}</span>
-      {children}
-    </label>
-  );
-}
 function Pager({
   page,
   total,
   size,
   onChange,
+  disabled = false,
 }: {
   page: number;
   total: number;
   size: number;
   onChange: (n: number) => void;
+  disabled?: boolean;
 }) {
+  const t = useTranslations();
+  if (total <= size) return null;
   return (
     <div className="pager">
-      <span>মোট {total}টি</span>
-      <button
-        className="btn btn-sm"
-        disabled={page <= 1}
+      <span>
+        {t("মোট ")}
+        {disabled ? "…" : formatNumber(total)}
+        {t("টি")}
+      </span>
+      <Button
+        className="btn-sm"
+        disabled={disabled || page <= 1}
         onClick={() => onChange(page - 1)}
       >
-        পূর্ববর্তী
-      </button>
+        {t("পূর্ববর্তী")}
+      </Button>
       <span>
-        {page} / {Math.max(1, Math.ceil(total / size))}
+        {formatNumber(page)} /{" "}
+        {disabled ? "…" : formatNumber(Math.max(1, Math.ceil(total / size)))}
       </span>
-      <button
-        className="btn btn-sm"
-        disabled={page * size >= total}
+      <Button
+        className="btn-sm"
+        disabled={disabled || page * size >= total}
         onClick={() => onChange(page + 1)}
       >
-        পরবর্তী
-      </button>
+        {t("পরবর্তী")}
+      </Button>
     </div>
   );
 }
@@ -168,7 +204,9 @@ export function AuthPage({
 }: {
   mode: "login" | "register" | "forgot" | "reset";
 }) {
+  const t = useTranslations();
   const { user, checking, signIn, signUp } = useSession();
+  const initialArea = useSelectedArea().area;
   const nav = useNavigate(),
     [params] = useSearchParams();
   const returnPath = safeReturnPath(params.get("next"));
@@ -176,14 +214,15 @@ export function AuthPage({
     ? `?next=${encodeURIComponent(returnPath)}`
     : "";
   const [showPassword, setShowPassword] = useState(false);
-  const [resetToken] = useState(
-    () =>
-      new URLSearchParams(window.location.hash.slice(1)).get("token") ||
-      params.get("token"),
-  );
+  const [resetToken, setResetToken] = useState(params.get("token"));
   useEffect(() => {
-    if (mode === "reset")
+    if (mode === "reset") {
+      const token = new URLSearchParams(window.location.hash.slice(1)).get(
+        "token",
+      );
+      if (token) setResetToken(token);
       window.history.replaceState(null, "", window.location.pathname);
+    }
   }, [mode]);
   const submitting = useRef(false);
   const [error, setError] = useState(""),
@@ -203,19 +242,28 @@ export function AuthPage({
         const bytes = new TextEncoder().encode(password).length;
         if (bytes < 8 || bytes > 72)
           throw new Error(
-            "পাসওয়ার্ড ৮–৭২ UTF-8 বাইট হতে হবে (বাংলা অক্ষরে একাধিক বাইট লাগে)।",
+            t(
+              "পাসওয়ার্ড ৮–৭২ UTF-8 বাইট হতে হবে (বাংলা অক্ষরে একাধিক বাইট লাগে)।",
+            ),
           );
       }
       if (mode === "login") await signIn(email, password);
       if (mode === "register")
-        await signUp(email, password, String(fd.get("name") || ""));
+        await signUp(
+          email,
+          password,
+          String(fd.get("name") || ""),
+          initialArea?.id,
+        );
       if (mode === "forgot") {
         await api<{ message: string }>("/api/auth/password-reset/request", {
           method: "POST",
           body: JSON.stringify({ email }),
         });
         setSuccess(
-          "এই ইমেইলে যোগ্য অ্যাকাউন্ট থাকলে এবং মেইল পৌঁছানোর ব্যবস্থা কাজ করলে রিসেট নির্দেশনা পেতে পারেন। ইনবক্স দেখুন; এখানে মেইল পৌঁছানো নিশ্চিত করা হচ্ছে না।",
+          t(
+            "এই ইমেইলে যোগ্য অ্যাকাউন্ট থাকলে এবং মেইল পৌঁছানোর ব্যবস্থা কাজ করলে রিসেট নির্দেশনা পেতে পারেন। ইনবক্স দেখুন; এখানে মেইল পৌঁছানো নিশ্চিত করা হচ্ছে না।",
+          ),
         );
         return;
       }
@@ -225,7 +273,7 @@ export function AuthPage({
           body: JSON.stringify({ token: resetToken, password }),
         });
         setAccessToken(null);
-        toast.success("পাসওয়ার্ড বদলানো হয়েছে");
+        toast.success(t("পাসওয়ার্ড বদলানো হয়েছে"));
         nav("/login");
         return;
       }
@@ -238,7 +286,7 @@ export function AuthPage({
     }
   }
   if (checking && (mode === "login" || mode === "register"))
-    return <div className="loading-state">সেশন যাচাই হচ্ছে…</div>;
+    return <div className="loading-state">{t("সেশন যাচাই হচ্ছে…")}</div>;
   if (user && (mode === "login" || mode === "register"))
     return <Navigate to={returnPath} replace />;
   return (
@@ -247,25 +295,26 @@ export function AuthPage({
         headingLevel={1}
         title={
           {
-            login: "অ্যাকাউন্টে প্রবেশ",
-            register: "নতুন অ্যাকাউন্ট",
-            forgot: "পাসওয়ার্ড পুনরুদ্ধার",
-            reset: "নতুন পাসওয়ার্ড",
+            login: t("অ্যাকাউন্টে প্রবেশ"),
+            register: t("নতুন অ্যাকাউন্ট"),
+            forgot: t("পাসওয়ার্ড পুনরুদ্ধার"),
+            reset: t("নতুন পাসওয়ার্ড"),
           }[mode]
         }
       >
         <div className="auth-mark">
-          <FiLock aria-hidden="true" />
+          <LuLock aria-hidden="true" />
         </div>
         <p className="hint">
-          শুধু যাচাইকৃত এলাকা বেছে রিপোর্ট দিন। আপনার রিপোর্ট আপনার সংযোগের
-          অভিজ্ঞতা বোঝায়।
+          {t(
+            "শুধু যাচাইকৃত এলাকা বেছে রিপোর্ট দিন। আপনার রিপোর্ট আপনার সংযোগের অভিজ্ঞতা বোঝায়।",
+          )}
         </p>
         <form onSubmit={submit} className="form-stack">
           {mode === "register" && (
-            <Field label="নাম">
-              <input
-                className="input input-bordered"
+            <Field label={t("নাম")}>
+              <TextInput
+                className="input-bordered"
                 name="name"
                 autoComplete="name"
                 required
@@ -275,9 +324,9 @@ export function AuthPage({
             </Field>
           )}
           {(mode === "login" || mode === "register" || mode === "forgot") && (
-            <Field label="ইমেইল">
-              <input
-                className="input input-bordered"
+            <Field label={t("ইমেইল")}>
+              <TextInput
+                className="input-bordered"
                 type="email"
                 name="email"
                 autoComplete="email"
@@ -290,11 +339,11 @@ export function AuthPage({
           )}
           {mode !== "forgot" && (
             <div className="field">
-              <label htmlFor="account-password">পাসওয়ার্ড</label>
+              <label htmlFor="account-password">{t("পাসওয়ার্ড")}</label>
               <div className="password-control">
-                <input
+                <TextInput
                   id="account-password"
-                  className="input input-bordered"
+                  className="input-bordered"
                   type={showPassword ? "text" : "password"}
                   name="password"
                   required
@@ -308,25 +357,25 @@ export function AuthPage({
                       : undefined
                   }
                 />
-                <button
+                <Button
                   type="button"
-                  className="btn btn-outline"
+                  className="btn-outline"
                   aria-label={
-                    showPassword ? "পাসওয়ার্ড লুকান" : "পাসওয়ার্ড দেখুন"
+                    showPassword ? t("পাসওয়ার্ড লুকান") : t("পাসওয়ার্ড দেখুন")
                   }
                   aria-pressed={showPassword}
                   onClick={() => setShowPassword(!showPassword)}
                 >
                   {showPassword ? (
-                    <FiEyeOff aria-hidden="true" />
+                    <LuEyeOff aria-hidden="true" />
                   ) : (
-                    <FiEye aria-hidden="true" />
+                    <LuEye aria-hidden="true" />
                   )}
-                </button>
+                </Button>
               </div>
               {(mode === "register" || mode === "reset") && (
                 <small id="password-help" className="hint">
-                  ৮–৭২ UTF-8 বাইট। বাংলা অক্ষর সাধারণত একাধিক বাইট নেয়।
+                  {t("৮–৭২ UTF-8 বাইট। বাংলা অক্ষর সাধারণত একাধিক বাইট নেয়।")}
                 </small>
               )}
             </div>
@@ -339,18 +388,18 @@ export function AuthPage({
           )}
           <Submit busy={busy}>
             {mode === "login"
-              ? "প্রবেশ করুন"
+              ? t("প্রবেশ করুন")
               : mode === "register"
-                ? "অ্যাকাউন্ট খুলুন"
+                ? t("অ্যাকাউন্ট খুলুন")
                 : mode === "forgot"
-                  ? "রিসেট লিংক পাঠান"
-                  : "পাসওয়ার্ড বদলান"}
+                  ? t("রিসেট লিংক পাঠান")
+                  : t("পাসওয়ার্ড বদলান")}
           </Submit>
         </form>
         <div className="auth-links">
-          <Link to={`/login${authSuffix}`}>প্রবেশ</Link>
-          <Link to={`/register${authSuffix}`}>নিবন্ধন</Link>
-          <Link to="/forgot">পাসওয়ার্ড ভুলে গেছেন?</Link>
+          <Link to={`/login${authSuffix}`}>{t("প্রবেশ")}</Link>
+          <Link to={`/register${authSuffix}`}>{t("নিবন্ধন")}</Link>
+          <Link to="/forgot">{t("পাসওয়ার্ড ভুলে গেছেন?")}</Link>
         </div>
       </Card>
     </div>
@@ -363,9 +412,20 @@ export function RequireUser({
   admin?: boolean;
   children: ReactNode;
 }) {
+  const t = useTranslations();
   const { user, checking } = useSession();
   const currentPath = useCurrentPath();
-  if (checking) return <div className="loading-state">সেশন যাচাই হচ্ছে…</div>;
+  if (checking)
+    return (
+      <Surface className="panel session-loading-shape">
+        <SkeletonMessage>{t("সেশন যাচাই হচ্ছে…")}</SkeletonMessage>
+        <div className="skeleton-stack" aria-hidden="true">
+          <SkeletonLine width="medium" />
+          <SkeletonLine />
+          <span className="skeleton-action" />
+        </div>
+      </Surface>
+    );
   if (!user)
     return (
       <Navigate
@@ -376,7 +436,7 @@ export function RequireUser({
   if (admin && user.role !== "admin")
     return (
       <div className="alert alert-error" role="alert">
-        এই পাতায় অ্যাডমিন অনুমতি প্রয়োজন।
+        {t("এই পাতায় অ্যাডমিন অনুমতি প্রয়োজন।")}
       </div>
     );
   return <Fragment key={user.id}>{children}</Fragment>;
@@ -402,117 +462,179 @@ export function Dashboard() {
   );
 }
 function Activity({ areaId }: { areaId: string }) {
+  const t = useTranslations();
   return (
-    <Card title="কাজের সময় ও ব্যক্তিগত ইতিহাস">
+    <Card title={t("কাজের সময় ও ব্যক্তিগত ইতিহাস")}>
       <p>
-        সংরক্ষিত কাজের সঙ্গে বর্তমান ঘোষণা মিলিয়ে দেখুন। ব্যক্তিগত ইতিহাসে শুধু
-        আপনার গৃহীত পর্যবেক্ষণ থাকে।
+        {t(
+          "সংরক্ষিত কাজের সঙ্গে বর্তমান ঘোষণা মিলিয়ে দেখুন। ব্যক্তিগত ইতিহাসে শুধু আপনার গৃহীত পর্যবেক্ষণ থাকে।",
+        )}
       </p>
       <div className="inline-actions">
-        <Link className="btn" to={`/activities?location_id=${areaId}`}>
-          কাজের সময় মিলিয়ে দেখুন
-        </Link>
-        <Link className="btn" to={`/history?location_id=${areaId}`}>
-          সম্পূর্ণ ব্যক্তিগত ইতিহাস
-        </Link>
+        <ButtonLink to="/activities">
+          {t("কাজের সময় মিলিয়ে দেখুন")}
+        </ButtonLink>
+        <ButtonLink to={`/history?location_id=${areaId}`}>
+          {t("সম্পূর্ণ ব্যক্তিগত ইতিহাস")}
+        </ButtonLink>
       </div>
     </Card>
   );
 }
 
 export function NoticeBoard() {
-  const [search, setSearch] = useState(""),
-    [query, setQuery] = useState(""),
-    [page, setPage] = useState(1),
-    [sort, setSort] = useState<"newest" | "oldest">("newest");
-  const notices = useData<Page<Notice>>(
-    `/api/notices?page=${page}&page_size=10&sort=${sort}&search=${encodeURIComponent(query)}`,
-  );
+  const t = useTranslations();
+  const selection = useSelectedArea();
+  const area = selection.area?.id || "";
   return (
     <>
-      <p className="eyebrow">মূল উৎস ও প্রকাশনার সময়</p>
-      <h1>নোটিশ ও ঘোষণা</h1>
-      <PublishedSchedules />
-      <p className="hint">
-        প্রতিটি নোটিশের যাচাইয়ের অবস্থা ও মূল লিংক দেখুন। কোনো নোটিশ বাস্তব
-        বিভ্রাট নিশ্চিত করে না।
-      </p>
-      <div className="toolbar">
-        <input
-          className="input input-bordered"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="শিরোনাম খুঁজুন"
-          aria-label="শিরোনাম খুঁজুন"
-        />
-        <button
-          className="btn"
-          onClick={() => {
-            setQuery(search);
-            setPage(1);
+      <PageBanner className="notice-banner">
+        <PageHeading>{t("নোটিশ ও ঘোষণা")}</PageHeading>
+      </PageBanner>
+      <AreaControl />
+      {selection.loading || area ? (
+        <NoticeResults key={area} area={area} waiting={selection.loading} />
+      ) : (
+        <EmptyState
+          title={t("আগে এলাকা বেছে নিন")}
+          action={{
+            label: t("এলাকা নির্বাচন করুন"),
+            onClick: (event) => selection.open(event.currentTarget),
           }}
         >
-          খুঁজুন
-        </button>
-        <select
-          className="select select-bordered"
-          aria-label="ক্রম"
-          value={sort}
-          onChange={(e) => setSort(e.target.value as "newest" | "oldest")}
-        >
-          <option value="newest">নতুন আগে</option>
-          <option value="oldest">পুরোনো আগে</option>
-        </select>
-      </div>
-      <ErrorBox message={notices.error} />
-      {notices.loading && <p role="status">নোটিশ লোড হচ্ছে…</p>}
-      {notices.error && (
-        <button className="btn" onClick={notices.reload}>
-          নোটিশ আবার লোড করুন
-        </button>
-      )}
-      {notices.data?.items.length
-        ? notices.data.items.map((x) => (
-            <Card key={x.id} title={x.title} className="section-gap">
-              <div className="inline-actions">
-                <EvidenceBadge>
-                  {x.verification_status === "verified"
-                    ? "যাচাইকৃত"
-                    : "যাচাই বাকি"}
-                </EvidenceBadge>
-                <span>
-                  {x.publisher} · {shortTime(x.published_at)}
-                </span>
-              </div>
-              <p>{x.body}</p>
-              <a href={x.source_url} target="_blank" rel="noreferrer">
-                মূল নোটিশ খুলুন ↗
-              </a>
-              <p className="fine-print">
-                সর্বশেষ পরিবর্তন: {shortTime(x.updated_at)}
-              </p>
-            </Card>
-          ))
-        : !notices.loading &&
-          !notices.error && (
-            <Card title="নোটিশ নেই">
-              <EmptyState title="এখনো কোনো নোটিশ নেই">
-                অ্যাডমিন যাচাইযোগ্য মূল উৎস যুক্ত করলে এখানে দেখা যাবে।
-              </EmptyState>
-            </Card>
-          )}
-      {notices.data && (
-        <Pager
-          page={page}
-          total={notices.data.total}
-          size={10}
-          onChange={setPage}
-        />
+          {t("আপনার এলাকার ঘোষণা ও মূল উৎস দেখতে একটি এলাকা বেছে নিন।")}
+        </EmptyState>
       )}
     </>
   );
 }
+
+function NoticeResults({ area, waiting }: { area: string; waiting: boolean }) {
+  const t = useTranslations();
+  const [search, setSearch] = useState(""),
+    [query, setQuery] = useState(""),
+    [page, setPage] = useState(1),
+    [sort, setSort] = useState<"newest" | "oldest">("newest");
+  const notices = usePolling<NoticePage>(
+    waiting
+      ? null
+      : `/api/notices?page=${page}&page_size=10&include_schedule=true&sort=${sort}&search=${encodeURIComponent(query)}${area ? `&location_id=${encodeURIComponent(area)}` : ""}`,
+    "public",
+  );
+  const pending = waiting || notices.loading;
+  return (
+    <>
+      <p className="hint">
+        {t("ঘোষিত সময়সূচি বাস্তব বিদ্যুৎ বন্ধ বা ফেরার প্রমাণ নয়।")}
+      </p>
+      <form
+        className="filter-row"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setQuery(search);
+          setPage(1);
+        }}
+      >
+        <Field label={t("নোটিশ খুঁজুন")}>
+          <TextInput
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder={t("শিরোনাম খুঁজুন")}
+          />
+        </Field>
+        <Button className="btn-primary">{t("খুঁজুন")}</Button>
+        <Field label={t("ক্রম")}>
+          <Select
+            value={sort}
+            onChange={(event) => {
+              setSort(event.target.value as "newest" | "oldest");
+              setPage(1);
+            }}
+          >
+            <option value="newest">{t("নতুন আগে")}</option>
+            <option value="oldest">{t("পুরোনো আগে")}</option>
+          </Select>
+        </Field>
+      </form>
+      {pending && <SkeletonMessage>{t("নোটিশ লোড হচ্ছে…")}</SkeletonMessage>}
+      <ResultRegion
+        busy={pending}
+        className="notice-result-region"
+        label={t("নোটিশের তালিকা")}
+      >
+        {!pending && (
+          <NoticeSourcePanel
+            source={notices.data?.source_status}
+            failed={!!notices.error}
+          />
+        )}
+        <ErrorBox message={notices.error} />
+        {notices.error && (
+          <Button onClick={() => void notices.refresh()}>
+            {t("নোটিশ আবার লোড করুন")}
+          </Button>
+        )}
+        {pending
+          ? [0, 1].map((row) => (
+              <Card
+                key={row}
+                title={<SkeletonLine width="medium" />}
+                className="notice-result-card"
+              >
+                <div aria-hidden="true" className="skeleton-stack">
+                  <SkeletonLine width="short" />
+                  <SkeletonLine />
+                  <SkeletonLine width="medium" />
+                  <SkeletonLine width="short" />
+                </div>
+              </Card>
+            ))
+          : notices.data?.items.length
+            ? notices.data.items.map((notice) => (
+                <NoticeCard key={notice.id} notice={notice} feedback />
+              ))
+            : !notices.error && (
+                <EmptyState
+                  title={
+                    query
+                      ? t("খোঁজার সঙ্গে মেলে এমন নোটিশ নেই")
+                      : t("এই এলাকার জন্য এখনো কোনো ঘোষিত নোটিশ পাওয়া যায়নি।")
+                  }
+                  action={
+                    query
+                      ? {
+                          label: t("সব নোটিশ দেখুন"),
+                          onClick: () => {
+                            setQuery("");
+                            setSearch("");
+                          },
+                        }
+                      : {
+                          label: t("আবার খুঁজুন"),
+                          onClick: () => void notices.refresh(),
+                        }
+                  }
+                >
+                  {query
+                    ? t(
+                        "অন্য শিরোনাম দিয়ে খুঁজুন বা এই এলাকার সব নোটিশ দেখুন।",
+                      )
+                    : t("নতুন ঘোষণা এলে এখানে মূল উৎস ও সময় দেখা যাবে।")}
+                </EmptyState>
+              )}
+      </ResultRegion>
+      <Pager
+        page={page}
+        total={notices.data?.total ?? 0}
+        size={10}
+        onChange={setPage}
+        disabled={pending || !notices.data}
+      />
+    </>
+  );
+}
 export function Admin() {
+  const t = useTranslations();
   const [params, setParams] = useSearchParams();
   const tab = params.get("tab") || "overview";
   const setTab = (tab: string) => setParams({ tab });
@@ -520,35 +642,36 @@ export function Admin() {
   const reload = () => setVersion((x) => x + 1);
   return (
     <>
-      <p className="eyebrow">সীমিত প্রশাসনিক প্রবেশাধিকার</p>
-      <h1>অ্যাডমিন ড্যাশবোর্ড</h1>
+      <p className="eyebrow">{t("সীমিত প্রশাসনিক প্রবেশাধিকার")}</p>
+      <PageHeading>{t("অ্যাডমিন ড্যাশবোর্ড")}</PageHeading>
 
       <p className="hint">
-        প্রকাশের আগে মূল উৎস ও এলাকার সীমানা হাতে যাচাই করুন। প্রশাসনিক যাচাই
-        নিজে সরকারি অনুমোদন নয়।
+        {t(
+          "প্রকাশের আগে মূল উৎস ও এলাকার সীমানা হাতে যাচাই করুন। প্রশাসনিক যাচাই নিজে সরকারি অনুমোদন নয়।",
+        )}
       </p>
       <div className="toolbar admin-tabs">
         {(
           [
-            ["overview", "সারাংশ"],
-            ["areas", "এলাকা"],
-            ["reports", "রিপোর্ট"],
-            ["offices", "বিদ্যুৎ অফিস"],
-            ["mappings", "Feeder mapping"],
-            ["publishers", "নোটিশ প্রকাশক"],
-            ["audit", "পরিবর্তনের ইতিহাস"],
-            ["notices", "নোটিশ"],
-            ["schedules", "সময়সূচি"],
-            ["events", "ঘটনা"],
+            ["overview", t("সারাংশ")],
+            ["areas", t("এলাকা")],
+            ["reports", t("রিপোর্ট")],
+            ["offices", t("বিদ্যুৎ অফিস")],
+            ["mappings", t("বিদ্যুৎ বিতরণ লাইনের আওতা")],
+            ["publishers", t("নোটিশ প্রকাশক")],
+            ["audit", t("পরিবর্তনের ইতিহাস")],
+            ["notices", t("নোটিশ")],
+            ["schedules", t("সময়সূচি")],
+            ["events", t("ঘটনা")],
           ] as const
         ).map(([key, label]) => (
-          <button
+          <Button
             key={key}
-            className={`btn ${tab === key ? "btn-primary" : ""}`}
+            className={`${tab === key ? "btn-primary" : ""}`}
             onClick={() => setTab(key)}
           >
             {label}
-          </button>
+          </Button>
         ))}
       </div>
       {tab === "overview" && <AdminOverview />}
@@ -577,6 +700,8 @@ function AdminAreas({
   version: number;
   reload: () => void;
 }) {
+  const placeLabel = usePlaceLabel();
+  const t = useTranslations();
   const list = useList<Location>("/api/admin/list/locations", version);
   const action = useAsyncAction(reload);
   const [edit, setEdit] = useState<Location | null>(null);
@@ -607,49 +732,50 @@ function AdminAreas({
   }
   return (
     <div className="admin-grid">
-      <Card title={edit ? "এলাকা সম্পাদনা" : "নতুন এলাকা"}>
+      <Card title={edit ? t("এলাকা সম্পাদনা") : t("নতুন এলাকা")}>
         <p className="hint">
-          বাস্তব প্রশাসনিক সম্পর্ক ও উৎস যাচাইয়ের আগে এলাকাকে verified করবেন
-          না।
+          {t(
+            "বাস্তব প্রশাসনিক সম্পর্ক ও উৎস যাচাইয়ের আগে এলাকা যাচাইকৃত হিসেবে চিহ্নিত করবেন না।",
+          )}
         </p>
         <form className="form-stack" onSubmit={submit} key={edit?.id || "new"}>
-          <Field label="বাংলা নাম">
-            <input
+          <Field label={t("বাংলা নাম")}>
+            <TextInput
               name="name_bn"
-              className="input input-bordered"
+              className="input-bordered"
               defaultValue={edit?.name_bn}
               required
               minLength={2}
             />
           </Field>
-          <Field label="English name (ঐচ্ছিক)">
-            <input
+          <Field label={t("ইংরেজি নাম (ঐচ্ছিক)")}>
+            <TextInput
               name="name_en"
-              className="input input-bordered"
+              className="input-bordered"
               defaultValue={edit?.name_en || ""}
               minLength={2}
             />
           </Field>
-          <Field label="বিকল্প নাম (কমা দিয়ে আলাদা করুন)">
-            <input
+          <Field label={t("বিকল্প নাম (কমা দিয়ে আলাদা করুন)")}>
+            <TextInput
               name="aliases"
-              className="input input-bordered"
+              className="input-bordered"
               defaultValue={edit?.aliases?.join(", ") || ""}
             />
           </Field>
-          <Field label="Slug">
-            <input
+          <Field label={t("লিংকের সংক্ষিপ্ত নাম")}>
+            <TextInput
               name="slug"
-              className="input input-bordered"
+              className="input-bordered"
               defaultValue={edit?.slug}
               required
               pattern="[a-z0-9]+(-[a-z0-9]+)*"
             />
           </Field>
-          <Field label="স্তর">
-            <select
+          <Field label={t("স্তর")}>
+            <Select
               name="kind"
-              className="select select-bordered"
+              className="select-bordered"
               defaultValue={edit?.kind || "division"}
             >
               {[
@@ -662,36 +788,38 @@ function AdminAreas({
                 "village",
                 "neighborhood",
               ].map((x) => (
-                <option key={x}>{x}</option>
+                <option key={x} value={x}>
+                  {uiLabel(x, t)}
+                </option>
               ))}
-            </select>
+            </Select>
           </Field>
-          <Field label="মূল এলাকা">
-            <select
+          <Field label={t("মূল এলাকা")}>
+            <Select
               name="parent_id"
-              className="select select-bordered"
+              className="select-bordered"
               defaultValue={edit?.parent_id || ""}
             >
-              <option value="">কোনোটি নয়</option>
+              <option value="">{t("কোনোটি নয়")}</option>
               {list.data?.items
                 .filter((x) => x.id !== edit?.id)
                 .map((x) => (
                   <option key={x.id} value={x.id}>
-                    {x.name_bn} · {x.kind}
+                    {placeLabel(x.name_bn)} · {uiLabel(x.kind, t)}
                   </option>
                 ))}
-            </select>
+            </Select>
           </Field>
           <ErrorBox message={action.error} />
-          <Submit busy={action.busy}>সংরক্ষণ</Submit>
+          <Submit busy={action.busy}>{t("সংরক্ষণ")}</Submit>
           {edit && (
-            <button type="button" className="btn" onClick={() => setEdit(null)}>
-              বাতিল
-            </button>
+            <Button type="button" onClick={() => setEdit(null)}>
+              {t("বাতিল")}
+            </Button>
           )}
         </form>
       </Card>
-      <Card title="এলাকার তালিকা">
+      <Card title={t("এলাকার তালিকা")}>
         <ListControls
           list={list}
           statuses={["verified", "unverified"]}
@@ -709,34 +837,38 @@ function AdminAreas({
         />
         <ErrorBox message={list.error} />
         {list.data?.items.map((x) => (
-          <div className="record" key={x.id}>
+          <RecordCard key={x.id}>
             <strong>
-              {x.name_bn} · {x.kind}
+              {placeLabel(x.name_bn)} · {uiLabel(x.kind, t)}
             </strong>
             <span>
-              {x.verification_status} · {x.slug}
+              {uiLabel(x.verification_status, t)} · {x.slug}
             </span>
             <AuditTrail entity="locations" id={x.id} />
             <div className="inline-actions">
-              <button
-                className="btn btn-sm"
+              <Button
+                className="btn-sm"
                 disabled={action.busy}
                 onClick={() => setEdit(x)}
               >
-                সম্পাদনা
-              </button>
+                {t("সম্পাদনা")}
+              </Button>
               {x.verification_status === "verified" && (
-                <button
+                <Button
                   disabled={action.busy}
-                  className="btn btn-sm"
+                  className="btn-sm"
                   onClick={() => {
                     const reason = window.prompt(
-                      "এলাকার যাচাই স্থগিতের কারণ (কমপক্ষে ৫ অক্ষর)। ইতিহাস থাকবে, সংশ্লিষ্ট ঘোষণা superseded হবে।",
+                      t(
+                        "এলাকার যাচাই স্থগিতের কারণ (কমপক্ষে ৫ অক্ষর)। ইতিহাস থাকবে, সংশ্লিষ্ট ঘোষণা প্রতিস্থাপিত হিসেবে চিহ্নিত হবে।",
+                      ),
                     );
                     if (
                       reason &&
                       reason.trim().length >= 5 &&
-                      confirm("এই এলাকা নতুন selection-এর জন্য অনুপলব্ধ করবেন?")
+                      confirm(
+                        t("এই এলাকা নতুন করে বাছাইয়ের জন্য অনুপলব্ধ করবেন?"),
+                      )
                     )
                       action.run(() =>
                         api(`/api/admin/locations/${x.id}/deactivate`, {
@@ -746,15 +878,15 @@ function AdminAreas({
                       );
                   }}
                 >
-                  যাচাই স্থগিত
-                </button>
+                  {t("যাচাই স্থগিত")}
+                </Button>
               )}
               {x.verification_status !== "verified" && (
-                <button
-                  className="btn btn-sm"
+                <Button
+                  className="btn-sm"
                   onClick={() => {
                     const url = window.prompt(
-                      "যাচাই করা মূল উৎসের HTTPS লিংক দিন",
+                      t("যাচাই করা মূল উৎসের নিরাপদ লিংক দিন"),
                     );
                     if (url)
                       action.run(() =>
@@ -768,15 +900,17 @@ function AdminAreas({
                       );
                   }}
                 >
-                  উৎস দিয়ে যাচাই
-                </button>
+                  {t("উৎস দিয়ে যাচাই")}
+                </Button>
               )}
-              <button
-                className="btn btn-sm btn-error btn-outline"
+              <Button
+                className="btn-sm btn-error btn-outline"
                 onClick={() => {
                   if (
                     window.confirm(
-                      "অব্যবহৃত এলাকা স্থায়ীভাবে মুছবেন? সংযুক্ত রেকর্ড থাকলে মুছতে দেওয়া হবে না।",
+                      t(
+                        "অব্যবহৃত এলাকা স্থায়ীভাবে মুছবেন? সংযুক্ত রেকর্ড থাকলে মুছতে দেওয়া হবে না।",
+                      ),
                     )
                   )
                     action.run(() =>
@@ -786,172 +920,16 @@ function AdminAreas({
                     );
                 }}
               >
-                মুছুন
-              </button>
+                {t("মুছুন")}
+              </Button>
             </div>
-          </div>
+          </RecordCard>
         ))}
         {!list.data?.items.length && (
-          <EmptyState title="এলাকা নেই">
-            প্রথমে division, তারপর জেলা ও ছোট এলাকা তৈরি করুন।
+          <EmptyState title={t("এলাকা নেই")}>
+            {t("প্রথমে বিভাগ, তারপর জেলা ও ছোট এলাকা তৈরি করুন।")}
           </EmptyState>
         )}
-      </Card>
-    </div>
-  );
-}
-function AdminNotices({
-  version,
-  reload,
-}: {
-  version: number;
-  reload: () => void;
-}) {
-  const list = useList<Notice>("/api/admin/list/notices", version);
-  const action = useAsyncAction(reload),
-    [edit, setEdit] = useState<Notice | null>(null);
-  async function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    const body = {
-      version: edit?.version || 1,
-      title: f.get("title"),
-      body: f.get("body"),
-      source_url: f.get("source_url"),
-      publisher: f.get("publisher"),
-      published_at: f.get("published_at")
-        ? bdToIso(String(f.get("published_at")))
-        : null,
-    };
-    if (
-      await action.run(() =>
-        api(edit ? `/api/admin/notices/${edit.id}` : "/api/admin/notices", {
-          method: edit ? "PUT" : "POST",
-          body: JSON.stringify(body),
-        }),
-      )
-    )
-      setEdit(null);
-  }
-  return (
-    <div className="admin-grid">
-      <Card title={edit ? "নোটিশ সম্পাদনা" : "মূল নোটিশ যোগ"}>
-        <form className="form-stack" onSubmit={submit} key={edit?.id || "new"}>
-          <Field label="শিরোনাম">
-            <input
-              name="title"
-              className="input input-bordered"
-              defaultValue={edit?.title}
-              required
-              minLength={4}
-            />
-          </Field>
-          <Field label="বিবরণ">
-            <textarea
-              name="body"
-              className="textarea textarea-bordered"
-              defaultValue={edit?.body}
-              required
-              minLength={10}
-            />
-          </Field>
-          <Field label="মূল উৎসের HTTPS লিংক">
-            <input
-              name="source_url"
-              type="url"
-              className="input input-bordered"
-              defaultValue={edit?.source_url}
-              required
-            />
-          </Field>
-          <Field label="প্রকাশক">
-            <input
-              name="publisher"
-              className="input input-bordered"
-              defaultValue={edit?.publisher}
-              required
-            />
-          </Field>
-          <Field label="প্রকাশের সময় · বাংলাদেশ">
-            <input
-              name="published_at"
-              type="datetime-local"
-              className="input input-bordered"
-              defaultValue={
-                edit && edit.published_at
-                  ? localInputTime(new Date(edit.published_at))
-                  : localInputTime(new Date())
-              }
-            />
-          </Field>
-          <ErrorBox message={action.error} />
-          <Submit busy={action.busy}>সংরক্ষণ</Submit>
-          {edit && (
-            <button type="button" className="btn" onClick={() => setEdit(null)}>
-              বাতিল
-            </button>
-          )}
-        </form>
-      </Card>
-      <Card title="নোটিশ তালিকা">
-        <ListControls
-          list={list}
-          statuses={["draft", "published", "withdrawn", "archived"]}
-          location
-          office
-          category
-        />
-        {list.data?.items.map((x) => (
-          <div className="record" key={x.id}>
-            <strong>{x.title}</strong>
-            <span>
-              {x.verification_status} · {shortTime(x.published_at)}
-            </span>
-            <PublicationActions kind="notices" item={x} reload={reload} />
-            <AuditTrail entity="notices" id={x.id} />
-            <a href={x.source_url} target="_blank" rel="noreferrer">
-              মূল উৎস ↗
-            </a>
-            <div className="inline-actions">
-              <button className="btn btn-sm" onClick={() => setEdit(x)}>
-                সম্পাদনা
-              </button>
-              {x.verification_status !== "verified" && (
-                <button
-                  className="btn btn-sm"
-                  onClick={() =>
-                    action.run(() =>
-                      api(`/api/admin/notices/${x.id}/verify`, {
-                        method: "POST",
-                        body: JSON.stringify({ version: x.version }),
-                      }),
-                    )
-                  }
-                >
-                  যাচাই
-                </button>
-              )}
-              <button
-                className="btn btn-sm btn-outline btn-error"
-                onClick={() => {
-                  if (
-                    window.confirm(
-                      "শুধু অব্যবহৃত খসড়া স্থায়ীভাবে মুছবেন? প্রকাশিত নোটিশ archive করুন।",
-                    )
-                  )
-                    action.run(() =>
-                      api(`/api/admin/notices/${x.id}?version=${x.version}`, {
-                        method: "DELETE",
-                      }),
-                    );
-                }}
-              >
-                মুছুন
-              </button>
-            </div>
-          </div>
-        ))}
-        <ErrorBox message={list.error} />
       </Card>
     </div>
   );
@@ -963,6 +941,8 @@ function AdminSchedules({
   version: number;
   reload: () => void;
 }) {
+  const placeLabel = usePlaceLabel();
+  const t = useTranslations();
   const list = useList<Schedule>("/api/admin/list/schedules", version);
   const [noticeId, setNoticeId] = useState("");
   const action = useAsyncAction(reload),
@@ -996,7 +976,7 @@ function AdminSchedules({
   }
   return (
     <div className="admin-grid">
-      <Card title={edit ? "সময়সূচি সম্পাদনা" : "ঘোষিত সময়সূচি"}>
+      <Card title={edit ? t("সময়সূচি সম্পাদনা") : t("ঘোষিত সময়সূচি")}>
         <form className="form-stack" onSubmit={submit} key={edit?.id || "new"}>
           <NoticeSelector value={noticeId} onChange={setNoticeId} />
           <LocationPicker
@@ -1019,65 +999,59 @@ function AdminSchedules({
             value={coverage[0]?.id || edit?.location_id || ""}
           />
           {coverage.map((x) => (
-            <button
+            <Button
               key={x.id}
               type="button"
-              className="btn btn-sm"
+              className="btn-sm"
               onClick={() => setCoverage(coverage.filter((y) => y.id !== x.id))}
             >
-              {x.name_bn} ×
-            </button>
+              {placeLabel(x.name_bn)} ×
+            </Button>
           ))}
-          <Field label="কারণ / বিভাগ">
-            <input
+          <Field label={t("কারণ / বিভাগ")}>
+            <TextInput
               name="category"
-              className="input"
+
               defaultValue={edit?.category || "maintenance"}
               required
             />
           </Field>
-          <Field label="ঘোষিত আওতা">
-            <select
+          <Field label={t("ঘোষিত আওতা")}>
+            <Select
               name="coverage_scope"
-              className="select"
+
               defaultValue={edit?.coverage_scope || "named_locations"}
             >
-              <option value="named_locations">শুধু নামযুক্ত এলাকাসমূহ</option>
-              <option value="entire_administrative_area">
-                সমগ্র নির্বাচিত প্রশাসনিক এলাকা (মূল উৎস অনুসারে)
+              <option value="named_locations">
+                {t("শুধু নামযুক্ত এলাকাসমূহ")}
               </option>
-            </select>
+              <option value="entire_administrative_area">
+                {t("সমগ্র নির্বাচিত প্রশাসনিক এলাকা (মূল উৎস অনুসারে)")}
+              </option>
+            </Select>
           </Field>
-          <Field label="শুরু · বাংলাদেশ">
-            <input
-              name="starts_at"
-              type="datetime-local"
-              className="input input-bordered"
-              defaultValue={
-                edit ? localInputTime(new Date(edit.starts_at)) : ""
-              }
-              required
-            />
-          </Field>
-          <Field label="শেষ · বাংলাদেশ">
-            <input
-              name="ends_at"
-              type="datetime-local"
-              className="input input-bordered"
-              defaultValue={edit ? localInputTime(new Date(edit.ends_at)) : ""}
-              required
-            />
-          </Field>
+          <BanglaDatePicker
+            label={t("শুরু · বাংলাদেশ")}
+            name="starts_at"
+            required
+            defaultValue={edit ? localInputTime(new Date(edit.starts_at)) : ""}
+          />
+          <BanglaDatePicker
+            label={t("শেষ · বাংলাদেশ")}
+            name="ends_at"
+            required
+            defaultValue={edit ? localInputTime(new Date(edit.ends_at)) : ""}
+          />
           <ErrorBox message={action.error} />
-          <Submit busy={action.busy}>সংরক্ষণ</Submit>
+          <Submit busy={action.busy}>{t("সংরক্ষণ")}</Submit>
           {edit && (
-            <button className="btn" type="button" onClick={() => setEdit(null)}>
-              বাতিল
-            </button>
+            <Button type="button" onClick={() => setEdit(null)}>
+              {t("বাতিল")}
+            </Button>
           )}
         </form>
       </Card>
-      <Card title="সময়সূচির তালিকা">
+      <Card title={t("সময়সূচির তালিকা")}>
         <ListControls
           list={list}
           statuses={[
@@ -1092,18 +1066,19 @@ function AdminSchedules({
           category
         />
         {list.data?.items.map((x) => (
-          <div className="record" key={x.id}>
+          <RecordCard key={x.id}>
             <strong>
               {shortTime(x.starts_at)} → {shortTime(x.ends_at)}
             </strong>
             <span>
-              {x.status} · {x.lifecycle} · {x.location_name || x.location_id}
+              {uiLabel(x.status, t)} · {uiLabel(x.lifecycle, t)} ·{" "}
+              {x.location_name || x.location_id}
             </span>
             <PublicationActions kind="schedules" item={x} reload={reload} />
             <AuditTrail entity="schedules" id={x.id} />
             <div className="inline-actions">
-              <button
-                className="btn btn-sm"
+              <Button
+                className="btn-sm"
                 onClick={() => {
                   setEdit(x);
                   setNoticeId(x.notice_id);
@@ -1111,14 +1086,16 @@ function AdminSchedules({
                   setPicked("");
                 }}
               >
-                সম্পাদনা
-              </button>
-              <button
-                className="btn btn-sm btn-outline btn-error"
+                {t("সম্পাদনা")}
+              </Button>
+              <Button
+                className="btn-sm btn-outline btn-error"
                 onClick={() => {
                   if (
                     window.confirm(
-                      "শুধু অপ্রকাশিত খসড়া মুছবেন? প্রকাশিত সময়সূচি বাতিল বা archive করুন।",
+                      t(
+                        "শুধু অপ্রকাশিত খসড়া মুছবেন? প্রকাশিত সময়সূচি বাতিল বা আর্কাইভ করুন।",
+                      ),
                     )
                   )
                     action.run(() =>
@@ -1128,15 +1105,15 @@ function AdminSchedules({
                     );
                 }}
               >
-                মুছুন
-              </button>
+                {t("মুছুন")}
+              </Button>
             </div>
-          </div>
+          </RecordCard>
         ))}
         <ErrorBox message={list.error} />
         {!list.data?.items.length && (
-          <EmptyState title="সময়সূচি নেই">
-            যাচাইকৃত নোটিশ ও এলাকা দরকার।
+          <EmptyState title={t("সময়সূচি নেই")}>
+            {t("যাচাইকৃত নোটিশ ও এলাকা দরকার।")}
           </EmptyState>
         )}
       </Card>
@@ -1150,6 +1127,7 @@ function AdminEvents({
   version: number;
   reload: () => void;
 }) {
+  const t = useTranslations();
   const areas = useData<Page<Location>>(
       `/api/locations?page_size=100&v=${version}`,
     ),
@@ -1172,9 +1150,11 @@ function AdminEvents({
   }
   return (
     <div className="admin-grid">
-      <Card title="প্রমাণসহ বিভ্রাট রেকর্ড">
+      <Card title={t("প্রমাণসহ বিভ্রাট রেকর্ড")}>
         <p className="hint">
-          ব্যক্তিগত রিপোর্ট বা সময়সূচি থেকে স্বয়ংক্রিয় ঘটনা তৈরি হয় না।
+          {t(
+            "ব্যক্তিগত রিপোর্ট বা সময়সূচি থেকে স্বয়ংক্রিয় ঘটনা তৈরি হয় না।",
+          )}
         </p>
         <form className="form-stack" onSubmit={submit}>
           <AreaChooser
@@ -1183,50 +1163,55 @@ function AdminEvents({
             onChange={setArea}
           />
           <input type="hidden" name="location_id" value={area} />
-          <Field label="শুরু · বাংলাদেশ">
-            <input
-              name="started_at"
-              type="datetime-local"
-              className="input input-bordered"
-              required
-            />
-          </Field>
-          <Field label="শুরুর প্রমাণ">
-            <textarea
+          <BanglaDatePicker
+            label={t("শুরু · বাংলাদেশ")}
+            name="started_at"
+            required
+          />
+          <Field label={t("শুরুর প্রমাণ")}>
+            <TextArea
               name="start_evidence"
-              className="textarea textarea-bordered"
+              className="textarea-bordered"
               minLength={12}
               required
             />
           </Field>
           <ErrorBox message={action.error} />
-          <Submit busy={action.busy}>ঘটনা রেকর্ড</Submit>
+          <Submit busy={action.busy}>{t("ঘটনা রেকর্ড")}</Submit>
         </form>
       </Card>
-      <Card title="যাচাইকৃত ঘটনার তালিকা">
+      <Card title={t("যাচাইকৃত ঘটনার তালিকা")}>
         <ListControls list={list} statuses={["open", "completed"]} location />
         {Array.isArray(list.data?.items) &&
           list.data.items.map((x) => (
-            <div className="record" key={x.id}>
+            <RecordCard key={x.id}>
               <strong>
                 {shortTime(x.started_at)} →{" "}
-                {x.restored_at ? shortTime(x.restored_at) : "ফেরার তথ্য নেই"}
+                {x.restored_at ? shortTime(x.restored_at) : t("ফেরার তথ্য নেই")}
               </strong>
-              <span>শুরুর প্রমাণ: {x.start_evidence}</span>
+              <span>
+                {t("শুরুর প্রমাণ: ")}
+                {x.start_evidence}
+              </span>
               <AuditTrail entity="outage_events" id={x.id} />
               {x.restoration_evidence && (
-                <span>ফেরার প্রমাণ: {x.restoration_evidence}</span>
+                <span>
+                  {t("ফেরার প্রমাণ: ")}
+                  {x.restoration_evidence}
+                </span>
               )}
               {!x.restored_at && (
-                <button
-                  className="btn btn-sm"
+                <Button
+                  className="btn-sm"
                   onClick={() => {
                     const evidence = window.prompt(
-                      "পুনরুদ্ধারের প্রমাণ লিখুন (কমপক্ষে ১২ অক্ষর)",
+                      t("পুনরুদ্ধারের প্রমাণ লিখুন (কমপক্ষে ১২ অক্ষর)"),
                     );
                     if (!evidence) return;
                     const time = window.prompt(
-                      "ফেরার সময়, বাংলাদেশ সময় (YYYY-MM-DDTHH:mm)",
+                      t(
+                        "ফেরার সময়, বাংলাদেশ সময় (বছর-মাস-দিন ও ঘণ্টা:মিনিট)",
+                      ),
                       localInputTime(new Date()),
                     );
                     if (time)
@@ -1242,10 +1227,10 @@ function AdminEvents({
                       );
                   }}
                 >
-                  প্রমাণ দিয়ে ফিরেছে চিহ্নিত
-                </button>
+                  {t("প্রমাণ দিয়ে ফিরেছে চিহ্নিত")}
+                </Button>
               )}
-            </div>
+            </RecordCard>
           ))}
       </Card>
     </div>

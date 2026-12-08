@@ -1,7 +1,11 @@
 "use client";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
+import { LanguageProvider } from "../src/language";
+import type { Locale } from "../src/locale";
+import { LuCheck, LuX } from "../src/icons";
 import { Toaster } from "react-hot-toast";
 import App from "../src/App";
+import { SelectedAreaProvider } from "../src/selected-area";
 import { SessionProvider } from "../src/session";
 import * as client from "../src/client";
 import { pollInterval } from "../src/polling";
@@ -14,8 +18,13 @@ declare global {
     > & { pollInterval: number };
   }
 }
-export default function Providers({ children }: { children: ReactNode }) {
-  const [mounted, setMounted] = useState(false);
+export default function Providers({
+  children,
+  initialLocale,
+}: {
+  children: ReactNode;
+  initialLocale: Locale;
+}) {
   useEffect(() => {
     // Opt-in only for the isolated browser runner; no tokens or storage getters.
     if (process.env.NEXT_PUBLIC_E2E_TEST === "1") {
@@ -27,23 +36,28 @@ export default function Providers({ children }: { children: ReactNode }) {
         pollInterval,
       };
     }
-    setMounted(true);
     return () => {
       delete window.__gridwatchTest;
     };
   }, []);
-  // Session state is client-only. Server HTML and initial hydration agree,
-  // and no private screen is rendered before refresh completes.
-  if (!mounted)
-    return (
-      <main className="loading-state" role="status">
-        GridWatch BD লোড হচ্ছে…
-      </main>
-    );
+  // The shell renders while sessions are being checked. Protected routes
+  // continue to use RequireUser before rendering any account content.
   return (
-    <SessionProvider>
-      <App>{children}</App>
-      <Toaster position="bottom-center" />
-    </SessionProvider>
+    <LanguageProvider initialLocale={initialLocale}>
+      <SessionProvider>
+        <>
+          <SelectedAreaProvider>
+            <App>{children}</App>
+          </SelectedAreaProvider>
+          <Toaster
+            position="bottom-center"
+            toastOptions={{
+              success: { icon: <LuCheck aria-hidden="true" /> },
+              error: { icon: <LuX aria-hidden="true" /> },
+            }}
+          />
+        </>
+      </SessionProvider>
+    </LanguageProvider>
   );
 }

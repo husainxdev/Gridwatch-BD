@@ -20,6 +20,7 @@ const empty: Snapshot<never> = {
   loading: false,
   retrievedAt: null,
 };
+const initial = { ...empty, loading: true };
 class Entry<T> {
   state: Snapshot<T> = {
     status: null,
@@ -41,7 +42,10 @@ class Entry<T> {
   refresh = () => {
     if (this.running) return this.running;
     clearTimeout(this.timer);
-    if (!navigator.onLine) {
+    if (
+      !navigator.onLine &&
+      (this.state.data || !navigator.serviceWorker?.controller)
+    ) {
       this.emit({
         ...this.state,
         loading: false,
@@ -143,7 +147,7 @@ if (typeof window !== "undefined")
   });
 export function usePolling<T>(path: string | null, userId: string) {
   const entry = useMemo(() => {
-    if (!path) return null;
+    if (!path || typeof window === "undefined") return null;
     const key = `${userId}:${path}`;
     if (entries.get(key)?.state.status === 404) {
       entries.get(key)?.stop();
@@ -166,6 +170,7 @@ export function usePolling<T>(path: string | null, userId: string) {
   const snapshot = useSyncExternalStore(
     entry?.subscribe || (() => () => {}),
     () => entry?.state || empty,
+    () => (path ? initial : empty),
   );
   return {
     ...snapshot,

@@ -1,27 +1,61 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useTranslations } from "./language";
+import { DisplayPreferences } from "./components/DisplayPreferences";
+import { getNumeralStyle, subscribeNumerals } from "./bangla";
+import { Button, ButtonLink, SectionHeading, Surface } from "./components/ui";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import { Link, NavLink, useCurrentPath } from "./navigation";
 import {
-  FiActivity,
-  FiBookOpen,
-  FiCalendar,
-  FiClock,
-  FiGrid,
-  FiHelpCircle,
-  FiMenu,
-  FiMapPin,
-  FiShield,
-  FiX,
-  FiZap,
-} from "react-icons/fi";
+  LuActivity,
+  LuBookOpen,
+  LuCalendar,
+  LuClock,
+  LuChevronDown,
+  LuInfo,
+  LuPhone,
+  LuLayoutGrid,
+  LuCircleHelp,
+  LuMenu,
+  LuMapPin,
+  LuShield,
+  LuX,
+  LuZap,
+} from "./icons";
 import toast from "react-hot-toast";
 import { useSession } from "./session";
+import { NotificationBell } from "./Notifications";
 
 export { Overview } from "./Overview";
 export { Sources, Help as Roadmap } from "./SitePages";
 
 export default function App({ children }: { children: ReactNode }) {
+  const t = useTranslations();
+  useSyncExternalStore(subscribeNumerals, getNumeralStyle, () => "bangla");
   const { user, checking, signOut } = useSession();
   const menuToggle = useRef<HTMLButtonElement>(null);
+  const desktopToggle = useRef<HTMLButtonElement>(null);
+  const drawer = useRef<HTMLDialogElement>(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const check = () => setScrolled(window.scrollY > 4);
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    const desktop = window.matchMedia("(min-width: 901px)");
+    const closeDrawer = () => {
+      if (desktop.matches) drawer.current?.close();
+    };
+    desktop.addEventListener("change", closeDrawer);
+    return () => {
+      window.removeEventListener("scroll", check);
+      desktop.removeEventListener("change", closeDrawer);
+    };
+  }, []);
   const [openFor, setOpenFor] = useState<string | null>(null);
   const currentPath = useCurrentPath();
   const menuOpen = openFor === currentPath;
@@ -31,157 +65,260 @@ export default function App({ children }: { children: ReactNode }) {
     setSigningOut(true);
     try {
       await signOut();
-      toast.success("লগআউট হয়েছে");
+      toast.success(t("লগআউট হয়েছে"));
     } catch (error) {
       toast.error((error as Error).message);
     } finally {
       setSigningOut(false);
     }
   }
+  const primaryLinks = (
+    <>
+      <NavLink to="/" end>
+        <LuLayoutGrid aria-hidden="true" />
+        {t(" এলাকার তথ্য")}
+      </NavLink>
+      <NavLink to="/notices">
+        <LuBookOpen aria-hidden="true" />
+        {t(" নোটিশ")}
+      </NavLink>
+      <NavLink to="/activities">
+        <LuCalendar aria-hidden="true" />
+        {t(" কাজের সময়")}
+      </NavLink>
+      <NavLink to="/dashboard">
+        <LuActivity aria-hidden="true" />
+        {t(" ড্যাশবোর্ড")}
+      </NavLink>
+    </>
+  );
+  const moreLinks = (
+    <>
+      <NavLink to="/areas">
+        <LuMapPin aria-hidden="true" />
+        {t(" এলাকা খুঁজুন")}
+      </NavLink>
+      <NavLink to="/history">
+        <LuClock aria-hidden="true" />
+        {t(" আমার ইতিহাস")}
+      </NavLink>
+      <NavLink to="/sources">
+        <LuShield aria-hidden="true" />
+        {t(" উৎস ও তথ্যনীতি")}
+      </NavLink>
+      <NavLink to="/help">
+        <LuCircleHelp aria-hidden="true" />
+        {t(" ব্যবহার নির্দেশনা")}
+      </NavLink>
+      <NavLink to="/tools">
+        <LuZap aria-hidden="true" />
+        {t(" বিদ্যুৎ ও পরিকল্পনার সরঞ্জাম")}
+      </NavLink>
+      {user?.role === "admin" && (
+        <NavLink to="/admin">
+          <LuShield aria-hidden="true" />
+          {t(" অ্যাডমিন")}
+        </NavLink>
+      )}
+    </>
+  );
   return (
     <div className="app">
       <a className="skip-link" href="#main">
-        মূল তথ্যে যান
+        {t("মূল তথ্যে যান")}
       </a>
-      <aside className="sidebar">
-        <div className="brand-row">
-          <Link to="/" className="brand" aria-label="GridWatch BD — হোম">
+      <header
+        className={`site-header civic-header${scrolled ? " is-scrolled" : ""}`}
+      >
+        <div className="site-header-inner">
+          <Link to="/" className="brand" aria-label={t("GridWatch BD — হোম")}>
             <span className="brand-icon">
-              <FiZap aria-hidden="true" />
+              <LuZap aria-hidden="true" />
             </span>
             <span>
               GridWatch <b>BD</b>
-              <small>বিদ্যুতের খবর, আপনার পাশে</small>
             </span>
           </Link>
-          <button
-            className="menu-toggle btn btn-ghost"
-            ref={menuToggle}
-            aria-expanded={menuOpen}
-            aria-controls="site-navigation"
-            aria-label={menuOpen ? "মেনু বন্ধ করুন" : "মেনু খুলুন"}
-            onClick={() => setOpenFor(menuOpen ? null : currentPath)}
-          >
-            {menuOpen ? (
-              <FiX aria-hidden="true" />
-            ) : (
-              <FiMenu aria-hidden="true" />
-            )}
-          </button>
-        </div>
-        <div className="nav-label">আপনার বিদ্যুতের খবর</div>
-        <nav
-          id="site-navigation"
-          className={menuOpen ? "site-navigation expanded" : "site-navigation"}
-          aria-label="প্রধান নেভিগেশন"
-          onClick={(event) => {
-            if ((event.target as HTMLElement).closest("a")) setOpenFor(null);
-          }}
-          onKeyDown={(event) => {
-            if (event.key === "Escape" && menuOpen) {
-              setOpenFor(null);
-              menuToggle.current?.focus();
-            }
-          }}
-        >
-          <NavLink to="/" end>
-            <FiGrid aria-hidden="true" /> এলাকার তথ্য
-          </NavLink>
-          <NavLink to="/areas">
-            <FiMapPin aria-hidden="true" /> এলাকা খুঁজুন
-          </NavLink>
-          <NavLink to="/notices">
-            <FiBookOpen aria-hidden="true" /> নোটিশ
-          </NavLink>
-          <NavLink to="/dashboard">
-            <FiActivity aria-hidden="true" /> ড্যাশবোর্ড
-          </NavLink>
-          <NavLink to="/activities" className="secondary-route">
-            <FiCalendar aria-hidden="true" /> কাজের সময়
-          </NavLink>
-          <NavLink to="/history" className="secondary-route">
-            <FiClock aria-hidden="true" /> আমার ইতিহাস
-          </NavLink>
-          <NavLink to="/sources" className="secondary-route">
-            <FiShield aria-hidden="true" /> উৎস ও তথ্যনীতি
-          </NavLink>
-          <NavLink to="/help" className="secondary-route">
-            <FiHelpCircle aria-hidden="true" /> ব্যবহার নির্দেশনা
-          </NavLink>
-          {user?.role === "admin" && (
-            <NavLink to="/admin" className="secondary-route">
-              <FiShield aria-hidden="true" /> অ্যাডমিন
-            </NavLink>
+          <nav className="civic-main-nav" aria-label={t("প্রধান নেভিগেশন")}>
+            {primaryLinks}
+            <div
+              className="civic-more"
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget))
+                  setOpenFor(null);
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "Escape" && menuOpen) {
+                  setOpenFor(null);
+                  desktopToggle.current?.focus();
+                }
+              }}
+            >
+              <Button
+                ref={desktopToggle}
+                className="btn-ghost"
+                type="button"
+                aria-expanded={menuOpen}
+                aria-controls="secondary-navigation"
+                onClick={() => setOpenFor(menuOpen ? null : currentPath)}
+              >
+                {t("আরও ")}
+                <LuChevronDown aria-hidden="true" />
+              </Button>
+              <div
+                id="secondary-navigation"
+                className="civic-dropdown"
+                hidden={!menuOpen}
+                onClick={() => setOpenFor(null)}
+              >
+                {moreLinks}
+              </div>
+            </div>
+          </nav>
+          {checking && (
+            <span className="sr-only" role="status">
+              {t("সেশন যাচাই হচ্ছে…")}
+            </span>
           )}
-        </nav>
-        <div className="sidebar-bottom">
-          <span className="service-label">বাংলাদেশের জন্য তৈরি</span>
-          <p>
-            ঘোষণা, ব্যক্তিগত রিপোর্ট ও<br />
-            যাচাইকৃত তথ্য—আলাদা করে জানুন।
-          </p>
-          <Link to="/privacy">গোপনীয়তা সম্পর্কে জানুন →</Link>
-        </div>
-      </aside>
-      <div className="workspace">
-        {process.env.NEXT_PUBLIC_DEMO_INSTANCE === "true" && (
-          <p className="demo-banner" role="note">
-            বিচ্ছিন্ন অনুশীলন পরিবেশ — সব ডেমো এলাকা, সময়সূচি ও ঘটনা কাল্পনিক;
-            বাস্তব বিদ্যুৎ তথ্য নয়। ব্যক্তিগত তথ্য দেবেন না।
-          </p>
-        )}
-        <header className="site-header">
-          <span className="header-context">
-            <span className="country-dot" aria-hidden="true" /> বিদ্যুৎ তথ্য ও
-            কমিউনিটি রিপোর্ট
-          </span>
-          <div className="account-actions">
-            {checking ? (
-              <span role="status">সেশন যাচাই হচ্ছে…</span>
-            ) : user ? (
+          <div
+            className="account-actions"
+            data-checking={checking || undefined}
+          >
+            {user ? (
               <>
-                <span className="account-name">{user.display_name}</span>
-                <button
-                  className="btn btn-sm btn-outline"
+                <span className="account-name" title={user.display_name}>
+                  {user.display_name.trim().split(/\s+/)[0]}
+                </span>
+                <NotificationBell userId={user.id} />
+                <Button
+                  className="btn-sm btn-outline"
                   disabled={signingOut}
                   onClick={() => void logout()}
                 >
-                  {signingOut ? "লগআউট হচ্ছে…" : "লগআউট"}
-                </button>
+                  {signingOut ? t("লগআউট হচ্ছে…") : t("লগআউট")}
+                </Button>
               </>
             ) : (
               <>
                 <Link className="account-login" to="/login">
-                  প্রবেশ
+                  {t("প্রবেশ")}
                 </Link>
-                <Link className="btn btn-sm btn-primary" to="/register">
-                  অ্যাকাউন্ট খুলুন
-                </Link>
+                <ButtonLink className="btn-sm btn-primary" to="/register">
+                  {t("অ্যাকাউন্ট খুলুন")}
+                </ButtonLink>
               </>
             )}
           </div>
-        </header>
-        <main id="main" tabIndex={-1}>
-          {children}
-        </main>
-        <footer className="site-footer">
-          <div>
-            <strong>GridWatch BD</strong>
-            <p>
-              তথ্য বুঝে পরিকল্পনা করুন। নিরাপত্তার ঝুঁকিতে বিদ্যুৎ সরবরাহকারী বা
-              জরুরি সেবার সঙ্গে যোগাযোগ করুন।
-            </p>
+          <Button
+            className="btn-ghost civic-mobile-toggle"
+            type="button"
+            ref={menuToggle}
+            aria-label={t("মেনু খুলুন")}
+            aria-haspopup="dialog"
+            aria-expanded={drawerOpen}
+            aria-controls="site-drawer"
+            onClick={() => {
+              drawer.current?.showModal();
+              setDrawerOpen(true);
+            }}
+          >
+            <LuMenu aria-hidden="true" />
+          </Button>
+        </div>
+        <dialog
+          ref={drawer}
+          id="site-drawer"
+          className="civic-drawer"
+          aria-labelledby="drawer-title"
+          onClose={() => {
+            setDrawerOpen(false);
+            menuToggle.current?.focus();
+          }}
+          onClick={(event) => {
+            if (event.target === event.currentTarget)
+              event.currentTarget.close();
+          }}
+        >
+          <div className="civic-drawer-content">
+            <div className="civic-drawer-heading">
+              <SectionHeading id="drawer-title">{t("মেনু")}</SectionHeading>
+              <Button
+                className="btn-ghost"
+                type="button"
+                aria-label={t("মেনু বন্ধ করুন")}
+                aria-expanded="true"
+                aria-controls="site-drawer"
+                onClick={() => drawer.current?.close()}
+              >
+                <LuX aria-hidden="true" />
+              </Button>
+            </div>
+            <nav
+              aria-label={t("প্রধান নেভিগেশন")}
+              onClick={(event) => {
+                if ((event.target as HTMLElement).closest("a"))
+                  drawer.current?.close();
+              }}
+            >
+              {primaryLinks}
+              {moreLinks}
+            </nav>
           </div>
-          <nav aria-label="সহায়তা ও নীতিমালা">
-            <Link to="/help">সাহায্য</Link>
-            <Link to="/sources">তথ্যের উৎস</Link>
-            <Link to="/privacy">গোপনীয়তা</Link>
-          </nav>
-          <small>
-            সরাসরি বিদ্যুৎ সরবরাহকারী বা জরুরি অভিযোগ গ্রহণের সেবা নয়।
-          </small>
-        </footer>
-      </div>
+        </dialog>
+      </header>
+      {process.env.NEXT_PUBLIC_DEMO_INSTANCE === "true" && (
+        <p className="demo-banner" role="note">
+          {t(
+            "বিচ্ছিন্ন অনুশীলন পরিবেশ — সব ডেমো এলাকা, সময়সূচি ও ঘটনা কাল্পনিক; বাস্তব বিদ্যুৎ তথ্য নয়। ব্যক্তিগত তথ্য দেবেন না।",
+          )}
+        </p>
+      )}
+      <DisplayPreferences />
+      <main id="main" tabIndex={-1}>
+        {children}
+      </main>
+      <footer className="site-footer civic-footer">
+        <div className="civic-footer-disclaimer">
+          <LuInfo aria-hidden="true" />
+          <p>
+            {t(
+              "এটি সরাসরি বিদ্যুৎ সরবরাহকারী বা জরুরি অভিযোগ গ্রহণের সেবা নয়।",
+            )}
+          </p>
+        </div>
+        <Surface
+          id="emergency-contact"
+          className="civic-emergency"
+          aria-labelledby="emergency-title"
+          tabIndex={-1}
+        >
+          <SectionHeading id="emergency-title">
+            <LuPhone aria-hidden="true" />
+            {t(" জরুরি যোগাযোগ")}
+          </SectionHeading>
+          <dl>
+            <div>
+              <dt>{t("বিদ্যুৎ সহায়তা কেন্দ্র")}</dt>
+              <dd>{t("নম্বর যোগ করা হয়নি")}</dd>
+            </div>
+            <div>
+              <dt>{t("স্থানীয় বিদ্যুৎ কার্যালয়")}</dt>
+              <dd>{t("নম্বর যোগ করা হয়নি")}</dd>
+            </div>
+          </dl>
+          <p>
+            {t(
+              "নিরাপত্তার ঝুঁকিতে আপনার বিদ্যুৎ সরবরাহকারী বা জরুরি সেবার সঙ্গে যোগাযোগ করুন।",
+            )}
+          </p>
+        </Surface>
+        <nav aria-label={t("সহায়তা ও নীতিমালা")}>
+          <Link to="/help">{t("সাহায্য")}</Link>
+          <Link to="/sources">{t("তথ্যের উৎস")}</Link>
+          <Link to="/privacy">{t("গোপনীয়তা")}</Link>
+          <a href="#emergency-contact">{t("যোগাযোগ")}</a>
+        </nav>
+      </footer>
     </div>
   );
 }

@@ -1,10 +1,15 @@
+"use client";
+
+import { useTranslations } from "../src/language";
+import { PageHeading } from "../src/components/ui";
 import Link from "next/link";
 export default function NotFound() {
+  const t = useTranslations();
   return (
     <section className="card">
-      <h1>পাতাটি পাওয়া যায়নি</h1>
+      <PageHeading>{t("পাতাটি পাওয়া যায়নি")}</PageHeading>
       <Link href="/" className="btn">
-        মূল পাতায় ফিরুন
+        {t("মূল পাতায় ফিরুন")}
       </Link>
     </section>
   );

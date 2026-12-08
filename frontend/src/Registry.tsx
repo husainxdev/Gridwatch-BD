@@ -1,6 +1,16 @@
+import { usePlaceLabel, useTranslations } from "./language";
+import { uiLabel, formatNumber } from "./bangla";
 import { useEffect, useState, type FormEvent } from "react";
 import { api, shortTime, type Page } from "./client";
-import { Card } from "./components/ui";
+import {
+  Card,
+  TextInput,
+  TextArea,
+  Button,
+  Select,
+  RecordCard,
+  ExternalLinkIcon,
+} from "./components/ui";
 import { LocationPicker } from "./components/LocationPicker";
 import { AuditTrail, ListControls, useList, useRequest } from "./management";
 import toast from "react-hot-toast";
@@ -27,6 +37,8 @@ export function RegistryWorkspace({
 }: {
   entity: "offices" | "mappings";
 }) {
+  const placeLabel = usePlaceLabel();
+  const t = useTranslations();
   const [revision, setRevision] = useState(0);
   const list = useList<Record>(`/api/admin/registry/${entity}`, revision);
   const [edit, setEdit] = useState<Record | null>(null),
@@ -49,7 +61,7 @@ export function RegistryWorkspace({
             location_id: area,
           };
     if (entity === "mappings" && (!office || !area)) {
-      setError("যাচাইকৃত অফিস ও এলাকা বাছুন।");
+      setError(t("যাচাইকৃত অফিস ও এলাকা বাছুন।"));
       return;
     }
     setBusy(true);
@@ -63,7 +75,7 @@ export function RegistryWorkspace({
           version: edit?.version || 1,
         }),
       });
-      toast.success("যাচাই-বাকি রেকর্ড সংরক্ষিত");
+      toast.success(t("যাচাই-বাকি রেকর্ড সংরক্ষিত"));
       setEdit(null);
       reload();
     } catch (e) {
@@ -78,17 +90,23 @@ export function RegistryWorkspace({
       action === "delete"
         ? ""
         : prompt(
-            "যাচাই / পরিবর্তনের কারণ ও কী প্রমাণ দেখেছেন লিখুন (কমপক্ষে ৫ অক্ষর)",
+            t(
+              "যাচাই / পরিবর্তনের কারণ ও কী প্রমাণ দেখেছেন লিখুন (কমপক্ষে ৫ অক্ষর)",
+            ),
           );
     if (reason === null || (action !== "delete" && reason.trim().length < 5))
       return;
     if (
       !confirm(
         action === "delete"
-          ? "শুধু কখনো যাচাই না-করা অব্যবহৃত খসড়া মুছবে। নিশ্চিত?"
+          ? t("শুধু কখনো যাচাই না-করা অব্যবহৃত খসড়া মুছবে। নিশ্চিত?")
           : action === "verify"
-            ? "মূল উৎসে এই অফিস/feeder আওতা সরাসরি নিশ্চিত করেছেন? এটি আপনার source review, সরকারি endorsement নয়।"
-            : "রেকর্ডের সক্রিয়তা বদলাবে; পুনরায় source review লাগবে। ইতিহাস থাকবে। নিশ্চিত?",
+            ? t(
+                "মূল উৎসে এই অফিস বা বিদ্যুৎ বিতরণ লাইনের আওতা সরাসরি নিশ্চিত করেছেন? এটি আপনার উৎস পর্যালোচনা, সরকারি অনুমোদন নয়।",
+              )
+            : t(
+                "রেকর্ডের সক্রিয়তা বদলাবে; পুনরায় উৎস পর্যালোচনা লাগবে। ইতিহাস থাকবে। নিশ্চিত?",
+              ),
       )
     )
       return;
@@ -104,7 +122,7 @@ export function RegistryWorkspace({
             : { body: JSON.stringify({ version: r.version, reason }) }),
         },
       );
-      toast.success("পরিবর্তন সংরক্ষিত");
+      toast.success(t("পরিবর্তন সংরক্ষিত"));
       reload();
     } catch (e) {
       setError((e as Error).message);
@@ -115,18 +133,18 @@ export function RegistryWorkspace({
   return (
     <>
       <p>
-        কেবল মূল উৎসে উল্লেখিত পরিচয় ও আওতা লিখুন। প্রশাসনিক এলাকা থেকে feeder
-        অনুমান করবেন না। ডেমো বা বানানো অফিস/code যোগ করবেন না। এই registry নিজে
-        কোনো schedule-এর আওতা বদলায় না।
+        {t(
+          "কেবল মূল উৎসে উল্লেখিত পরিচয় ও আওতা লিখুন। প্রশাসনিক এলাকা থেকে বিতরণ লাইন অনুমান করবেন না। ডেমো বা বানানো অফিস বা কোড যোগ করবেন না। এই নিবন্ধন তালিকা ঘোষিত সময়সূচির আওতা বদলায় না।",
+        )}
       </p>
       <div className="admin-grid">
         <Card
           title={
             edit
-              ? "Registry রেকর্ড সম্পাদনা"
+              ? t("নিবন্ধনের তথ্য সম্পাদনা")
               : entity === "offices"
-                ? "বিদ্যুৎ অফিস যোগ"
-                : "উৎসসহ feeder mapping যোগ"
+                ? t("বিদ্যুৎ অফিস যোগ")
+                : t("উৎসসহ বিদ্যুৎ বিতরণ লাইনের আওতা যোগ")
           }
         >
           <form
@@ -138,9 +156,8 @@ export function RegistryWorkspace({
               {entity === "offices" ? (
                 <>
                   <label>
-                    বাংলা নাম
-                    <input
-                      className="input"
+                    {t("বাংলা নাম")}
+                    <TextInput
                       name="name_bn"
                       defaultValue={edit?.name_bn}
                       minLength={2}
@@ -149,9 +166,8 @@ export function RegistryWorkspace({
                     />
                   </label>
                   <label>
-                    English name
-                    <input
-                      className="input"
+                    {t("ইংরেজি নাম")}
+                    <TextInput
                       name="name_en"
                       defaultValue={edit?.name_en}
                       minLength={2}
@@ -164,9 +180,8 @@ export function RegistryWorkspace({
                 <>
                   <OfficeSelector value={office} onChange={setOffice} />
                   <label>
-                    উৎসে লেখা feeder নাম
-                    <input
-                      className="input"
+                    {t("উৎসে লেখা বিতরণ লাইনের নাম")}
+                    <TextInput
                       name="feeder_name"
                       defaultValue={edit?.feeder_name}
                       minLength={2}
@@ -176,9 +191,8 @@ export function RegistryWorkspace({
                   </label>
                   <LocationPicker value={area} onChange={setArea} />
                   <label>
-                    উৎসে লেখা নির্দিষ্ট আওতা ও সীমাবদ্ধতা
-                    <textarea
-                      className="textarea"
+                    {t("উৎসে লেখা নির্দিষ্ট আওতা ও সীমাবদ্ধতা")}
+                    <TextArea
                       name="coverage_description"
                       defaultValue={edit?.coverage_description}
                       minLength={12}
@@ -189,9 +203,8 @@ export function RegistryWorkspace({
                 </>
               )}
               <label>
-                মূল প্রমাণের HTTPS লিংক
-                <input
-                  className="input"
+                {t("মূল প্রমাণের নিরাপদ লিংক")}
+                <TextInput
                   name="source_url"
                   type="url"
                   pattern="https://.*"
@@ -200,30 +213,31 @@ export function RegistryWorkspace({
                 />
               </label>
               <p className="hint">
-                সংরক্ষণে verified হয় না। সম্পাদনার পর আবার যাচাই দরকার। অফিস
-                বদলালে তার mappings-ও যাচাই-বাকি হবে।
+                {t(
+                  "সংরক্ষণ করলেই যাচাই সম্পন্ন হয় না। সম্পাদনার পর আবার যাচাই দরকার। অফিস বদলালে তার আওতার তথ্যও যাচাই-বাকি হবে।",
+                )}
               </p>
-              <button className="btn btn-primary" disabled={busy}>
-                {busy ? "অপেক্ষা করুন…" : "খসড়া সংরক্ষণ"}
-              </button>
+              <Button className="btn-primary" disabled={busy}>
+                {busy ? t("অপেক্ষা করুন…") : t("খসড়া সংরক্ষণ")}
+              </Button>
               {edit && (
-                <button
+                <Button
                   type="button"
-                  className="btn"
+
                   onClick={() => setEdit(null)}
                 >
-                  সম্পাদনা বাতিল
-                </button>
+                  {t("সম্পাদনা বাতিল")}
+                </Button>
               )}
             </fieldset>
-            {error && <p role="alert">{error}</p>}
+            {error && <p role="alert">{t(error)}</p>}
           </form>
         </Card>
         <Card
           title={
             entity === "offices"
-              ? "উৎসযুক্ত বিদ্যুৎ অফিস"
-              : "পর্যালোচিত feeder mappings"
+              ? t("উৎসযুক্ত বিদ্যুৎ অফিস")
+              : t("পর্যালোচিত বিদ্যুৎ বিতরণ লাইনের আওতা")
           }
         >
           <ListControls
@@ -233,31 +247,28 @@ export function RegistryWorkspace({
           />
           <div className="toolbar">
             <label>
-              সক্রিয়তা
-              <select
-                className="select"
+              {t("সক্রিয়তা")}
+              <Select
                 value={list.params.get("active") || ""}
                 onChange={(e) => list.update("active", e.target.value)}
               >
-                <option value="">সব</option>
-                <option value="true">সক্রিয়</option>
-                <option value="false">স্থগিত</option>
-              </select>
+                <option value="">{t("সব")}</option>
+                <option value="true">{t("সক্রিয়")}</option>
+                <option value="false">{t("স্থগিত")}</option>
+              </Select>
             </label>
             {entity === "mappings" && (
               <>
                 <label>
-                  অফিসের ID
-                  <input
-                    className="input"
+                  {t("অফিসের পরিচয় নম্বর")}
+                  <TextInput
                     value={list.params.get("office_id") || ""}
                     onChange={(e) => list.update("office_id", e.target.value)}
                   />
                 </label>
                 <label>
-                  এলাকার ID
-                  <input
-                    className="input"
+                  {t("এলাকার পরিচয় নম্বর")}
+                  <TextInput
                     value={list.params.get("location_id") || ""}
                     onChange={(e) => list.update("location_id", e.target.value)}
                   />
@@ -266,39 +277,43 @@ export function RegistryWorkspace({
             )}
           </div>
           {list.data?.items.map((r) => (
-            <div key={r.id} className="record">
+            <RecordCard key={r.id}>
               <strong>
                 {entity === "offices"
                   ? `${r.name_bn} · ${r.name_en}`
                   : r.feeder_name}
               </strong>
               <span>
-                {r.verification_status} · {r.is_active ? "সক্রিয়" : "স্থগিত"} ·
-                সংস্করণ {r.version}
+                {uiLabel(r.verification_status, t)} ·{" "}
+                {r.is_active ? t("সক্রিয়") : t("স্থগিত")}
+                {t(" · সংস্করণ")} {formatNumber(r.version)}
               </span>
               {entity === "mappings" && (
                 <>
                   <span>
-                    {r.office_name} → {r.location_name}
+                    {r.office_name} → {placeLabel(r.location_name)}
                   </span>
                   <p>{r.coverage_description}</p>
                   <span>
                     {r.usable
-                      ? "অফিস, এলাকা ও mapping-এর বর্তমান source review মেলে"
-                      : "ব্যবহারের আগে অফিস, এলাকা ও mapping পুনরায় যাচাই দরকার"}
+                      ? t("অফিস, এলাকা ও আওতার বর্তমান উৎস পর্যালোচনা মেলে")
+                      : t(
+                          "ব্যবহারের আগে অফিস, এলাকা ও আওতা পুনরায় যাচাই দরকার",
+                        )}
                   </span>
                 </>
               )}
               <a href={r.source_url} target="_blank" rel="noreferrer">
-                মূল উৎস ↗
+                {t("মূল উৎস ")}
+                <ExternalLinkIcon />
               </a>
               <span>
-                শেষ source review:{" "}
-                {r.verified_at ? shortTime(r.verified_at) : "এখনো হয়নি"}
+                {t("শেষ উৎস পর্যালোচনা:")}{" "}
+                {r.verified_at ? shortTime(r.verified_at) : t("এখনো হয়নি")}
               </span>
               <div className="inline-actions">
-                <button
-                  className="btn btn-sm"
+                <Button
+                  className="btn-sm"
                   disabled={busy}
                   onClick={() => {
                     setEdit(r);
@@ -306,33 +321,33 @@ export function RegistryWorkspace({
                     setArea(r.location_id || "");
                   }}
                 >
-                  সম্পাদনা
-                </button>
+                  {t("সম্পাদনা")}
+                </Button>
                 {r.is_active && r.verification_status !== "verified" && (
-                  <button
-                    className="btn btn-sm"
+                  <Button
+                    className="btn-sm"
                     disabled={busy}
                     onClick={() => action(r, "verify")}
                   >
-                    উৎস দেখে যাচাই
-                  </button>
+                    {t("উৎস দেখে যাচাই")}
+                  </Button>
                 )}
-                <button
-                  className="btn btn-sm"
+                <Button
+                  className="btn-sm"
                   disabled={busy}
                   onClick={() =>
                     action(r, r.is_active ? "deactivate" : "activate")
                   }
                 >
-                  {r.is_active ? "স্থগিত" : "সক্রিয় করুন"}
-                </button>
-                <button
-                  className="btn btn-sm"
+                  {r.is_active ? t("স্থগিত") : t("সক্রিয় করুন")}
+                </Button>
+                <Button
+                  className="btn-sm"
                   disabled={busy}
                   onClick={() => action(r, "delete")}
                 >
-                  খসড়া মুছুন
-                </button>
+                  {t("খসড়া মুছুন")}
+                </Button>
               </div>
               <AuditTrail
                 entity={
@@ -342,7 +357,7 @@ export function RegistryWorkspace({
                 }
                 id={r.id}
               />
-            </div>
+            </RecordCard>
           ))}
         </Card>
       </div>
@@ -356,6 +371,8 @@ function OfficeSelector({
   value: string;
   onChange: (v: string) => void;
 }) {
+  const placeLabel = usePlaceLabel();
+  const t = useTranslations();
   const [search, setSearch] = useState(""),
     [query, setQuery] = useState(""),
     [page, setPage] = useState(1);
@@ -372,9 +389,8 @@ function OfficeSelector({
   return (
     <div>
       <label>
-        যাচাইকৃত অফিস খুঁজুন
-        <input
-          className="input"
+        {t("যাচাইকৃত অফিস খুঁজুন")}
+        <TextInput
           value={search}
           onChange={(e) => {
             setSearch(e.target.value);
@@ -383,43 +399,45 @@ function OfficeSelector({
         />
       </label>
       <label>
-        অফিস
-        <select
-          className="select"
-          aria-label="অফিস"
+        {t("অফিস")}
+        <Select
+          aria-label={t("অফিস")}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           required
         >
-          <option value="">বাছুন</option>
+          <option value="">{t("বাছুন")}</option>
           {value && !result.data?.items.some((x) => x.id === value) && (
-            <option value={value}>বর্তমান নির্বাচন · {value}</option>
+            <option value={value}>
+              {t("বর্তমান নির্বাচন · ")}
+              {value}
+            </option>
           )}
           {result.data?.items.map((x) => (
             <option key={x.id} value={x.id}>
-              {x.name_bn}
+              {placeLabel(x.name_bn)}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
-      {result.error && <p role="alert">{result.error}</p>}
+      {result.error && <p role="alert">{t(result.error)}</p>}
       <div className="pager">
-        <button
+        <Button
           type="button"
-          className="btn btn-sm"
+          className="btn-sm"
           disabled={page === 1}
           onClick={() => setPage((p) => p - 1)}
         >
-          আগের অফিস
-        </button>
-        <button
+          {t("আগের অফিস")}
+        </Button>
+        <Button
           type="button"
-          className="btn btn-sm"
+          className="btn-sm"
           disabled={!result.data || page * 10 >= result.data.total}
           onClick={() => setPage((p) => p + 1)}
         >
-          পরের অফিস
-        </button>
+          {t("পরের অফিস")}
+        </Button>
       </div>
     </div>
   );

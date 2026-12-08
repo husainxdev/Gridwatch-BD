@@ -1,3 +1,4 @@
+import { openArea } from "./area-drawer";
 import { test, expect } from "@playwright/test";
 
 test("failed notices are not empty facts and retry preserves search", async ({
@@ -23,7 +24,7 @@ test("failed notices are not empty facts and retry preserves search", async ({
   await page.goto("/notices");
   await expect(page.locator("main").getByRole("alert")).toHaveCount(2);
   await expect(
-    page.getByRole("heading", { name: "এখনো কোনো নোটিশ নেই" }),
+    page.getByRole("heading", { name: "এই তালিকায় কোনো নোটিশ নেই" }),
   ).toHaveCount(0);
   await expect(
     page.getByText(
@@ -36,7 +37,7 @@ test("failed notices are not empty facts and retry preserves search", async ({
   await page.getByRole("button", { name: "নোটিশ আবার লোড করুন" }).click();
   await page.getByRole("button", { name: "সময়সূচি আবার লোড করুন" }).click();
   await expect(
-    page.getByRole("heading", { name: "এখনো কোনো নোটিশ নেই" }),
+    page.getByRole("heading", { name: "এই তালিকায় কোনো নোটিশ নেই" }),
   ).toBeVisible();
   await expect(page.getByLabel("শিরোনাম খুঁজুন")).toHaveValue(
     "qa-no-matching-notice",
@@ -105,8 +106,10 @@ test("two users retain independent histories across a lost response and retry", 
       await expect(
         tab.getByRole("heading", { name: `স্বাগতম, Fictional QA user ${i}` }),
       ).toBeVisible();
-      await tab.getByLabel("এলাকার নাম খুঁজুন").fill(alias);
-      await tab.getByRole("button").filter({ hasText: areaName }).click();
+      const drawer = await openArea(tab);
+      await drawer.getByLabel("এলাকার নাম খুঁজুন").fill(alias);
+      await drawer.getByRole("button").filter({ hasText: areaName }).click();
+      await drawer.getByRole("button", { name: "এলাকা নিশ্চিত করুন" }).click();
       await expect(
         tab.getByRole("button", { name: "বিদ্যুৎ নেই", exact: true }),
       ).toBeEnabled();
@@ -146,9 +149,8 @@ test("two users retain independent histories across a lost response and retry", 
     expect(payloads[1]).toEqual(payloads[0]);
     for (const [tab, button] of [
       [b, "বিদ্যুৎ নেই"],
-      [b, "বিদ্যুৎ ফিরেছে"],
-      [a, "আমার এখনো আসেনি"],
-      [a, "বিদ্যুৎ ফিরেছে"],
+      [b, "বিদ্যুৎ আছে"],
+      [a, "বিদ্যুৎ আছে"],
     ] as const) {
       const submitted = tab.waitForResponse(
         (r) =>

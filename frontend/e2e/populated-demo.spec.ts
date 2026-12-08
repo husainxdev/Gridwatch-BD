@@ -39,6 +39,8 @@ for (const width of [390, 1440]) {
     await expect(
       page.getByText("আপনার ব্যক্তিগত পুনঃসংযোগ রেকর্ড হয়েছে"),
     ).toBeVisible();
+    if (width <= 900)
+      await page.getByRole("button", { name: "মেনু খুলুন" }).click();
     await page
       .getByRole("link", { name: /কাজের সময়/ })
       .first()
@@ -56,6 +58,12 @@ for (const width of [390, 1440]) {
       }),
     ).toBeVisible();
     await expect(page.getByText(/৬০ মিনিট/).first()).toBeVisible();
+    await page
+      .getByRole("button", {
+        name: width <= 900 ? "মেনু খুলুন" : "আরও",
+        exact: true,
+      })
+      .click();
     await page
       .getByRole("link", { name: /আমার ইতিহাস/ })
       .first()
@@ -79,9 +87,15 @@ for (const width of [390, 1440]) {
     await page
       .getByRole("button", { name: "প্রবেশ করুন", exact: true })
       .click();
+    const adminMenu = page.getByRole("button", {
+      name: width <= 900 ? "মেনু খুলুন" : "আরও",
+      exact: true,
+    });
+    await adminMenu.click();
     await expect(
       page.getByRole("link", { name: "অ্যাডমিন", exact: true }),
     ).toBeVisible();
+    await page.keyboard.press("Escape");
     await expect(
       page.getByRole("heading", { name: "আমার রেকর্ড করা বিভ্রাটের ইতিহাস" }),
     ).toBeVisible();

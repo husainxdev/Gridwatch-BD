@@ -9,13 +9,17 @@ from sqlalchemy.orm import Session
 from . import auditing  # noqa: F401
 from .admin_workspace import router as admin_workspace_router
 from .api import router as api_router
+from .area_insights import router as area_insights_router
+from .area_suggest import router as area_suggest_router
 from .auth import router as auth_router
 from .config import get_settings
 from .dashboard import router as dashboard_router
 from .db import get_db
 from .directory import router as directory_router
 from .evidence import router as evidence_router
+from .managed_notices import router as managed_notices_router
 from .models import DemoArea
+from .notifications import router as notifications_router
 from .planning import router as planning_router
 from .registry import router as registry_router
 from .schema_version import SCHEMA_HEAD
@@ -93,8 +97,12 @@ app.include_router(dashboard_router)
 app.include_router(directory_router)
 app.include_router(evidence_router)
 app.include_router(api_router)
+app.include_router(area_insights_router)
+app.include_router(area_suggest_router)
 app.include_router(admin_workspace_router)
 app.include_router(planning_router)
+app.include_router(notifications_router)
+app.include_router(managed_notices_router)
 app.include_router(registry_router)
 
 # Do not reflect Pydantic's raw input (passwords/reset tokens) in API responses.

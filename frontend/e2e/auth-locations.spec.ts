@@ -1,3 +1,4 @@
+import { chooseArea, openArea } from "./area-drawer";
 import { test, expect } from "@playwright/test";
 
 for (const width of [1440, 390]) {
@@ -21,39 +22,32 @@ for (const width of [1440, 390]) {
     await expect(
       page.getByRole("heading", { name: "স্বাগতম, Browser Test" }),
     ).toBeVisible();
-    await page
+    const cascade = await openArea(page);
+    await cascade
       .getByLabel("বিভাগ", { exact: true })
-      .selectOption({ label: "পরীক্ষামূলক বিভাগ · বিভাগ" });
-    await page
-      .getByLabel("পরের প্রশাসনিক স্তর", { exact: true })
-      .selectOption({ label: "পরীক্ষামূলক জেলা · জেলা" });
-    await page
-      .getByRole("button", { name: "এলাকা সংরক্ষণ", exact: true })
+      .selectOption({ label: "পরীক্ষামূলক বিভাগ" });
+    await expect(cascade.getByLabel("জেলা", { exact: true })).toBeEnabled();
+    await cascade
+      .getByLabel("জেলা", { exact: true })
+      .selectOption({ label: "পরীক্ষামূলক জেলা" });
+    await page.keyboard.press("Escape");
+    await chooseArea(page, "Browser district alias", /^পরীক্ষামূলক জেলা/);
+    const saved = await openArea(page);
+    await saved
+      .getByRole("button", { name: "সংরক্ষণ করুন", exact: true })
       .click();
-    await expect(
-      page.getByRole("button", { name: "সরান", exact: true }),
-    ).toBeVisible();
-    await page.getByRole("link", { name: /নোটিশ/ }).first().click();
-    await page
-      .getByRole("link", { name: /ড্যাশবোর্ড/ })
-      .first()
-      .click();
-    await expect(
-      page
-        .getByRole("navigation", { name: "এলাকার পূর্বসূরি" })
-        .getByRole("button", { name: "পরীক্ষামূলক জেলা" }),
-    ).toBeVisible();
-    await page.getByRole("button", { name: "শুরু", exact: true }).click();
-    await expect(
-      page.getByRole("button", { name: "এলাকা সংরক্ষণ", exact: true }),
-    ).toHaveCount(0);
-    await page.getByLabel("এলাকার নাম খুঁজুন").fill("Browser district alias");
-    await page
-      .getByRole("button", { name: /পরীক্ষামূলক বিভাগ \/ পরীক্ষামূলক জেলা/ })
-      .click();
-    await expect(
-      page.getByRole("button", { name: "এলাকা সংরক্ষণ", exact: true }),
-    ).toBeVisible();
+    await expect(saved.locator(".saved-area-chip")).toContainText(
+      "পরীক্ষামূলক জেলা",
+    );
+    await page.keyboard.press("Escape");
+    await page.goto("/notices");
+    await expect(page.locator(".shared-area")).toContainText(
+      "পরীক্ষামূলক জেলা",
+    );
+    await page.goto("/dashboard");
+    await expect(page.locator(".shared-area")).toContainText(
+      "পরীক্ষামূলক জেলা",
+    );
     // Force two expired responses, including one arriving after refresh completed.
     // Retried requests still go to the real authenticated backend.
     let refreshCount = 0;
@@ -87,9 +81,9 @@ for (const width of [1440, 390]) {
     await expect(
       page.getByRole("heading", { name: "স্বাগতম, Browser Test" }),
     ).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "সরান", exact: true }),
-    ).toBeVisible();
+    await expect(page.locator(".shared-area")).toContainText(
+      "পরীক্ষামূলক জেলা",
+    );
     expect(
       await page.evaluate(() => localStorage.length + sessionStorage.length),
     ).toBe(0);
@@ -110,10 +104,11 @@ for (const width of [1440, 390]) {
     await expect(
       page.getByRole("heading", { name: "স্বাগতম, Browser Test" }),
     ).toBeVisible();
-    await page.getByRole("button", { name: "সরান", exact: true }).click();
-    await expect(
-      page.getByRole("button", { name: "সরান", exact: true }),
-    ).toHaveCount(0);
+    const settings = await openArea(page);
+    await settings.getByText("সংরক্ষিত এলাকার সেটিংস", { exact: true }).click();
+    await settings.getByRole("button", { name: "সরান", exact: true }).click();
+    await expect(settings.locator(".saved-area-chip")).toHaveCount(0);
+    await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "লগআউট", exact: true }).click();
     await expect(
       page.getByRole("heading", { name: "অ্যাকাউন্টে প্রবেশ" }),

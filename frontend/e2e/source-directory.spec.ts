@@ -27,7 +27,7 @@ test("unified directory finds real source records without making historical repo
   ).toHaveCount(0);
   await page.locator(".explorer-source summary").first().click();
   await expect(
-    page.getByRole("link", { name: "জনশুমারির মূল PDF" }).first(),
+    page.getByRole("link", { name: "জনশুমারির মূল নথি" }).first(),
   ).toHaveAttribute("href", /#page=164$/);
   await input.fill("Airport Ambarkhana");
   await expect(page.locator(".directory-results")).toContainText("Ambarkhana");

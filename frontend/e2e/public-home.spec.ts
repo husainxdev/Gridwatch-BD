@@ -98,6 +98,7 @@ test("public home renders real area evidence, preserves stale facts and changes 
   for (const [kind, minutes] of [
     ["still_off", 2],
     ["power_back", 1],
+    ["power_off", 65],
   ] as const) {
     const person = await (
       await request.post("/api/auth/register", {
@@ -128,6 +129,19 @@ test("public home renders real area evidence, preserves stale facts and changes 
     page.getByRole("heading", { name: locations[0].name_bn }),
   ).toBeVisible();
   await expect(page.getByText(title)).toBeVisible();
+  const reports = page.locator(".community-report-history");
+  await expect(
+    reports.getByText("ব্যবহারকারীর রিপোর্ট, সরকারি ঘোষণা নয়"),
+  ).toBeVisible();
+  await expect(
+    reports.getByRole("heading", { name: "পুরোনো রিপোর্ট" }),
+  ).toBeVisible();
+  await expect(reports.locator(".home-report-list").last()).toContainText(
+    "বিদ্যুৎ নেই",
+  );
+  await expect(reports.locator(".home-report-list").last()).toContainText(
+    locations[0].name_bn,
+  );
   await expect(page.locator(".home-counts dd")).toHaveText(["১", "১", "২"]);
   await expect(page.getByText("এলাকার বিদ্যুৎ অবস্থা: অজানা")).toBeVisible();
   await expect(page.getByText("PRIVATE PUBLIC TEST NOTE")).toHaveCount(0);

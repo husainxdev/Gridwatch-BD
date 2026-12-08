@@ -22,9 +22,9 @@ test("admin reviews sourced office and feeder mapping, then suspends it", async 
   const title = "Fictional office " + Date.now();
   await page.goto("/admin?tab=offices");
   await page.getByLabel("বাংলা নাম", { exact: true }).fill(title);
-  await page.getByLabel("English name", { exact: true }).fill(title);
+  await page.getByLabel("ইংরেজি নাম", { exact: true }).fill(title);
   await page
-    .getByLabel("মূল প্রমাণের HTTPS লিংক")
+    .getByLabel("মূল প্রমাণের নিরাপদ লিংক")
     .fill("https://example.com/test-office");
   await page
     .getByRole("button", { name: "খসড়া সংরক্ষণ", exact: true })
@@ -36,12 +36,12 @@ test("admin reviews sourced office and feeder mapping, then suspends it", async 
     .getByRole("button", { name: "উৎস দেখে যাচাই", exact: true })
     .click();
   await expect(
-    page.getByText("verified · সক্রিয় · সংস্করণ 2", { exact: true }),
+    page.getByText("যাচাইকৃত · সক্রিয় · সংস্করণ ২", { exact: true }),
   ).toBeVisible();
   await page.goto("/admin?tab=mappings");
   await page.getByLabel("অফিস", { exact: true }).selectOption({ label: title });
   await page
-    .getByLabel("উৎসে লেখা feeder নাম")
+    .getByLabel("উৎসে লেখা বিতরণ লাইনের নাম")
     .fill("Fictional feeder for browser test");
   await page.getByLabel("এলাকার নাম খুঁজুন").fill("Alternate area alias");
   await page
@@ -53,7 +53,7 @@ test("admin reviews sourced office and feeder mapping, then suspends it", async 
     .getByLabel("উৎসে লেখা নির্দিষ্ট আওতা ও সীমাবদ্ধতা")
     .fill("Fictional source explicitly describes the selected coverage only.");
   await page
-    .getByLabel("মূল প্রমাণের HTTPS লিংক")
+    .getByLabel("মূল প্রমাণের নিরাপদ লিংক")
     .fill("https://example.com/test-coverage");
   await page
     .getByRole("button", { name: "খসড়া সংরক্ষণ", exact: true })
@@ -65,13 +65,13 @@ test("admin reviews sourced office and feeder mapping, then suspends it", async 
     .getByRole("button", { name: "উৎস দেখে যাচাই", exact: true })
     .click();
   await expect(
-    page.getByText("অফিস, এলাকা ও mapping-এর বর্তমান source review মেলে", {
+    page.getByText("অফিস, এলাকা ও আওতার বর্তমান উৎস পর্যালোচনা মেলে", {
       exact: true,
     }),
   ).toBeVisible();
   await page.getByRole("button", { name: "স্থগিত", exact: true }).click();
   await expect(
-    page.getByText("unverified · স্থগিত · সংস্করণ 3", { exact: true }),
+    page.getByText("যাচাই বাকি · স্থগিত · সংস্করণ ৩", { exact: true }),
   ).toBeVisible();
   expect(
     await page.evaluate(

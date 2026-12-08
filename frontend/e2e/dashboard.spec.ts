@@ -1,3 +1,4 @@
+import { chooseArea, openArea } from "./area-drawer";
 import { test, expect, request } from "@playwright/test";
 
 async function signup(page, suffix: string) {
@@ -13,14 +14,13 @@ async function signup(page, suffix: string) {
   ).toBeVisible();
 }
 async function select(page, alias = "Browser district alias") {
-  await page.getByLabel("এলাকার নাম খুঁজুন").fill(alias);
-  await page
-    .getByRole("button", {
-      name: alias.startsWith("Alternate")
-        ? /পরীক্ষামূলক বিভাগ \/ দ্বিতীয় পরীক্ষামূলক জেলা/
-        : /পরীক্ষামূলক বিভাগ \/ পরীক্ষামূলক জেলা/,
-    })
-    .click();
+  await chooseArea(
+    page,
+    alias,
+    alias.startsWith("Alternate")
+      ? /^দ্বিতীয় পরীক্ষামূলক জেলা/
+      : /^পরীক্ষামূলক জেলা/,
+  );
   await expect(page.getByText("দেখছেন:", { exact: false })).toBeVisible();
 }
 for (const width of [1440, 390]) {
@@ -31,25 +31,22 @@ for (const width of [1440, 390]) {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await signup(page, String(width));
     await select(page);
-    await page
-      .getByRole("button", { name: "এলাকা সংরক্ষণ", exact: true })
+    const saved = await openArea(page);
+    await saved
+      .getByRole("button", { name: "সংরক্ষণ করুন", exact: true })
       .click();
-    const saved = page.locator(".saved-area");
+    await saved.getByText("সংরক্ষিত এলাকার সেটিংস", { exact: true }).click();
     await saved.getByLabel("এলাকার সংক্ষিপ্ত নাম").fill("বাসা");
+    await saved.getByRole("button", { name: "লেবেল সংরক্ষণ" }).click();
+    await expect(saved.locator(".saved-area-chip")).toContainText("বাসা");
     await saved
       .getByRole("button", { name: "ডিফল্ট করুন", exact: true })
       .click();
-    await expect(
-      saved.getByRole("button", { name: /বাসা · পরীক্ষামূলক জেলা · ডিফল্ট/ }),
-    ).toBeVisible();
-    await page.reload();
+    await expect(saved.locator(".saved-area-chip")).toContainText("ডিফল্ট");
+    await page.goto("/dashboard");
     await expect(
       page.getByText("দেখছেন: পরীক্ষামূলক জেলা", { exact: true }),
     ).toBeVisible();
-    await page
-      .getByRole("button", { name: "এলাকা সংরক্ষণ", exact: true })
-      .click();
-    await expect(page.getByText("এলাকাটি আগে থেকেই সংরক্ষিত")).toBeVisible();
     const area = await page.evaluate(async () => {
       const { api } = window.__gridwatchTest!;
       const a = (await api("/api/saved-areas")).items[0];
@@ -97,12 +94,16 @@ for (const width of [1440, 390]) {
     await expect(page.getByTestId("episode-duration")).toContainText(
       "২০ মিনিট",
     );
-    await page
-      .getByRole("button", { name: "আমার এখনো আসেনি", exact: true })
-      .click();
-    await expect(
-      page.getByText("আপনার সংযোগের রিপোর্ট জমা হয়েছে"),
-    ).toBeVisible();
+    await page.evaluate(async (location) => {
+      await window.__gridwatchTest!.api("/api/reports", {
+        method: "POST",
+        body: JSON.stringify({
+          location_id: location,
+          kind: "still_off",
+          idempotency_key: crypto.randomUUID(),
+        }),
+      });
+    }, area);
     const identity = await page.evaluate(async () => {
       const { api } = window.__gridwatchTest!;
       return (await api("/api/me/episodes")).items[0];
@@ -115,7 +116,7 @@ for (const width of [1440, 390]) {
       page.getByText("আপনার বিভ্রাট এখনো বন্ধ করা হয়নি", { exact: true }),
     ).toBeVisible();
     await page
-      .getByRole("button", { name: "বিদ্যুৎ ফিরেছে", exact: true })
+      .getByRole("button", { name: "বিদ্যুৎ আছে", exact: true })
       .click();
     await expect(
       page.getByText("আপনার ব্যক্তিগত পুনঃসংযোগ রেকর্ড হয়েছে"),
@@ -154,15 +155,14 @@ for (const width of [1440, 390]) {
       page.getByRole("button", { name: "রিপোর্ট ও ইতিহাস রিফ্রেশ" }),
     ).toBeFocused();
     await page.keyboard.press("Enter");
+    await openArea(page);
+    await saved.getByText("সংরক্ষিত এলাকার সেটিংস", { exact: true }).click();
     await saved.getByRole("button", { name: "সরান", exact: true }).click();
-    await expect(
-      page.getByText(
-        "নির্বাচিত সংরক্ষিত এলাকাটি সরানো হয়েছে। নতুন এলাকা নিজে বাছুন।",
-      ),
-    ).toBeVisible();
+    await expect(saved.getByText("সংরক্ষিত এলাকা সরানো হয়েছে।")).toBeVisible();
+    await page.keyboard.press("Escape");
     await expect(
       page.getByText("দেখছেন: পরীক্ষামূলক জেলা", { exact: true }),
-    ).toHaveCount(0);
+    ).toBeVisible();
   });
 }
 
@@ -197,7 +197,6 @@ test("rapid area switch, stale failure, refresh expiry and logout isolate privat
   });
   await page.getByRole("button", { name: "রিপোর্ট ও ইতিহাস রিফ্রেশ" }).click();
   await arrived;
-  await page.getByRole("button", { name: "শুরু", exact: true }).click();
   await select(page, "Alternate area alias");
   await expect(
     page.getByText("দেখছেন: দ্বিতীয় পরীক্ষামূলক জেলা", { exact: true }),
@@ -217,7 +216,7 @@ test("rapid area switch, stale failure, refresh expiry and logout isolate privat
   );
   await page.getByRole("button", { name: "রিপোর্ট ও ইতিহাস রিফ্রেশ" }).click();
   await expect(page.locator("main").getByRole("alert")).toContainText(
-    "Test network unavailable",
+    "অনুরোধটি সম্পন্ন করা যায়নি। কিছুক্ষণ পরে আবার চেষ্টা করুন।",
   );
   await expect(
     page.getByText("দেখছেন: দ্বিতীয় পরীক্ষামূলক জেলা", { exact: true }),
@@ -264,14 +263,12 @@ test("rapid area switch, stale failure, refresh expiry and logout isolate privat
   await signup(page, "fresh-user");
   await expect(page.getByText("দেখছেন:", { exact: false })).toHaveCount(0);
   await expect(
-    page.getByRole("heading", { name: "এখনো সংরক্ষিত এলাকা নেই" }),
+    page.getByRole("heading", { name: "একটি যাচাইকৃত এলাকা বাছুন" }),
   ).toBeVisible();
   await select(page);
-  await page
-    .getByRole("button", { name: "আমার এখনো আসেনি", exact: true })
-    .click();
+  await page.getByRole("button", { name: "বিদ্যুৎ নেই", exact: true }).click();
   await expect(page.getByTestId("episode-duration")).toHaveText(
-    "শুরুর সময় অজানা",
+    "০ ঘণ্টা ০ মিনিট",
   );
   await page.getByRole("button", { name: "লগআউট", exact: true }).click();
   await expect(
@@ -321,7 +318,7 @@ test("shared polling deduplicates, backs off, and pauses while hidden or offline
   fail = true;
   await page.getByRole("button", { name: "রিপোর্ট ও ইতিহাস রিফ্রেশ" }).click();
   await expect(page.locator("main").getByRole("alert")).toContainText(
-    "Controlled polling failure",
+    "অনুরোধটি সম্পন্ন করা যায়নি। কিছুক্ষণ পরে আবার চেষ্টা করুন।",
   );
   expect(calls).toBe(2);
   await page.clock.fastForward(interval * 2 - 1000);
@@ -378,18 +375,17 @@ test("unavailable saved default has an explicit fallback without choosing anothe
 }) => {
   await signup(page, "unavailable");
   await select(page);
-  await page
-    .getByRole("button", { name: "এলাকা সংরক্ষণ", exact: true })
+  const drawer = await openArea(page);
+  await drawer
+    .getByRole("button", { name: "সংরক্ষণ করুন", exact: true })
     .click();
-  await page
-    .locator(".saved-area")
+  await drawer
     .getByRole("button", { name: "ডিফল্ট করুন", exact: true })
     .click();
   await expect(
-    page
-      .locator(".saved-area")
-      .getByRole("button", { name: "ডিফল্ট সরান", exact: true }),
+    drawer.getByRole("button", { name: "ডিফল্ট সরান", exact: true }),
   ).toBeVisible();
+  await page.keyboard.press("Escape");
   const other = await request.newContext({ baseURL: "http://localhost:15173" });
   const login = await other.post("/api/auth/login", {
     data: {
@@ -422,23 +418,19 @@ test("unavailable saved default has an explicit fallback without choosing anothe
         })
       ).status(),
     ).toBe(200);
-    await page.reload();
+    await page.goto("/dashboard");
     await expect(
-      page.getByText(
-        "আপনার ডিফল্ট এলাকাটি এখন উপলব্ধ নয়। নিজে একটি যাচাইকৃত এলাকা বাছুন।",
-      ),
+      page.getByText("নির্বাচিত এলাকাটি এখন উপলব্ধ নয়। অন্য এলাকা বাছুন।"),
     ).toBeVisible();
     await expect(page.getByText("দেখছেন:", { exact: false })).toHaveCount(0);
     await expect(
       page.getByRole("button", { name: "বিদ্যুৎ নেই", exact: true }),
     ).toHaveCount(0);
-    await page
-      .locator(".saved-area")
-      .getByRole("button", { name: "সরান", exact: true })
-      .click();
-    await expect(
-      page.getByRole("heading", { name: "এখনো সংরক্ষিত এলাকা নেই" }),
-    ).toBeVisible();
+    await openArea(page);
+    await drawer.locator(".saved-area-chip").click();
+    await drawer.getByText("সংরক্ষিত এলাকার সেটিংস", { exact: true }).click();
+    await drawer.getByRole("button", { name: "সরান", exact: true }).click();
+    await expect(drawer.getByText("এখনো সংরক্ষিত এলাকা নেই।")).toBeVisible();
   } finally {
     expect(
       (

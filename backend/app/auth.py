@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 from .config import get_settings
 from .db import get_db
 from .limiting import limit_auth
-from .models import PasswordReset, RefreshSession, User
+from .models import Location, PasswordReset, RefreshSession, User
 from .security import (
     access_token,
     check_password,
@@ -44,6 +44,7 @@ class Credentials(BaseModel):
 
 
 class Register(Credentials):
+    selected_location_id: uuid.UUID | None = None
     display_name: str = Field(min_length=2, max_length=100)
 
 
@@ -88,10 +89,18 @@ def register(body: Register, response: Response, db: Session = Depends(get_db)):
         password = hash_password(body.password)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from None
+    selected_location = (
+        db.get(Location, body.selected_location_id)
+        if body.selected_location_id
+        else None
+    )
     user = User(
         email=email,
         display_name=body.display_name.strip(),
         password_hash=password,
+        selected_location_id=selected_location.id
+        if selected_location and selected_location.verification_status == "verified"
+        else None,
         role="user",
     )
     if not user.display_name:

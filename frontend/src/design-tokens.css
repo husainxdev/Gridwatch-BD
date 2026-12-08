@@ -1,0 +1,36 @@
+:root {
+  --civic-green: #1b4d3e;
+  --civic-green-hover: #123b2f;
+  --civic-cream: #fafaf5;
+  --civic-surface: #fff;
+  --civic-surface-muted: #eef5eb;
+  --civic-ink: #243c32;
+  --civic-muted: #455e52;
+  --civic-line: #d9e5dc;
+  --civic-control-line: #778e80;
+  --civic-lime: #d9edb8;
+  --civic-focus: #805204;
+  --civic-focus-inverse: #f4d16e;
+  --civic-radius-sm: 12px;
+  --civic-radius: 14px;
+  --civic-radius-lg: 16px;
+  --civic-space-xs: 8px;
+  --civic-space-sm: 12px;
+  --civic-space-md: 16px;
+  --civic-space-lg: 24px;
+  --civic-space-xl: clamp(20px, 3vw, 36px);
+  --civic-section-gap: clamp(64px, 7vw, 96px);
+  --civic-shadow: 0 3px 12px #173e340c;
+  --civic-shadow-raised: 0 8px 20px #173e341c;
+  --civic-text-small: 0.875rem;
+  --civic-text-body: 1rem;
+  --civic-text-card: 1.25rem;
+  --civic-text-section: clamp(1.375rem, 2.25vw, 1.875rem);
+  --civic-text-page: clamp(1.75rem, 3.2vw, 2.625rem);
+  --civic-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23455e52' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --civic-leading: 1.7;
+  --civic-control-height: 48px;
+  --civic-touch-target: 48px;
+  --civic-feedback-time: 200ms;
+  --civic-motion-ease: ease-out;
+}

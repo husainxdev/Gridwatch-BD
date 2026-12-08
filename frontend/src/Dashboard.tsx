@@ -1,191 +1,78 @@
-import { SavedPager } from "./components/SavedPager";
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Link, useSearchParams } from "./navigation";
-import { FiRefreshCw, FiMapPin } from "react-icons/fi";
-import toast from "react-hot-toast";
+import { usePlaceLabel, useTranslations } from "./language";
+import type { Activity, NoticePage } from "./evidence-types";
+import { TodayPlan, TodayStatus } from "./components/DailyPlan";
 import {
-  api,
-  shortTime,
-  type Location,
-  type Report,
-  type Schedule,
-  type Notice,
-} from "./client";
+  CommunityConfidence,
+  CommunityReportBadge,
+  CommunityReportHistory,
+  ReportTimeAndArea,
+  reportBrowserId,
+} from "./components/CommunityReports";
+import { NoticeCard } from "./components/NoticeCard";
+import { NoticeProvenance, SourceCheckTime } from "./components/NoticeEvidence";
+import {
+  ResultRegion,
+  SkeletonLine,
+  SkeletonMessage,
+} from "./components/Skeleton";
+import { formatNumber } from "./bangla";
+import { AreaControl } from "./components/AreaControl";
+import { useSelectedArea } from "./selected-area";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Link } from "./navigation";
+import {
+  LuActivity,
+  LuArrowDown,
+  LuCalendar,
+  LuClock,
+  LuLoaderCircle,
+  LuRefreshCw,
+  LuSlash,
+  LuUsers,
+  LuZap,
+} from "./icons";
+import toast from "react-hot-toast";
+import { ApiError, api, shortTime } from "./client";
+import type { DashboardStatus, Episode } from "./evidence-types";
 import { useSession } from "./session";
-import { usePolling, pollInterval } from "./polling";
-import { Card, EmptyState } from "./components/ui";
+import { usePolling } from "./polling";
+import {
+  Card,
+  Badge,
+  ButtonLink,
+  EmptyState,
+  Button,
+  Field,
+  TextInput,
+  PageHeading,
+  Surface,
+  SectionHeading,
+  PageBanner,
+} from "./components/ui";
 import { EvidenceCard } from "./components/EvidenceCard";
-import { LocationPicker } from "./components/LocationPicker";
 
-type Saved = Location & {
-  label: string;
-  is_default: boolean;
-  available: boolean;
-};
-type Episode = {
-  id: string;
-  started_at: string | null;
-  ended_at: string | null;
-  is_open: boolean;
-  last_observed_at: string;
-};
-type PersonalReport = Report & { moderation: string; note: string };
-type Snapshot = {
-  area: Location;
-  available: boolean;
-  breadcrumb: { id: string; name_bn: string }[];
-  retrieved_at: string;
-  schedules: {
-    items: (Schedule & {
-      notice: Notice;
-      window_state: string;
-      partial_coverage: boolean;
-    })[];
-    total: number;
-    page: number;
-    from: string;
-    until: string;
-  };
-  community: {
-    counts: Record<string, number>;
-    unique_reporters: number;
-    evidence_label: string;
-    window_start: string;
-    window_end: string;
-    latest_observed_at: string | null;
-    retrieved_at: string;
-  };
-  personal: {
-    latest_report: PersonalReport | null;
-    episode: Episode | null;
-    recent: PersonalReport[];
-    history: Episode[];
-  };
-};
-const viewing = new Map<string, string>();
-if (typeof window !== "undefined")
-  window.addEventListener("gridwatch-session-ended", () => viewing.clear());
 const kinds: Record<string, string> = {
   power_off: "বিদ্যুৎ নেই",
-  power_back: "বিদ্যুৎ ফিরেছে",
+  power_back: "বিদ্যুৎ আছে",
   still_off: "আমার এখনো আসেনি",
+};
+const reportIcons: Record<string, typeof LuZap> = {
+  power_off: LuSlash,
+  power_back: LuZap,
 };
 const communityLabels: Record<string, string> = {
   no_recent_reports: "সাম্প্রতিক রিপোর্ট নেই",
   interruptions_reported: "বিভ্রাটের রিপোর্ট আছে",
   mixed: "মিশ্র রিপোর্ট — কারও ফিরেছে, কারও নেই",
-  restoration_reports: "বিদ্যুৎ ফেরার রিপোর্ট এসেছে",
+  restoration_reports: "বিদ্যুৎ আছে বলে রিপোর্ট এসেছে",
 };
-function elapsed(episode: Episode, clock: number) {
-  if (!episode.started_at) return "শুরুর সময় অজানা";
-  const seconds = Math.max(
-    0,
-    Math.floor(
-      ((episode.ended_at ? Date.parse(episode.ended_at) : clock) -
-        Date.parse(episode.started_at)) /
-        1000,
-    ),
-  );
-  const minutes = Math.floor(seconds / 60);
-  return `${Math.floor(minutes / 60).toLocaleString("bn-BD")} ঘণ্টা ${(minutes % 60).toLocaleString("bn-BD")} মিনিট`;
-}
-function SavedItem({
-  area,
-  select,
-  run,
-  busy,
-  onRemoved,
-}: {
-  onRemoved: () => void;
-  area: Saved;
-  select: () => void;
-  run: (fn: () => Promise<unknown>, message: string) => Promise<void>;
-  busy: boolean;
-}) {
-  const [label, setLabel] = useState(area.label);
-  useEffect(() => setLabel(area.label), [area.label]);
-  return (
-    <div className="saved-area">
-      <button
-        type="button"
-        className="btn saved-switch"
-        onClick={select}
-        disabled={!area.available}
-      >
-        <FiMapPin aria-hidden="true" />
-        {area.label ? `${area.label} · ` : ""}
-        {area.name_bn}
-        {area.is_default ? " · ডিফল্ট" : ""}
-      </button>
-      {!area.available && (
-        <p role="status">এলাকাটি এখন যাচাইকৃত নয়; অন্য এলাকা নিজে বাছুন।</p>
-      )}
-      <form
-        className="saved-controls"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void run(
-            () =>
-              api(`/api/saved-areas/${area.id}`, {
-                method: "PUT",
-                body: JSON.stringify({ label, is_default: area.is_default }),
-              }),
-            "লেবেল সংরক্ষিত",
-          );
-        }}
-      >
-        <label className="field">
-          এলাকার সংক্ষিপ্ত নাম
-          <input
-            className="input input-bordered"
-            maxLength={60}
-            value={label}
-            onChange={(e) => setLabel(e.target.value)}
-            placeholder="বাসা / বিশ্ববিদ্যালয়"
-          />
-        </label>
-        <div className="inline-actions">
-          <button className="btn btn-sm" disabled={busy}>
-            লেবেল সংরক্ষণ
-          </button>
-          <button
-            type="button"
-            className="btn btn-sm"
-            disabled={busy || !area.available}
-            onClick={() =>
-              void run(
-                () =>
-                  api(`/api/saved-areas/${area.id}`, {
-                    method: "PUT",
-                    body: JSON.stringify({
-                      label,
-                      is_default: !area.is_default,
-                    }),
-                  }),
-                area.is_default
-                  ? "ডিফল্ট সরানো হয়েছে"
-                  : "ডিফল্ট এলাকা সংরক্ষিত",
-              )
-            }
-          >
-            {area.is_default ? "ডিফল্ট সরান" : "ডিফল্ট করুন"}
-          </button>
-          <button
-            type="button"
-            className="btn btn-sm"
-            disabled={busy}
-            onClick={() =>
-              void run(async () => {
-                await api(`/api/saved-areas/${area.id}`, { method: "DELETE" });
-                onRemoved();
-              }, "সংরক্ষিত এলাকা সরানো হয়েছে")
-            }
-          >
-            সরান
-          </button>
-        </div>
-      </form>
-    </div>
+function elapsed(episode: Episode, t: import("./locale").Translate) {
+  if (episode.duration_seconds === null) return t("শুরুর সময় অজানা");
+  const minutes = Math.floor(episode.duration_seconds / 60);
+  return t(
+    "{0} ঘণ্টা {1} মিনিট",
+    formatNumber(Math.floor(minutes / 60)),
+    formatNumber(minutes % 60),
   );
 }
 export function DashboardView({
@@ -193,22 +80,22 @@ export function DashboardView({
 }: {
   renderExtra: (id: string) => ReactNode;
 }) {
+  const placeLabel = usePlaceLabel();
+  const t = useTranslations();
   const { user } = useSession();
   const uid = user!.id;
-  const [params, setParams] = useSearchParams();
-  const requestedArea = params.get("location_id") || "";
-  const previousRequest = useRef(requestedArea);
-  const [selected, updateSelected] = useState(
-      requestedArea || viewing.get(uid) || "",
-    ),
-    [page, setPage] = useState(1),
-    [actionError, setActionError] = useState(""),
-    [busy, setBusy] = useState(false),
-    [note, setNote] = useState(""),
-    [fallback, setFallback] = useState("");
-  const initialized = useRef(false),
-    mounted = useRef(true),
-    currentArea = useRef(selected);
+  const selection = useSelectedArea();
+  const selected = selection.loading ? "" : selection.area?.id || "";
+  const [pagination, setPagination] = useState({ area: "", page: 1 });
+  const page = pagination.area === selected ? pagination.page : 1;
+  const setPage = (page: number) => setPagination({ area: selected, page });
+  const [actionError, setActionError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [note, setNote] = useState("");
+  const mounted = useRef(true);
+  const currentArea = useRef(selected);
+  const refreshSequence = useRef(0);
   currentArea.current = selected;
   useEffect(() => {
     mounted.current = true;
@@ -216,132 +103,68 @@ export function DashboardView({
       mounted.current = false;
     };
   }, []);
-  const [savedPage, setSavedPage] = useState(1);
-  const saved = usePolling<{ items: Saved[]; total: number }>(
-    savedPage === 1 ? "/api/saved-areas" : `/api/saved-areas?page=${savedPage}`,
-    uid,
-  );
-  const dashboard = usePolling<Snapshot>(
+  useEffect(() => {
+    setActionError("");
+    setNote("");
+  }, [selected]);
+  const dashboard = usePolling<DashboardStatus>(
     selected ? `/api/dashboard?location_id=${selected}&page=${page}` : null,
     uid,
   );
-  const [clock, setClock] = useState(Date.now());
-  useEffect(() => {
-    const tick = () => {
-      if (!document.hidden) setClock(Date.now());
-    };
-    const timer = setInterval(tick, 1000);
-    document.addEventListener("visibilitychange", tick);
-    return () => {
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", tick);
-    };
-  }, []);
-  function choose(id: string) {
-    initialized.current = true;
-    viewing.set(uid, id);
-    previousRequest.current = id;
-    updateSelected(id);
-    setPage(1);
-    setActionError("");
-    setFallback("");
-    if ((params.get("location_id") || "") !== id)
-      setParams((old) => {
-        const next = new URLSearchParams(old);
-        if (id) next.set("location_id", id);
-        else next.delete("location_id");
-        return next;
+  const reminders = usePolling<{ items: Activity[] }>(
+    selected
+      ? `/api/activities/reminders?location_id=${encodeURIComponent(selected)}`
+      : null,
+    uid,
+  );
+  const latestNotices = usePolling<NoticePage>(
+    selected
+      ? `/api/notices?location_id=${selected}&page_size=3&include_schedule=true`
+      : null,
+    "public",
+  );
+  const tasks = usePolling<{ items: Activity[]; total: number }>(
+    selected ? `/api/activities?location_id=${selected}&page_size=5` : null,
+    uid,
+  );
+  const [changingReminder, setChangingReminder] = useState(false);
+  async function changeReminder(task: Activity) {
+    if (changingReminder) return;
+    setChangingReminder(true);
+    try {
+      await api(`/api/activities/${task.id}/reminder`, {
+        method: "PUT",
+        body: JSON.stringify({
+          enabled: !task.reminder_enabled,
+          version: task.version,
+        }),
       });
+      await Promise.all([
+        tasks.refresh(),
+        reminders.refresh(),
+        dashboard.refresh(),
+      ]);
+    } catch (cause) {
+      toast.error((cause as Error).message);
+    } finally {
+      setChangingReminder(false);
+    }
   }
-  useEffect(() => {
-    if (requestedArea !== previousRequest.current) {
-      previousRequest.current = requestedArea;
-      choose(requestedArea);
-    }
-  }, [requestedArea]);
-  useEffect(() => {
-    if (!saved.data || initialized.current) return;
-    initialized.current = true;
-    if (!selected) {
-      const first = saved.data.items.find((x) => x.is_default);
-      if (first?.available) choose(first.id);
-      else if (first)
-        setFallback(
-          "আপনার ডিফল্ট এলাকাটি এখন উপলব্ধ নয়। নিজে একটি যাচাইকৃত এলাকা বাছুন।",
-        );
-    }
-  }, [saved.data]); // Initialize once: temporary viewing never changes the saved default.
-  const savedBefore = useRef<{ page: number; items: Saved[] }>({
-    page: 1,
-    items: [],
-  });
-  useEffect(() => {
-    if (!saved.data) return;
-    const before = savedBefore.current;
-    const removed =
-      before.page === savedPage &&
-      (saved.data.total ?? 0) <= 100 &&
-      before.items.some((x) => x.id === selected) &&
-      !saved.data.items.some((x) => x.id === selected);
-    const unavailable =
-      saved.data.items.find((x) => x.id === selected)?.available === false;
-    if (removed || unavailable) {
-      choose("");
-      setFallback(
-        removed
-          ? "নির্বাচিত সংরক্ষিত এলাকাটি সরানো হয়েছে। নতুন এলাকা নিজে বাছুন।"
-          : saved.data.items.find((item) => item.id === selected)?.is_default
-            ? "আপনার ডিফল্ট এলাকাটি এখন উপলব্ধ নয়। নিজে একটি যাচাইকৃত এলাকা বাছুন।"
-            : "নির্বাচিত এলাকাটি এখন যাচাইকৃত নয়। অন্য এলাকা নিজে বাছুন।",
-      );
-    }
-    savedBefore.current = { page: savedPage, items: saved.data.items };
-  }, [saved.data, selected]);
   const data = dashboard.data;
   useEffect(() => {
-    if (!selected) return;
-    if (data?.available === false && !saved.data && !saved.error) return;
-    if (dashboard.status === 404 || data?.available === false) {
-      const wasDefault = saved.data?.items.some(
-        (x) => x.id === selected && x.is_default,
-      );
-      choose("");
-      setFallback(
-        wasDefault
-          ? "আপনার ডিফল্ট এলাকাটি এখন উপলব্ধ নয়। নিজে একটি যাচাইকৃত এলাকা বাছুন।"
-          : "নির্বাচিত এলাকাটি এখন পাওয়া যাচ্ছে না বা যাচাইকৃত নয়। অন্য এলাকা নিজে বাছুন।",
-      );
-    }
-  }, [dashboard.status, data?.available, saved.data, saved.error]);
+    if (selected && (dashboard.status === 404 || data?.available === false))
+      selection.refresh();
+  }, [selected, dashboard.status, data?.available, selection.refresh]);
   const available = !!selected && data?.available === true && !dashboard.error;
   type Payload = {
     location_id: string;
     kind: string;
-    observed_at: string;
+    device_id?: string;
     idempotency_key: string;
     note: string;
   };
   const [pending, setPending] = useState<Payload | null>(null);
   const actionBusy = useRef(false);
-  async function run(fn: () => Promise<unknown>, message: string) {
-    if (actionBusy.current) return;
-    actionBusy.current = true;
-    setBusy(true);
-    setActionError("");
-    try {
-      const r = await fn();
-      if (!mounted.current) return;
-      if (r && typeof r === "object" && "already_saved" in r && r.already_saved)
-        toast("এলাকাটি আগে থেকেই সংরক্ষিত");
-      else toast.success(message);
-      await saved.refresh();
-    } catch (e) {
-      if (mounted.current) setActionError((e as Error).message);
-    } finally {
-      actionBusy.current = false;
-      if (mounted.current) setBusy(false);
-    }
-  }
   async function report(kind: string) {
     if (!available || actionBusy.current) return;
     actionBusy.current = true;
@@ -352,7 +175,7 @@ export function DashboardView({
         : {
             location_id: target,
             kind,
-            observed_at: new Date().toISOString(),
+            device_id: reportBrowserId(),
             idempotency_key: crypto.randomUUID(),
             note,
           };
@@ -364,435 +187,760 @@ export function DashboardView({
       if (!mounted.current || currentArea.current !== target) return;
       setPending(null);
       setNote("");
-      toast.success("আপনার সংযোগের রিপোর্ট জমা হয়েছে");
+      toast.success(t("আপনার সংযোগের রিপোর্ট জমা হয়েছে"));
       await dashboard.refresh();
     } catch (e) {
-      if (mounted.current && currentArea.current === target)
-        setActionError((e as Error).message);
+      if (mounted.current && currentArea.current === target) {
+        if (e instanceof ApiError && e.status >= 400 && e.status < 500)
+          setPending(null);
+        setActionError(
+          e instanceof ApiError
+            ? e.message
+            : t(
+                "রিপোর্ট জমা হয়েছে কি না নিশ্চিত করা যায়নি। আবার চেষ্টা করুন।",
+              ),
+        );
+      }
     } finally {
       actionBusy.current = false;
       if (mounted.current) setBusy(false);
     }
   }
+  async function refreshDashboard() {
+    const request = ++refreshSequence.current;
+    setRefreshing(true);
+    try {
+      await Promise.all([
+        dashboard.refresh(),
+        latestNotices.refresh(),
+        tasks.refresh(),
+      ]);
+    } finally {
+      if (mounted.current && refreshSequence.current === request)
+        setRefreshing(false);
+    }
+  }
   const stale = dashboard.stale;
   const episode = data?.personal.episode;
   const own = data?.personal.latest_report;
-  const showMixed = episode?.is_open && !!data?.community.counts.power_back;
-  const savedSelected = saved.data?.items.find((x) => x.id === selected);
+  const personalStatus = data?.personal.status_label;
+  const showMixed = data?.personal.mixed_with_community;
+  const communityScale = Math.max(
+    1,
+    ...Object.values(data?.community.counts ?? {}),
+  );
+  const loading =
+    selection.loading || Boolean(selected && !data && dashboard.loading);
+  const firstName = user?.display_name.trim().split(/\s+/)[0] ?? "";
+  const [greeting, setGreeting] = useState("স্বাগতম");
+  useEffect(() => {
+    const hour = Number(
+      new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Dhaka",
+        hour: "2-digit",
+        hourCycle: "h23",
+      }).format(new Date()),
+    );
+    setGreeting(
+      hour < 12 ? "শুভ সকাল" : hour < 17 ? "শুভ অপরাহ্ণ" : "শুভ সন্ধ্যা",
+    );
+  }, []);
+  const plan = data?.today_plan;
+  const knownNoticeState = data?.notice_source_status.state;
+  const noticesKnown =
+    knownNoticeState === "no_notices" || knownNoticeState === "verified_notice";
+  const reminderSet =
+    !!tasks.data?.items.some((task) => task.reminder_enabled) ||
+    !!reminders.data?.items.length;
+  const onboarding =
+    !selection.loading && (!selected || tasks.data?.total === 0);
   return (
-    <>
-      <div className="dashboard-heading">
-        <div>
-          <p className="eyebrow">আপনার এলাকা · আপনার সংযোগ</p>
-          <h1>স্বাগতম, {user?.display_name}</h1>
-          <p className="hint">
-            ঘোষিত পরিকল্পনা, প্রতিবেশীদের পর্যবেক্ষণ ও আপনার ব্যক্তিগত অবস্থা
-            আলাদা করে দেখুন। সময় বাংলাদেশ (UTC+6)।
-          </p>
-        </div>
-        <button
+    <div className="dashboard-view">
+      <PageBanner
+        className="dashboard-heading"
+        aria-labelledby="dashboard-title"
+      >
+        <PageHeading id="dashboard-title">
+          {t(greeting)}, {firstName}
+        </PageHeading>
+        <Button
           type="button"
-          className="btn btn-sm"
-          onClick={() => {
-            void saved.refresh();
-            void dashboard.refresh();
+          className="dashboard-refresh"
+          aria-busy={refreshing}
+          onClick={() => void refreshDashboard()}
+        >
+          {refreshing ? (
+            <LuLoaderCircle className="dashboard-spinner" aria-hidden="true" />
+          ) : (
+            <LuRefreshCw aria-hidden="true" />
+          )}
+          {t("হালনাগাদ করুন")}
+        </Button>
+        {data && (
+          <p className="dashboard-check-time">
+            {t("সর্বশেষ খোঁজা:")}{" "}
+            <SourceCheckTime value={data.notice_source_status.checked_at} />
+          </p>
+        )}
+      </PageBanner>
+      <span className="sr-only" role="status">
+        {refreshing ? t("রিপোর্ট ও ইতিহাস হালনাগাদ হচ্ছে…") : ""}
+      </span>
+      <AreaControl />
+      <nav className="inline-actions" aria-label={t("দ্রুত কাজ")}>
+        <ButtonLink className="btn-primary" to="/activities#task-form">
+          {t("নতুন কাজ যোগ করুন")}
+        </ButtonLink>
+        <ButtonLink className="btn-outline" to="/notices">
+          {t("নোটিশ দেখুন")}
+        </ButtonLink>
+        <ButtonLink
+          className="btn-outline"
+          to="/dashboard#dashboard-connection"
+        >
+          {t("রিপোর্ট করুন")}
+        </ButtonLink>
+      </nav>
+      {onboarding && (
+        <Card title={t("শুরু করার তিনটি কাজ")}>
+          <p>
+            {t("৩ এর মধ্যে")}{" "}
+            {formatNumber(
+              Number(!!selected) +
+                Number(!!tasks.data?.total) +
+                Number(reminderSet),
+            )}{" "}
+            {t("সম্পন্ন")}
+          </p>
+          <ul>
+            <li>
+              {selected ? t("সম্পন্ন · ") : ""}
+              {t("এলাকা যোগ করুন")}
+            </li>
+            <li>
+              {tasks.data?.total ? t("সম্পন্ন · ") : ""}
+              {t("প্রথম কাজ যোগ করুন")}
+            </li>
+            <li>
+              {reminderSet ? t("সম্পন্ন · ") : ""}
+              {t("স্মরণিকা চালু করুন")}
+            </li>
+          </ul>
+        </Card>
+      )}
+      {(actionError || dashboard.error) && (
+        <div className="alert alert-error section-gap" role="alert">
+          {actionError || dashboard.error}
+          {dashboard.error &&
+            !actionError &&
+            data &&
+            t(" — পুরোনো তথ্য থাকতে পারে; শূন্য ধরে নেবেন না।")}
+        </div>
+      )}
+      {!selection.loading && !selected && (
+        <EmptyState
+          title={t("আগে এলাকা বেছে নিন")}
+          action={{
+            label: t("এলাকা নির্বাচন করুন"),
+            onClick: (event) => selection.open(event.currentTarget),
           }}
         >
-          <FiRefreshCw aria-hidden="true" />
-          রিপোর্ট ও ইতিহাস রিফ্রেশ
-        </button>
-      </div>
-      <Card title="এলাকা নির্বাচন">
-        <p>
-          এলাকা বাছলে ঘোষিত সময়সূচি ও সাম্প্রতিক রিপোর্ট দেখতে এবং নিজের
-          সংযোগের খবর দিতে পারবেন। দেখা, সংরক্ষণ ও ডিফল্ট করা আলাদা কাজ।
-        </p>
-        <LocationPicker value={selected} onChange={choose} />
-        {fallback && (
-          <p className="alert" role="status">
-            {fallback}
-          </p>
-        )}
-        {data && (
-          <div className="selected-area">
-            <strong>দেখছেন: {data.area.name_bn}</strong>
-            <p>{data.breadcrumb.map((x) => x.name_bn).join(" / ")}</p>
-            {!data.available && (
-              <p role="alert">
-                এলাকাটির যাচাই এখন বাকি। রিপোর্ট বন্ধ আছে; অন্য যাচাইকৃত এলাকা
-                বাছুন।
-              </p>
-            )}
-            <button
-              type="button"
-              className="btn btn-sm"
-              disabled={!available || busy}
-              onClick={() =>
-                void run(
-                  () => api(`/api/saved-areas/${selected}`, { method: "POST" }),
-                  "এলাকা সংরক্ষিত",
-                )
-              }
-            >
-              এলাকা সংরক্ষণ
-            </button>
-            {savedSelected && (
-              <span>
-                সংরক্ষিত{savedSelected.is_default ? " · আপনার ডিফল্ট" : ""}
-              </span>
-            )}
-          </div>
-        )}
-        {!selected && (
-          <EmptyState title="একটি যাচাইকৃত এলাকা বাছুন">
-            এলাকা না থাকলে অ্যাডমিনকে মূল উৎস দিয়ে পাইলট এলাকা যাচাই করতে হবে।
-            যাচাই না হওয়া এলাকায় রিপোর্ট দেওয়া যায় না।
-          </EmptyState>
-        )}
-      </Card>
-      {(actionError || saved.error || dashboard.error) && (
-        <div className="alert alert-error section-gap" role="alert">
-          {actionError || dashboard.error || saved.error}
-          {(data || saved.data) &&
-            " — পুরোনো তথ্য থাকতে পারে; শূন্য ধরে নেবেন না।"}
-        </div>
+          {t("এলাকা বাছলে নিজের সংযোগের রিপোর্ট ও ঘোষিত সময়সূচি দেখতে পাবেন।")}
+        </EmptyState>
       )}
-      {selected && dashboard.loading && !data && (
-        <div role="status" className="loading-state">
-          নির্বাচিত এলাকার তথ্য লোড হচ্ছে…
-        </div>
+      {loading && (
+        <SkeletonMessage>{t("ড্যাশবোর্ডের তথ্য লোড হচ্ছে…")}</SkeletonMessage>
       )}
-      {data && (
+      {(selected || loading) && (
         <>
-          <div className="freshness-bar">
-            <span>
-              সর্বশেষ সফল সংগ্রহ:{" "}
-              {dashboard.retrievedAt
-                ? shortTime(dashboard.retrievedAt)
-                : "অজানা"}
-            </span>
-            <span>
-              প্রায় {Math.round(pollInterval / 1000).toLocaleString("bn-BD")}{" "}
-              সেকেন্ড পরপর রিপোর্ট হালনাগাদ; তাৎক্ষণিক সেন্সর তথ্য নয়।
-            </span>
-            {stale && <strong role="status">পুরোনো / হালনাগাদ অনুপলব্ধ</strong>}
-          </div>
-          <div className="dashboard-evidence-grid">
-            <EvidenceCard
-              title="আমার সংযোগ"
-              type="ব্যক্তিগত রিপোর্ট"
-              publisher="আপনার নিজের পর্যবেক্ষণ"
-              observedAt={own?.observed_at}
-              updatedAt={own?.created_at}
-              updateLabel="আপনার রিপোর্ট জমার সময়"
-              retrievedAt={dashboard.retrievedAt}
-              scope="শুধু আপনার সংযোগ; এলাকার সামগ্রিক সিদ্ধান্ত নয়।"
-              stale={stale}
-            >
-              {own && (
-                <p className="hint">
-                  আপনার সর্বশেষ পর্যবেক্ষণ: {shortTime(own.observed_at)}
-                </p>
+          <TodayStatus
+            plan={data?.today_plan}
+            source={data?.notice_source_status}
+            failed={!!dashboard.error}
+            loading={loading}
+          />
+          <div className="dashboard-stat-grid">
+            <Card title={t("আজকের ঘোষিত লোডশেডিং")}>
+              {loading ? (
+                <SkeletonLine />
+              ) : plan &&
+                (noticesKnown ||
+                  plan.entries.some((item) => item.kind === "outage")) ? (
+                formatNumber(
+                  plan.entries.filter((item) => item.kind === "outage").length,
+                ) + t("টি ঘোষণা")
+              ) : (
+                t("তথ্য নেই")
               )}
-              <p className="personal-state">
-                {own ? kinds[own.kind] : "আপনার গৃহীত রিপোর্ট নেই"}
-              </p>
-              {episode && (
-                <div className="episode-timer">
-                  <p>
-                    {episode.is_open
-                      ? "আপনার বিভ্রাট এখনো বন্ধ করা হয়নি"
-                      : "আপনার ব্যক্তিগত পুনঃসংযোগ রেকর্ড হয়েছে"}
+            </Card>
+            <Card title={t("পরবর্তী নোটিশ")}>
+              {loading ? (
+                <SkeletonLine />
+              ) : plan?.upcoming ? (
+                shortTime(plan.upcoming.starts_at)
+              ) : (
+                t("তথ্য নেই")
+              )}
+            </Card>
+            <Card title={t("আমার কাজের সংঘাত")}>
+              {loading ? (
+                <SkeletonLine />
+              ) : plan && noticesKnown ? (
+                formatNumber(
+                  plan.entries.filter(
+                    (item) => item.clash_status === "conflict",
+                  ).length,
+                ) + t("টি কাজ")
+              ) : (
+                t("তথ্য নেই")
+              )}
+            </Card>
+            <Card title={t("এলাকার স্থিতিশীলতা")}>
+              {t("পর্যাপ্ত তথ্য নেই")}
+            </Card>
+          </div>
+          <TodayPlan
+            plan={data?.today_plan}
+            loading={loading}
+            failed={!!dashboard.error}
+          />
+        </>
+      )}
+      {!!reminders.data?.items.length && (
+        <Card title={t("কাজের স্মরণিকা")}>
+          <ul>
+            {reminders.data.items.map((item) => (
+              <li key={item.id}>
+                {item.title} · {shortTime(item.starts_at)}
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+      {selected && (
+        <div className="dashboard-record-grid">
+          <Card title={t("সাম্প্রতিক নোটিশ")}>
+            {latestNotices.loading && <SkeletonLine />}
+            {latestNotices.error && (
+              <p role="alert">{t(latestNotices.error)}</p>
+            )}
+            {latestNotices.data?.items.map((notice) => (
+              <NoticeCard key={notice.id} notice={notice} />
+            ))}
+            {latestNotices.data?.total === 0 && (
+              <EmptyState
+                title={t("সাম্প্রতিক নোটিশ নেই")}
+                action={{ label: t("নোটিশ দেখুন"), to: "/notices" }}
+              >
+                {t("এলাকার উৎস ও আগের ঘোষণাগুলো নোটিশ পেজে দেখা যাবে।")}
+              </EmptyState>
+            )}
+          </Card>
+          <Card title={t("সংরক্ষিত কাজ ও স্মরণিকা")}>
+            {tasks.loading && <SkeletonLine />}
+            {tasks.error && <p role="alert">{t(tasks.error)}</p>}
+            {tasks.data?.items.map((task) => (
+              <Surface as="div" key={task.id} className="record">
+                <strong>{task.title}</strong>
+                <p>
+                  {shortTime(task.starts_at)} — {shortTime(task.ends_at)}
+                </p>
+                {task.status_label && <Badge>{t(task.status_label)}</Badge>}
+                <Button
+                  type="button"
+                  className="btn-outline"
+                  aria-pressed={task.reminder_enabled}
+                  disabled={changingReminder}
+                  onClick={() => void changeReminder(task)}
+                >
+                  {task.reminder_enabled
+                    ? t("স্মরণিকা বন্ধ করুন")
+                    : t("স্মরণিকা চালু করুন")}
+                </Button>
+              </Surface>
+            ))}
+            {tasks.data?.total === 0 && (
+              <EmptyState
+                title={t("এখনো কাজ সংরক্ষিত নেই")}
+                action={{
+                  label: t("নতুন কাজ যোগ করুন"),
+                  to: "/activities#task-form",
+                }}
+              >
+                {t("কাজ যোগ করলে ঘোষিত সময়ের সঙ্গে তার মিল দেখতে পাবেন।")}
+              </EmptyState>
+            )}
+            {!!tasks.data?.total && (
+              <ButtonLink className="btn-outline" to="/activities">
+                {t("সব কাজ দেখুন")}
+              </ButtonLink>
+            )}
+          </Card>
+        </div>
+      )}
+      {(data || loading) && (
+        <div className="dashboard-summary">
+          <nav
+            className="dashboard-shortcuts"
+            aria-label={t("ড্যাশবোর্ডের বিভাগ")}
+          >
+            <a
+              href={data ? "#dashboard-connection" : undefined}
+              className="dashboard-shortcut area-connection"
+            >
+              <LuActivity aria-hidden="true" />
+              <span>{t("আমার সংযোগ")}</span>
+              <strong key={t(personalStatus)}>
+                {loading ? <SkeletonLine width="medium" /> : t(personalStatus)}
+              </strong>
+              <LuArrowDown className="shortcut-arrow" aria-hidden="true" />
+            </a>
+            <a
+              href={data ? "#dashboard-community" : undefined}
+              className="dashboard-shortcut area-community"
+            >
+              <LuUsers aria-hidden="true" />
+              <span>{t("সাম্প্রতিক রিপোর্টকারী")}</span>
+              <strong key={data?.community.unique_reporters}>
+                {loading ? (
+                  <SkeletonLine width="short" />
+                ) : (
+                  formatNumber(data?.community.unique_reporters)
+                )}
+              </strong>
+              <LuArrowDown className="shortcut-arrow" aria-hidden="true" />
+            </a>
+            <a
+              href={data ? "#dashboard-schedules" : undefined}
+              className="dashboard-shortcut area-schedules"
+            >
+              <LuCalendar aria-hidden="true" />
+              <span>{t("ঘোষিত সময়সূচি · ৭ দিন")}</span>
+              <strong key={data?.schedules.total}>
+                {loading ? (
+                  <SkeletonLine width="short" />
+                ) : (
+                  formatNumber(data?.schedules.total)
+                )}
+              </strong>
+              <LuArrowDown className="shortcut-arrow" aria-hidden="true" />
+            </a>
+            <a
+              href={data ? "#dashboard-history" : undefined}
+              className="dashboard-shortcut area-history"
+            >
+              <LuClock aria-hidden="true" />
+              <span>{t("আমার সাম্প্রতিক রিপোর্ট")}</span>
+              <strong key={data?.personal.recent.length}>
+                {loading ? (
+                  <SkeletonLine width="short" />
+                ) : (
+                  formatNumber(data?.personal.recent.length)
+                )}
+              </strong>
+              <LuArrowDown className="shortcut-arrow" aria-hidden="true" />
+            </a>
+          </nav>
+        </div>
+      )}
+      <div className="dashboard-area-content" aria-busy={loading || undefined}>
+        {loading && <DashboardSkeleton />}
+        {data && (
+          <div className="dashboard-main">
+            <div
+              id="dashboard-connection"
+              tabIndex={-1}
+              className="dashboard-evidence-grid"
+            >
+              <EvidenceCard
+                title={t("আমার সংযোগ")}
+                type={t("ব্যক্তিগত রিপোর্ট")}
+                publisher={t("আপনার নিজের পর্যবেক্ষণ")}
+                observedAt={own?.observed_at}
+                updatedAt={own?.created_at}
+                updateLabel={t("আপনার রিপোর্ট জমার সময়")}
+                scope={t("শুধু আপনার সংযোগ; এলাকার সামগ্রিক সিদ্ধান্ত নয়।")}
+                stale={stale}
+              >
+                <CommunityReportBadge />
+                {own && (
+                  <p className="hint">
+                    {t("আপনার সর্বশেষ পর্যবেক্ষণ: ")}
+                    <ReportTimeAndArea report={own} />
                   </p>
-                  <strong data-testid="episode-duration">
-                    {elapsed(episode, clock)}
-                  </strong>
-                  <p>
-                    {episode.started_at
-                      ? `আপনার রিপোর্ট করা শুরু থেকে · ${shortTime(episode.started_at)}`
-                      : "শুরুর সময় অজানা — সময়কাল অনুমান করা হয়নি।"}
-                  </p>
-                  {episode.ended_at && (
+                )}
+                <p className="personal-state">{t(personalStatus)}</p>
+                {episode && (
+                  <div className="episode-timer">
                     <p>
-                      আপনার বিদ্যুৎ ফেরার পর্যবেক্ষণ:{" "}
-                      {shortTime(episode.ended_at)}
+                      {episode.is_open
+                        ? t("আপনার বিভ্রাট এখনো বন্ধ করা হয়নি")
+                        : t("আপনার ব্যক্তিগত পুনঃসংযোগ রেকর্ড হয়েছে")}
+                    </p>
+                    <strong data-testid="episode-duration">
+                      {elapsed(episode, t)}
+                    </strong>
+                    <p>
+                      {episode.started_at
+                        ? t(
+                            "আপনার রিপোর্ট করা শুরু থেকে · {0}",
+                            shortTime(episode.started_at),
+                          )
+                        : t("শুরুর সময় অজানা — সময়কাল অনুমান করা হয়নি।")}
+                    </p>
+                    {episode.ended_at && (
+                      <p>
+                        {t("আপনার বিদ্যুৎ ফেরার পর্যবেক্ষণ:")}{" "}
+                        {shortTime(episode.ended_at)}
+                      </p>
+                    )}
+                  </div>
+                )}
+                {showMixed && (
+                  <p className="mixed-evidence" role="status">
+                    {t(
+                      "অন্যদের বিদ্যুৎ ফেরার রিপোর্ট এসেছে, আপনার বিভ্রাট এখনো খোলা। আপনার সংযোগের খবর দিন; এতে গৃহস্থালি ত্রুটি নির্ণয় করা হচ্ছে না।",
+                    )}
+                  </p>
+                )}
+                <div className="dashboard-report-box">
+                  <h3>{t("সংযোগের খবর দিন")}</h3>
+                  <Field>
+                    {t("ব্যক্তিগত মন্তব্য (ঐচ্ছিক)")}
+                    <TextInput
+                      className="input-bordered"
+                      maxLength={160}
+                      disabled={busy}
+                      readOnly={pending?.location_id === selected}
+                      value={note}
+                      onChange={(e) => setNote(e.target.value)}
+                    />
+                  </Field>
+                  <div className="report-actions">
+                    {(["power_off", "power_back"] as const).map((kind) => {
+                      const Icon = reportIcons[kind];
+                      return (
+                        <Button
+                          type="button"
+                          className={`dashboard-report-button ${kind}`}
+                          key={kind}
+                          disabled={busy || !available}
+                          onClick={() => void report(kind)}
+                        >
+                          <Icon aria-hidden="true" />
+                          {t(kinds[kind])}
+                        </Button>
+                      );
+                    })}
+                  </div>
+                  {pending?.location_id === selected && (
+                    <p className="hint">
+                      {t(
+                        "একই বোতাম আবার চাপলে আগের সময় ও মন্তব্যসহ একই অনুরোধ পাঠানো হবে। ফল নিশ্চিত না হওয়া পর্যন্ত মন্তব্য অপরিবর্তিত থাকবে।",
+                      )}
                     </p>
                   )}
                 </div>
-              )}
-              {showMixed && (
-                <p className="mixed-evidence" role="status">
-                  অন্যদের বিদ্যুৎ ফেরার রিপোর্ট এসেছে, আপনার বিভ্রাট এখনো খোলা।
-                  আপনার সংযোগের খবর দিন; এতে গৃহস্থালি ত্রুটি নির্ণয় করা হচ্ছে
-                  না।
-                </p>
-              )}
-              <p className="hint">
-                বিদ্যুৎ ফেরার আনুমানিক সময় দেওয়া নেই। ঘোষিত শেষ সময়
-                পুনঃসংযোগের নিশ্চয়তা নয়।
-              </p>
-              <label className="field">
-                ব্যক্তিগত মন্তব্য (ঐচ্ছিক)
-                <input
-                  className="input input-bordered"
-                  maxLength={500}
-                  disabled={busy}
-                  readOnly={pending?.location_id === selected}
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                />
-              </label>
-              <div className="report-actions">
-                {Object.entries(kinds).map(([kind, label]) => (
-                  <button
-                    type="button"
-                    className={`btn ${kind === "power_off" ? "btn-primary" : ""}`}
-                    key={kind}
-                    disabled={busy || !available}
-                    onClick={() => void report(kind)}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-              {!episode?.is_open && (
-                <p className="hint">
-                  “আমার এখনো আসেনি” দিলে নতুন বর্তমান পর্যবেক্ষণ জমা হবে; শুরুর
-                  সময় অজানা থাকবে।
-                </p>
-              )}
-              {pending?.location_id === selected && (
-                <p className="hint">
-                  একই বোতাম আবার চাপলে আগের সময় ও মন্তব্যসহ একই অনুরোধ পাঠানো
-                  হবে। ফল নিশ্চিত না হওয়া পর্যন্ত মন্তব্য অপরিবর্তিত থাকবে।
-                </p>
-              )}
-            </EvidenceCard>
-            <EvidenceCard
-              title="এলাকার সাম্প্রতিক পর্যবেক্ষণ"
-              type="কমিউনিটির রিপোর্ট"
-              publisher="স্বতন্ত্র ব্যবহারকারীদের ব্যক্তিগত সংযোগের পর্যবেক্ষণ"
-              observedAt={data.community.latest_observed_at}
-              updatedAt={data.community.latest_observed_at}
-              updateLabel="সর্বশেষ প্রযোজ্য পর্যবেক্ষণ"
-              retrievedAt={dashboard.retrievedAt}
-              scope="প্রতি ব্যক্তির সর্বশেষ গৃহীত পর্যবেক্ষণ; এটি সরকারি বা এলাকা জুড়ে নিশ্চিত অবস্থা নয়।"
-              stale={stale}
-            >
-              <h3>{communityLabels[data.community.evidence_label]}</h3>
-              <p data-testid="unique-reporters">
-                স্বতন্ত্র সাম্প্রতিক রিপোর্টকারী:{" "}
-                {data.community.unique_reporters.toLocaleString("bn-BD")}
-              </p>
-              <ul className="community-counts">
-                {Object.entries(kinds).map(([kind, label]) => (
-                  <li key={kind}>
-                    {label}:{" "}
-                    {data.community.counts[kind].toLocaleString("bn-BD")}
-                  </li>
-                ))}
-              </ul>
-              <p>
-                পর্যবেক্ষণের সময়সীমা: {shortTime(data.community.window_start)}{" "}
-                → {shortTime(data.community.window_end)}
-              </p>
-              <p>
-                সর্বশেষ প্রযোজ্য পর্যবেক্ষণ:{" "}
-                {data.community.latest_observed_at
-                  ? shortTime(data.community.latest_observed_at)
-                  : "সাম্প্রতিক তথ্য নেই"}
-              </p>
-              <p className="hint">
-                রিপোর্ট না থাকা বিদ্যুৎ থাকার প্রমাণ নয়। কারও বিদ্যুৎ ফেরার খবর
-                আপনার ব্যক্তিগত বিভ্রাট বন্ধ করে না।
-              </p>
-            </EvidenceCard>
-          </div>
-          <section
-            className="section-gap"
-            aria-label="নির্বাচিত এলাকার ঘোষিত সময়সূচি"
-          >
-            <h2>আজ ও আগামী সাত দিনের ঘোষিত সময়সূচি</h2>
-            <p>
-              পরিকল্পিত সময়; বাস্তবে বিদ্যুৎ বন্ধ বা ফেরার প্রমাণ নয়। যাচাইকৃত
-              feeder mapping সংযুক্ত নেই।
-            </p>
-            {!data.schedules.items.length ? (
-              <EmptyState title="এই এলাকার কোনো প্রকাশিত বিভ্রাটের সময়সূচি পাওয়া যায়নি">
-                বিদ্যুৎ থাকবে—এমন নিশ্চয়তা এতে নেই।
-              </EmptyState>
-            ) : (
-              data.schedules.items.map((s) => {
-                const status =
-                  s.status === "cancelled"
-                    ? "বাতিল"
-                    : s.status === "superseded"
-                      ? "সংশোধিত"
-                      : clock < Date.parse(s.starts_at)
-                        ? "আসন্ন ঘোষিত বিভ্রাট"
-                        : clock < Date.parse(s.ends_at)
-                          ? "ঘোষিত সময়ের মধ্যে"
-                          : "ঘোষিত সময় শেষ";
-                return (
-                  <EvidenceCard
-                    key={s.id}
-                    title={s.notice.title}
-                    type="ঘোষিত সময়সূচি"
-                    publisher={s.notice.publisher}
-                    source={s.notice.source_url}
-                    verification="GridWatch Admin উৎস পর্যালোচনা করেছেন; কর্তৃপক্ষের প্রতিনিধি বা সরকারি অনুমোদন বোঝায় না।"
-                    observedAt={s.notice.published_at}
-                    updatedAt={s.notice.updated_at}
-                    retrievedAt={dashboard.retrievedAt}
-                    stale={stale}
-                    scope={`${s.coverage_scope === "named_locations" ? "শুধু নামযুক্ত এলাকা; পুরো এলাকা ধরে নেওয়া হয়নি" : "মূল ঘোষণায় সমগ্র নির্বাচিত প্রশাসনিক এলাকার আওতা"} · ${s.coverage.map((x) => x.name_bn).join(" / ")}`}
-                  >
-                    <strong className="schedule-state">{status}</strong>
-                    {s.partial_coverage && (
-                      <p className="mixed-evidence">
-                        নির্বাচিত এলাকার শুধু নামযুক্ত অংশে প্রযোজ্য — পুরো
-                        এলাকার ঘোষণা নয়। প্রকাশের সময়কার প্রশাসনিক সম্পর্ক
-                        অনুযায়ী দেখানো হচ্ছে।
-                      </p>
+              </EvidenceCard>
+              <div id="dashboard-community" tabIndex={-1}>
+                <EvidenceCard
+                  title={t("এলাকার সাম্প্রতিক পর্যবেক্ষণ")}
+                  type={t("কমিউনিটির রিপোর্ট")}
+                  publisher={t(
+                    "স্বতন্ত্র ব্যবহারকারীদের ব্যক্তিগত সংযোগের পর্যবেক্ষণ",
+                  )}
+                  observedAt={data.community.latest_observed_at}
+                  updatedAt={data.community.latest_observed_at}
+                  updateLabel={t("সর্বশেষ প্রযোজ্য পর্যবেক্ষণ")}
+                  scope={t(
+                    "প্রতি ব্যক্তির সর্বশেষ গৃহীত পর্যবেক্ষণ; এটি সরকারি বা এলাকা জুড়ে নিশ্চিত অবস্থা নয়।",
+                  )}
+                  stale={stale}
+                >
+                  <CommunityReportBadge />
+                  <h3>{t(communityLabels[data.community.evidence_label])}</h3>
+                  <CommunityConfidence summary={data.community} />
+                  <p data-testid="unique-reporters">
+                    {t("স্বতন্ত্র সাম্প্রতিক রিপোর্টকারী:")}{" "}
+                    {formatNumber(data.community.unique_reporters)}
+                  </p>
+                  <dl className="community-counts">
+                    {Object.entries(kinds).map(([kind, label]) => {
+                      const count = data.community.counts[kind];
+                      return (
+                        <div key={kind} className={kind}>
+                          <dt>{t(label)}</dt>
+                          <dd>
+                            <span>{formatNumber(count)}</span>
+                            <span
+                              className="community-count-track"
+                              aria-hidden="true"
+                            >
+                              <span
+                                style={{
+                                  width: `${(count / communityScale) * 100}%`,
+                                }}
+                              />
+                            </span>
+                          </dd>
+                        </div>
+                      );
+                    })}
+                  </dl>
+                  <p>
+                    {t("পর্যবেক্ষণের সময়সীমা:")}{" "}
+                    {shortTime(data.community.window_start)} →{" "}
+                    {shortTime(data.community.window_end)}
+                  </p>
+                  <p>
+                    {t("সর্বশেষ প্রযোজ্য পর্যবেক্ষণ:")}{" "}
+                    {data.community.latest_observed_at
+                      ? shortTime(data.community.latest_observed_at)
+                      : t("সাম্প্রতিক তথ্য নেই")}
+                  </p>
+                  <p className="hint">
+                    {t(
+                      "রিপোর্ট না থাকা বিদ্যুৎ থাকার প্রমাণ নয়। কারও বিদ্যুৎ ফেরার খবর আপনার ব্যক্তিগত বিভ্রাট বন্ধ করে না।",
                     )}
-                    <p>
-                      {shortTime(s.starts_at)} → {shortTime(s.ends_at)}
-                    </p>
-                    <p>
-                      কারণ: {s.category} · সংস্করণ {s.version}
-                    </p>
-                    <p>সময়সূচির পরিবর্তন: {shortTime(s.updated_at)}</p>
-                    <details>
-                      <summary>মূল নোটিশ ও সীমাবদ্ধতা</summary>
-                      <p>
-                        মূল প্রকাশক: {s.notice.publisher}। বিদ্যুৎ ফেরার
-                        আনুমানিক সময় দেওয়া নেই; ঘোষিত শেষ সময় প্রকৃত
-                        পুনঃসংযোগের সময় নয়।
-                      </p>
-                      <a
-                        href={s.notice.source_url}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        সম্পূর্ণ মূল নোটিশ ↗
-                      </a>
-                    </details>
-                  </EvidenceCard>
-                );
-              })
-            )}
-            <div className="pager">
-              <button
-                type="button"
-                className="btn btn-sm"
-                disabled={page === 1}
-                onClick={() => setPage(page - 1)}
-              >
-                আগের সময়সূচি
-              </button>
-              <span>
-                পৃষ্ঠা {page} · মোট{" "}
-                {data.schedules.total.toLocaleString("bn-BD")}টি
-              </span>
-              <button
-                type="button"
-                className="btn btn-sm"
-                disabled={page * 10 >= data.schedules.total}
-                onClick={() => setPage(page + 1)}
-              >
-                পরের সময়সূচি
-              </button>
-              <Link to="/notices">সব নোটিশ</Link>
+                  </p>
+                </EvidenceCard>
+              </div>
             </div>
-          </section>
-          <Card title="আমার সাম্প্রতিক কার্যকলাপ" className="section-gap">
-            {data.personal.recent.length ? (
-              data.personal.recent.map((r) => (
-                <div className="record" key={r.id}>
-                  <strong>{kinds[r.kind]}</strong>
-                  <span>
-                    {shortTime(r.observed_at)} ·{" "}
-                    {r.moderation === "accepted"
-                      ? "গৃহীত ব্যক্তিগত পর্যবেক্ষণ"
-                      : r.moderation === "pending"
-                        ? "পর্যালোচনাধীন"
-                        : "সারাংশ থেকে বাদ"}
-                  </span>
-                  {r.note && <p>{r.note}</p>}
-                </div>
-              ))
-            ) : (
-              <p>এই এলাকায় নিজের কোনো রিপোর্ট নেই।</p>
-            )}
-            <h3>আমার সংযোগের বিভ্রাট ইতিহাস</h3>
-            {data.personal.history.map((e) => (
-              <p key={e.id}>
-                {e.started_at ? shortTime(e.started_at) : "শুরুর সময় অজানা"} →{" "}
-                {e.ended_at
-                  ? shortTime(e.ended_at)
-                  : "পুনঃসংযোগের সময় দেওয়া নেই"}{" "}
-                ·{" "}
-                {e.started_at && e.ended_at
-                  ? elapsed(e, clock)
-                  : "সম্পূর্ণ সময়কাল অজানা"}
+            <Surface
+              id="dashboard-schedules"
+              tabIndex={-1}
+              className="panel dashboard-schedules"
+              aria-label={t("নির্বাচিত এলাকার ঘোষিত সময়সূচি")}
+            >
+              <SectionHeading>
+                {t("আজ ও আগামী সাত দিনের ঘোষিত সময়সূচি")}
+              </SectionHeading>
+              <p>
+                {t(
+                  "পরিকল্পিত সময়; বাস্তবে বিদ্যুৎ বন্ধ বা ফেরার প্রমাণ নয়। বিদ্যুৎ বিতরণ লাইনের যাচাইকৃত মানচিত্র সংযুক্ত নেই।",
+                )}
               </p>
-            ))}
-            <p className="hint">
-              এটি আপনার নির্বাচিত এলাকার সর্বশেষ পাঁচটি কার্যকলাপ। অন্যের পরিচয়
-              দেখানো হয় না।
-            </p>
+              <ResultRegion
+                label={t("এলাকার সময়সূচি")}
+                className="dashboard-schedule-region"
+              >
+                {!data.schedules.items.length ? (
+                  <EmptyState
+                    title={t("এই এলাকার কোনো বিভ্রাটের সময়সূচি সংরক্ষিত নেই")}
+                  >
+                    {t("বিদ্যুৎ থাকবে—এমন নিশ্চয়তা এতে নেই।")}
+                  </EmptyState>
+                ) : (
+                  data.schedules.items.map((s) => {
+                    return (
+                      <EvidenceCard
+                        key={s.id}
+                        title={s.notice.title}
+                        type={t("ঘোষিত সময়সূচি")}
+                        publisher={s.notice.source_name}
+                        stale={stale}
+                        scope={`${t(s.coverage_scope_label)} · ${s.coverage.map((x) => placeLabel(x.name_bn)).join(" / ")}`}
+                      >
+                        <strong className="schedule-state">
+                          {t(s.status_label)}
+                        </strong>
+                        {s.partial_coverage && (
+                          <p className="mixed-evidence">
+                            {t(s.coverage_label)}
+                          </p>
+                        )}
+                        <p>
+                          {shortTime(s.starts_at)} → {shortTime(s.ends_at)}
+                        </p>
+                        <p>
+                          {t("কারণ: ")}
+                          {t(s.category_label)}
+                          {t(" · সংস্করণ")} {formatNumber(s.version)}
+                        </p>
+                        <p>
+                          {t("সময়সূচির পরিবর্তন: ")}
+                          {shortTime(s.updated_at)}
+                        </p>
+                        <NoticeProvenance
+                          notice={s.notice}
+                          linkLabel={t("সম্পূর্ণ মূল নোটিশ")}
+                        />
+                      </EvidenceCard>
+                    );
+                  })
+                )}
+              </ResultRegion>
+              <div className="pager">
+                <Button
+                  type="button"
+                  className="btn-sm"
+                  disabled={page === 1}
+                  onClick={() => setPage(page - 1)}
+                >
+                  {t("আগের সময়সূচি")}
+                </Button>
+                <span>
+                  {t("পৃষ্ঠা ")}
+                  {formatNumber(page)}
+                  {t(" · মোট")} {formatNumber(data.schedules.total)}
+                  {t("টি")}
+                </span>
+                <Button
+                  type="button"
+                  className="btn-sm"
+                  disabled={page * 10 >= data.schedules.total}
+                  onClick={() => setPage(page + 1)}
+                >
+                  {t("পরের সময়সূচি")}
+                </Button>
+                <Link to="/notices">{t("সব নোটিশ")}</Link>
+              </div>
+            </Surface>
+            <div id="dashboard-history" tabIndex={-1}>
+              <Card
+                title={t("আমার সাম্প্রতিক কার্যকলাপ")}
+                className="dashboard-history"
+              >
+                <CommunityReportBadge />
+                <ResultRegion
+                  label={t("সাম্প্রতিক রিপোর্ট")}
+                  className="timeline-result-region"
+                >
+                  {data.personal.recent.length ? (
+                    <ol className="dashboard-timeline">
+                      {data.personal.recent.map((r) => (
+                        <li className={r.kind} key={r.id}>
+                          <div className="dashboard-timeline-head">
+                            <strong>{t(r.kind_label)}</strong>
+                            <ReportTimeAndArea report={r} />
+                          </div>
+                          <span className="dashboard-timeline-status">
+                            {t(r.moderation_label)}
+                          </span>
+                          {r.note && <p>{r.note}</p>}
+                        </li>
+                      ))}
+                    </ol>
+                  ) : (
+                    <p>{t("এই এলাকায় নিজের কোনো রিপোর্ট নেই।")}</p>
+                  )}
+                </ResultRegion>
+                <h3>{t("আমার সংযোগের বিভ্রাট ইতিহাস")}</h3>
+                {data.personal.history.map((e) => (
+                  <p key={e.id}>
+                    {e.started_at
+                      ? shortTime(e.started_at)
+                      : t("শুরুর সময় অজানা")}{" "}
+                    →{" "}
+                    {e.ended_at
+                      ? shortTime(e.ended_at)
+                      : t("পুনঃসংযোগের সময় দেওয়া নেই")}{" "}
+                    ·{" "}
+                    {e.started_at && e.ended_at
+                      ? elapsed(e, t)
+                      : t("সম্পূর্ণ সময়কাল অজানা")}
+                  </p>
+                ))}
+              </Card>
+            </div>
+            <Surface as="details" className="panel dashboard-history-details">
+              <summary>
+                {t("আমার সংযোগের বিভ্রাট ইতিহাস ও কাজের সময় মিলিয়ে দেখা")}
+              </summary>
+              {renderExtra(selected)}
+            </Surface>
+            <CommunityReportHistory key={data.area.id} snapshot={data} />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function DashboardSkeleton() {
+  const t = useTranslations();
+  return (
+    <div className="dashboard-main">
+      <div className="dashboard-evidence-grid">
+        <Card title={t("আমার সংযোগ")} className="evidence-card">
+          <div
+            className="skeleton-stack dashboard-connection-shape"
+            aria-hidden="true"
+          >
+            <SkeletonLine width="short" />
+            <SkeletonLine width="medium" />
+            <SkeletonLine />
+            <SkeletonLine width="short" />
+            <span className="skeleton-field" />
+            <div className="skeleton-buttons">
+              {[0, 1, 2].map((key) => (
+                <span key={key} className="skeleton-action" />
+              ))}
+            </div>
+          </div>
+        </Card>
+        <div className="dashboard-community-placeholder">
+          <Card
+            title={t("এলাকার সাম্প্রতিক পর্যবেক্ষণ")}
+            className="evidence-card"
+          >
+            <div
+              className="skeleton-stack dashboard-community-shape"
+              aria-hidden="true"
+            >
+              <SkeletonLine width="medium" />
+              <SkeletonLine />
+              <SkeletonLine />
+              <SkeletonLine width="medium" />
+            </div>
           </Card>
-          <details className="section-gap">
-            <summary>
-              আমার সংযোগের বিভ্রাট ইতিহাস ও কাজের সময় মিলিয়ে দেখা
-            </summary>
-            <p>
-              উপরের ব্যক্তিগত timer সর্বশেষ প্রাসঙ্গিক episode দেখায়; পুরোনো
-              রিপোর্টে কোনো পরিবর্তন করা হয়নি।
-            </p>
-            {renderExtra(selected)}
-          </details>
-        </>
-      )}
-      <Card title="সংরক্ষিত এলাকা" className="section-gap">
-        {saved.loading && !saved.data ? (
-          <p role="status">সংরক্ষিত এলাকা লোড হচ্ছে…</p>
-        ) : saved.data?.items.length ? (
-          saved.data.items.map((x) => (
-            <SavedItem
-              key={x.id}
-              area={x}
-              onRemoved={() => {
-                if (currentArea.current === x.id) {
-                  choose("");
-                  setFallback(
-                    "নির্বাচিত সংরক্ষিত এলাকাটি সরানো হয়েছে। নতুন এলাকা নিজে বাছুন।",
-                  );
-                }
-              }}
-              select={() => choose(x.id)}
-              run={run}
-              busy={busy}
-            />
-          ))
-        ) : saved.error ? (
-          <p>সংরক্ষিত তালিকা এখন পাওয়া যাচ্ছে না।</p>
-        ) : (
-          <EmptyState title="এখনো সংরক্ষিত এলাকা নেই">
-            এলাকা বেছে সংরক্ষণ করুন। ডিফল্ট ও লেবেল আপনার account-এ সংরক্ষিত
-            থাকবে।
-          </EmptyState>
-        )}
-        <SavedPager
-          page={savedPage}
-          total={saved.data?.total ?? -1}
-          loading={saved.loading}
-          onChange={setSavedPage}
-        />
-        {saved.stale && saved.data && (
-          <p role="status">সংরক্ষিত তালিকাটি পুরোনো হতে পারে।</p>
-        )}
+        </div>
+      </div>
+      <Card
+        title={t("আজ ও আগামী সাত দিনের ঘোষিত সময়সূচি")}
+        className="dashboard-schedules"
+      >
+        <p>
+          {t(
+            "পরিকল্পিত সময়; বাস্তবে বিদ্যুৎ বন্ধ বা ফেরার প্রমাণ নয়। বিদ্যুৎ বিতরণ লাইনের যাচাইকৃত মানচিত্র সংযুক্ত নেই।",
+          )}
+        </p>
+        <ResultRegion
+          busy
+          label={t("এলাকার সময়সূচি")}
+          className="dashboard-schedule-region"
+        >
+          <div className="skeleton-stack" aria-hidden="true">
+            <SkeletonLine />
+            <SkeletonLine width="medium" />
+          </div>
+        </ResultRegion>
+        <div className="pager skeleton-buttons" aria-hidden="true">
+          <span className="skeleton-action" />
+          <span className="skeleton-action" />
+        </div>
       </Card>
-    </>
+      <Card
+        title={t("আমার সাম্প্রতিক কার্যকলাপ")}
+        className="dashboard-history"
+      >
+        <ResultRegion
+          busy
+          label={t("সাম্প্রতিক রিপোর্ট")}
+          className="timeline-result-region"
+        >
+          <ol className="dashboard-timeline" aria-hidden="true">
+            {[0, 1, 2].map((key) => (
+              <li key={key} className="skeleton-stack">
+                <SkeletonLine width="medium" />
+                <SkeletonLine width="short" />
+              </li>
+            ))}
+          </ol>
+        </ResultRegion>
+        <h3>{t("আমার সংযোগের বিভ্রাট ইতিহাস")}</h3>
+        <SkeletonLine width="medium" />
+      </Card>
+    </div>
   );
 }

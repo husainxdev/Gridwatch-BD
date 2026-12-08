@@ -17,7 +17,7 @@ from sqlalchemy import (
     text,
 )
 from sqlalchemy.dialects.postgresql import JSONB, UUID
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base
 
@@ -49,6 +49,13 @@ class Location(Record, Base):
     source_url: Mapped[str | None] = mapped_column(Text)
     verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     __table_args__ = (
+        Index(
+            "ix_location_suggestion_trgm",
+            func.area_suggest_document(name_bn, name_en, aliases).label("document"),
+            postgresql_ops={"document": "gin_trgm_ops"},
+            postgresql_using="gin",
+            postgresql_where=verification_status == "verified",
+        ),
         Index(
             "uq_location_bn",
             parent_id,
@@ -91,6 +98,12 @@ class User(Record, Base):
     password_hash: Mapped[str] = mapped_column(Text)
     role: Mapped[str] = mapped_column(String(10), default="user")
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    selected_location_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey(
+            "locations.id", name="fk_users_selected_location", ondelete="SET NULL"
+        ),
+        index=True,
+    )
     __table_args__ = (
         CheckConstraint("role IN ('admin','user')", name="user_role"),
         Index("uq_user_normalized_email", func.lower(func.btrim(email)), unique=True),
@@ -157,12 +170,19 @@ class Notice(Record, Base):
     created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
     updated_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
     published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    fetched_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    valid_from: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    valid_to: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     verification_status: Mapped[str] = mapped_column(String(20), default="unverified")
     verified_by: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("users.id", ondelete="RESTRICT")
     )
     verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     __table_args__ = (
+        CheckConstraint(
+            "valid_from IS NULL OR valid_to IS NULL OR valid_from < valid_to",
+            name="notice_validity_interval",
+        ),
         CheckConstraint(
             "verification_status IN ('unverified','verified','rejected')",
             name="notice_verification",
@@ -171,6 +191,26 @@ class Notice(Record, Base):
             "verification_status != 'verified' OR (verified_by IS NOT NULL AND verified_at IS NOT NULL)",
             name="notice_evidence",
         ),
+    )
+
+
+class NoticeSourceCheck(Base):
+    __tablename__ = "notice_source_checks"
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+    )
+    location_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("locations.id", ondelete="CASCADE")
+    )
+    recorded_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL")
+    )
+    source_url: Mapped[str] = mapped_column(Text)
+    checked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    succeeded: Mapped[bool] = mapped_column(Boolean)
+    is_demo: Mapped[bool] = mapped_column(Boolean)
+    __table_args__ = (
+        Index("ix_notice_source_checks_scope", "is_demo", "location_id", "checked_at"),
     )
 
 
@@ -207,6 +247,7 @@ class Schedule(Record, Base):
 class Report(Record, Base):
     version: Mapped[int] = mapped_column(Integer, server_default="1")
     __tablename__ = "reports"
+    device_hash: Mapped[str | None] = mapped_column(String(64))
     note: Mapped[str] = mapped_column(String(500), server_default="")
     moderation: Mapped[str] = mapped_column(String(20), server_default="accepted")
     is_demo: Mapped[bool] = mapped_column(Boolean, server_default="false")
@@ -216,16 +257,18 @@ class Report(Record, Base):
     candidate_event_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("outage_events.id")
     )
-    user_id: Mapped[uuid.UUID] = mapped_column(
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("users.id", ondelete="RESTRICT"), index=True
     )
     location_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("locations.id", ondelete="RESTRICT"), index=True
     )
+    location: Mapped[Location] = relationship()
     kind: Mapped[str] = mapped_column(String(20))
     observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
     idempotency_key: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
     __table_args__ = (
+        Index("ix_report_device_recent", "device_hash", "created_at"),
         Index(
             "ix_report_area_latest",
             "location_id",
@@ -237,6 +280,17 @@ class Report(Record, Base):
             "kind IN ('power_off','power_back','still_off')", name="report_kind"
         ),
         UniqueConstraint("user_id", "idempotency_key", name="report_idempotency"),
+        CheckConstraint(
+            "user_id IS NOT NULL OR device_hash IS NOT NULL",
+            name="report_actor_required",
+        ),
+        Index(
+            "uq_guest_report_retry",
+            "device_hash",
+            "idempotency_key",
+            unique=True,
+            postgresql_where=text("user_id IS NULL"),
+        ),
     )
 
 
@@ -320,6 +374,7 @@ class Activity(Record, Base):
     title: Mapped[str] = mapped_column(String(160))
     starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     ends_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    reminder_enabled: Mapped[bool] = mapped_column(Boolean, server_default="false")
     version: Mapped[int] = mapped_column(Integer, server_default="1")
     __table_args__ = (
         CheckConstraint("ends_at > starts_at", name="activity_interval"),
@@ -437,3 +492,71 @@ class DirectoryPlace(Record, Base):
             name="census_not_current_location",
         ),
     )
+
+
+class NotificationPreference(Base):
+    __tablename__ = "notification_preferences"
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    location_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("locations.id", ondelete="CASCADE"), primary_key=True
+    )
+    new_notice: Mapped[bool] = mapped_column(Boolean, server_default="true")
+    time_changed: Mapped[bool] = mapped_column(Boolean, server_default="true")
+    task_clash: Mapped[bool] = mapped_column(Boolean, server_default="true")
+
+
+class NotificationNoticeState(Base):
+    __tablename__ = "notification_notice_state"
+    notice_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("notices.id", ondelete="CASCADE"), primary_key=True
+    )
+    change_version: Mapped[int] = mapped_column(Integer)
+    publications: Mapped[dict] = mapped_column(JSONB)
+
+
+class Notification(Base):
+    __tablename__ = "notifications"
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE")
+    )
+    notice_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("notices.id", ondelete="CASCADE")
+    )
+    location_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("locations.id", ondelete="CASCADE")
+    )
+    change_version: Mapped[int] = mapped_column(Integer)
+    notice_title: Mapped[str] = mapped_column(String(240))
+    new_notice: Mapped[bool] = mapped_column(Boolean)
+    time_changed: Mapped[bool] = mapped_column(Boolean)
+    task_clash: Mapped[bool] = mapped_column(Boolean)
+    is_demo: Mapped[bool] = mapped_column(Boolean)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    __table_args__ = (
+        UniqueConstraint(
+            "notice_id", "change_version", "user_id", name="uq_notification_event_user"
+        ),
+        Index("ix_notifications_user_time", "user_id", "created_at", "id"),
+        Index(
+            "ix_notifications_unread",
+            "user_id",
+            postgresql_where=text("read_at IS NULL"),
+        ),
+    )
+
+
+class NoticeFeedCache(Base):
+    __tablename__ = "notice_feed_cache"
+    source_url: Mapped[str] = mapped_column(Text, primary_key=True)
+    location_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("locations.id", ondelete="CASCADE"), primary_key=True
+    )
+    fetched_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    payload: Mapped[dict] = mapped_column(JSONB)
+    imports: Mapped[dict] = mapped_column(JSONB)

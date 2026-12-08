@@ -1,0 +1,119 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import { chooseArea } from "./area-drawer";
+
+test.use({ viewport: { width: 375, height: 812 }, reducedMotion: "reduce" });
+
+test("switches the site to English and back without losing the selected area or draft", async ({
+  page,
+  request,
+}) => {
+  test.setTimeout(75_000);
+  await page.goto("/register");
+  await expect(page.locator("html")).toHaveAttribute("lang", "bn");
+  await page.locator("input[name=name]").fill("Alex Rahman");
+  await page
+    .locator("input[name=email]")
+    .fill(`language-${crypto.randomUUID()}@example.com`);
+  await page
+    .locator("input[name=password]")
+    .fill("language-demo-test-password");
+  await page
+    .locator("form")
+    .getByRole("button", { name: "অ্যাকাউন্ট খুলুন", exact: true })
+    .click();
+  await expect(page.locator(".account-name")).toHaveText("Alex");
+  await page.goto("/notices");
+  await chooseArea(page, "Ward 29", /২৯ নম্বর ওয়ার্ড|ওয়ার্ড ২৯/);
+  await page.getByRole("button", { name: "English", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.locator(".shared-area")).toContainText("Ward 29");
+  await expect(
+    page.getByRole("heading", {
+      name: "Notices and announcements",
+      exact: true,
+    }),
+  ).toBeVisible();
+
+  const routes = [
+    ["/", /Power updates for\s*your area/],
+    ["/notices", /Notices and announcements/],
+    ["/activities", /Task planner/],
+    ["/dashboard", /, Alex/],
+    ["/history", /My history/],
+    ["/help", /Help guide/],
+    ["/sources", /Sources and limitations/],
+    ["/areas", /Find your area/],
+    ["/tools", /power|electricity/i],
+    ["/notifications", /notification/i],
+  ] as const;
+  for (const [route, title] of routes) {
+    await page.goto(route);
+    await expect(page.locator("html"), route).toHaveAttribute("lang", "en");
+    await expect(
+      page.getByRole("heading", { level: 1, name: title }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "English", exact: true }),
+    ).toHaveAttribute("aria-pressed", "true");
+    const width = await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth <=
+        document.documentElement.clientWidth,
+    );
+    expect(width, `Mobile width on ${route}`).toBe(true);
+  }
+
+  await page.goto("/areas");
+  await expect(
+    page.getByRole("option", { name: "Division", exact: true }),
+  ).toBeAttached();
+  await page.goto("/dashboard");
+  await expect(
+    page.getByText("You have no accepted reports", { exact: true }).first(),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Power off", exact: true }),
+  ).toBeVisible();
+  const response = await request.get("/notices", {
+    headers: { Cookie: "gridwatch-language=en" },
+  });
+  expect(await response.text()).toContain('<html lang="en"');
+
+  await page.goto("/activities");
+  const task = page.getByRole("textbox", { name: "Task name" });
+  await task.fill("Keep this draft");
+  await page.getByRole("button", { name: "বাংলা", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "bn");
+  await expect(page.getByRole("textbox", { name: "কাজের নাম" })).toHaveValue(
+    "Keep this draft",
+  );
+  await expect(page.locator(".shared-area")).toContainText(
+    /২৯ নম্বর ওয়ার্ড|ওয়ার্ড ২৯/,
+  );
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("lang", "bn");
+});
+
+test("the public English homepage passes automated accessibility checks", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "English", exact: true }).focus();
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByRole("heading", { name: /Power updates for\s*your area/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "English", exact: true }),
+  ).toBeFocused();
+  const report = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  expect(
+    report.violations.map(({ id, nodes }) => ({
+      id,
+      targets: nodes.map(({ target }) => target),
+    })),
+  ).toEqual([]);
+});

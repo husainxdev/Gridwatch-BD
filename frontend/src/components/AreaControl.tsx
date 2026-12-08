@@ -1,0 +1,43 @@
+import { usePlaceLabel, useTranslations } from "../language";
+import { LuMapPin } from "../icons";
+import { useSelectedArea } from "../selected-area";
+import { Button } from "./ui";
+import { SkeletonLine } from "./Skeleton";
+
+export function AreaControl() {
+  const placeLabel = usePlaceLabel();
+  const t = useTranslations();
+  const { area, loading, message, restoreFailed, refresh, open } =
+    useSelectedArea();
+  return (
+    <div className="selected-area shared-area" aria-label={t("বর্তমান এলাকা")}>
+      <LuMapPin className="dashboard-area-icon" aria-hidden="true" />
+      <div className="dashboard-area-copy">
+        <strong>
+          {area ? (
+            t("দেখছেন: {0}", placeLabel(area.name_bn, area.name_en))
+          ) : loading ? (
+            <SkeletonLine width="medium" />
+          ) : (
+            t("এখনো এলাকা বেছে নেওয়া হয়নি")
+          )}
+        </strong>
+        {message && <p role="status">{t(message)}</p>}
+      </div>
+      {restoreFailed && (
+        <Button type="button" className="btn-outline" onClick={refresh}>
+          {t("আবার চেষ্টা করুন")}
+        </Button>
+      )}
+      <Button
+        type="button"
+        className="btn-outline"
+        aria-haspopup="dialog"
+        disabled={loading}
+        onClick={(event) => open(event.currentTarget)}
+      >
+        {t("এলাকা বদলান")}
+      </Button>
+    </div>
+  );
+}

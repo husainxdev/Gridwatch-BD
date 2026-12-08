@@ -1,0 +1,107 @@
+"""Verified administrative area suggestions for the area picker."""
+
+import re
+
+from fastapi import APIRouter, Depends, Query
+from sqlalchemy import select, text
+from sqlalchemy.orm import Session
+
+from .api import loc_json
+from .db import get_db
+from .models import Location
+
+router = APIRouter(prefix="/api/areas", tags=["area suggestions"])
+
+# The same PostgreSQL functions normalize the query, candidate index and ranked aliases.
+RANKED_SUGGESTIONS = text(r"""
+    WITH candidates AS (
+        SELECT id, name_bn, name_en, aliases
+        FROM locations
+        WHERE verification_status = 'verified'
+          AND (
+              area_suggest_document(name_bn, name_en, aliases) LIKE :contains
+              OR (:fuzzy AND area_suggest_document(name_bn, name_en, aliases) %> :term)
+          )
+          AND (
+              :ward_pattern = '' OR
+              area_suggest_document(name_bn, name_en, aliases) ~ :ward_pattern
+          )
+    )
+    SELECT id, best.rank
+    FROM candidates
+    CROSS JOIN LATERAL (
+        SELECT min(CASE
+                   WHEN label = :term THEN 0
+                   WHEN starts_with(label, :term) THEN 1
+                   WHEN strpos(label, :term) > 0 THEN 2
+                   ELSE 3 END) AS rank,
+               max(word_similarity(:term, label)) AS score,
+               min(char_length(label)) AS shortest
+        FROM (
+            SELECT area_suggest_normalize(value) AS label
+            FROM jsonb_array_elements_text(
+                jsonb_build_array(name_bn, name_en) || aliases
+            ) a(value)
+            WHERE value IS NOT NULL
+        ) names
+    ) best
+    ORDER BY best.rank, best.score DESC, best.shortest, candidates.name_bn, id
+    LIMIT :limit
+""")
+
+ANCESTORS = text("""
+    WITH RECURSIVE parents AS (
+        SELECT id AS origin, id, parent_id, ARRAY[id] AS seen, 0 AS depth
+        FROM locations WHERE id = ANY(:ids)
+        UNION ALL
+        SELECT parents.origin, node.id, node.parent_id, seen || node.id, depth + 1
+        FROM parents JOIN locations node ON node.id = parents.parent_id
+        WHERE NOT node.id = ANY(seen)
+    )
+    SELECT origin, id FROM parents ORDER BY origin, depth DESC
+""")
+
+
+@router.get("/suggest")
+def suggest(
+    q: str = Query("", max_length=100),
+    limit: int = Query(8, ge=1, le=8),
+    db: Session = Depends(get_db),
+):
+    term = db.scalar(text("SELECT area_suggest_normalize(:query)"), {"query": q})
+    if not term:
+        return {"items": []}
+    ward = re.search(r"\bward ([0-9]+)\b", term)
+    matches = db.execute(
+        RANKED_SUGGESTIONS,
+        {
+            "term": term,
+            "contains": f"%{term}%",
+            "fuzzy": len(term) >= 3,
+            "ward_pattern": rf"\mward {ward[1]}\M" if ward else "",
+            "limit": limit,
+        },
+    ).all()
+    if not matches:
+        return {"items": []}
+    chains = {row.id: [] for row in matches}
+    for origin, identifier in db.execute(ANCESTORS, {"ids": list(chains)}):
+        chains[origin].append(identifier)
+    nodes = {
+        row.id: loc_json(row)
+        for row in db.scalars(
+            select(Location).where(
+                Location.id.in_({key for chain in chains.values() for key in chain})
+            )
+        )
+    }
+    return {
+        "items": [
+            {
+                "area": nodes[row.id],
+                "ancestors": [nodes[key] for key in chains[row.id][:-1]],
+                "match": ("exact", "prefix", "fuzzy", "fuzzy")[row.rank],
+            }
+            for row in matches
+        ]
+    }

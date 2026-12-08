@@ -1,44 +1,79 @@
 """Sections 5–6: published evidence and per-connection observations."""
 
+import unicodedata
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
+from hashlib import sha256
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.encoders import jsonable_encoder
-from pydantic import BaseModel, ConfigDict, Field, field_validator
-from sqlalchemy import String, func, or_, select, text
-from sqlalchemy.orm import Session
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    HttpUrl,
+    field_validator,
+    model_validator,
+)
+from sqlalchemy import String, func, literal, or_, select, text, true
+from sqlalchemy.orm import Session, joinedload
 
 from .api import NoticeInput, ReportInput, ScheduleInput, aware, find, list_page
 from .config import get_settings
 from .data_mode import evidence_visibility
 from .db import get_db
+from .evidence_contracts import (
+    Notice as NoticeResponse,
+)
+from .evidence_contracts import (
+    NoticePage,
+    NoticeSourceStatus,
+    Page,
+)
+from .evidence_contracts import (
+    Report as ReportResponse,
+)
+from .evidence_contracts import (
+    Schedule as ScheduleResponse,
+)
+from .evidence_service import (
+    apply_notice_action,
+    area_coverage,
+    category_label,
+    load_shedding_schedule,
+    notice_json,
+    notice_source_status,
+    public_notice,
+    public_schedules,
+    report_json,
+    require_verified_notice,
+    schedule_json,
+    schedule_state,
+    serialize,
+    started_notices,
+)
+from .limiting import limit_auth
 from .models import (
     EvidenceAudit,
     Location,
     Notice,
+    NoticeSourceCheck,
     OutageEvent,
     PersonalEpisode,
     Report,
     Schedule,
     User,
 )
+from .notice_cache import cached_public_notice
+from .notification_service import (
+    lock_notification_changes,
+    notify_publication,
+    remember_published_schedule,
+)
 from .security import admin_user, current_user, now
 
 router = APIRouter(prefix="/api", tags=["notices and observations"])
-
-
-def serialize(item):
-    return {c.name: getattr(item, c.name) for c in item.__table__.columns}
-
-
-def report_json(r):
-    return {
-        k: v
-        for k, v in serialize(r).items()
-        if k not in {"user_id", "idempotency_key", "note", "candidate_event_id"}
-    } | {"scope": "individual_connection"}
 
 
 def audit(db, actor, item, action):
@@ -65,13 +100,80 @@ def locked(db, model, key, version):
 class NoticeBody(NoticeInput):
     model_config = ConfigDict(extra="forbid")
     published_at: datetime | None = None
+    fetched_at: datetime | None = None
     version: int = Field(default=1, ge=1)
     is_demo: bool = False
+    valid_from: datetime | None = None
+    valid_to: datetime | None = None
 
-    @field_validator("published_at")
+    @field_validator("published_at", "valid_from", "valid_to")
     @classmethod
     def check_time(cls, value):
         return aware(value) if value else None
+
+    @field_validator("fetched_at")
+    @classmethod
+    def actual_retrieval(cls, value):
+        return checked_time(value) if value else None
+
+    @model_validator(mode="after")
+    def validity_interval(self):
+        if (
+            self.valid_from is not None
+            and self.valid_to is not None
+            and self.valid_from >= self.valid_to
+        ):
+            raise ValueError("মেয়াদ শেষের সময় শুরুর পর হতে হবে।")
+        return self
+
+
+def checked_time(value):
+    value = aware(value)
+    if value > now():
+        raise ValueError("উৎস খোঁজার সময় ভবিষ্যতের হতে পারে না।")
+    return value
+
+
+class NoticeSourceCheckBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    location_id: uuid.UUID | None = None
+    source_url: HttpUrl
+    checked_at: datetime
+    succeeded: bool
+
+    @field_validator("source_url")
+    @classmethod
+    def original_source(cls, value):
+        return NoticeInput.https_source(value)
+
+    @field_validator("checked_at")
+    @classmethod
+    def actual_attempt(cls, value):
+        return checked_time(value)
+
+
+@router.post(
+    "/admin/notice-source-checks", response_model=NoticeSourceStatus, status_code=201
+)
+def record_notice_source_check(
+    body: NoticeSourceCheckBody,
+    db: Session = Depends(get_db),
+    actor: User = Depends(admin_user),
+):
+    # Only an operator/importer that attempted an actual source check records it here.
+    area = find(db, Location, body.location_id) if body.location_id else None
+    db.add(
+        NoticeSourceCheck(
+            location_id=body.location_id,
+            recorded_by=actor.id,
+            source_url=str(body.source_url),
+            checked_at=body.checked_at,
+            succeeded=body.succeeded,
+            is_demo=get_settings().demo_instance,
+        )
+    )
+    db.commit()
+    return notice_source_status(db, now(), area_coverage(db, area) if area else None)
 
 
 class ScheduleBody(ScheduleInput):
@@ -90,16 +192,89 @@ class VersionBody(BaseModel):
     version: int = Field(ge=1)
 
 
-# Drafts always remain private. Demo records require an isolated demo instance.
-def visible_notice():
-    return (
-        Notice.lifecycle == "published",
-        Notice.verification_status == "verified",
-        evidence_visibility(Notice),
+@router.get("/home-summary")
+def home_summary(db: Session = Depends(get_db)):
+    instant = now()
+    dhaka = timezone(timedelta(hours=6))
+    start = instant.astimezone(dhaka).replace(hour=0, minute=0, second=0, microsecond=0)
+    relevant = (
+        schedule_query()
+        .with_only_columns(Schedule.location_id, Schedule.coverage)
+        .where(
+            Schedule.status == "announced",
+            Schedule.starts_at < start + timedelta(days=1),
+            Schedule.ends_at > start,
+            load_shedding_schedule(),
+            or_(
+                Notice.valid_from.is_(None),
+                Notice.valid_from < start + timedelta(days=1),
+            ),
+            or_(Notice.valid_to.is_(None), Notice.valid_to > start),
+            func.greatest(Schedule.starts_at, Notice.valid_from)
+            < func.least(Schedule.ends_at, Notice.valid_to),
+        )
+        .subquery()
     )
+    coverage = (
+        func.jsonb_array_elements(relevant.c.coverage).table_valued("value").lateral()
+    )
+    location = func.coalesce(
+        coverage.c.value.cast(Schedule.coverage.type)["id"].astext,
+        relevant.c.location_id.cast(String),
+    )
+    result = (
+        db.execute(
+            select(
+                select(func.count(Location.id))
+                .where(Location.verification_status == "verified")
+                .scalar_subquery()
+                .label("verified_areas"),
+                select(func.count(Notice.id))
+                .where(*public_notice(), started_notices(instant))
+                .scalar_subquery()
+                .label("verified_notices"),
+                select(func.count(func.distinct(location)))
+                .select_from(relevant.outerjoin(coverage, true()))
+                .scalar_subquery()
+                .label("scheduled_load_shedding_areas"),
+            )
+        )
+        .mappings()
+        .one()
+    )
+    scheduled_areas = db.scalars(
+        select(Location.name_bn)
+        .where(
+            Location.id.cast(String).in_(
+                select(location).select_from(relevant.outerjoin(coverage, true()))
+            )
+        )
+        .order_by(Location.name_bn)
+        .limit(5)
+    ).all()
+    main_cities = ("সিলেট", "ঢাকা", "চট্টগ্রাম", "রাজশাহী", "খুলনা", "বরিশাল", "রংপুর", "ময়মনসিংহ")
+    normalized_city = func.regexp_replace(
+        Location.name_bn, " (জেলা|বিভাগ|সিটি কর্পোরেশন)$", ""
+    )
+    city_names = set(
+        db.scalars(
+            select(normalized_city).where(
+                normalized_city.in_(main_cities),
+                Location.verification_status == "verified",
+                Location.kind.in_(("division", "district", "city_corporation")),
+            )
+        ).all()
+    )
+    return dict(result) | {
+        "scheduled_area_names": scheduled_areas,
+        "quick_cities": [city for city in main_cities if city in city_names],
+        "retrieved_at": instant,
+        "notice_source_status": notice_source_status(db, instant),
+    }
 
 
-@router.get("/notices")
+@router.get("/notices", response_model=NoticePage, response_model_exclude_unset=True)
+@cached_public_notice(lambda: now())
 def notice_list(
     db: Session = Depends(get_db),
     search: str = Query("", max_length=240),
@@ -111,20 +286,24 @@ def notice_list(
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
     sort: Literal["newest", "oldest"] = "newest",
+    include_schedule: bool = False,
 ):
-    # Private listings are implemented separately below; public input cannot grant access.
-    stmt = select(Notice).where(*visible_notice())
-    if location_id or category:
-        covered = select(Schedule.notice_id)
-        if location_id:
-            covered = covered.where(
-                or_(
-                    Schedule.location_id == location_id,
-                    Schedule.coverage.contains([{"id": str(location_id)}]),
-                )
-            )
-        if category:
-            covered = covered.where(Schedule.category == category)
+    # Public filters only inspect schedules that are themselves public.
+    instant = now()
+    stmt = select(Notice).where(*public_notice(), started_notices(instant))
+    schedule_filters = []
+    area = db.get(Location, location_id) if location_id else None
+    coverage = area_coverage(db, area) if area else None
+    if location_id:
+        schedule_filters.append(coverage.candidates() if coverage else False)
+    if category:
+        schedule_filters.append(Schedule.category == category)
+    if schedule_filters:
+        covered = select(Schedule.notice_id).where(
+            Schedule.lifecycle == "published",
+            evidence_visibility(Schedule),
+            *schedule_filters,
+        )
         stmt = stmt.where(Notice.id.in_(covered))
     if feeder:
         stmt = stmt.where(False)
@@ -139,7 +318,7 @@ def notice_list(
         stmt = stmt.where(Notice.verification_status == status)
     if office:
         stmt = stmt.where(Notice.publisher == office)
-    return list_page(
+    result = list_page(
         db,
         stmt.order_by(
             Notice.created_at.desc() if sort == "newest" else Notice.created_at,
@@ -147,19 +326,151 @@ def notice_list(
         ),
         page,
         page_size,
-        serialize,
+        lambda notice: notice_json(notice, instant),
     )
+    if include_schedule and result["items"]:
+        ids = [item["id"] for item in result["items"]]
+        schedules = db.execute(
+            schedule_query()
+            .add_columns(Location.name_bn, Notice)
+            .join(Location, Location.id == Schedule.location_id)
+            .where(Schedule.notice_id.in_(ids), *schedule_filters)
+            .distinct(Schedule.notice_id)
+            .order_by(
+                Schedule.notice_id,
+                (Schedule.status == "announced").desc(),
+                (Schedule.ends_at > instant).desc(),
+                Schedule.starts_at.desc(),
+                Schedule.id,
+            )
+        )
+        schedules = schedules.all()
+        previous = {}
+        for entry in db.scalars(
+            select(EvidenceAudit)
+            .where(
+                EvidenceAudit.entity_type == "schedules",
+                EvidenceAudit.action.in_(("before_edit", "notice_revision")),
+                EvidenceAudit.entity_id.in_(
+                    [schedule.id for schedule, _, _ in schedules]
+                ),
+                EvidenceAudit.snapshot["lifecycle"].astext == "published",
+                EvidenceAudit.snapshot["status"].astext == "announced",
+            )
+            .order_by(EvidenceAudit.created_at.desc(), EvidenceAudit.id)
+        ):
+            previous.setdefault(entry.entity_id, entry.snapshot)
+        by_notice = {
+            schedule.notice_id: {
+                "location_name": name,
+                "coverage": schedule.coverage,
+                "category": schedule.category,
+                "starts_at": schedule.starts_at,
+                "ends_at": schedule.ends_at,
+                "status": schedule.status,
+                "category_label": category_label(schedule.category),
+                "previous_starts_at": previous.get(schedule.id, {}).get("starts_at"),
+                "previous_ends_at": previous.get(schedule.id, {}).get("ends_at"),
+                **schedule_state(schedule, instant, notice),
+            }
+            for schedule, name, notice in schedules
+        }
+        for preview in by_notice.values():
+            old_start = preview["previous_starts_at"]
+            old_end = preview["previous_ends_at"]
+            if (
+                not old_start
+                or not old_end
+                or (
+                    datetime.fromisoformat(old_start) == preview["starts_at"]
+                    and datetime.fromisoformat(old_end) == preview["ends_at"]
+                )
+            ):
+                preview["previous_starts_at"] = preview["previous_ends_at"] = None
+        for item in result["items"]:
+            item["schedule"] = by_notice.get(item["id"])
+    result["source_status"] = (
+        notice_source_status(db, instant, coverage)
+        if coverage or not location_id
+        else {
+            "state": "unchecked",
+            "checked_at": None,
+            "last_successful_check_at": None,
+        }
+    )
+    return result
 
 
-@router.get("/notices/{key}")
+@router.get(
+    "/notices/{key}", response_model=NoticeResponse, response_model_exclude_unset=True
+)
+@cached_public_notice(lambda: now())
 def notice_detail(key: uuid.UUID, db: Session = Depends(get_db)):
-    item = db.scalar(select(Notice).where(Notice.id == key, *visible_notice()))
+    instant = now()
+    item = db.scalar(
+        select(Notice).where(
+            Notice.id == key, *public_notice(), started_notices(instant)
+        )
+    )
     if not item:
         raise HTTPException(404, "Record not found")
-    return serialize(item)
+    return notice_json(item, instant)
 
 
-@router.post("/admin/notices", status_code=201)
+class NoticeFeedback(BaseModel):
+    reason: Literal["time", "area", "source", "other"]
+    note: str = Field("", max_length=300)
+
+
+@router.post("/notices/{key}/feedback", status_code=201)
+def notice_feedback(
+    key: uuid.UUID,
+    body: NoticeFeedback,
+    db: Session = Depends(get_db),
+    actor: User = Depends(current_user),
+):
+    notice = db.scalar(
+        select(Notice)
+        .where(Notice.id == key, *public_notice(), started_notices(now()))
+        .with_for_update()
+    )
+    if not notice:
+        raise HTTPException(404, "নোটিশটি পাওয়া যায়নি।")
+    recent = db.scalar(
+        select(EvidenceAudit.id)
+        .where(
+            EvidenceAudit.entity_id == key,
+            EvidenceAudit.entity_type == "notices",
+            EvidenceAudit.action == "feedback",
+            EvidenceAudit.actor_id == actor.id,
+            EvidenceAudit.created_at >= now() - timedelta(minutes=10),
+        )
+        .limit(1)
+    )
+    if recent:
+        raise HTTPException(
+            429, "আপনি এই নোটিশ নিয়ে জানিয়েছেন। ১০ মিনিট পরে আবার চেষ্টা করুন।"
+        )
+    note = "".join(ch for ch in body.note.strip() if ch.isprintable())
+    db.add(
+        EvidenceAudit(
+            actor_id=actor.id,
+            entity_id=key,
+            entity_type="notices",
+            action="feedback",
+            snapshot={"reason": body.reason, "note": note},
+        )
+    )
+    db.commit()
+    return {"received": True}
+
+
+@router.post(
+    "/admin/notices",
+    response_model=NoticeResponse,
+    response_model_exclude_unset=True,
+    status_code=201,
+)
 def add_notice(
     body: NoticeBody, db: Session = Depends(get_db), actor: User = Depends(admin_user)
 ):
@@ -171,19 +482,42 @@ def add_notice(
     db.flush()
     audit(db, actor, item, "create")
     db.commit()
-    return serialize(item)
+    return notice_json(item, private=True)
 
 
-@router.put("/admin/notices/{key}")
+@router.put(
+    "/admin/notices/{key}",
+    response_model=NoticeResponse,
+    response_model_exclude_unset=True,
+)
 def edit_notice(
     key: uuid.UUID,
     body: NoticeBody,
     db: Session = Depends(get_db),
     actor: User = Depends(admin_user),
 ):
+    lock_notification_changes(db)
     item = locked(db, Notice, key, body.version)
+    schedules = db.scalars(
+        select(Schedule)
+        .where(Schedule.notice_id == item.id, Schedule.status == "announced")
+        .with_for_update()
+    ).all()
+    instant = now()
+    for schedule in schedules:
+        remember_published_schedule(db, schedule, item, instant)
     audit(db, actor, item, "before_edit")
-    for k, v in body.model_dump(exclude={"version"}).items():
+    data = body.model_dump(exclude={"version"})
+    for key in ("valid_from", "valid_to"):
+        if key not in body.model_fields_set:
+            data[key] = getattr(item, key)
+    if (
+        data["valid_from"] is not None
+        and data["valid_to"] is not None
+        and data["valid_from"] >= data["valid_to"]
+    ):
+        raise HTTPException(422, "মেয়াদ শেষের সময় শুরুর পর হতে হবে।")
+    for k, v in data.items():
         setattr(item, k, str(v) if k == "source_url" else v)
     item.is_demo = get_settings().demo_instance or body.is_demo
     item.lifecycle = "draft"
@@ -192,20 +526,20 @@ def edit_notice(
     item.verified_at = None
     item.version += 1
     item.updated_by = actor.id
-    for schedule in db.scalars(
-        select(Schedule)
-        .where(Schedule.notice_id == item.id, Schedule.status == "announced")
-        .with_for_update()
-    ):
+    for schedule in schedules:
         audit(db, actor, schedule, "notice_revision")
         schedule.status = "superseded"
         schedule.version += 1
     # Material revisions require a new notice review before schedules can be public.
     db.commit()
-    return serialize(item)
+    return notice_json(item, private=True)
 
 
-@router.post("/admin/notices/{key}/{action}")
+@router.post(
+    "/admin/notices/{key}/{action}",
+    response_model=NoticeResponse,
+    response_model_exclude_unset=True,
+)
 def notice_action(
     key: uuid.UUID,
     action: Literal["verify", "publish", "withdraw", "archive"],
@@ -213,25 +547,33 @@ def notice_action(
     db: Session = Depends(get_db),
     actor: User = Depends(admin_user),
 ):
+    lock_notification_changes(db)
     item = locked(db, Notice, key, body.version)
     db.info["audit_reason"] = body.reason
     if action in {"cancel", "withdraw", "archive"} and len(body.reason.strip()) < 5:
         raise HTTPException(422, "Reason of at least five characters required")
     audit(db, actor, item, action)
-    if action == "verify":
-        item.verification_status = "verified"
-        item.verified_by = actor.id
-        item.verified_at = now()
-    elif action == "publish":
-        if item.verification_status != "verified":
-            raise HTTPException(422, "Admin verification required before publishing")
-        item.lifecycle = "published"
-    else:
-        item.lifecycle = "withdrawn" if action == "withdraw" else "archived"
+    instant = now()
+    schedules = (
+        db.scalars(
+            select(Schedule).where(
+                Schedule.notice_id == item.id,
+                Schedule.lifecycle == "published",
+                Schedule.status == "announced",
+            )
+        ).all()
+        if action == "publish"
+        else []
+    )
+    for schedule in schedules:
+        remember_published_schedule(db, schedule, item, instant)
+    apply_notice_action(item, action, actor.id, instant)
     item.version += 1
     item.updated_by = actor.id
+    for schedule in schedules:
+        notify_publication(db, schedule, item, instant)
     db.commit()
-    return serialize(item)
+    return notice_json(item, private=True)
 
 
 @router.delete("/admin/notices/{key}", status_code=204)
@@ -259,29 +601,19 @@ def delete_notice(
     db.commit()
 
 
-def schedule_json(s):
-    return serialize(s) | {
-        "window_state": "upcoming"
-        if now() < s.starts_at
-        else "within_announced_window"
-        if now() < s.ends_at
-        else "announced_window_ended"
-    }
-
-
 def schedule_query():
     return (
         select(Schedule)
         .join(Notice, Notice.id == Schedule.notice_id)
-        .where(
-            *visible_notice(),
-            Schedule.lifecycle == "published",
-            evidence_visibility(Schedule),
-        )
+        .where(*public_schedules())
     )
 
 
-@router.get("/schedules")
+@router.get(
+    "/schedules",
+    response_model=Page[ScheduleResponse],
+    response_model_exclude_unset=True,
+)
 def schedule_list(
     db: Session = Depends(get_db),
     location_id: uuid.UUID | None = None,
@@ -296,14 +628,11 @@ def schedule_list(
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
 ):
-    stmt = schedule_query()
+    instant = now()
+    stmt = schedule_query().where(started_notices(instant))
     if location_id:
-        stmt = stmt.where(
-            or_(
-                Schedule.location_id == location_id,
-                Schedule.coverage.contains([{"id": str(location_id)}]),
-            )
-        )
+        area = db.get(Location, location_id)
+        stmt = stmt.where(area_coverage(db, area).candidates() if area else False)
     if search:
         stmt = stmt.where(
             or_(
@@ -329,41 +658,46 @@ def schedule_list(
         stmt = stmt.where(Schedule.starts_at < aware(starts_before))
     if ends_after:
         stmt = stmt.where(Schedule.ends_at > aware(ends_after))
-    result = list_page(
-        db,
-        stmt.order_by(
+    total = db.scalar(select(func.count()).select_from(stmt.subquery()))
+    rows = db.execute(
+        stmt.add_columns(Notice)
+        .order_by(
             Schedule.starts_at.desc() if sort == "newest" else Schedule.starts_at,
             Schedule.id,
-        ),
-        page,
-        page_size,
-        schedule_json,
+        )
+        .offset((page - 1) * page_size)
+        .limit(page_size)
     )
-
-    # Bounded batch of public source metadata: never a lazy lookup per schedule.
-    ids = {item["notice_id"] for item in result["items"]}
-    sources = (
-        {
-            n.id: {
-                k: getattr(n, k)
-                for k in ("source_url", "publisher", "published_at", "updated_at")
-            }
-            for n in db.scalars(select(Notice).where(Notice.id.in_(ids)))
-        }
-        if ids
-        else {}
-    )
-    for item in result["items"]:
-        item["notice"] = sources.get(item["notice_id"])
-    return result
+    return {
+        "items": [
+            schedule_json(schedule, instant, notice)
+            | {"notice": notice_json(notice, instant, include_body=False)}
+            for schedule, notice in rows
+        ],
+        "total": total,
+        "page": page,
+        "page_size": page_size,
+    }
 
 
-@router.get("/schedules/{key}")
+@router.get(
+    "/schedules/{key}",
+    response_model=ScheduleResponse,
+    response_model_exclude_unset=True,
+)
 def schedule_detail(key: uuid.UUID, db: Session = Depends(get_db)):
-    item = db.scalar(schedule_query().where(Schedule.id == key))
-    if not item:
-        raise HTTPException(404, "Record not found")
-    return schedule_json(item)
+    instant = now()
+    row = db.execute(
+        schedule_query()
+        .add_columns(Notice)
+        .where(Schedule.id == key, started_notices(instant))
+    ).one_or_none()
+    if not row:
+        raise HTTPException(404, "রেকর্ড পাওয়া যায়নি।")
+    schedule, notice = row
+    return schedule_json(schedule, instant, notice) | {
+        "notice": notice_json(notice, instant, include_body=False)
+    }
 
 
 def schedule_values(db, body):
@@ -447,7 +781,9 @@ def edit_schedule(
     db: Session = Depends(get_db),
     actor: User = Depends(admin_user),
 ):
+    lock_notification_changes(db)
     item = locked(db, Schedule, key, body.version)
+    remember_published_schedule(db, item, find(db, Notice, item.notice_id), now())
     audit(db, actor, item, "before_edit")
     for k, v in schedule_values(db, body).items():
         setattr(item, k, v)
@@ -466,6 +802,7 @@ def schedule_action(
     db: Session = Depends(get_db),
     actor: User = Depends(admin_user),
 ):
+    lock_notification_changes(db)
     item = locked(db, Schedule, key, body.version)
     db.info["audit_reason"] = body.reason
     if action in {"cancel", "withdraw", "archive"} and len(body.reason.strip()) < 5:
@@ -473,8 +810,9 @@ def schedule_action(
     audit(db, actor, item, action)
     if action == "publish":
         n = find(db, Notice, item.notice_id)
-        if n.lifecycle != "published" or n.verification_status != "verified":
-            raise HTTPException(422, "Published verified notice required")
+        instant = now()
+        require_verified_notice(n, instant, must_be_published=True)
+        remember_published_schedule(db, item, n, instant)
         item.lifecycle = "published"
         item.status = "announced"
     elif action == "cancel":
@@ -483,6 +821,8 @@ def schedule_action(
         item.lifecycle = "archived"
     item.version += 1
     item.updated_by = actor.id
+    if action == "publish":
+        notify_publication(db, item, n, instant)
     db.commit()
     return schedule_json(item)
 
@@ -535,91 +875,179 @@ def revisions(
 
 class Observation(ReportInput):
     model_config = ConfigDict(extra="forbid")
-    note: str = Field(default="", max_length=500)
+    note: str = Field(default="", max_length=160)
+    device_id: uuid.UUID | None = None
+
+    @field_validator("note")
+    @classmethod
+    def plain_note(cls, value):
+        chars = (
+            " " if char.isspace() else char
+            for char in unicodedata.normalize("NFC", value)
+            if char.isspace()
+            or char in "\u200c\u200d"
+            or (not unicodedata.category(char).startswith("C") and char not in "<>")
+        )
+        return " ".join("".join(chars).split())
 
 
-@router.post("/reports", status_code=201)
+def report_actor_filter(user_id, device_hash):
+    if user_id is None:
+        return Report.device_hash == device_hash
+    if device_hash is None:
+        return Report.user_id == user_id
+    return or_(Report.user_id == user_id, Report.device_hash == device_hash)
+
+
+def report_retry(seconds):
+    return {"Retry-After": str(max(1, seconds))}
+
+
+@router.post(
+    "/reports",
+    response_model=ReportResponse,
+    response_model_exclude_unset=True,
+    status_code=201,
+)
 def submit_report(
     body: Observation, db: Session = Depends(get_db), user: User = Depends(current_user)
 ):
-    # One database lock per reporter; independent people never share a dedup key.
-    db.scalar(select(User).where(User.id == user.id).with_for_update())
+    return save_observation(body, db, user)
+
+
+@router.post(
+    "/reports/guest",
+    response_model=ReportResponse,
+    response_model_exclude_unset=True,
+    status_code=201,
+    dependencies=[Depends(limit_auth)],
+)
+def submit_guest_report(body: Observation, db: Session = Depends(get_db)):
+    if not body.device_id or body.observed_at or body.note or body.kind == "still_off":
+        raise HTTPException(422, "অ্যাকাউন্ট ছাড়া শুধু সংযোগের বর্তমান অবস্থা জানান।")
+    return save_observation(body, db, None)
+
+
+def save_observation(body, db, user):
+    user_id = user.id if user else None
+    device_hash = sha256(body.device_id.bytes).hexdigest() if body.device_id else None
+    if user:
+        db.scalar(select(User).where(User.id == user_id).with_for_update())
+    if device_hash:
+        lock_id = int.from_bytes(bytes.fromhex(device_hash[:16]), "big", signed=True)
+        db.execute(select(func.pg_advisory_xact_lock(lock_id)))
+    request_actor = Report.user_id == user_id
+    if not user:
+        request_actor &= Report.device_hash == device_hash
     existing = db.scalar(
         select(Report).where(
-            Report.user_id == user.id, Report.idempotency_key == body.idempotency_key
+            request_actor, Report.idempotency_key == body.idempotency_key
         )
     )
     if existing:
         if any(
             getattr(existing, k) != getattr(body, k)
-            for k in ["location_id", "kind", "observed_at", "note"]
+            for k in ("location_id", "kind", "note")
+        ) or (
+            body.observed_at is not None and body.observed_at != existing.observed_at
         ):
             raise HTTPException(409, "Idempotency key reused with different payload")
         return report_json(existing)
     loc = find(db, Location, body.location_id)
     if loc.verification_status != "verified":
-        raise HTTPException(422, "Verified reporting location required")
+        raise HTTPException(422, "রিপোর্ট দিতে যাচাইকৃত এলাকা বেছে নিন।")
     config = get_settings()
     instant = now()
-    if (
-        not instant - timedelta(hours=config.report_backdate_hours)
-        <= body.observed_at
+    observed_at = body.observed_at or instant
+    if not (
+        instant - timedelta(hours=config.report_backdate_hours)
+        <= observed_at
         <= instant + timedelta(seconds=config.report_future_seconds)
     ):
-        raise HTTPException(422, "Observation outside allowed time window")
-    count = db.scalar(
-        select(func.count())
-        .select_from(Report)
-        .where(
-            Report.user_id == user.id, Report.created_at > instant - timedelta(hours=1)
+        raise HTTPException(422, "পর্যবেক্ষণের সময় অনুমোদিত সীমার বাইরে।")
+
+    actors = report_actor_filter(user_id, device_hash)
+    if config.report_cooldown_seconds:
+        previous_same_type = db.scalar(
+            select(func.max(Report.created_at)).where(
+                actors,
+                Report.location_id == loc.id,
+                Report.kind == body.kind,
+                Report.created_at
+                > instant - timedelta(seconds=config.report_cooldown_seconds),
+            )
         )
+        if previous_same_type:
+            available_at = previous_same_type + timedelta(
+                seconds=config.report_cooldown_seconds
+            )
+            wait = max(1, int((available_at - instant).total_seconds() + 0.999999))
+            minutes = str((wait + 59) // 60).translate(
+                str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯")
+            )
+            raise HTTPException(
+                429,
+                f"আপনি ইতিমধ্যে রিপোর্ট করেছেন, {minutes} মিনিট পরে আবার চেষ্টা করুন।",
+                headers=report_retry(wait),
+            )
+
+    account_count, device_count = db.execute(
+        select(
+            func.count().filter(Report.user_id == user_id) if user else literal(0),
+            func.count().filter(Report.device_hash == device_hash)
+            if device_hash
+            else literal(0),
+        )
+        .select_from(Report)
+        .where(actors, Report.created_at > instant - timedelta(hours=1))
+    ).one()
+    if max(account_count, device_count) >= config.report_rate_limit:
+        raise HTTPException(
+            429,
+            "গত এক ঘণ্টায় রিপোর্টের সীমা পূর্ণ হয়েছে। পরে আবার চেষ্টা করুন।",
+            headers=report_retry(3600),
+        )
+
+    item = Report(
+        user_id=user_id,
+        **body.model_dump(exclude={"device_id", "observed_at"}),
+        observed_at=observed_at,
+        created_at=instant,
+        device_hash=device_hash,
+        moderation="accepted",
+        is_demo=config.demo_instance,
     )
-    if count >= config.report_rate_limit:
-        raise HTTPException(429, "Hourly report limit reached")
+    if not user:
+        db.add(item)
+        db.commit()
+        return report_json(item, instant, location_name=loc.name_bn)
     previous = db.scalar(
         select(Report)
         .where(
-            Report.user_id == user.id,
+            Report.user_id == user_id,
             Report.location_id == loc.id,
             Report.moderation == "accepted",
         )
         .order_by(Report.observed_at.desc(), Report.id.desc())
         .limit(1)
     )
-    if (
-        previous
-        and previous.kind == body.kind
-        and previous.created_at
-        > instant - timedelta(seconds=config.report_cooldown_seconds)
-    ):
-        raise HTTPException(
-            429, "Identical observation cooldown; your existing evidence remains"
-        )
     ep = db.scalar(
         select(PersonalEpisode)
         .where(
-            PersonalEpisode.user_id == user.id,
+            PersonalEpisode.user_id == user_id,
             PersonalEpisode.location_id == loc.id,
             PersonalEpisode.is_open.is_(True),
         )
         .with_for_update()
     )
-    item = Report(
-        user_id=user.id,
-        **body.model_dump(),
-        moderation="accepted",
-        is_demo=config.demo_instance,
-    )
     if (
         ep
         and body.kind == "power_back"
         and ep.started_at
-        and body.observed_at < ep.started_at
+        and observed_at < ep.started_at
     ):
         raise HTTPException(422, "Restoration precedes personal outage start")
-    if body.observed_at > instant or (
-        previous and body.observed_at < previous.observed_at
-    ):
+    if observed_at > instant or (previous and observed_at < previous.observed_at):
         # A clock-skew-tolerated submission is retained, not treated as a future fact.
         item.moderation = "pending"
     else:
@@ -635,63 +1063,145 @@ def submit_report(
             ep = db.get(PersonalEpisode, previous.episode_id)
         if not ep:
             ep = PersonalEpisode(
-                user_id=user.id,
+                user_id=user_id,
                 location_id=loc.id,
-                started_at=body.observed_at if body.kind == "power_off" else None,
-                last_observed_at=body.observed_at,
+                started_at=observed_at if body.kind == "power_off" else None,
+                last_observed_at=observed_at,
                 is_open=body.kind != "power_back",
-                ended_at=body.observed_at if body.kind == "power_back" else None,
+                ended_at=observed_at if body.kind == "power_back" else None,
             )
             db.add(ep)
             db.flush()
         else:
-            ep.last_observed_at = body.observed_at
+            ep.last_observed_at = observed_at
             if body.kind == "power_back" and ep.is_open:
-                ep.ended_at = body.observed_at
+                ep.ended_at = observed_at
                 ep.is_open = False
         item.episode_id = ep.id
     db.add(item)
     db.commit()
-    return report_json(item)
+    return report_json(item, instant, location_name=loc.name_bn)
 
 
-@router.get("/reports")
+def community_cutoff(instant):
+    return instant - timedelta(minutes=get_settings().community_window_minutes)
+
+
+def public_report_filter(location_id, instant):
+    return (
+        Report.location_id == location_id,
+        Report.observed_at <= instant,
+        Report.moderation == "accepted",
+        evidence_visibility(Report),
+    )
+
+
+def area_report_timeline(db, area, instant):
+    start = community_cutoff(instant)
+    is_current = Report.observed_at >= start
+    ranked = (
+        select(
+            Report.id,
+            func.count().over(partition_by=is_current).label("total"),
+            func.row_number()
+            .over(
+                partition_by=is_current,
+                order_by=(
+                    Report.observed_at.desc(),
+                    Report.created_at.desc(),
+                    Report.id.desc(),
+                ),
+            )
+            .label("rank"),
+        )
+        .where(*public_report_filter(area.id, instant))
+        .subquery()
+    )
+    records = db.execute(
+        select(Report, ranked.c.total)
+        .join(ranked, ranked.c.id == Report.id)
+        .where(ranked.c.rank <= 5)
+        .order_by(Report.observed_at.desc(), Report.created_at.desc(), Report.id.desc())
+    ).all()
+    current, older = [], []
+    older_total = 0
+    for record, total in records:
+        if record.observed_at < start:
+            older_total = total
+        target = current if record.observed_at >= start else older
+        target.append(
+            report_json(record, instant, compact=True, location_name=area.name_bn)
+        )
+    return current, older, older_total
+
+
+@router.get(
+    "/reports", response_model=Page[ReportResponse], response_model_exclude_unset=True
+)
 def recent_reports(
     location_id: uuid.UUID,
     db: Session = Depends(get_db),
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
+    period: Literal["all", "current", "older"] = "all",
 ):
+    instant = now()
+    statement = (
+        select(Report)
+        .options(joinedload(Report.location))
+        .where(*public_report_filter(location_id, instant))
+    )
+    if period == "current":
+        statement = statement.where(Report.observed_at >= community_cutoff(instant))
+    if period == "older":
+        statement = statement.where(Report.observed_at < community_cutoff(instant))
     return list_page(
         db,
-        select(Report)
-        .where(
-            Report.location_id == location_id,
-            Report.moderation == "accepted",
-            evidence_visibility(Report),
-        )
-        .order_by(Report.observed_at.desc(), Report.id),
+        statement.order_by(
+            Report.observed_at.desc(), Report.created_at.desc(), Report.id.desc()
+        ),
         page,
         page_size,
-        report_json,
+        lambda report: report_json(report, instant, compact=True),
     )
 
 
-@router.get("/me/reports")
+@router.get(
+    "/me/reports",
+    response_model=Page[ReportResponse],
+    response_model_exclude_unset=True,
+)
 def own_reports(
     db: Session = Depends(get_db),
     user: User = Depends(current_user),
+    location_id: uuid.UUID | None = None,
+    start: datetime | None = None,
+    end: datetime | None = None,
+    moderation: Literal["accepted", "pending", "rejected"] | None = None,
+    sort: Literal["newest", "oldest"] = "newest",
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
 ):
+    filters = [Report.user_id == user.id, evidence_visibility(Report)]
+    if location_id:
+        filters.append(Report.location_id == location_id)
+    if start:
+        filters.append(Report.observed_at >= aware(start))
+    if end:
+        filters.append(Report.observed_at < aware(end))
+    if moderation:
+        filters.append(Report.moderation == moderation)
+    sort_column = Report.observed_at if start or end else Report.created_at
+    order = sort_column.desc() if sort == "newest" else sort_column.asc()
     return list_page(
         db,
         select(Report)
-        .where(Report.user_id == user.id)
-        .order_by(Report.created_at.desc(), Report.id),
+        .options(joinedload(Report.location))
+        .where(*filters)
+        .order_by(order, Report.id),
         page,
         page_size,
-        serialize,
+        lambda report: report_json(report, private=True),
     )
 
 
@@ -722,37 +1232,60 @@ def own_episodes(
 
 @router.get("/reports/summary")
 def summary(location_id: uuid.UUID, db: Session = Depends(get_db)):
+    return build_community_summary(db, location_id, now())
+
+
+@router.get("/reports/pulse")
+def guest_report_summary(location_id: uuid.UUID, db: Session = Depends(get_db)):
     instant = now()
-    start = instant - timedelta(minutes=get_settings().community_window_minutes)
+    recent = build_community_summary(db, location_id, instant, 10)
+    buckets = [
+        build_community_summary(
+            db, location_id, instant - timedelta(minutes=offset), 10
+        )["without_power"]
+        for offset in (50, 40, 30, 20, 10, 0)
+    ]
+    return {"recent": recent, "without_power_by_interval": buckets}
+
+
+def build_community_summary(db, location_id, instant, window=None):
+    config = get_settings()
+    window = window or get_settings().community_window_minutes
+    start = instant - timedelta(minutes=window)
+    latest_first = (
+        Report.observed_at.desc(),
+        Report.created_at.desc(),
+        Report.id.desc(),
+    )
     latest = (
         select(
             Report.kind,
             Report.observed_at,
             func.row_number()
             .over(
-                partition_by=Report.user_id,
-                order_by=(
-                    Report.observed_at.desc(),
-                    Report.created_at.desc(),
-                    Report.id.desc(),
+                partition_by=func.coalesce(
+                    Report.user_id.cast(String), Report.device_hash
                 ),
+                order_by=latest_first,
             )
-            .label("rank"),
+            .label("account_rank"),
+            func.row_number()
+            .over(
+                partition_by=func.coalesce(
+                    Report.device_hash, Report.user_id.cast(String)
+                ),
+                order_by=latest_first,
+            )
+            .label("device_rank"),
         )
-        .where(
-            Report.location_id == location_id,
-            Report.observed_at >= start,
-            Report.observed_at <= instant,
-            Report.moderation == "accepted",
-            evidence_visibility(Report),
-        )
+        .where(*public_report_filter(location_id, instant), Report.observed_at >= start)
         .subquery()
     )
     counts = dict.fromkeys(["power_off", "power_back", "still_off"], 0)
     latest_time = None
     for kind, count, observed in db.execute(
         select(latest.c.kind, func.count(), func.max(latest.c.observed_at))
-        .where(latest.c.rank == 1)
+        .where(latest.c.account_rank == 1, latest.c.device_rank == 1)
         .group_by(latest.c.kind)
     ):
         counts[kind] = count
@@ -767,9 +1300,14 @@ def summary(location_id: uuid.UUID, db: Session = Depends(get_db)):
         if counts["power_back"]
         else "no_recent_reports"
     )
+    total = sum(counts.values())
     return {
         "counts": counts,
-        "unique_reporters": sum(counts.values()),
+        "unique_reporters": total,
+        "window_minutes": window,
+        "without_power": off,
+        "with_power": counts["power_back"],
+        "low_confidence": total < config.community_min_reporters,
         "evidence_label": label,
         "window_start": start,
         "window_end": instant,
@@ -788,7 +1326,11 @@ class ModerationBody(BaseModel):
     candidate_event_id: uuid.UUID | None = None
 
 
-@router.post("/admin/reports/{key}/moderate")
+@router.post(
+    "/admin/reports/{key}/moderate",
+    response_model=ReportResponse,
+    response_model_exclude_unset=True,
+)
 def moderate(
     key: uuid.UUID,
     body: ModerationBody,
@@ -816,19 +1358,30 @@ def moderate(
             entity_id=item.id,
             entity_type="reports",
             action="moderate",
-            snapshot=jsonable_encoder(serialize(item))
+            snapshot=jsonable_encoder(
+                {
+                    key: value
+                    for key, value in serialize(item).items()
+                    if key != "device_hash"
+                }
+            )
             | {"reason": body.reason, "new_state": body.state},
         )
     )
     item.moderation = body.state
     item.candidate_event_id = body.candidate_event_id
     db.flush()
-    rebuild_episodes(db, item.user_id, item.location_id)
+    if item.user_id:
+        rebuild_episodes(db, item.user_id, item.location_id)
     db.commit()
     return report_json(item)
 
 
-@router.get("/admin/notices")
+@router.get(
+    "/admin/notices",
+    response_model=Page[NoticeResponse],
+    response_model_exclude_unset=True,
+)
 def admin_notice_list(
     db: Session = Depends(get_db),
     actor: User = Depends(admin_user),
@@ -843,7 +1396,7 @@ def admin_notice_list(
         .order_by(Notice.created_at.desc(), Notice.id),
         page,
         page_size,
-        serialize,
+        lambda notice: notice_json(notice, private=True),
     )
 
 
@@ -913,7 +1466,11 @@ def rebuild_episodes(db, user_id, location_id):
             ep = None
 
 
-@router.get("/admin/reports")
+@router.get(
+    "/admin/reports",
+    response_model=Page[ReportResponse],
+    response_model_exclude_unset=True,
+)
 def admin_reports(
     db: Session = Depends(get_db),
     actor: User = Depends(admin_user),
@@ -922,8 +1479,10 @@ def admin_reports(
 ):
     return list_page(
         db,
-        select(Report).order_by(Report.created_at.desc(), Report.id),
+        select(Report)
+        .options(joinedload(Report.location))
+        .order_by(Report.created_at.desc(), Report.id),
         page,
         page_size,
-        serialize,
+        lambda report: report_json(report, private=True),
     )

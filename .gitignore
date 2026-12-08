@@ -32,3 +32,5 @@ frontend/.next-website/
 
 # Netlify local linkage, build state and provider artifacts
 .netlify/
+
+/frontend/public/downloads/*.zip

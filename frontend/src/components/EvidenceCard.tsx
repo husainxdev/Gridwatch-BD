@@ -1,6 +1,7 @@
+import { useTranslations } from "../language";
 import type { ReactNode } from "react";
 import { shortTime } from "../client";
-import { Card } from "./ui";
+import { Card, ExternalLinkIcon } from "./ui";
 export function EvidenceCard({
   title,
   type,
@@ -10,7 +11,6 @@ export function EvidenceCard({
   observedAt,
   updatedAt,
   updateLabel = "GridWatch রেকর্ডের সর্বশেষ পরিবর্তন",
-  retrievedAt,
   scope,
   stale,
   children,
@@ -23,28 +23,30 @@ export function EvidenceCard({
   observedAt?: string | null;
   updatedAt?: string | null;
   updateLabel?: string;
-  retrievedAt: string | null;
   scope: string;
   stale?: boolean;
   children: ReactNode;
 }) {
+  const t = useTranslations();
   const demo = process.env.NEXT_PUBLIC_DEMO_INSTANCE === "true";
   return (
     <Card title={title} className={`evidence-card ${stale ? "outdated" : ""}`}>
       <p className="eyebrow">
-        {demo ? "কাল্পনিক অনুশীলন · " : ""}
+        {demo ? t("কাল্পনিক অনুশীলন · ") : ""}
         {type}
       </p>
       {demo && (
         <p className="hint">
-          এই উৎস ও review status অনুশীলনের অংশ; সরকারি যাচাই নয়।
+          {t("এই উৎস ও যাচাইয়ের অবস্থা অনুশীলনের অংশ; সরকারি যাচাই নয়।")}
         </p>
       )}
       <p className="hint">
-        সূত্র:{" "}
+        {t("সূত্র:")}{" "}
         {source ? (
           <a href={source} target="_blank" rel="noreferrer">
-            {publisher} · মূল উৎস ↗
+            {publisher}
+            {t(" · মূল উৎস ")}
+            <ExternalLinkIcon />
           </a>
         ) : (
           publisher
@@ -52,19 +54,21 @@ export function EvidenceCard({
       </p>
       {stale && (
         <p className="freshness-warning" role="status">
-          তথ্য হালনাগাদ হয়নি — আগের তথ্য দেখানো হচ্ছে।
+          {t("তথ্য হালনাগাদ হয়নি — আগের তথ্য দেখানো হচ্ছে।")}
         </p>
       )}
       {children}
       <details className="evidence-details">
-        <summary>উৎস, সময় ও সীমাবদ্ধতা দেখুন</summary>
+        <summary>{t("উৎস, সময় ও সীমাবদ্ধতা দেখুন")}</summary>
         <dl className="evidence-facts">
           <div>
-            <dt>উৎস / প্রকাশক</dt>
+            <dt>{t("উৎস / প্রকাশক")}</dt>
             <dd>
               {source ? (
                 <a href={source} target="_blank" rel="noreferrer">
-                  {publisher} · মূল উৎস ↗
+                  {publisher}
+                  {t(" · মূল উৎস ")}
+                  <ExternalLinkIcon />
                 </a>
               ) : (
                 publisher
@@ -73,34 +77,30 @@ export function EvidenceCard({
           </div>
           {verification && (
             <div>
-              <dt>GridWatch যাচাই</dt>
-              <dd>{verification}</dd>
+              <dt>{t("GridWatch যাচাই")}</dt>
+              <dd>{t(verification)}</dd>
             </div>
           )}
           <div>
-            <dt>প্রকাশ / পর্যবেক্ষণের সময়</dt>
-            <dd>{observedAt ? shortTime(observedAt) : "সময় দেওয়া নেই"}</dd>
+            <dt>{t("প্রকাশ / পর্যবেক্ষণের সময়")}</dt>
+            <dd>{observedAt ? shortTime(observedAt) : t("সময় দেওয়া নেই")}</dd>
           </div>
           <div>
-            <dt>{updateLabel}</dt>
+            <dt>{t(updateLabel)}</dt>
             <dd>
-              {updatedAt ? shortTime(updatedAt) : "আলাদা পরিবর্তনের সময় নেই"}
+              {updatedAt
+                ? shortTime(updatedAt)
+                : t("আলাদা পরিবর্তনের সময় নেই")}
             </dd>
           </div>
           {source && (
             <div>
-              <dt>মূল উৎসের আলাদা হালনাগাদের সময়</dt>
-              <dd>কর্তৃপক্ষের আলাদা update time পাওয়া যায়নি।</dd>
+              <dt>{t("মূল উৎসের আলাদা হালনাগাদের সময়")}</dt>
+              <dd>{t("কর্তৃপক্ষের আলাদা হালনাগাদের সময় পাওয়া যায়নি।")}</dd>
             </div>
           )}
           <div>
-            <dt>সর্বশেষ সফল তথ্য সংগ্রহ</dt>
-            <dd>
-              {retrievedAt ? shortTime(retrievedAt) : "এখনো সংগ্রহ হয়নি"}
-            </dd>
-          </div>
-          <div>
-            <dt>আওতা ও সীমাবদ্ধতা</dt>
+            <dt>{t("আওতা ও সীমাবদ্ধতা")}</dt>
             <dd>{scope}</dd>
           </div>
         </dl>

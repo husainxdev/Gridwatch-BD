@@ -6,12 +6,19 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import String, cast, func, or_, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from .api import aware, find, list_page
 from .data_mode import evidence_visibility
 from .db import get_db
-from .evidence import serialize, visible_notice
+from .evidence_service import (
+    notice_json,
+    public_notice,
+    report_json,
+    schedule_json,
+    serialize,
+)
+from .managed_notices import managed_schedule_json
 from .models import (
     EvidenceAudit,
     Location,
@@ -49,7 +56,7 @@ def overview(db: Session = Depends(get_db), actor: User = Depends(admin_user)):
             .select_from(Schedule)
             .join(Notice)
             .where(
-                *visible_notice(),
+                *public_notice(),
                 Schedule.lifecycle == "published",
                 Schedule.status == "announced",
                 evidence_visibility(Schedule),
@@ -146,7 +153,7 @@ def listing(
             if entity == "schedules" and status == "published":
                 stmt = stmt.where(
                     Schedule.status == "announced",
-                    Schedule.notice_id.in_(select(Notice.id).where(*visible_notice())),
+                    Schedule.notice_id.in_(select(Notice.id).where(*public_notice())),
                 )
     if location_id:
         if entity in {"schedules", "notices"}:
@@ -209,7 +216,42 @@ def listing(
         "name": names[entity],
         "time": time,
     }[sort]
-    result = list_page(db, stmt.order_by(order, m.id), page, page_size, serialize)
+    if entity == "reports":
+        stmt = stmt.options(joinedload(Report.location))
+    render = {
+        "notices": lambda item: notice_json(item, private=True),
+        "reports": lambda item: report_json(item, private=True),
+        "schedules": schedule_json,
+    }.get(entity, serialize)
+    result = list_page(db, stmt.order_by(order, m.id), page, page_size, render)
+    if entity == "notices" and result["items"]:
+        schedule_rows = db.execute(
+            select(Schedule, Location)
+            .join(Location, Schedule.location_id == Location.id)
+            .where(Schedule.notice_id.in_([row["id"] for row in result["items"]]))
+            .order_by(Schedule.created_at, Schedule.id)
+        ).all()
+        schedules = {}
+        for schedule, area in schedule_rows:
+            schedules.setdefault(schedule.notice_id, []).append((schedule, area))
+        for row in result["items"]:
+            associated = schedules.get(row["id"], [])
+            row["schedule_count"] = len(associated)
+            row["managed_schedule"] = (
+                managed_schedule_json(*associated[0])
+                if len(associated) == 1 and len(associated[0][0].coverage) <= 1
+                else None
+            )
+    if entity == "audit" and result["items"]:
+        actors = dict(
+            db.execute(
+                select(User.id, User.display_name).where(
+                    User.id.in_([row["actor_id"] for row in result["items"]])
+                )
+            ).all()
+        )
+        for row in result["items"]:
+            row["actor_name"] = actors.get(row["actor_id"])
     # One joined lookup for all visible location names, never N+1.
     ids = {r["location_id"] for r in result["items"] if "location_id" in r}
     labels = (

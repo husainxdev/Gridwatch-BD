@@ -22,6 +22,7 @@ type Session = {
     email: string,
     password: string,
     display_name: string,
+    selected_location_id?: string,
   ) => Promise<void>;
   signOut: () => Promise<void>;
 };
@@ -62,13 +63,23 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       setUser(result.user);
     });
   }
-  async function signUp(email: string, password: string, display_name: string) {
+  async function signUp(
+    email: string,
+    password: string,
+    display_name: string,
+    selected_location_id?: string,
+  ) {
     return withSessionLock(async () => {
       const result = await api<{ access_token: string; user: User }>(
         "/api/auth/register",
         {
           method: "POST",
-          body: JSON.stringify({ email, password, display_name }),
+          body: JSON.stringify({
+            email,
+            password,
+            display_name,
+            selected_location_id,
+          }),
         },
         false,
       );

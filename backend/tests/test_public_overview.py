@@ -4,7 +4,7 @@ import importlib.util
 import json
 import subprocess
 import uuid
-from datetime import timedelta
+from datetime import timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -14,6 +14,85 @@ from test_dashboard import accounts as accounts
 from app.db import SessionLocal, engine
 from app.models import Notice, Report, Schedule
 from app.security import now
+
+
+def test_home_summary_counts_published_unique_areas_and_enriches_notices(accounts):
+    client, areas, people, _ = accounts
+    start = (
+        now()
+        .astimezone(timezone(timedelta(hours=6)))
+        .replace(hour=0, minute=0, second=0, microsecond=0)
+    )
+    baseline = client.get("/api/home-summary").json()
+    with SessionLocal.begin() as db:
+        for name, lifecycle, demo in [
+            ("visible", "published", False),
+            ("draft", "draft", False),
+            ("demo", "published", True),
+        ]:
+            notice = Notice(
+                title=f"Fictional summary {name}",
+                body="Fictional schedule fixture",
+                publisher="Fictional publisher",
+                source_url="https://example.com/summary-fixture",
+                lifecycle=lifecycle,
+                is_demo=demo,
+                verification_status="verified",
+                verified_by=uuid.UUID(people[0]["user"]["id"]),
+                verified_at=start,
+                published_at=start,
+            )
+            db.add(notice)
+            db.flush()
+            for category, status, coverage in [
+                (
+                    "load_shedding",
+                    "announced",
+                    [{"id": areas[0], "name_bn": "প্রথম এলাকা"}],
+                ),
+                ("load-shedding", "announced", []),
+                (
+                    "load shedding",
+                    "cancelled",
+                    [{"id": areas[1], "name_bn": "দ্বিতীয় এলাকা"}],
+                ),
+                (
+                    "maintenance",
+                    "announced",
+                    [{"id": areas[1], "name_bn": "দ্বিতীয় এলাকা"}],
+                ),
+            ]:
+                db.add(
+                    Schedule(
+                        notice_id=notice.id,
+                        location_id=uuid.UUID(areas[0]),
+                        category=category,
+                        status=status,
+                        coverage=coverage,
+                        starts_at=start,
+                        ends_at=start + timedelta(hours=2),
+                        lifecycle="published",
+                        is_demo=demo,
+                    )
+                )
+    summary = client.get("/api/home-summary")
+    assert summary.status_code == 200
+    assert summary.json()["verified_areas"] == baseline["verified_areas"]
+    assert summary.json()["verified_notices"] == baseline["verified_notices"] + 1
+    assert (
+        summary.json()["scheduled_load_shedding_areas"]
+        == baseline["scheduled_load_shedding_areas"] + 1
+    )
+    for enriched in ("false", "true"):
+        notices = client.get(
+            "/api/notices",
+            params={"include_schedule": enriched, "search": "Fictional summary"},
+        ).json()["items"]
+        assert [notice["title"] for notice in notices] == ["Fictional summary visible"]
+        assert ("schedule" in notices[0]) == (enriched == "true")
+        if enriched == "true":
+            assert notices[0]["schedule"]["location_name"].startswith("পরীক্ষা")
+            assert notices[0]["schedule"]["status"] == "announced"
 
 
 def test_public_overview_privacy_visibility_latest_counts_and_bounds(accounts):
