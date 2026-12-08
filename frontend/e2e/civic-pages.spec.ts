@@ -83,14 +83,15 @@ test("seven civic pages use one selected area and fit a 375px viewport", async (
       path,
     ).toEqual([]);
   }
-  await page.locator(".reading-menu summary").click();
+  await page.locator(".reading-trigger").click();
   const numeralButton = page.getByRole("button", {
-    name: /সংখ্যার অঙ্ক বদলান/,
+    name: "123",
+    exact: true,
   });
   await numeralButton.click();
   await expect(numeralButton).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator(".shared-area strong")).toContainText("29");
-  await numeralButton.click();
+  await page.getByRole("button", { name: "১২৩", exact: true }).click();
   await expect(page.locator(".shared-area strong")).toContainText("২৯");
   await page.goto("/history");
   await page.getByRole("button", { name: "কাস্টম", exact: true }).click();

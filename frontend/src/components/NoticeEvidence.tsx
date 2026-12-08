@@ -42,11 +42,13 @@ export function SourceCheckTime({ value }: { value?: string | null }) {
 export function NoticeSourcePanel({
   source,
   failed = false,
+  empty = false,
   onRetry,
   retrying,
 }: {
   source?: NoticeSourceStatus;
   failed?: boolean;
+  empty?: boolean;
   onRetry?: () => void;
   retrying?: boolean;
 }) {
@@ -58,7 +60,7 @@ export function NoticeSourcePanel({
       <Icon aria-hidden="true" />
       <div>
         <strong>{t(title)}</strong>
-        <p>{t(description)}</p>
+        {(!empty || failed) && <p>{t(description)}</p>}
         {source?.checked_at && (
           <p>
             {t("সর্বশেষ খোঁজা হয়েছে: ")}
@@ -77,7 +79,7 @@ export function NoticeSourcePanel({
         {state === "fetch_failed" && source?.last_successful_check_at && (
           <p>{t("উৎসের আগের তথ্য দেখানো হচ্ছে।")}</p>
         )}
-        {state === "fetch_failed" && onRetry && (
+        {(state === "fetch_failed" || empty) && onRetry && (
           <button
             className="btn btn-outline"
             disabled={retrying}

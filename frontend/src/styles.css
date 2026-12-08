@@ -5494,7 +5494,6 @@ html {
   color: #fff;
 }
 
-.display-preferences,
 .offline-banner {
   max-width: min(1196px, 100% - 32px);
   margin: 8px auto;
@@ -5548,30 +5547,7 @@ html[data-font-size="larger"]
   margin-block-start: 12px;
 }
 
-.language-switch {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-inline-end: auto;
-  padding: 3px;
-  border: 1px solid var(--civic-control-line);
-  border-radius: 14px;
-}
-.app .language-switch .btn {
-  padding-inline: 12px;
-  border-color: transparent;
-}
-.app .language-switch .btn[aria-pressed="true"] {
-  background: var(--civic-green);
-  color: var(--civic-surface);
-}
 @media (max-width: 600px) {
-  .display-preferences {
-    flex-wrap: wrap;
-  }
-  .display-preferences .language-switch {
-    margin-inline-end: 0;
-  }
   html[lang="en"] .civic-header .account-name {
     max-width: 7ch;
   }
@@ -5670,7 +5646,7 @@ html[data-font-size="larger"]
 }
 
 .civic-home {
-  --civic-section-gap: clamp(48px, 5vw, 64px);
+  --civic-section-gap: clamp(48px, 4vw, 56px);
 }
 .civic-hero + .shared-area {
   margin-block-start: 28px;
@@ -5683,9 +5659,6 @@ html[data-font-size="larger"]
   background: #fff4d9;
   border-color: #dfc287;
 }
-.home-board .civic-all-notices {
-  margin-block-start: 20px;
-}
 .civic-hero .civic-report-link {
   padding-inline: 16px;
   border: 1px solid currentColor;
@@ -5695,42 +5668,201 @@ html[data-font-size="larger"]
 .civic-daily {
   align-items: flex-start;
 }
-.reading-menu {
-  position: relative;
-}
-.reading-menu summary {
-  display: grid;
-  place-items: center;
-  min-width: 48px;
-  min-height: 48px;
-  cursor: pointer;
-}
-.reading-menu .display-preferences {
-  position: absolute;
-  z-index: 10;
-  inset-block-start: 100%;
-  right: 0;
-  width: min(280px, 90vw);
-  padding: 12px;
-  background: #fafaf5;
-  border: 1px solid #b4c5bb;
-  border-radius: 12px;
-}
-@media (max-width: 700px) {
-  .reading-menu {
-    position: static;
-  }
-  .reading-menu .display-preferences {
-    right: 12px;
-  }
-}
-.civic-daily {
-  flex-wrap: nowrap;
-}
 .civic-daily > div {
   min-width: 0;
 }
-.reading-menu summary:focus-visible {
-  outline: 2px solid #1b4d3e;
-  outline-offset: 2px;
+
+.civic-trust {
+  display: grid;
+  gap: clamp(24px, 3vw, 32px);
+}
+.civic-trust .civic-trust-stats,
+.civic-trust .civic-daily,
+.civic-cached-summary {
+  margin: 0;
+}
+.civic-cached-summary {
+  margin-block-start: -16px;
+}
+.civic-daily h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.civic-daily h2 svg {
+  flex: 0 0 1em;
+  color: var(--civic-green);
+}
+.civic-home .notice-source-state .btn {
+  margin-block-start: 16px;
+}
+.civic-home .civic-all-notices {
+  margin-block-start: 24px;
+}
+.civic-home .civic-report-link {
+  margin-block-start: 18px;
+  text-decoration: none;
+}
+.civic-home .quick-report {
+  padding-block-end: 16px;
+}
+.civic-how h3 {
+  font-size: 1.2rem;
+}
+.civic-step-number {
+  color: var(--civic-green);
+}
+
+.civic-source-strip span {
+  border: 0;
+  border-radius: 6px;
+  background: #dce8d9;
+}
+.civic-quick > a {
+  min-height: 108px;
+  box-shadow: var(--civic-shadow);
+}
+.civic-report-banner .btn-outline {
+  background: transparent;
+  color: white;
+  border-color: #e5f2b8;
+}
+.civic-report-banner .btn-outline:hover {
+  background: #e5f2b8;
+  color: #183b30;
+}
+.civic-home .btn,
+.civic-home summary,
+.civic-source-strip > a {
+  min-height: 48px;
+}
+
+.app .reading-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 48px;
+  min-height: 48px;
+  padding-inline: 5px;
+  border: 1px solid #a8b8ad;
+  white-space: nowrap;
+}
+.reading-trigger svg {
+  flex: none;
+  width: 14px;
+}
+.reading-trigger[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.reading-panel {
+  position: fixed;
+  inset: var(--settings-top, 64px) auto auto var(--settings-left, 12px);
+  margin: 0;
+  box-sizing: border-box;
+  width: min(320px, calc(100vw - 24px));
+  max-width: calc(100% - 24px);
+  max-height: calc(100dvh - var(--settings-top, 64px) - 12px);
+  overflow: auto;
+  padding: 16px;
+  border: 1px solid #cbd9cf;
+  border-radius: 16px;
+  background: white;
+  color: #183b30;
+  box-shadow: 0 12px 40px #10291f40;
+}
+.reading-panel::backdrop {
+  background: #10291f80;
+}
+.reading-panel-heading,
+.reading-settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 48px;
+}
+.reading-panel-heading h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.reading-settings-row {
+  padding-block: 8px;
+  border-top: 1px solid #e0eae2;
+  font-size: 15px;
+}
+.reading-settings-row small {
+  display: block;
+  font-size: 14px;
+  color: #455f53;
+}
+.reading-segments {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  flex: 0 0 min(160px, 62%);
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid #cbd9cf;
+  border-radius: 12px;
+  background: #f0f5f0;
+}
+.app .reading-panel .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 48px;
+  min-height: 48px;
+  height: auto;
+  padding: 4px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: white;
+  color: #183b30;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.reading-panel .btn svg {
+  flex: none;
+  width: 14px;
+}
+.app .reading-panel .btn[aria-pressed="true"] {
+  background: #1b4d3e;
+  color: white;
+}
+.app .reading-panel .btn:disabled {
+  background: #e8ede8;
+  color: #53645b;
+  border-color: #cbd9cf;
+  cursor: not-allowed;
+  opacity: 1;
+}
+.app .reading-panel .reading-switch {
+  min-width: 52px;
+}
+.reading-switch-track {
+  display: flex;
+  align-items: center;
+  width: 42px;
+  padding: 3px;
+  border-radius: 999px;
+  background: #566d61;
+}
+.reading-switch-track > span {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: white;
+}
+.reading-switch[aria-checked="true"] .reading-switch-track {
+  justify-content: flex-end;
+  background: #1b4d3e;
+}
+@media (max-width: 479px) {
+  .reading-panel {
+    inset: auto 0 max(12px, env(safe-area-inset-bottom)) 0;
+    margin-inline: auto;
+    max-height: calc(100dvh - 24px);
+  }
 }
