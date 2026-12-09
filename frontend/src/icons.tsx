@@ -34,6 +34,8 @@ import {
   LuPlus as Plus,
   LuRefreshCw as RefreshCw,
   LuSearch as Search,
+  LuPause as Pause,
+  LuPlay as Play,
   LuShield as Shield,
   LuSlash as Slash,
   LuUsers as Users,
@@ -82,3 +84,6 @@ export const LuSlash = line(Slash);
 export const LuUsers = line(Users);
 export const LuX = line(X);
 export const LuZap = line(Zap);
+
+export const LuPause = line(Pause);
+export const LuPlay = line(Play);

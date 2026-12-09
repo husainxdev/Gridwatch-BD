@@ -80,7 +80,6 @@ test("hero plays a visible staged entrance and its planning shortcut works", asy
       "#home-title > span:first-child",
       "#home-title > span:last-child",
       ".home-area-search",
-      ".home-section-nav",
     ].map((selector) => {
       const element = hero.querySelector(selector)!;
       const style = getComputedStyle(element);

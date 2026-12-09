@@ -5872,24 +5872,9 @@ html[data-font-size="larger"]
   border: 1px solid #315e50;
   box-shadow: 0 12px 32px #163f3218;
 }
-.civic-hero-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 20px;
-  color: #d9edb8;
-  font-size: 14px;
-  font-weight: 600;
-}
-.civic-hero-eyebrow svg {
-  flex-shrink: 0;
-  width: 18px;
-  height: 18px;
-}
 .civic-hero.home-intro {
-  grid-template-columns: minmax(0, 1fr) minmax(230px, 0.43fr);
-  gap: clamp(24px, 4vw, 64px);
-  min-height: clamp(430px, 41vw, 540px);
+  grid-template-columns: minmax(0, 1fr);
+  min-height: clamp(330px, 31vw, 425px);
   padding: clamp(24px, 4.5vw, 64px);
   background-image: none;
 }
@@ -5933,40 +5918,28 @@ html[data-font-size="larger"]
 
 .home-section-nav {
   display: grid;
-  align-self: end;
-  gap: 4px;
-  padding: clamp(12px, 2vw, 20px);
-  border: 1px solid #c6e5ca5c;
-  border-radius: 16px;
-  background: #0e2e28ed;
-  box-shadow: 0 12px 32px #071e1b4d;
-  color: #fff;
-}
-
-.home-section-nav > p {
-  margin: 0 0 6px;
-  padding-inline: 10px;
-  color: var(--civic-lime);
-  font-size: 14px;
-  font-weight: 700;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px 12px;
+  padding: 8px 0;
+  margin-block: 12px 20px;
+  border-block-end: 1px solid var(--civic-line);
 }
 
 .home-section-nav a {
-  display: grid;
-  grid-template-columns: 20px minmax(0, 1fr) 16px;
+  display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-height: 48px;
-  padding: 8px 10px;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  color: #fff;
+  padding: 6px 8px;
+  border-radius: 8px;
+  color: var(--civic-green);
+  font-size: 0.875rem;
   font-weight: 600;
   text-decoration: none;
 }
 
 .home-section-nav a > svg {
-  color: var(--civic-lime);
+  flex: 0 0 16px;
 }
 
 .home-section-nav a:hover,
@@ -5974,8 +5947,13 @@ html[data-font-size="larger"]
 .civic-home:has(#area-overview:target) a[href="#area-overview"],
 .civic-home:has(#civic-how-title:target) a[href="#civic-how-title"],
 .civic-home:has(#civic-faq-title:target) a[href="#civic-faq-title"] {
-  background: #31574b;
-  border-color: #d9edb83d;
+  background: #e7f0e5;
+}
+
+@media (max-width: 600px) {
+  .home-section-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .civic-quick > a::after {
@@ -6256,47 +6234,8 @@ html[data-low-data="true"] .btn:not(:disabled):active {
 }
 
 @media (max-width: 1023px) {
-  .civic-hero.home-intro {
-    grid-template-columns: minmax(0, 1fr);
-    min-height: 0;
-  }
-
   .civic-hero::after {
     background: linear-gradient(100deg, #092925fa, #0b2624b5 72%, #0b262478);
-  }
-
-  .home-section-nav {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 4px 6px;
-  }
-
-  .home-section-nav > p {
-    grid-column: 1 / -1;
-  }
-}
-
-@media (max-width: 480px) {
-  .civic-hero.home-intro {
-    padding: 18px 14px;
-  }
-
-  .civic-hero.home-intro h1 {
-    font-size: clamp(32px, 9vw, 42px);
-  }
-
-  .home-section-nav {
-    padding: 8px;
-  }
-
-  .home-section-nav a {
-    grid-template-columns: 16px minmax(0, 1fr);
-    padding-inline: 5px;
-    gap: 6px;
-    font-size: 0.875rem;
-  }
-
-  .home-section-nav .shortcut-arrow {
-    display: none;
   }
 }
 
@@ -6355,16 +6294,12 @@ html[data-low-data="true"] .btn:not(:disabled):active {
     animation-delay: 100ms;
   }
 
-  .civic-hero .home-area-search,
-  .civic-hero .home-section-nav {
+  .civic-hero .home-area-search {
     animation: civic-hero-title-in 540ms var(--civic-arrive-ease) backwards;
   }
 
   .civic-hero .home-area-search {
     animation-delay: 140ms;
-  }
-  .civic-hero .home-section-nav {
-    animation-delay: 195ms;
   }
 
   .ui-page-banner .ui-page-title {
@@ -6375,8 +6310,7 @@ html[data-low-data="true"] .btn:not(:disabled):active {
     animation: civic-menu-in 280ms var(--civic-arrive-ease);
   }
 
-  .civic-quick > a::after,
-  .home-section-nav .shortcut-arrow {
+  .civic-quick > a::after {
     transition: transform 240ms var(--civic-arrive-ease);
   }
 
@@ -6392,12 +6326,6 @@ html[data-low-data="true"] .btn:not(:disabled):active {
       animation: civic-reading-progress linear both;
       animation-timeline: scroll(root block);
     }
-  }
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  html:not([data-low-data="true"]) .home-section-nav a:hover .shortcut-arrow {
-    transform: translateX(4px);
   }
 }
 
@@ -6467,9 +6395,9 @@ html[data-low-data="true"] .btn:not(:disabled):active {
 
   html:not([data-low-data="true"]) .civic-hero .hero-title-toggle {
     display: inline-flex;
-    border-color: #b3cebd;
+    inline-size: 48px;
+    padding: 0;
     color: #eff7dc;
-    background: #12382e;
   }
 }
 
@@ -6483,6 +6411,9 @@ html[data-low-data="true"] .btn:not(:disabled):active {
 
 .civic-hero .hero-secondary-actions .civic-report-link {
   margin-block-start: 0;
+  border-color: transparent;
+  background: transparent;
+  padding-inline: 0 6px;
 }
 
 .civic-hero.home-intro {
@@ -6504,10 +6435,6 @@ html[data-low-data="true"] .btn:not(:disabled):active {
     width: min(100%, 39rem);
   }
 
-  .home-section-nav {
-    width: min(100%, 39rem);
-  }
-
   .civic-hero-photo {
     background-position: 65% 55%;
   }
@@ -6515,8 +6442,8 @@ html[data-low-data="true"] .btn:not(:disabled):active {
 
 @media (max-width: 600px) {
   .civic-hero.home-intro {
-    padding: 22px 16px 16px;
-    gap: 20px;
+    padding: 24px 16px 16px;
+    min-height: 0;
   }
 
   .civic-hero.home-intro h1 {
@@ -6524,28 +6451,34 @@ html[data-low-data="true"] .btn:not(:disabled):active {
     margin-block-end: 12px;
   }
 
-  .civic-hero-eyebrow {
-    margin-block-end: 12px;
-  }
-
-  .civic-hero .home-area-search-form {
-    grid-template-columns: 48px minmax(0, 1fr);
-  }
-
-  .civic-hero .home-area-search-form .input {
-    grid-column: 1 / -1;
-  }
-
-  .civic-hero .home-area-search-form .btn-primary svg {
-    display: block;
-  }
-
-  .hero-secondary-actions .btn {
-    flex: 1 1 max-content;
-    justify-content: center;
-  }
-
   .civic-hero-photo {
     background-position: 65% center;
+  }
+}
+
+.civic-hero .home-area-search-form {
+  grid-template-columns: minmax(0, 1fr) 48px auto;
+  gap: 4px;
+  background: #fff;
+  border-color: transparent;
+  border-radius: 12px;
+}
+
+.civic-hero .home-area-search-form .input {
+  border-color: transparent;
+  box-shadow: none;
+  padding-inline: 10px;
+}
+
+.civic-hero .home-area-search-form > .btn-outline {
+  padding: 0;
+  border-color: transparent;
+  background: #eef5ec;
+  color: var(--civic-green);
+}
+
+@media (max-width: 600px) {
+  .civic-hero .hero-secondary-actions {
+    margin-block-start: 8px;
   }
 }
