@@ -1289,5 +1289,14 @@
   "বিদ্যুৎ সূচি": "Power schedules",
   "শিরোনাম চালু করুন": "Resume headline",
   "শিরোনাম থামান": "Pause headline",
-  "এলাকা খুঁজে বিদ্যুতের নোটিশ দেখুন।": "Search for an area to see electricity notices."
+  "এলাকা খুঁজে বিদ্যুতের নোটিশ দেখুন।": "Search for an area to see electricity notices.",
+  "আপনার বিলের বিতরণ সংস্থার নাম দেখে নম্বর বাছুন। বিভ্রাট বা বিলের অভিযোগের সময় গ্রাহক নম্বর ও ঠিকানা কাছে রাখুন।": "Check the distributor on your bill to choose the right number. Have your customer number and address ready when reporting an outage or billing problem.",
+  "বিপিডিবি · সিলেট শহরের গ্রাহক": "BPDB · Sylhet city customers",
+  "পল্লী বিদ্যুৎ · সিলেট সমিতি ১ ও ২": "Palli Bidyut · Sylhet societies 1 and 2",
+  "বিদ্যুৎ বিভাগ · কেন্দ্রীয় সেবা": "Power Division · central service",
+  "ছেঁড়া তার বা আগুন থেকে দূরে থাকুন। তাৎক্ষণিক বিপদে জাতীয় জরুরি সেবায় ফোন করুন।": "Stay away from fallen cables and fires. For immediate danger, call the national emergency service.",
+  "যোগাযোগের সরকারি উৎস": "Official contact sources",
+  "বিদ্যুৎ বিভাগের হটলাইন": "Power Division hotlines",
+  "সিলেট পল্লী বিদ্যুৎ ১ · স্থানীয় অভিযোগ কেন্দ্র": "Sylhet Palli Bidyut 1 · local complaints offices",
+  "সিলেট পল্লী বিদ্যুৎ ২ · স্থানীয় অভিযোগ কেন্দ্র": "Sylhet Palli Bidyut 2 · local complaints offices"
 }

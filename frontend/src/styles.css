@@ -6488,3 +6488,29 @@ html[data-low-data="true"] .btn:not(:disabled):active {
     background-position: 65% center;
   }
 }
+
+.civic-emergency .electricity-contacts > div {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  border-block-end: 1px solid var(--civic-line);
+}
+
+.civic-emergency a {
+  display: inline-flex;
+  min-height: var(--civic-touch-target);
+  align-items: center;
+  color: var(--civic-green);
+}
+
+.civic-emergency a[href^="tel:"] {
+  font-weight: 700;
+  padding-inline: var(--civic-space-xs);
+}
+
+.electricity-contact-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--civic-space-md);
+  padding: 0;
+  list-style: none;
+}
