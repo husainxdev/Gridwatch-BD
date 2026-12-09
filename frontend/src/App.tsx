@@ -4,7 +4,7 @@ import {
   DisplayPreferences,
   OfflineBanner,
 } from "./components/DisplayPreferences";
-import { getNumeralStyle, subscribeNumerals } from "./bangla";
+import { displayDigits, getNumeralStyle, subscribeNumerals } from "./bangla";
 import { Button, ButtonLink, SectionHeading, Surface } from "./components/ui";
 import {
   useEffect,
@@ -337,21 +337,51 @@ export default function App({ children }: { children: ReactNode }) {
             <LuPhone aria-hidden="true" />
             {t(" জরুরি যোগাযোগ")}
           </SectionHeading>
-          <dl>
-            <div>
-              <dt>{t("বিদ্যুৎ সহায়তা কেন্দ্র")}</dt>
-              <dd>{t("নম্বর যোগ করা হয়নি")}</dd>
-            </div>
-            <div>
-              <dt>{t("স্থানীয় বিদ্যুৎ কার্যালয়")}</dt>
-              <dd>{t("নম্বর যোগ করা হয়নি")}</dd>
-            </div>
+          <p>
+            {t(
+              "আপনার বিলের বিতরণ সংস্থার নাম দেখে নম্বর বাছুন। বিভ্রাট বা বিলের অভিযোগের সময় গ্রাহক নম্বর ও ঠিকানা কাছে রাখুন।",
+            )}
+          </p>
+          <dl className="electricity-contacts">
+            {[
+              ["বিপিডিবি · সিলেট শহরের গ্রাহক", "16200"],
+              ["পল্লী বিদ্যুৎ · সিলেট সমিতি ১ ও ২", "16899"],
+              ["বিদ্যুৎ বিভাগ · কেন্দ্রীয় সেবা", "16999"],
+            ].map(([label, number]) => (
+              <div key={number}>
+                <dt>{t(label)}</dt>
+                <dd>
+                  <a href={`tel:${number}`}>{displayDigits(number)}</a>
+                </dd>
+              </div>
+            ))}
           </dl>
           <p>
             {t(
-              "নিরাপত্তার ঝুঁকিতে আপনার বিদ্যুৎ সরবরাহকারী বা জরুরি সেবার সঙ্গে যোগাযোগ করুন।",
-            )}
+              "ছেঁড়া তার বা আগুন থেকে দূরে থাকুন। তাৎক্ষণিক বিপদে জাতীয় জরুরি সেবায় ফোন করুন।",
+            )}{" "}
+            <a href="tel:999">{displayDigits("999")}</a>
           </p>
+          <ul
+            className="electricity-contact-sources"
+            aria-label={t("যোগাযোগের সরকারি উৎস")}
+          >
+            <li>
+              <a href="https://powerdivision.gov.bd/">
+                {t("বিদ্যুৎ বিভাগের হটলাইন")}
+              </a>
+            </li>
+            <li>
+              <a href="https://pbs1.sylhet.gov.bd/pages/static-pages/696cb410c4774958d7ba31af">
+                {t("সিলেট পল্লী বিদ্যুৎ ১ · স্থানীয় অভিযোগ কেন্দ্র")}
+              </a>
+            </li>
+            <li>
+              <a href="https://pbs2.sylhet.gov.bd/pages/static-pages/696ca21bc4774958d7b932b9">
+                {t("সিলেট পল্লী বিদ্যুৎ ২ · স্থানীয় অভিযোগ কেন্দ্র")}
+              </a>
+            </li>
+          </ul>
         </Surface>
         <nav aria-label={t("সহায়তা ও নীতিমালা")}>
           <Link to="/help">{t("সাহায্য")}</Link>
