@@ -16,7 +16,9 @@ for (const width of [320, 375, 768, 1440]) {
     const nav = page.getByRole("navigation", { name: "এই পাতায় দ্রুত যান" });
     await expect(nav).toBeVisible();
     for (const link of await nav.getByRole("link").all()) {
-      expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(48);
+      expect(
+        await link.evaluate((element) => element.offsetHeight),
+      ).toBeGreaterThanOrEqual(48);
     }
     const faqLink = nav.getByRole("link", { name: "সাধারণ প্রশ্ন" });
     await faqLink.focus();
@@ -68,6 +70,59 @@ for (const width of [320, 375, 768, 1440]) {
   });
 }
 
+test("hero plays a visible staged entrance and its planning shortcut works", async ({
+  page,
+}) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const stages = await page.locator(".civic-hero").evaluate((hero) => {
+    return [
+      ".civic-hero-photo",
+      "#home-title span:first-child",
+      "#home-title span:last-child",
+      ".home-area-search",
+      ".home-section-nav",
+    ].map((selector) => {
+      const element = hero.querySelector(selector)!;
+      const style = getComputedStyle(element);
+      return {
+        name: style.animationName,
+        delay: parseFloat(style.animationDelay),
+        duration: parseFloat(style.animationDuration),
+        frames: (
+          element.getAnimations()[0]?.effect as KeyframeEffect | undefined
+        )
+          ?.getKeyframes()
+          .map(({ opacity, transform }) => ({ opacity, transform })),
+      };
+    });
+  });
+  expect(stages[0].name).toBe("civic-hero-photo-in");
+  expect(stages[0].duration).toBeGreaterThanOrEqual(1);
+  for (let i = 1; i < stages.length; i++) {
+    expect(stages[i].name).toBe("civic-hero-title-in");
+    expect(stages[i].duration).toBeGreaterThanOrEqual(0.5);
+    expect(stages[i].delay).toBeGreaterThanOrEqual(stages[i - 1].delay);
+    // The animation may have finished while the browser loaded other resources.
+    if (stages[i].frames) {
+      expect(stages[i].frames?.[0].transform).toBe("translateY(28px)");
+      expect(stages[i].frames?.[0].opacity).toBe("0.25");
+    }
+  }
+  await page
+    .locator(".home-section-nav")
+    .getByRole("link", { name: "কাজের পরিকল্পনা" })
+    .click();
+  await expect(page).toHaveURL(/\/activities(?:\?|$)/);
+  await expect(
+    page.getByRole("heading", { name: "অ্যাকাউন্টে প্রবেশ" }),
+  ).toBeVisible();
+  await page.goto("/notices");
+  await expect(page.locator(".ui-page-banner .ui-page-title")).toHaveCSS(
+    "animation-name",
+    "civic-enter",
+  );
+});
+
 test("scroll reveals are finite and do not move the document layout", async ({
   page,
 }) => {
@@ -102,6 +157,16 @@ test("scroll reveals are finite and do not move the document layout", async ({
   const steps = page.locator(".civic-how li");
   await steps.first().scrollIntoViewIfNeeded();
   await expect(steps.first()).toHaveAttribute("data-motion", "entered");
+  if (await page.evaluate(() => CSS.supports("animation-timeline: scroll()"))) {
+    await expect
+      .poll(() =>
+        page.locator(".civic-header").evaluate((header) => {
+          const transform = getComputedStyle(header, "::after").transform;
+          return transform === "none" ? 0 : new DOMMatrixReadOnly(transform).a;
+        }),
+      )
+      .toBeGreaterThan(0);
+  }
   await steps.first().evaluate(async (element) => {
     await Promise.all(
       element.getAnimations().map((animation) => animation.finished),
@@ -135,6 +200,16 @@ for (const mode of ["reduced", "low-data"] as const) {
         "data-low-data",
         "true",
       );
+    for (const selector of [
+      ".civic-hero-photo",
+      "#home-title span",
+      ".home-section-nav",
+    ]) {
+      await expect(page.locator(selector).first()).toHaveCSS(
+        "animation-name",
+        "none",
+      );
+    }
     const link = page
       .getByRole("navigation", { name: "এই পাতায় দ্রুত যান" })
       .getByRole("link", { name: "কীভাবে কাজ করে" });

@@ -33,4 +33,5 @@
   --civic-touch-target: 48px;
   --civic-feedback-time: 200ms;
   --civic-motion-ease: ease-out;
+  --civic-arrive-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
