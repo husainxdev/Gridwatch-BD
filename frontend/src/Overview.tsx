@@ -67,6 +67,7 @@ export function Overview() {
     Number.isSafeInteger(requestedPage) && requestedPage >= 1
       ? requestedPage
       : 1;
+  const [headlinePaused, setHeadlinePaused] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const demo = process.env.NEXT_PUBLIC_DEMO_INSTANCE === "true";
   const board = usePolling<AreaStatus>(
@@ -134,13 +135,31 @@ export function Overview() {
             <LuShield aria-hidden="true" />
             {t("উৎস দেখে জানুন, সময় মিলিয়ে চলুন")}
           </p>
-          <PageHeading id="home-title">
+          <PageHeading
+            id="home-title"
+            aria-label={t("আপনার এলাকার বিদ্যুতের খবর")}
+          >
             <span>{t("আপনার এলাকার ")}</span>
-            <span>{t("বিদ্যুতের খবর")}</span>
+            <span
+              className="hero-title-cycle"
+              aria-hidden="true"
+              data-paused={headlinePaused}
+            >
+              <span>{t("বিদ্যুতের খবর")}</span>
+              <span>{t("বিভ্রাটের নোটিশ")}</span>
+              <span>{t("বিদ্যুৎ সূচি")}</span>
+            </span>
           </PageHeading>
           <p className="civic-tagline">
             {t("শুধু নোটিশ নয়, আপনার দিনের পরিকল্পনা।")}
           </p>
+          <Button
+            type="button"
+            className="btn-outline hero-title-toggle"
+            onClick={() => setHeadlinePaused((paused) => !paused)}
+          >
+            {headlinePaused ? t("শিরোনাম চালু করুন") : t("শিরোনাম থামান")}
+          </Button>
           <HomeAreaSearch cities={summary.data?.quick_cities ?? []} />
           <Link className="btn btn-outline civic-report-link" to={dashboard}>
             <LuZap aria-hidden="true" />

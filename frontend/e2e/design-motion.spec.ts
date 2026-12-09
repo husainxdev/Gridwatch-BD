@@ -77,8 +77,8 @@ test("hero plays a visible staged entrance and its planning shortcut works", asy
   const stages = await page.locator(".civic-hero").evaluate((hero) => {
     return [
       ".civic-hero-photo",
-      "#home-title span:first-child",
-      "#home-title span:last-child",
+      "#home-title > span:first-child",
+      "#home-title > span:last-child",
       ".home-area-search",
       ".home-section-nav",
     ].map((selector) => {
