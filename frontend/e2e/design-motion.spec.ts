@@ -61,11 +61,16 @@ for (const width of [320, 375, 768, 1440]) {
       ).toBeFocused();
     }
     if (width >= 768) {
-      const cards = await page.locator(".civic-quick > a").all();
-      const first = (await cards[0].boundingBox())!;
-      const second = (await cards[1].boundingBox())!;
+      const [first, second] = await page
+        .locator(".civic-quick > a")
+        .evaluateAll((cards) =>
+          cards.map((card) => {
+            const { height, top } = card.getBoundingClientRect();
+            return { height, top };
+          }),
+        );
       expect(first.height).toBeCloseTo(second.height);
-      expect(first.y).toBeCloseTo(second.y);
+      expect(first.top).toBeCloseTo(second.top);
     }
   });
 }
