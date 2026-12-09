@@ -153,18 +153,20 @@ export function Overview() {
           <p className="civic-tagline">
             {t("শুধু নোটিশ নয়, আপনার দিনের পরিকল্পনা।")}
           </p>
-          <Button
-            type="button"
-            className="btn-outline hero-title-toggle"
-            onClick={() => setHeadlinePaused((paused) => !paused)}
-          >
-            {headlinePaused ? t("শিরোনাম চালু করুন") : t("শিরোনাম থামান")}
-          </Button>
           <HomeAreaSearch cities={summary.data?.quick_cities ?? []} />
-          <Link className="btn btn-outline civic-report-link" to={dashboard}>
-            <LuZap aria-hidden="true" />
-            {user ? t("আমার সংযোগের রিপোর্ট") : t("প্রবেশ করে রিপোর্ট দিন")}
-          </Link>
+          <div className="hero-secondary-actions">
+            <Link className="btn btn-outline civic-report-link" to={dashboard}>
+              <LuZap aria-hidden="true" />
+              {user ? t("আমার সংযোগের রিপোর্ট") : t("প্রবেশ করে রিপোর্ট দিন")}
+            </Link>
+            <Button
+              type="button"
+              className="btn-outline hero-title-toggle"
+              onClick={() => setHeadlinePaused((paused) => !paused)}
+            >
+              {headlinePaused ? t("শিরোনাম চালু করুন") : t("শিরোনাম থামান")}
+            </Button>
+          </div>
         </div>
         <nav className="home-section-nav" aria-label={t("এই পাতায় দ্রুত যান")}>
           <p>{t("দ্রুত যান")}</p>
