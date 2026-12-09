@@ -73,7 +73,7 @@ export function HomeAreaSearch({ cities }: { cities: string[] }) {
           ref={input}
           id="home-area-search"
           aria-label={t("এলাকার নাম")}
-          placeholder={t("এলাকার নাম লিখুন, যেমন: মিরবাজার, ওয়ার্ড ৫")}
+          placeholder={t("এলাকার নাম")}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />

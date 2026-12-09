@@ -18,7 +18,8 @@ import {
   LuCircleHelp,
   LuLayoutGrid,
   LuRefreshCw,
-  LuShield,
+  LuPause,
+  LuPlay,
   LuZap,
 } from "./icons";
 import { shortTime } from "./client";
@@ -131,10 +132,6 @@ export function Overview() {
           className="civic-hero-photo"
         />
         <div className="civic-hero-content">
-          <p className="civic-hero-eyebrow">
-            <LuShield aria-hidden="true" />
-            {t("উৎস দেখে জানুন, সময় মিলিয়ে চলুন")}
-          </p>
           <PageHeading
             id="home-title"
             aria-label={t("আপনার এলাকার বিদ্যুতের খবর")}
@@ -151,7 +148,7 @@ export function Overview() {
             </span>
           </PageHeading>
           <p className="civic-tagline">
-            {t("শুধু নোটিশ নয়, আপনার দিনের পরিকল্পনা।")}
+            {t("এলাকা খুঁজে বিদ্যুতের নোটিশ দেখুন।")}
           </p>
           <HomeAreaSearch cities={summary.data?.quick_cities ?? []} />
           <div className="hero-secondary-actions">
@@ -162,36 +159,38 @@ export function Overview() {
             <Button
               type="button"
               className="btn-outline hero-title-toggle"
+              aria-label={
+                headlinePaused ? t("শিরোনাম চালু করুন") : t("শিরোনাম থামান")
+              }
               onClick={() => setHeadlinePaused((paused) => !paused)}
             >
-              {headlinePaused ? t("শিরোনাম চালু করুন") : t("শিরোনাম থামান")}
+              {headlinePaused ? (
+                <LuPlay aria-hidden="true" />
+              ) : (
+                <LuPause aria-hidden="true" />
+              )}
             </Button>
           </div>
         </div>
-        <nav className="home-section-nav" aria-label={t("এই পাতায় দ্রুত যান")}>
-          <p>{t("দ্রুত যান")}</p>
-          <a href="#area-overview">
-            <LuBookOpen aria-hidden="true" />
-            <span>{t("সাম্প্রতিক নোটিশ")}</span>
-            <LuArrowRight className="shortcut-arrow" aria-hidden="true" />
-          </a>
-          <Link to={activities}>
-            <LuCalendar aria-hidden="true" />
-            <span>{t("কাজের পরিকল্পনা")}</span>
-            <LuArrowRight className="shortcut-arrow" aria-hidden="true" />
-          </Link>
-          <a href="#civic-how-title">
-            <LuLayoutGrid aria-hidden="true" />
-            <span>{t("কীভাবে কাজ করে")}</span>
-            <LuArrowRight className="shortcut-arrow" aria-hidden="true" />
-          </a>
-          <a href="#civic-faq-title">
-            <LuCircleHelp aria-hidden="true" />
-            <span>{t("সাধারণ প্রশ্ন")}</span>
-            <LuArrowRight className="shortcut-arrow" aria-hidden="true" />
-          </a>
-        </nav>
       </section>
+      <nav className="home-section-nav" aria-label={t("এই পাতায় দ্রুত যান")}>
+        <a href="#area-overview">
+          <LuBookOpen aria-hidden="true" />
+          <span>{t("সাম্প্রতিক নোটিশ")}</span>
+        </a>
+        <Link to={activities}>
+          <LuCalendar aria-hidden="true" />
+          <span>{t("কাজের পরিকল্পনা")}</span>
+        </Link>
+        <a href="#civic-how-title">
+          <LuLayoutGrid aria-hidden="true" />
+          <span>{t("কীভাবে কাজ করে")}</span>
+        </a>
+        <a href="#civic-faq-title">
+          <LuCircleHelp aria-hidden="true" />
+          <span>{t("সাধারণ প্রশ্ন")}</span>
+        </a>
+      </nav>
       <AreaControl />
       <QuickReport key={selected} onReport={() => board.refresh()} />
       <CivicTrust
