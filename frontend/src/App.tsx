@@ -379,13 +379,13 @@ export default function App({ children }: { children: ReactNode }) {
             aria-label={t("যোগাযোগের সরকারি উৎস")}
           >
             <li>
-              <a href="https://powerdivision.gov.bd/">
+              <a href="https://powerdivision.gov.bd/pages/static-pages/694032a435ce18e1c055fd65">
                 {t("বিদ্যুৎ বিভাগের হটলাইন")}
               </a>
             </li>
             <li>
-              <a href="https://pbs1.sylhet.gov.bd/pages/static-pages/696cb410c4774958d7ba31af">
-                {t("সিলেট পল্লী বিদ্যুৎ ১ · স্থানীয় অভিযোগ কেন্দ্র")}
+              <a href="https://pbs1.sylhet.gov.bd/pages/news/69929708b6c5637e8d5f3f8d">
+                {t("সিলেট পল্লী বিদ্যুৎ ১ · অভিযোগের হটলাইন")}
               </a>
             </li>
             <li>
