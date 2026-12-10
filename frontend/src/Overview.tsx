@@ -141,25 +141,6 @@ export function Overview() {
           <HomeAreaSearch cities={summary.data?.quick_cities ?? []} />
         </div>
       </section>
-      <nav className="home-section-nav" aria-label={t("এই পাতায় দ্রুত যান")}>
-        <a href="#area-overview">
-          <LuBookOpen aria-hidden="true" />
-          <span>{t("সাম্প্রতিক নোটিশ")}</span>
-        </a>
-        <Link to={activities}>
-          <LuCalendar aria-hidden="true" />
-          <span>{t("কাজের পরিকল্পনা")}</span>
-        </Link>
-        <a href="#civic-how-title">
-          <LuLayoutGrid aria-hidden="true" />
-          <span>{t("কীভাবে কাজ করে")}</span>
-        </a>
-        <a href="#civic-faq-title">
-          <LuCircleHelp aria-hidden="true" />
-          <span>{t("সাধারণ প্রশ্ন")}</span>
-        </a>
-      </nav>
-      <QuickReport key={selected} onReport={() => board.refresh()} />
       <section
         id="area-overview"
         className="home-board civic-section"
@@ -379,6 +360,25 @@ export function Overview() {
           {t("কাজের সময় মিলিয়ে নিন")}
         </Link>
       </section>
+      <QuickReport key={selected} onReport={() => board.refresh()} />
+      <nav className="home-section-nav" aria-label={t("এই পাতায় দ্রুত যান")}>
+        <a href="#area-overview">
+          <LuBookOpen aria-hidden="true" />
+          <span>{t("সাম্প্রতিক নোটিশ")}</span>
+        </a>
+        <Link to={activities}>
+          <LuCalendar aria-hidden="true" />
+          <span>{t("কাজের পরিকল্পনা")}</span>
+        </Link>
+        <a href="#civic-how-title">
+          <LuLayoutGrid aria-hidden="true" />
+          <span>{t("কীভাবে কাজ করে")}</span>
+        </a>
+        <a href="#civic-faq-title">
+          <LuCircleHelp aria-hidden="true" />
+          <span>{t("সাধারণ প্রশ্ন")}</span>
+        </a>
+      </nav>
       <CivicTrust
         data={hasStatistics ? statistics : null}
         isDemo={fictional}
