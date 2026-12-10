@@ -36,7 +36,10 @@ const statusText = {
 
 export function SourceCheckTime({ value }: { value?: string | null }) {
   const t = useTranslations();
-  return <>{value ? shortTime(value) : t("রেকর্ড নেই")}</>;
+  if (!value || !Number.isFinite(Date.parse(value))) {
+    return <>{t("রেকর্ড নেই")}</>;
+  }
+  return <time dateTime={value}>{shortTime(value)}</time>;
 }
 
 export function NoticeSourcePanel({
@@ -61,18 +64,14 @@ export function NoticeSourcePanel({
       <div>
         <strong>{t(title)}</strong>
         {(!empty || failed) && <p>{t(description)}</p>}
-        {source?.checked_at && (
-          <p>
-            {t("সর্বশেষ খোঁজা হয়েছে: ")}
-            <SourceCheckTime value={source?.checked_at} />
-          </p>
-        )}
-        {source?.last_successful_check_at && (
-          <p>
-            {t("সর্বশেষ সফল খোঁজ:")}{" "}
-            <SourceCheckTime value={source?.last_successful_check_at} />
-          </p>
-        )}
+        <p>
+          {t("সর্বশেষ খোঁজা হয়েছে: ")}
+          <SourceCheckTime value={source?.checked_at} />
+        </p>
+        <p>
+          {t("সর্বশেষ সফল খোঁজ:")}{" "}
+          <SourceCheckTime value={source?.last_successful_check_at} />
+        </p>
         {!source?.checked_at && !source?.last_successful_check_at && (
           <p>{t("এখনো কোনো উৎস থেকে তথ্য আনা হয়নি।")}</p>
         )}
@@ -118,7 +117,7 @@ export function NoticeProvenance({
       </div>
       <p>
         {t("উৎস: ")}
-        {notice.source_name}
+        {notice.source_name || t("উৎস উল্লেখ নেই")}
       </p>
       {notice.source_url && (
         <a href={notice.source_url} target="_blank" rel="noopener noreferrer">
@@ -133,8 +132,12 @@ export function NoticeProvenance({
           : t("সময় দেওয়া নেই")}
       </p>
       <p>
-        {t("সর্বশেষ খোঁজা হয়েছে: ")}
+        {t("উৎস থেকে আনার সময়:")}{" "}
         <SourceCheckTime value={notice.fetched_at} />
+      </p>
+      <p>
+        {t("নোটিশের সর্বশেষ যাচাই:")}{" "}
+        <SourceCheckTime value={notice.verified_at} />
       </p>
       <p>
         {t("মেয়াদ:")}{" "}
