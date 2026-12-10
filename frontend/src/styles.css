@@ -6650,3 +6650,16 @@ html[data-low-data="true"] .btn:not(:disabled):active {
     justify-self: start;
   }
 }
+
+.civic-area-brief {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.85rem;
+  margin-block: 0.75rem;
+  padding: 0.65rem 0.95rem;
+  border-inline-start: 3px solid #61846d;
+  border-radius: 6px;
+  background: var(--civic-surface-muted);
+}
+.civic-area-brief > span { color: var(--civic-muted); }

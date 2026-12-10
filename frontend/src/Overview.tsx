@@ -173,6 +173,22 @@ export function Overview() {
             </div>
           )}
         </div>
+        {selected && (
+          <div className="civic-area-brief" aria-live="polite">
+            <strong>{t("বিদ্যুতের অবস্থা: নিশ্চিত নয়")}</strong>
+            <span>
+              {t(
+                board.error && !snapshot
+                  ? "এলাকার তথ্য এখন পাওয়া যাচ্ছে না।"
+                  : !snapshot
+                    ? "এলাকার তথ্য লোড হচ্ছে…"
+                    : snapshot.community.unique_reporters > 0
+                      ? "নিচে স্থানীয় রিপোর্ট দেখুন।"
+                      : "সাম্প্রতিক স্থানীয় রিপোর্ট নেই।",
+              )}
+            </span>
+          </div>
+        )}
         {(noData || target.error || (!pending && target.data)) && (
           <NoticeSourcePanel
             source={source}
@@ -360,7 +376,7 @@ export function Overview() {
           {t("কাজের সময় মিলিয়ে নিন")}
         </Link>
       </section>
-      <QuickReport key={selected} onReport={() => board.refresh()} />
+      {selected && <QuickReport key={selected} onReport={() => board.refresh()} />}
       <nav className="home-section-nav" aria-label={t("এই পাতায় দ্রুত যান")}>
         <a href="#area-overview">
           <LuBookOpen aria-hidden="true" />
