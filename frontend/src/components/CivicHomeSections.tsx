@@ -53,7 +53,7 @@ export function CivicTrust({
       <Surface as="div" className="civic-source-strip" data-reveal>
         <Link to="/sources">
           <LuShield aria-hidden="true" />
-          {t(" মূল প্রকাশকের নোটিশ")}
+          {t(" নোটিশের উৎস ও যাচাই")}
         </Link>
         <div aria-label={t("পরিচিত প্রকাশকের উদাহরণ")}>
           <span>{t("পিডিবি")}</span>
