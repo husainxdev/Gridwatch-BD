@@ -26,13 +26,11 @@ import { useSelectedArea } from "./selected-area";
 import {
   CivicTrust,
   CivicNoticeCard,
-  CivicNoticeEmpty,
   CivicHowAndFaq,
   type HomeSummary,
 } from "./components/CivicHomeSections";
 import {
   Card,
-  EmptyState,
   EvidenceBadge,
   PageHeading,
   SectionHeading,
@@ -182,14 +180,12 @@ export function Overview() {
                   ? "এলাকার তথ্য এখন পাওয়া যাচ্ছে না।"
                   : !snapshot
                     ? "এলাকার তথ্য লোড হচ্ছে…"
-                    : snapshot.community.unique_reporters > 0
-                      ? "নিচে স্থানীয় রিপোর্ট দেখুন।"
-                      : "সাম্প্রতিক স্থানীয় রিপোর্ট নেই।",
+                    : "সরকারি নোটিশ ও স্থানীয় রিপোর্ট নিচে দেখুন।",
               )}
             </span>
           </div>
         )}
-        {(noData || target.error || (!pending && target.data)) && (
+        {(!selected || !snapshot) && (noData || target.error || (!pending && target.data)) && (
           <NoticeSourcePanel
             source={source}
             empty={noData}
@@ -226,61 +222,19 @@ export function Overview() {
               </p>
             )}
             <div className="home-evidence-grid">
-              <Card
-                title={t("কমিউনিটির পর্যবেক্ষণ")}
-                className="community-evidence"
-              >
-                <CommunityReportBadge />
-                <EvidenceBadge>
-                  {t("এলাকার বিদ্যুৎ অবস্থা: অজানা")}
-                </EvidenceBadge>
-                <h3>
-                  {t(labels[snapshot.community.evidence_label]) ||
-                    t("পর্যবেক্ষণের সারাংশ")}
-                </h3>
-                <p>
-                  {t("সময়ের সীমা: ")}
-                  {shortTime(snapshot.community.window_start)} →{" "}
-                  {shortTime(snapshot.community.window_end)}
-                </p>
-                <dl className="home-counts">
-                  <div>
-                    <dt>{t("নেই / এখনো আসেনি")}</dt>
-                    <dd>{formatNumber(snapshot.community.without_power)}</dd>
-                  </div>
-                  <div>
-                    <dt>{t("আছে বলে রিপোর্ট")}</dt>
-                    <dd>{formatNumber(snapshot.community.with_power)}</dd>
-                  </div>
-                  <div>
-                    <dt>{t("স্বতন্ত্র রিপোর্টকারী")}</dt>
-                    <dd>{formatNumber(snapshot.community.unique_reporters)}</dd>
-                  </div>
-                </dl>
-                <CommunityConfidence summary={snapshot.community} />
-                <p>
-                  {t("সর্বশেষ পর্যবেক্ষণ:")}{" "}
-                  {snapshot.community.latest_observed_at
-                    ? shortTime(snapshot.community.latest_observed_at)
-                    : t("সময়ের সীমায় কোনো রিপোর্ট নেই")}
-                </p>
-              </Card>
-              <Card title={t("আজ ও আগামী সাত দিনের ঘোষণা")}>
-                <p className="hint">
-                  {t(
-                    "বাংলাদেশ সময়। নির্ধারিত শেষ সময় পেরোনো বিদ্যুৎ ফেরার প্রমাণ নয়।",
+              <Card title={t("সরকারি নোটিশ")} className="official-notice-evidence">
+                <NoticeSourcePanel
+                  source={source}
+                  empty={!snapshot.schedules.items.length}
+                  compact
+                  failed={failed}
+                  onRetry={() => void refresh()}
+                  retrying={refreshing}
+                />
+                {!failed && source?.state === "verified_notice" &&
+                  !snapshot.schedules.total && (
+                    <p>{t("এই এলাকার জন্য আজ থেকে সাত দিনের কোনো সংরক্ষিত ঘোষণা নেই।")}</p>
                   )}
-                </p>
-                {!snapshot.schedules.items.length && (
-                  <EmptyState
-                    title={t("এই সময়ের জন্য সংরক্ষিত ঘোষণা নেই")}
-                    action={{ label: t("নোটিশ দেখুন"), to: "/notices" }}
-                  >
-                    {t(
-                      "বিদ্যুৎ থাকার নিশ্চয়তা নয়। পুরোনো প্রকাশিত নোটিশ নোটিশ পাতায় পাবেন।",
-                    )}
-                  </EmptyState>
-                )}
                 {snapshot.schedules.items.map((schedule) => (
                   <RecordCard as="article" key={schedule.id}>
                     <strong>{schedule.notice.title}</strong>
@@ -339,26 +293,60 @@ export function Overview() {
                   </div>
                 )}
               </Card>
+              <Card
+                title={t("স্থানীয় রিপোর্ট")}
+                className="community-evidence"
+              >
+                <CommunityReportBadge />
+                {snapshot.community.unique_reporters > 0 ? (
+                  <>
+                <h3>
+                  {t(labels[snapshot.community.evidence_label]) ||
+                    t("পর্যবেক্ষণের সারাংশ")}
+                </h3>
+                <p>
+                  {t("সময়ের সীমা: ")}
+                  {shortTime(snapshot.community.window_start)} →{" "}
+                  {shortTime(snapshot.community.window_end)}
+                </p>
+                <dl className="home-counts">
+                  <div>
+                    <dt>{t("নেই / এখনো আসেনি")}</dt>
+                    <dd>{formatNumber(snapshot.community.without_power)}</dd>
+                  </div>
+                  <div>
+                    <dt>{t("আছে বলে রিপোর্ট")}</dt>
+                    <dd>{formatNumber(snapshot.community.with_power)}</dd>
+                  </div>
+                  <div>
+                    <dt>{t("স্বতন্ত্র রিপোর্টকারী")}</dt>
+                    <dd>{formatNumber(snapshot.community.unique_reporters)}</dd>
+                  </div>
+                </dl>
+                <CommunityConfidence summary={snapshot.community} />
+                <p>
+                  {t("সর্বশেষ পর্যবেক্ষণ:")}{" "}
+                  {snapshot.community.latest_observed_at
+                    ? shortTime(snapshot.community.latest_observed_at)
+                    : t("সময়ের সীমায় কোনো রিপোর্ট নেই")}
+                </p>
+                  </>
+                ) : (
+                  <p>{t("সাম্প্রতিক স্থানীয় রিপোর্ট নেই।")}</p>
+                )}
+              </Card>
             </div>
-            <CommunityReportHistory
-              key={snapshot.area.id}
-              snapshot={snapshot}
-            />
+            {(snapshot.recent_reports.length > 0 || snapshot.older_reports_total > 0) && (
+              <CommunityReportHistory key={snapshot.area.id} snapshot={snapshot} />
+            )}
           </div>
         )}
-        {!selection.loading && !selected && notices.data && (
-          <>
-            {!notices.data.items.length && !failed && !noData && (
-              <CivicNoticeEmpty />
-            )}
-            {notices.data.items.length > 0 && (
-              <div className="home-notices">
-                {notices.data.items.map((notice) => (
-                  <CivicNoticeCard key={notice.id} notice={notice} />
-                ))}
-              </div>
-            )}
-          </>
+        {!selection.loading && !selected && Boolean(notices.data?.items.length) && (
+          <div className="home-notices">
+            {notices.data?.items.map((notice) => (
+              <CivicNoticeCard key={notice.id} notice={notice} />
+            ))}
+          </div>
         )}
         <ButtonLink
           className="btn-primary civic-all-notices"

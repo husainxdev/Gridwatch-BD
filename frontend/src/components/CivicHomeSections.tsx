@@ -7,7 +7,6 @@ import {
   SectionHeading,
   ButtonLink,
   Badge,
-  EmptyState,
 } from "./ui";
 import {
   LuActivity,
@@ -15,12 +14,10 @@ import {
   LuBookOpen,
   LuCalendar,
   LuChevronDown,
-  LuInfo,
   LuMapPin,
   LuShield,
 } from "../icons";
 import { shortTime, type Notice } from "../client";
-import { useSelectedArea } from "../selected-area";
 import { Link } from "../navigation";
 
 export type HomeSummary = {
@@ -55,12 +52,6 @@ export function CivicTrust({
           <LuShield aria-hidden="true" />
           {t(" নোটিশের উৎস ও যাচাই")}
         </Link>
-        <div aria-label={t("পরিচিত প্রকাশকের উদাহরণ")}>
-          <span>{t("পিডিবি")}</span>
-          <span>{t("ডেসকো")}</span>
-          <span>{t("সিলেট পল্লী বিদ্যুৎ সমিতি")}</span>
-        </div>
-        <small>{t("প্রকাশকের উদাহরণ · সরাসরি তথ্যফিড নয়")}</small>
       </Surface>
       {data && (
         <>
@@ -164,48 +155,6 @@ export function CivicNoticeCard({ notice }: { notice: Notice }) {
       )}
       <NoticeProvenance notice={notice} />
     </Surface>
-  );
-}
-
-export function CivicNoticeEmpty() {
-  const t = useTranslations();
-  const { open } = useSelectedArea();
-  return (
-    <div className="civic-empty-grid">
-      <EmptyState
-        icon={LuBookOpen}
-        title={t("এখনো কোনো নোটিশ প্রকাশিত হয়নি।")}
-        action={{
-          label: t("এলাকা নির্বাচন করুন"),
-          onClick: (event) => open(event.currentTarget),
-        }}
-      >
-        {t("আপনার এলাকা নির্বাচন করলে এখানে প্রকাশিত আপডেট দেখতে পাবেন।")}
-      </EmptyState>
-      <Surface
-        as="article"
-        className="civic-notice civic-example"
-        aria-label={t("নমুনা নোটিশ")}
-      >
-        <div className="civic-notice-badges">
-          <Badge>{t("নমুনা")}</Badge>
-          <Badge>{t("রক্ষণাবেক্ষণ")}</Badge>
-        </div>
-        <h3>{t("বিতরণ লাইন রক্ষণাবেক্ষণ")}</h3>
-        <p>
-          <LuMapPin aria-hidden="true" />
-          {t(" উদাহরণ: শেখঘাট, সিলেট")}
-        </p>
-        <p>
-          <LuCalendar aria-hidden="true" />
-          {t(" সকাল ১০টা – দুপুর ১২টা")}
-        </p>
-        <p>
-          <LuInfo aria-hidden="true" />
-          {t(" কেবল নোটিশের বিন্যাস দেখানো হয়েছে।")}
-        </p>
-      </Surface>
-    </div>
   );
 }
 
