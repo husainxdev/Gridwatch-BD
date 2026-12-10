@@ -384,8 +384,8 @@ export default function App({ children }: { children: ReactNode }) {
               </a>
             </li>
             <li>
-              <a href="https://pbs1.sylhet.gov.bd/pages/news/69929708b6c5637e8d5f3f8d">
-                {t("সিলেট পল্লী বিদ্যুৎ ১ · অভিযোগের হটলাইন")}
+              <a href="https://pbs1.sylhet.gov.bd/pages/static-pages/696cb421c4774958d7ba377d">
+                {t("সিলেট পল্লী বিদ্যুৎ ১ · গ্রাহকসেবা কেন্দ্র")}
               </a>
             </li>
             <li>
