@@ -5873,6 +5873,7 @@ html[data-font-size="larger"]
   --hero-inset-block: var(--civic-space-lg);
   --hero-stack-gap: var(--civic-space-md);
   --hero-control: var(--civic-control-height);
+  --home-search-control: 44px;
 }
 
 @media (min-width: 601px) {
@@ -5894,7 +5895,7 @@ html[data-font-size="larger"]
   container-type: inline-size;
   grid-template-columns: minmax(0, 1fr);
   min-height: 0;
-  padding: var(--hero-inset-block) var(--hero-inset);
+  padding: clamp(18px, 3vw, 32px) var(--hero-inset);
   background-image: none;
 }
 
@@ -5905,7 +5906,7 @@ html[data-font-size="larger"]
 }
 
 .civic-hero.home-intro h1 {
-  font-size: clamp(1.95rem, 5.8cqi, 4.25rem);
+  font-size: clamp(1.95rem, 4.9cqi, 3.65rem);
   line-height: 1.23;
   letter-spacing: normal;
   margin: 0;
@@ -5937,15 +5938,15 @@ html[data-font-size="larger"]
 }
 
 .civic-hero .home-area-search-form {
-  grid-template-columns: minmax(0, 1fr) var(--hero-control) auto;
+  grid-template-columns: minmax(0, 1fr) var(--home-search-control) auto;
   gap: 4px;
-  padding: 4px;
+  padding: 3px;
   border-radius: var(--civic-radius-sm);
   background: var(--civic-surface);
 }
 
 .civic-hero .home-area-search-form :is(.input, .btn) {
-  min-height: var(--hero-control);
+  min-height: var(--home-search-control);
   border-radius: calc(var(--civic-radius-sm) - 4px);
 }
 
@@ -5970,6 +5971,11 @@ html[data-font-size="larger"]
 
 .civic-hero .home-area-search-form .btn-primary:hover {
   background: #f0facf;
+}
+
+/* Results come before secondary navigation. */
+.civic-hero + #area-overview {
+  margin-block-start: clamp(14px, 2vw, 24px);
 }
 
 .home-section-nav {
