@@ -145,8 +145,7 @@ export function NoticeProvenance({
           : t("সময় দেওয়া নেই")}
       </p>
       <p>
-        {t("উৎস থেকে আনার সময়:")}{" "}
-        <SourceCheckTime value={notice.fetched_at} />
+        {t("উৎস থেকে আনার সময়:")} <SourceCheckTime value={notice.fetched_at} />
       </p>
       <p>
         {t("নোটিশের সর্বশেষ যাচাই:")}{" "}

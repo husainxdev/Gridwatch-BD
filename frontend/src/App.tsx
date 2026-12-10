@@ -189,7 +189,10 @@ export default function App({ children }: { children: ReactNode }) {
               {t("সেশন যাচাই হচ্ছে…")}
             </span>
           )}
-          <div className="account-actions" data-checking={checking || undefined}>
+          <div
+            className="account-actions"
+            data-checking={checking || undefined}
+          >
             <DisplayPreferences />
             {user ? (
               <>

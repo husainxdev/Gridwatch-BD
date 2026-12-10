@@ -349,7 +349,9 @@ export function Overview() {
                     <dl className="home-counts">
                       <div>
                         <dt>{t("নেই / এখনো আসেনি")}</dt>
-                        <dd>{formatNumber(snapshot.community.without_power)}</dd>
+                        <dd>
+                          {formatNumber(snapshot.community.without_power)}
+                        </dd>
                       </div>
                       <div>
                         <dt>{t("আছে বলে রিপোর্ট")}</dt>
@@ -357,7 +359,9 @@ export function Overview() {
                       </div>
                       <div>
                         <dt>{t("স্বতন্ত্র রিপোর্টকারী")}</dt>
-                        <dd>{formatNumber(snapshot.community.unique_reporters)}</dd>
+                        <dd>
+                          {formatNumber(snapshot.community.unique_reporters)}
+                        </dd>
                       </div>
                     </dl>
                     <CommunityConfidence summary={snapshot.community} />
