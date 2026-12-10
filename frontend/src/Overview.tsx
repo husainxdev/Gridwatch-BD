@@ -173,7 +173,11 @@ export function Overview() {
         </div>
       </section>
       {selected && (
-        <QuickReport key={selected} onReport={() => board.refresh()} />
+        <QuickReport
+          key={selected}
+          onReport={() => board.refresh()}
+          showAreaControl={false}
+        />
       )}
       <section
         id="area-overview"
