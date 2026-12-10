@@ -79,7 +79,7 @@ export function QuickReport({ onReport }: { onReport: () => Promise<void> }) {
 
   return (
     <Card
-      title={t("এলাকার বিদ্যুতের অবস্থা")}
+      title={t("নিজের সংযোগের অবস্থা জানান")}
       className="quick-report civic-section civic-area-status"
     >
       <AreaControl compact />
@@ -98,15 +98,13 @@ export function QuickReport({ onReport }: { onReport: () => Promise<void> }) {
               {t("সাম্প্রতিক রিপোর্টের হিসাব পাওয়া যায়নি।")}
             </p>
           )}
-          {recent && (
+          {recent && recent.unique_reporters > 0 && (
             <div className="area-report-summary">
               <strong>
                 {t(
-                  recent.unique_reporters
-                    ? recent.low_confidence
+                  recent.low_confidence
                       ? "পাওয়া রিপোর্ট দিয়ে এলাকার অবস্থা নিশ্চিত নয়।"
-                      : "সাম্প্রতিক ব্যবহারকারীর রিপোর্ট"
-                    : "এখনো সাম্প্রতিক রিপোর্ট নেই।",
+                      : "সাম্প্রতিক ব্যবহারকারীর রিপোর্ট",
                 )}
               </strong>
               {recent.unique_reporters > 0 && (
@@ -150,7 +148,6 @@ export function QuickReport({ onReport }: { onReport: () => Promise<void> }) {
             </details>
           )}
           <div className="area-report-actions">
-            <h3>{t("নিজের সংযোগের অবস্থা জানান")}</h3>
             <p className="hint">
               {t("এটি GridWatch-এ রিপোর্ট, বিদ্যুৎ অফিসে অভিযোগ নয়।")}
             </p>
