@@ -87,9 +87,9 @@ export default function App({ children }: { children: ReactNode }) {
         <LuBookOpen aria-hidden="true" />
         {t(" নোটিশ")}
       </NavLink>
-      <NavLink to="/activities">
-        <LuCalendar aria-hidden="true" />
-        {t(" কাজের সময়")}
+      <NavLink to="/areas">
+        <LuMapPin aria-hidden="true" />
+        {t(" এলাকা খুঁজুন")}
       </NavLink>
       <NavLink to="/dashboard">
         <LuActivity aria-hidden="true" />
@@ -99,14 +99,16 @@ export default function App({ children }: { children: ReactNode }) {
   );
   const moreLinks = (
     <>
-      <NavLink to="/areas">
-        <LuMapPin aria-hidden="true" />
-        {t(" এলাকা খুঁজুন")}
+      <NavLink to="/activities">
+        <LuCalendar aria-hidden="true" />
+        {t(" কাজের সময়")}
       </NavLink>
-      <NavLink to="/history">
-        <LuClock aria-hidden="true" />
-        {t(" আমার ইতিহাস")}
-      </NavLink>
+      {user && (
+        <NavLink to="/history">
+          <LuClock aria-hidden="true" />
+          {t(" আমার ইতিহাস")}
+        </NavLink>
+      )}
       <NavLink to="/sources">
         <LuShield aria-hidden="true" />
         {t(" উৎস ও তথ্যনীতি")}
@@ -343,7 +345,9 @@ export default function App({ children }: { children: ReactNode }) {
             <div>
               <h3>{t("তাৎক্ষণিক বিপদ")}</h3>
               <p>
-                {t("ছেঁড়া তার বা আগুন থেকে দূরে থাকুন। তাৎক্ষণিক বিপদে জাতীয় জরুরি সেবায় ফোন করুন।")}
+                {t(
+                  "ছেঁড়া তার বা আগুন থেকে দূরে থাকুন। তাৎক্ষণিক বিপদে জাতীয় জরুরি সেবায় ফোন করুন।",
+                )}
               </p>
             </div>
             <a className="electricity-call" href="tel:999">
@@ -366,7 +370,15 @@ export default function App({ children }: { children: ReactNode }) {
               <div key={number}>
                 <dt>{t(label)}</dt>
                 <dd>
-                  <a className="electricity-call" href={`tel:${number}`} aria-label={t("{0}-এ কল করুন: {1}", t(label), displayDigits(number))}>
+                  <a
+                    className="electricity-call"
+                    href={`tel:${number}`}
+                    aria-label={t(
+                      "{0}-এ কল করুন: {1}",
+                      t(label),
+                      displayDigits(number),
+                    )}
+                  >
                     <LuPhone aria-hidden="true" />
                     {t("কল করুন")} {displayDigits(number)}
                   </a>
@@ -406,6 +418,24 @@ export default function App({ children }: { children: ReactNode }) {
           </a>
         </nav>
       </footer>
+      <nav className="mobile-bottom-nav" aria-label={t("দ্রুত নেভিগেশন")}>
+        <NavLink to="/" end>
+          <LuLayoutGrid aria-hidden="true" />
+          <span>{t("হোম")}</span>
+        </NavLink>
+        <NavLink to="/areas">
+          <LuMapPin aria-hidden="true" />
+          <span>{t("এলাকা")}</span>
+        </NavLink>
+        <NavLink to="/notices">
+          <LuBookOpen aria-hidden="true" />
+          <span>{t("নোটিশ")}</span>
+        </NavLink>
+        <NavLink to={user ? "/dashboard" : "/login"}>
+          <LuActivity aria-hidden="true" />
+          <span>{user ? t("ড্যাশবোর্ড") : t("প্রবেশ")}</span>
+        </NavLink>
+      </nav>
     </div>
   );
 }

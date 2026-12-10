@@ -6662,10 +6662,16 @@ html[data-low-data="true"] .btn:not(:disabled):active {
   border-radius: 6px;
   background: var(--civic-surface-muted);
 }
-.civic-area-brief > span { color: var(--civic-muted); }
+.civic-area-brief > span {
+  color: var(--civic-muted);
+}
 
-.civic-home .official-notice-evidence { border-top: 3px solid #4a725b; }
-.civic-home .community-evidence { border-top: 3px solid #838661; }
+.civic-home .official-notice-evidence {
+  border-top: 3px solid #4a725b;
+}
+.civic-home .community-evidence {
+  border-top: 3px solid #838661;
+}
 .area-report-office-link {
   display: inline-flex;
   align-items: center;
@@ -6674,4 +6680,172 @@ html[data-low-data="true"] .btn:not(:disabled):active {
   color: var(--civic-green);
   text-decoration: underline;
   text-underline-offset: 0.2em;
+}
+
+/* Mobile-first public homepage: prioritize area and evidence over decoration. */
+.civic-home {
+  --civic-section-gap: clamp(28px, 4vw, 48px);
+}
+
+.civic-hero.home-intro {
+  padding: clamp(18px, 3vw, 30px);
+  border-radius: var(--civic-radius-lg);
+  box-shadow: var(--civic-shadow);
+}
+
+.civic-hero.home-intro h1 {
+  font-size: clamp(1.65rem, 4.4vw, 2.6rem);
+  line-height: 1.4;
+}
+
+.civic-hero.home-intro h1 > span {
+  display: inline;
+}
+
+.civic-hero-content {
+  gap: 10px;
+  width: min(100%, 44rem);
+}
+
+.home-welcome {
+  margin: 0;
+  color: #e3eedf;
+  font-size: 0.875rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.home-status-panel,
+.home-directory-link {
+  margin-block: 16px;
+  padding: clamp(14px, 2.4vw, 24px);
+  border: 1px solid var(--civic-line);
+  border-radius: var(--civic-radius-lg);
+  background: var(--civic-surface);
+  box-shadow: var(--civic-shadow);
+}
+
+.home-status-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--civic-green);
+}
+
+.home-status-heading h2 {
+  margin: 0;
+  font-size: clamp(1rem, 2vw, 1.25rem);
+}
+
+.home-status-heading > svg,
+.home-directory-link > svg {
+  flex: 0 0 20px;
+}
+
+.home-status-panel .shared-area {
+  margin-block: 12px;
+}
+
+.home-status-details {
+  padding: 12px;
+  border-radius: var(--civic-radius-sm);
+  background: var(--civic-surface-muted);
+}
+
+.home-status-details > strong {
+  font-size: 1.125rem;
+  color: var(--civic-ink);
+}
+
+.home-status-details p {
+  margin: 4px 0 0;
+  color: var(--civic-muted);
+}
+
+.home-status-time {
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.civic-home .quick-report + .home-board {
+  margin-block-start: 20px;
+}
+
+.home-directory-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--civic-green);
+  text-decoration: none;
+  min-height: 64px;
+}
+
+.home-directory-link > span {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.home-directory-link small {
+  color: var(--civic-muted);
+}
+
+.home-directory-link:hover {
+  background: var(--civic-surface-muted);
+}
+
+.mobile-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .app {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mobile-bottom-nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 30;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--civic-line);
+    background: var(--civic-surface);
+    box-shadow: 0 -4px 16px #173e3410;
+  }
+
+  .mobile-bottom-nav a {
+    min-width: 0;
+    min-height: 56px;
+    padding: 6px 2px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    font-size: 0.75rem;
+    line-height: 1.35;
+    text-align: center;
+    overflow-wrap: anywhere;
+    color: var(--civic-muted);
+  }
+
+  .mobile-bottom-nav a.active {
+    color: var(--civic-green);
+    background: var(--civic-surface-muted);
+  }
+
+  .mobile-bottom-nav a svg {
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .mobile-bottom-nav a:focus-visible {
+    outline-offset: -3px;
+  }
+
+  html {
+    scroll-padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
 }

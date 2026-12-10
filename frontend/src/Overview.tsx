@@ -12,7 +12,9 @@ import { formatNumber } from "./bangla";
 import type { AreaStatus, NoticePage } from "./evidence-types";
 import { useState } from "react";
 import {
+  LuActivity,
   LuArrowRight,
+  LuMapPin,
   LuBookOpen,
   LuCalendar,
   LuCircleHelp,
@@ -40,6 +42,8 @@ import {
 } from "./components/ui";
 import { Link, useSearchParams } from "./navigation";
 import { usePolling } from "./polling";
+import { useSession } from "./session";
+import { AreaControl } from "./components/AreaControl";
 
 const labels: Record<string, string> = {
   mixed: "মিশ্র রিপোর্ট",
@@ -53,6 +57,7 @@ export function Overview() {
   const t = useTranslations();
   const [params, setParams] = useSearchParams();
   const selection = useSelectedArea();
+  const { user } = useSession();
   const selected = selection.loading ? "" : (selection.area?.id ?? "");
   const requestedPage = Number(params.get("page") || 1);
   const page =
@@ -119,19 +124,17 @@ export function Overview() {
           className="civic-hero-photo"
         />
         <div className="civic-hero-content">
+          <p className="home-welcome">
+            {user
+              ? t("স্বাগতম, {0}", user.display_name.trim().split(/\s+/)[0])
+              : t("GridWatch BD-তে স্বাগতম")}
+          </p>
           <PageHeading
             id="home-title"
             aria-label={t("আপনার এলাকার বিদ্যুতের খবর")}
           >
             <span>{t("আপনার এলাকার ")}</span>
-            <span
-              className="hero-title-cycle"
-              aria-hidden="true"
-            >
-              <span>{t("বিদ্যুতের খবর")}</span>
-              <span>{t("বিভ্রাটের নোটিশ")}</span>
-              <span>{t("বিদ্যুৎ সূচি")}</span>
-            </span>
+            <span>{t("বিদ্যুতের খবর")}</span>
           </PageHeading>
           <p className="civic-tagline">
             {t("এলাকা খুঁজে বিদ্যুতের নোটিশ দেখুন।")}
@@ -139,6 +142,45 @@ export function Overview() {
           <HomeAreaSearch cities={summary.data?.quick_cities ?? []} />
         </div>
       </section>
+      <section
+        className="home-status-panel"
+        aria-labelledby="home-status-title"
+      >
+        <div className="home-status-heading">
+          <LuActivity aria-hidden="true" />
+          <SectionHeading id="home-status-title">
+            {t("এলাকার বিদ্যুতের অবস্থা")}
+          </SectionHeading>
+        </div>
+        <AreaControl />
+        <div className="home-status-details" aria-live="polite">
+          <strong>{t("বিদ্যুতের অবস্থা: নিশ্চিত নয়")}</strong>
+          <p>
+            {selected
+              ? t("সরকারি নোটিশ ও স্থানীয় রিপোর্ট নিচে দেখুন।")
+              : t(
+                  "এলাকা বাছলে নিজের সংযোগের রিপোর্ট ও ঘোষিত সময়সূচি দেখতে পাবেন।",
+                )}
+          </p>
+          <p className="home-status-time">
+            {t("সর্বশেষ খোঁজা হয়েছে: ")}{" "}
+            {source?.checked_at ? (
+              <time dateTime={source.checked_at}>
+                {shortTime(source.checked_at)}
+              </time>
+            ) : (
+              t("এখনো তথ্য নেই")
+            )}
+          </p>
+        </div>
+      </section>
+      {selected && (
+        <QuickReport
+          key={selected}
+          onReport={() => board.refresh()}
+          showAreaControl={false}
+        />
+      )}
       <section
         id="area-overview"
         className="home-board civic-section"
@@ -171,30 +213,17 @@ export function Overview() {
             </div>
           )}
         </div>
-        {selected && (
-          <div className="civic-area-brief" aria-live="polite">
-            <strong>{t("বিদ্যুতের অবস্থা: নিশ্চিত নয়")}</strong>
-            <span>
-              {t(
-                board.error && !snapshot
-                  ? "এলাকার তথ্য এখন পাওয়া যাচ্ছে না।"
-                  : !snapshot
-                    ? "এলাকার তথ্য লোড হচ্ছে…"
-                    : "সরকারি নোটিশ ও স্থানীয় রিপোর্ট নিচে দেখুন।",
-              )}
-            </span>
-          </div>
-        )}
-        {(!selected || !snapshot) && (noData || target.error || (!pending && target.data)) && (
-          <NoticeSourcePanel
-            source={source}
-            empty={noData}
-            compact
-            failed={failed || (noData && Boolean(summary.error))}
-            onRetry={() => void refresh()}
-            retrying={refreshing}
-          />
-        )}
+        {(!selected || !snapshot) &&
+          (noData || target.error || (!pending && target.data)) && (
+            <NoticeSourcePanel
+              source={source}
+              empty={noData}
+              compact
+              failed={failed || (noData && Boolean(summary.error))}
+              onRetry={() => void refresh()}
+              retrying={refreshing}
+            />
+          )}
         {target.loading && !failed && (
           <div role="status" className="civic-loading">
             <span>{t("প্রকাশিত তথ্য লোড হচ্ছে…")}</span>
@@ -222,7 +251,10 @@ export function Overview() {
               </p>
             )}
             <div className="home-evidence-grid">
-              <Card title={t("সরকারি নোটিশ")} className="official-notice-evidence">
+              <Card
+                title={t("সরকারি নোটিশ")}
+                className="official-notice-evidence"
+              >
                 <NoticeSourcePanel
                   source={source}
                   empty={!snapshot.schedules.items.length}
@@ -231,9 +263,14 @@ export function Overview() {
                   onRetry={() => void refresh()}
                   retrying={refreshing}
                 />
-                {!failed && source?.state === "verified_notice" &&
+                {!failed &&
+                  source?.state === "verified_notice" &&
                   !snapshot.schedules.total && (
-                    <p>{t("এই এলাকার জন্য আজ থেকে সাত দিনের কোনো সংরক্ষিত ঘোষণা নেই।")}</p>
+                    <p>
+                      {t(
+                        "এই এলাকার জন্য আজ থেকে সাত দিনের কোনো সংরক্ষিত ঘোষণা নেই।",
+                      )}
+                    </p>
                   )}
                 {snapshot.schedules.items.map((schedule) => (
                   <RecordCard as="article" key={schedule.id}>
@@ -300,54 +337,64 @@ export function Overview() {
                 <CommunityReportBadge />
                 {snapshot.community.unique_reporters > 0 ? (
                   <>
-                <h3>
-                  {t(labels[snapshot.community.evidence_label]) ||
-                    t("পর্যবেক্ষণের সারাংশ")}
-                </h3>
-                <p>
-                  {t("সময়ের সীমা: ")}
-                  {shortTime(snapshot.community.window_start)} →{" "}
-                  {shortTime(snapshot.community.window_end)}
-                </p>
-                <dl className="home-counts">
-                  <div>
-                    <dt>{t("নেই / এখনো আসেনি")}</dt>
-                    <dd>{formatNumber(snapshot.community.without_power)}</dd>
-                  </div>
-                  <div>
-                    <dt>{t("আছে বলে রিপোর্ট")}</dt>
-                    <dd>{formatNumber(snapshot.community.with_power)}</dd>
-                  </div>
-                  <div>
-                    <dt>{t("স্বতন্ত্র রিপোর্টকারী")}</dt>
-                    <dd>{formatNumber(snapshot.community.unique_reporters)}</dd>
-                  </div>
-                </dl>
-                <CommunityConfidence summary={snapshot.community} />
-                <p>
-                  {t("সর্বশেষ পর্যবেক্ষণ:")}{" "}
-                  {snapshot.community.latest_observed_at
-                    ? shortTime(snapshot.community.latest_observed_at)
-                    : t("সময়ের সীমায় কোনো রিপোর্ট নেই")}
-                </p>
+                    <h3>
+                      {t(labels[snapshot.community.evidence_label]) ||
+                        t("পর্যবেক্ষণের সারাংশ")}
+                    </h3>
+                    <p>
+                      {t("সময়ের সীমা: ")}
+                      {shortTime(snapshot.community.window_start)} →{" "}
+                      {shortTime(snapshot.community.window_end)}
+                    </p>
+                    <dl className="home-counts">
+                      <div>
+                        <dt>{t("নেই / এখনো আসেনি")}</dt>
+                        <dd>
+                          {formatNumber(snapshot.community.without_power)}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>{t("আছে বলে রিপোর্ট")}</dt>
+                        <dd>{formatNumber(snapshot.community.with_power)}</dd>
+                      </div>
+                      <div>
+                        <dt>{t("স্বতন্ত্র রিপোর্টকারী")}</dt>
+                        <dd>
+                          {formatNumber(snapshot.community.unique_reporters)}
+                        </dd>
+                      </div>
+                    </dl>
+                    <CommunityConfidence summary={snapshot.community} />
+                    <p>
+                      {t("সর্বশেষ পর্যবেক্ষণ:")}{" "}
+                      {snapshot.community.latest_observed_at
+                        ? shortTime(snapshot.community.latest_observed_at)
+                        : t("সময়ের সীমায় কোনো রিপোর্ট নেই")}
+                    </p>
                   </>
                 ) : (
                   <p>{t("সাম্প্রতিক স্থানীয় রিপোর্ট নেই।")}</p>
                 )}
               </Card>
             </div>
-            {(snapshot.recent_reports.length > 0 || snapshot.older_reports_total > 0) && (
-              <CommunityReportHistory key={snapshot.area.id} snapshot={snapshot} />
+            {(snapshot.recent_reports.length > 0 ||
+              snapshot.older_reports_total > 0) && (
+              <CommunityReportHistory
+                key={snapshot.area.id}
+                snapshot={snapshot}
+              />
             )}
           </div>
         )}
-        {!selection.loading && !selected && Boolean(notices.data?.items.length) && (
-          <div className="home-notices">
-            {notices.data?.items.map((notice) => (
-              <CivicNoticeCard key={notice.id} notice={notice} />
-            ))}
-          </div>
-        )}
+        {!selection.loading &&
+          !selected &&
+          Boolean(notices.data?.items.length) && (
+            <div className="home-notices">
+              {notices.data?.items.map((notice) => (
+                <CivicNoticeCard key={notice.id} notice={notice} />
+              ))}
+            </div>
+          )}
         <ButtonLink
           className="btn-primary civic-all-notices"
           to={
@@ -364,7 +411,6 @@ export function Overview() {
           {t("কাজের সময় মিলিয়ে নিন")}
         </Link>
       </section>
-      {selected && <QuickReport key={selected} onReport={() => board.refresh()} />}
       <nav className="home-section-nav" aria-label={t("এই পাতায় দ্রুত যান")}>
         <a href="#area-overview">
           <LuBookOpen aria-hidden="true" />
@@ -383,6 +429,14 @@ export function Overview() {
           <span>{t("সাধারণ প্রশ্ন")}</span>
         </a>
       </nav>
+      <Link className="home-directory-link" to="/areas">
+        <LuMapPin aria-hidden="true" />
+        <span>
+          <strong>{t("এলাকার তালিকা")}</strong>
+          <small>{t("এলাকা খুঁজুন")}</small>
+        </span>
+        <LuArrowRight aria-hidden="true" />
+      </Link>
       <CivicTrust
         data={hasStatistics ? statistics : null}
         isDemo={fictional}
