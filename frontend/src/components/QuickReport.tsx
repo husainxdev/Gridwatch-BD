@@ -109,13 +109,14 @@ export function QuickReport({
               <strong>
                 {t(
                   recent.low_confidence
-                      ? "পাওয়া রিপোর্ট দিয়ে এলাকার অবস্থা নিশ্চিত নয়।"
-                      : "সাম্প্রতিক ব্যবহারকারীর রিপোর্ট",
+                    ? "পাওয়া রিপোর্ট দিয়ে এলাকার অবস্থা নিশ্চিত নয়।"
+                    : "সাম্প্রতিক ব্যবহারকারীর রিপোর্ট",
                 )}
               </strong>
               {recent.unique_reporters > 0 && (
                 <p>
-                  {t("বিদ্যুৎ আছে: {0} · বিদ্যুৎ নেই: {1}",
+                  {t(
+                    "বিদ্যুৎ আছে: {0} · বিদ্যুৎ নেই: {1}",
                     formatNumber(recent.with_power),
                     formatNumber(recent.without_power),
                   )}
@@ -137,7 +138,8 @@ export function QuickReport({
               <div
                 className="report-pulse-bars"
                 role="img"
-                aria-label={t("গত এক ঘণ্টায় প্রতি ১০ মিনিটে বিদ্যুৎ নেই রিপোর্ট: {0}",
+                aria-label={t(
+                  "গত এক ঘণ্টায় প্রতি ১০ মিনিটে বিদ্যুৎ নেই রিপোর্ট: {0}",
                   buckets.map((count) => formatNumber(count)).join(", "),
                 )}
               >

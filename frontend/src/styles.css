@@ -6662,10 +6662,16 @@ html[data-low-data="true"] .btn:not(:disabled):active {
   border-radius: 6px;
   background: var(--civic-surface-muted);
 }
-.civic-area-brief > span { color: var(--civic-muted); }
+.civic-area-brief > span {
+  color: var(--civic-muted);
+}
 
-.civic-home .official-notice-evidence { border-top: 3px solid #4a725b; }
-.civic-home .community-evidence { border-top: 3px solid #838661; }
+.civic-home .official-notice-evidence {
+  border-top: 3px solid #4a725b;
+}
+.civic-home .community-evidence {
+  border-top: 3px solid #838661;
+}
 .area-report-office-link {
   display: inline-flex;
   align-items: center;

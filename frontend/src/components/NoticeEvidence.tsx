@@ -60,7 +60,9 @@ export function NoticeSourcePanel({
   const t = useTranslations();
   const state = failed ? "fetch_failed" : (source?.state ?? "unchecked");
   const [Icon, title, description] = statusText[state];
-  const hasCheck = Boolean(source?.checked_at || source?.last_successful_check_at);
+  const hasCheck = Boolean(
+    source?.checked_at || source?.last_successful_check_at,
+  );
   if (compact && state === "unchecked" && !hasCheck) {
     return (
       <p className="civic-notice-unchecked" role="status">
