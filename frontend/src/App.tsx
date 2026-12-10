@@ -24,6 +24,7 @@ import {
   LuPhone,
   LuLayoutGrid,
   LuCircleHelp,
+  LuCircleAlert,
   LuMenu,
   LuMapPin,
   LuShield,
@@ -337,6 +338,20 @@ export default function App({ children }: { children: ReactNode }) {
             <LuPhone aria-hidden="true" />
             {t(" জরুরি যোগাযোগ")}
           </SectionHeading>
+          <div className="electricity-danger">
+            <LuCircleAlert aria-hidden="true" />
+            <div>
+              <h3>{t("তাৎক্ষণিক বিপদ")}</h3>
+              <p>
+                {t("ছেঁড়া তার বা আগুন থেকে দূরে থাকুন। তাৎক্ষণিক বিপদে জাতীয় জরুরি সেবায় ফোন করুন।")}
+              </p>
+            </div>
+            <a className="electricity-call" href="tel:999">
+              <LuPhone aria-hidden="true" />
+              {t("কল করুন")} {displayDigits("999")}
+            </a>
+          </div>
+          <h3>{t("বিদ্যুৎ বা বিলের অভিযোগ")}</h3>
           <p>
             {t(
               "আপনার বিলের বিতরণ সংস্থার নাম দেখে নম্বর বাছুন। বিভ্রাট বা বিলের অভিযোগের সময় গ্রাহক নম্বর ও ঠিকানা কাছে রাখুন।",
@@ -351,17 +366,14 @@ export default function App({ children }: { children: ReactNode }) {
               <div key={number}>
                 <dt>{t(label)}</dt>
                 <dd>
-                  <a href={`tel:${number}`}>{displayDigits(number)}</a>
+                  <a className="electricity-call" href={`tel:${number}`} aria-label={t("{0}-এ কল করুন: {1}", t(label), displayDigits(number))}>
+                    <LuPhone aria-hidden="true" />
+                    {t("কল করুন")} {displayDigits(number)}
+                  </a>
                 </dd>
               </div>
             ))}
           </dl>
-          <p>
-            {t(
-              "ছেঁড়া তার বা আগুন থেকে দূরে থাকুন। তাৎক্ষণিক বিপদে জাতীয় জরুরি সেবায় ফোন করুন।",
-            )}{" "}
-            <a href="tel:999">{displayDigits("999")}</a>
-          </p>
           <ul
             className="electricity-contact-sources"
             aria-label={t("যোগাযোগের সরকারি উৎস")}

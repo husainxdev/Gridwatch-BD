@@ -7,21 +7,17 @@ import {
   SectionHeading,
   ButtonLink,
   Badge,
-  Button,
   EmptyState,
 } from "./ui";
 import {
   LuActivity,
   LuArrowRight,
-  LuRefreshCw,
   LuBookOpen,
   LuCalendar,
   LuChevronDown,
-  LuClipboard,
   LuInfo,
   LuMapPin,
   LuShield,
-  LuZap,
 } from "../icons";
 import { shortTime, type Notice } from "../client";
 import { useSelectedArea } from "../selected-area";
@@ -140,32 +136,6 @@ export function CivicTrust({
   );
 }
 
-export function CivicQuickAccess({ activities }: { activities: string }) {
-  const t = useTranslations();
-  return (
-    <nav className="civic-quick civic-section" aria-label={t("দ্রুত লিংক")}>
-      <Link to="/notices" data-reveal>
-        <LuCalendar className="civic-feature-icon" aria-hidden="true" />
-        <span>
-          <strong>{t("নোটিশ ও সময়সূচি")}</strong>
-          <small>{t("প্রকাশিত ঘোষণা ও মূল উৎস দেখুন।")}</small>
-        </span>
-        <LuArrowRight aria-hidden="true" />
-      </Link>
-      <Link to={activities} data-reveal>
-        <LuClipboard className="civic-feature-icon" aria-hidden="true" />
-        <span>
-          <strong>{t("কাজের সময় মিলিয়ে নিন")}</strong>
-          <small>
-            {t("ঘোষিত বিদ্যুৎ বন্ধের সঙ্গে আপনার পরিকল্পনা মিলিয়ে দেখুন।")}
-          </small>
-        </span>
-        <LuArrowRight aria-hidden="true" />
-      </Link>
-    </nav>
-  );
-}
-
 export function CivicNoticeCard({ notice }: { notice: Notice }) {
   const placeLabel = usePlaceLabel();
   const t = useTranslations();
@@ -262,15 +232,8 @@ const faq = [
   ],
 ];
 
-export function CivicHowAndFaq({
-  report,
-  signedIn,
-}: {
-  report: string;
-  signedIn: boolean;
-}) {
+export function CivicHowAndFaq() {
   const t = useTranslations();
-  const { open } = useSelectedArea();
   return (
     <>
       <section
@@ -282,24 +245,18 @@ export function CivicHowAndFaq({
         </SectionHeading>
         <ol>
           <li data-reveal>
-            <LuMapPin aria-hidden="true" />
-            <h3>
-              <span className="civic-step-number">১</span> {t("এলাকা নির্বাচন")}
-            </h3>
+            <span className="civic-step-number" aria-hidden="true">১</span>
+            <h3>{t("এলাকা নির্বাচন")}</h3>
             <p>{t("নাম লিখে বা তালিকা থেকে এলাকা বাছুন।")}</p>
           </li>
           <li data-reveal>
-            <LuRefreshCw aria-hidden="true" />
-            <h3>
-              <span className="civic-step-number">২</span> {t("আপডেট দেখুন")}
-            </h3>
+            <span className="civic-step-number" aria-hidden="true">২</span>
+            <h3>{t("আপডেট দেখুন")}</h3>
             <p>{t("ঘোষিত সময়সূচি ও সাম্প্রতিক পর্যবেক্ষণ দেখুন।")}</p>
           </li>
           <li data-reveal>
-            <LuZap aria-hidden="true" />
-            <h3>
-              <span className="civic-step-number">৩</span> {t("রিপোর্ট করুন")}
-            </h3>
+            <span className="civic-step-number" aria-hidden="true">৩</span>
+            <h3>{t("রিপোর্ট করুন")}</h3>
             <p>{t("নিজের সংযোগের অবস্থার খবর জানান।")}</p>
           </li>
         </ol>
@@ -321,31 +278,6 @@ export function CivicHowAndFaq({
           </details>
         ))}
       </section>
-      <Surface
-        className="civic-section civic-report-banner"
-        data-reveal
-        aria-labelledby="civic-report-title"
-      >
-        <div>
-          <SectionHeading id="civic-report-title">
-            {t("বিদ্যুৎ বিভ্রাটের খবর দিন")}
-          </SectionHeading>
-          <p>{t("নিজের সংযোগের পর্যবেক্ষণ জমা দিন।")}</p>
-        </div>
-        <div className="inline-actions">
-          <ButtonLink className="btn-primary" to={report}>
-            {signedIn ? t("রিপোর্ট করুন") : t("রিপোর্ট দিতে প্রবেশ করুন")}{" "}
-            <LuArrowRight aria-hidden="true" />
-          </ButtonLink>
-          <Button
-            className="btn-outline"
-            type="button"
-            onClick={(event) => open(event.currentTarget)}
-          >
-            {t("এখনই এলাকা বাছুন")}
-          </Button>
-        </div>
-      </Surface>
     </>
   );
 }
