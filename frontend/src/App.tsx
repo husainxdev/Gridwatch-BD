@@ -87,9 +87,9 @@ export default function App({ children }: { children: ReactNode }) {
         <LuBookOpen aria-hidden="true" />
         {t(" নোটিশ")}
       </NavLink>
-      <NavLink to="/activities">
-        <LuCalendar aria-hidden="true" />
-        {t(" কাজের সময়")}
+      <NavLink to="/areas">
+        <LuMapPin aria-hidden="true" />
+        {t(" এলাকা খুঁজুন")}
       </NavLink>
       <NavLink to="/dashboard">
         <LuActivity aria-hidden="true" />
@@ -99,14 +99,16 @@ export default function App({ children }: { children: ReactNode }) {
   );
   const moreLinks = (
     <>
-      <NavLink to="/areas">
-        <LuMapPin aria-hidden="true" />
-        {t(" এলাকা খুঁজুন")}
+      <NavLink to="/activities">
+        <LuCalendar aria-hidden="true" />
+        {t(" কাজের সময়")}
       </NavLink>
-      <NavLink to="/history">
-        <LuClock aria-hidden="true" />
-        {t(" আমার ইতিহাস")}
-      </NavLink>
+      {user && (
+        <NavLink to="/history">
+          <LuClock aria-hidden="true" />
+          {t(" আমার ইতিহাস")}
+        </NavLink>
+      )}
       <NavLink to="/sources">
         <LuShield aria-hidden="true" />
         {t(" উৎস ও তথ্যনীতি")}
@@ -406,6 +408,24 @@ export default function App({ children }: { children: ReactNode }) {
           </a>
         </nav>
       </footer>
+      <nav className="mobile-bottom-nav" aria-label={t("দ্রুত নেভিগেশন")}>
+        <NavLink to="/" end>
+          <LuLayoutGrid aria-hidden="true" />
+          <span>{t("হোম")}</span>
+        </NavLink>
+        <NavLink to="/areas">
+          <LuMapPin aria-hidden="true" />
+          <span>{t("এলাকা")}</span>
+        </NavLink>
+        <NavLink to="/notices">
+          <LuBookOpen aria-hidden="true" />
+          <span>{t("নোটিশ")}</span>
+        </NavLink>
+        <NavLink to={user ? "/dashboard" : "/login"}>
+          <LuActivity aria-hidden="true" />
+          <span>{user ? t("ড্যাশবোর্ড") : t("প্রবেশ")}</span>
+        </NavLink>
+      </nav>
     </div>
   );
 }
