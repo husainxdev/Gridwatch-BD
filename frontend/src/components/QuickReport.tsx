@@ -17,7 +17,13 @@ import { AreaControl } from "./AreaControl";
 
 type Pulse = { recent: CommunitySummary; without_power_by_interval: number[] };
 
-export function QuickReport({ onReport }: { onReport: () => Promise<void> }) {
+export function QuickReport({
+  onReport,
+  showAreaControl = true,
+}: {
+  onReport: () => Promise<void>;
+  showAreaControl?: boolean;
+}) {
   const t = useTranslations();
   const { area, loading } = useSelectedArea();
   const { user } = useSession();
@@ -82,7 +88,7 @@ export function QuickReport({ onReport }: { onReport: () => Promise<void> }) {
       title={t("নিজের সংযোগের অবস্থা জানান")}
       className="quick-report civic-section civic-area-status"
     >
-      <AreaControl compact />
+      {showAreaControl && <AreaControl compact />}
       {loading ? (
         <SkeletonLine />
       ) : !area ? (
