@@ -16,7 +16,10 @@ async function requestLanguage() {
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await requestLanguage();
   return {
-    title: translate(locale, "GridWatch BD — বিদ্যুতের খবর"),
+    title:
+      locale === "en"
+        ? "GridWatch BD | Local Power Updates"
+        : "GridWatch BD | এলাকার বিদ্যুৎ আপডেট",
     description: translate(
       locale,
       "আপনার এলাকার ঘোষিত বিদ্যুৎ বন্ধের সময়সূচি ও মূল নোটিশ দেখুন, নিজের সংযোগের খবর জানান এবং কাজের সময় মিলিয়ে নিন।",
