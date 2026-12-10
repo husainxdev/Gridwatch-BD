@@ -4,7 +4,7 @@ import { useSelectedArea } from "../selected-area";
 import { Button } from "./ui";
 import { SkeletonLine } from "./Skeleton";
 
-export function AreaControl() {
+export function AreaControl({ compact = false }: { compact?: boolean } = {}) {
   const placeLabel = usePlaceLabel();
   const t = useTranslations();
   const { area, loading, message, restoreFailed, refresh, open } =
@@ -36,7 +36,7 @@ export function AreaControl() {
         disabled={loading}
         onClick={(event) => open(event.currentTarget)}
       >
-        {t("এলাকা বদলান")}
+        {t(compact && !area ? "এলাকা বেছে নিন" : "এলাকা বদলান")}
       </Button>
     </div>
   );

@@ -18,18 +18,13 @@ import {
   LuCircleHelp,
   LuLayoutGrid,
   LuRefreshCw,
-  LuPause,
-  LuPlay,
-  LuZap,
 } from "./icons";
 import { shortTime } from "./client";
 import { HomeAreaSearch } from "./components/HomeAreaSearch";
 import { QuickReport } from "./components/QuickReport";
-import { AreaControl } from "./components/AreaControl";
 import { useSelectedArea } from "./selected-area";
 import {
   CivicTrust,
-  CivicQuickAccess,
   CivicNoticeCard,
   CivicNoticeEmpty,
   CivicHowAndFaq,
@@ -47,7 +42,6 @@ import {
 } from "./components/ui";
 import { Link, useSearchParams } from "./navigation";
 import { usePolling } from "./polling";
-import { useSession } from "./session";
 
 const labels: Record<string, string> = {
   mixed: "মিশ্র রিপোর্ট",
@@ -59,7 +53,6 @@ const labels: Record<string, string> = {
 export function Overview() {
   const placeLabel = usePlaceLabel();
   const t = useTranslations();
-  const { user } = useSession();
   const [params, setParams] = useSearchParams();
   const selection = useSelectedArea();
   const selected = selection.loading ? "" : (selection.area?.id ?? "");
@@ -68,7 +61,6 @@ export function Overview() {
     Number.isSafeInteger(requestedPage) && requestedPage >= 1
       ? requestedPage
       : 1;
-  const [headlinePaused, setHeadlinePaused] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const demo = process.env.NEXT_PUBLIC_DEMO_INSTANCE === "true";
   const board = usePolling<AreaStatus>(
@@ -115,9 +107,6 @@ export function Overview() {
       setRefreshing(false);
     }
   }
-  const dashboard = selected
-    ? `/dashboard?location_id=${encodeURIComponent(selected)}`
-    : "/dashboard";
   const activities = selected
     ? `/activities?location_id=${encodeURIComponent(selected)}`
     : "/activities";
@@ -140,7 +129,6 @@ export function Overview() {
             <span
               className="hero-title-cycle"
               aria-hidden="true"
-              data-paused={headlinePaused}
             >
               <span>{t("বিদ্যুতের খবর")}</span>
               <span>{t("বিভ্রাটের নোটিশ")}</span>
@@ -151,26 +139,6 @@ export function Overview() {
             {t("এলাকা খুঁজে বিদ্যুতের নোটিশ দেখুন।")}
           </p>
           <HomeAreaSearch cities={summary.data?.quick_cities ?? []} />
-          <div className="hero-secondary-actions">
-            <Link className="btn btn-outline civic-report-link" to={dashboard}>
-              <LuZap aria-hidden="true" />
-              {user ? t("আমার সংযোগের রিপোর্ট") : t("প্রবেশ করে রিপোর্ট দিন")}
-            </Link>
-            <Button
-              type="button"
-              className="btn-outline hero-title-toggle"
-              aria-label={
-                headlinePaused ? t("শিরোনাম চালু করুন") : t("শিরোনাম থামান")
-              }
-              onClick={() => setHeadlinePaused((paused) => !paused)}
-            >
-              {headlinePaused ? (
-                <LuPlay aria-hidden="true" />
-              ) : (
-                <LuPause aria-hidden="true" />
-              )}
-            </Button>
-          </div>
         </div>
       </section>
       <nav className="home-section-nav" aria-label={t("এই পাতায় দ্রুত যান")}>
@@ -191,14 +159,7 @@ export function Overview() {
           <span>{t("সাধারণ প্রশ্ন")}</span>
         </a>
       </nav>
-      <AreaControl />
       <QuickReport key={selected} onReport={() => board.refresh()} />
-      <CivicTrust
-        data={hasStatistics ? statistics : null}
-        isDemo={fictional}
-        cachedAt={summary.stale ? summary.retrievedAt : null}
-      />
-      <CivicQuickAccess activities={activities} />
       <section
         id="area-overview"
         className="home-board civic-section"
@@ -235,6 +196,7 @@ export function Overview() {
           <NoticeSourcePanel
             source={source}
             empty={noData}
+            compact
             failed={failed || (noData && Boolean(summary.error))}
             onRetry={() => void refresh()}
             retrying={refreshing}
@@ -305,9 +267,6 @@ export function Overview() {
                     ? shortTime(snapshot.community.latest_observed_at)
                     : t("সময়ের সীমায় কোনো রিপোর্ট নেই")}
                 </p>
-                <ButtonLink className="btn-primary" to={dashboard}>
-                  {t("নিজের সংযোগের খবর দিন")}
-                </ButtonLink>
               </Card>
               <Card title={t("আজ ও আগামী সাত দিনের ঘোষণা")}>
                 <p className="hint">
@@ -415,8 +374,17 @@ export function Overview() {
           {t("সব প্রকাশিত নোটিশ দেখুন ")}
           <LuArrowRight aria-hidden="true" />
         </ButtonLink>
+        <Link className="civic-plan-link" to={activities}>
+          <LuCalendar aria-hidden="true" />
+          {t("কাজের সময় মিলিয়ে নিন")}
+        </Link>
       </section>
-      <CivicHowAndFaq report={dashboard} signedIn={!!user} />
+      <CivicTrust
+        data={hasStatistics ? statistics : null}
+        isDemo={fictional}
+        cachedAt={summary.stale ? summary.retrievedAt : null}
+      />
+      <CivicHowAndFaq />
     </div>
   );
 }

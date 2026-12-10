@@ -46,18 +46,29 @@ export function NoticeSourcePanel({
   source,
   failed = false,
   empty = false,
+  compact = false,
   onRetry,
   retrying,
 }: {
   source?: NoticeSourceStatus;
   failed?: boolean;
   empty?: boolean;
+  compact?: boolean;
   onRetry?: () => void;
   retrying?: boolean;
 }) {
   const t = useTranslations();
   const state = failed ? "fetch_failed" : (source?.state ?? "unchecked");
   const [Icon, title, description] = statusText[state];
+  const hasCheck = Boolean(source?.checked_at || source?.last_successful_check_at);
+  if (compact && state === "unchecked" && !hasCheck) {
+    return (
+      <p className="civic-notice-unchecked" role="status">
+        <LuInfo aria-hidden="true" />
+        {t("এখনো কোনো উৎস থেকে নোটিশের তথ্য আনা হয়নি।")}
+      </p>
+    );
+  }
   return (
     <div className={`notice-source-state notice-source-${state}`} role="status">
       <Icon aria-hidden="true" />
@@ -78,7 +89,7 @@ export function NoticeSourcePanel({
         {state === "fetch_failed" && source?.last_successful_check_at && (
           <p>{t("উৎসের আগের তথ্য দেখানো হচ্ছে।")}</p>
         )}
-        {(state === "fetch_failed" || empty) && onRetry && (
+        {(state === "fetch_failed" || (!compact && empty)) && onRetry && (
           <button
             className="btn btn-outline"
             disabled={retrying}

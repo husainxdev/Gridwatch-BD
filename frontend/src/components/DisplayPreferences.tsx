@@ -36,6 +36,7 @@ export function DisplayPreferences() {
 
   const [size, setSize] = useState<Size>("normal");
   const [lowData, setLowData] = useState(false);
+  const [pauseHeading, setPauseHeading] = useState(false);
   const [ready, setReady] = useState(false);
   const [numberStyle, setNumberStyle] = useState<{
     locale: typeof locale;
@@ -49,6 +50,7 @@ export function DisplayPreferences() {
       if (preference === "large" || preference === "larger")
         setSize(preference);
       setLowData(window.localStorage.getItem("gridwatch-low-data") === "1");
+      setPauseHeading(window.localStorage.getItem("gridwatch-pause-heading") === "1");
     } catch {}
     setReady(true);
     if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
@@ -71,11 +73,13 @@ export function DisplayPreferences() {
     setNumeralStyle(latin ? "latin" : "bangla");
     document.documentElement.dataset.fontSize = size;
     document.documentElement.dataset.lowData = String(lowData);
+    document.documentElement.dataset.pauseHeading = String(pauseHeading);
     try {
       window.localStorage.setItem("gridwatch-font-size", size);
       window.localStorage.setItem("gridwatch-low-data", lowData ? "1" : "0");
+      window.localStorage.setItem("gridwatch-pause-heading", pauseHeading ? "1" : "0");
     } catch {}
-  }, [ready, size, lowData, latin]);
+  }, [ready, size, lowData, latin, pauseHeading]);
   function chooseNumerals(nextLatin: boolean) {
     setNumberStyle({ locale, latin: nextLatin });
     try {
@@ -228,6 +232,21 @@ export function DisplayPreferences() {
           >
             <span className="reading-switch-track" aria-hidden="true">
               <span>{lowData && <LuCheck />}</span>
+            </span>
+          </Button>
+        </div>
+        <div className="reading-settings-row">
+          <span id={`${id}-motion`}>{t("হোমপেজের শিরোনাম স্থির রাখুন")}</span>
+          <Button
+            type="button"
+            className="reading-switch"
+            role="switch"
+            aria-checked={pauseHeading}
+            aria-labelledby={`${id}-motion`}
+            onClick={() => setPauseHeading((value) => !value)}
+          >
+            <span className="reading-switch-track" aria-hidden="true">
+              <span>{pauseHeading && <LuCheck />}</span>
             </span>
           </Button>
         </div>

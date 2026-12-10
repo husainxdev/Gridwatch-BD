@@ -1,9 +1,9 @@
 "use client";
 
-import { usePlaceLabel, useTranslations } from "../language";
+import { useTranslations } from "../language";
 
 import { useRef, useState } from "react";
-import { api } from "../client";
+import { api, shortTime } from "../client";
 import { formatNumber } from "../bangla";
 import type { CommunitySummary } from "../evidence-types";
 import { LuCheck, LuX } from "../icons";
@@ -13,13 +13,13 @@ import { useSession } from "../session";
 import { CommunityReportBadge, reportBrowserId } from "./CommunityReports";
 import { Button, Card } from "./ui";
 import { SkeletonLine } from "./Skeleton";
+import { AreaControl } from "./AreaControl";
 
 type Pulse = { recent: CommunitySummary; without_power_by_interval: number[] };
 
 export function QuickReport({ onReport }: { onReport: () => Promise<void> }) {
-  const placeLabel = usePlaceLabel();
   const t = useTranslations();
-  const { area, loading, open } = useSelectedArea();
+  const { area, loading } = useSelectedArea();
   const { user } = useSession();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -74,64 +74,66 @@ export function QuickReport({ onReport }: { onReport: () => Promise<void> }) {
     }
   }
 
+  const recent = pulse.data?.recent;
   const buckets = pulse.data?.without_power_by_interval ?? [];
+
   return (
     <Card
-      title={t("এখন কি আপনার এলাকায় বিদ্যুৎ আছে?")}
-      className="quick-report civic-section"
+      title={t("এলাকার বিদ্যুতের অবস্থা")}
+      className="quick-report civic-section civic-area-status"
     >
-      <CommunityReportBadge />
+      <AreaControl compact />
       {loading ? (
         <SkeletonLine />
-      ) : area ? (
+      ) : !area ? (
+        <p className="hint">
+          {t("আপডেট দেখতে বা রিপোর্ট দিতে আগে এলাকা বেছে নিন।")}
+        </p>
+      ) : (
         <>
-          <p>{placeLabel(area.name_bn, area.name_en)}</p>
-          <div className="inline-actions">
-            <Button
-              type="button"
-              className="btn-primary"
-              disabled={busy}
-              onClick={() => void send("power_back")}
-            >
-              <LuCheck aria-hidden="true" />
-              {t(" আছে")}
-            </Button>
-            <Button
-              type="button"
-              className="btn-outline quick-report-off"
-              disabled={busy}
-              onClick={() => void send("power_off")}
-            >
-              <LuX aria-hidden="true" />
-              {t(" নেই")}
-            </Button>
-          </div>
-          {message && <p role="status">{t(message)}</p>}
-          {error && (
-            <p className="field-error" role="alert">
-              {t(error)}
-            </p>
-          )}
+          <CommunityReportBadge />
           {pulse.loading && <SkeletonLine />}
           {pulse.error && (
             <p className="hint">
               {t("সাম্প্রতিক রিপোর্টের হিসাব পাওয়া যায়নি।")}
             </p>
           )}
-          {pulse.data && (
-            <>
-              <p>
-                {t("গত ১০ মিনিটে ")}
-                {formatNumber(pulse.data.recent.without_power)}
-                {t(" জন বিদ্যুৎ নেই বলেছেন।")}{" "}
-                {pulse.data.recent.low_confidence &&
-                  t("রিপোর্ট কম, তাই এলাকার অবস্থা বোঝা যায় না।")}
-              </p>
+          {recent && (
+            <div className="area-report-summary">
+              <strong>
+                {t(
+                  recent.unique_reporters
+                    ? recent.low_confidence
+                      ? "পাওয়া রিপোর্ট দিয়ে এলাকার অবস্থা নিশ্চিত নয়।"
+                      : "সাম্প্রতিক ব্যবহারকারীর রিপোর্ট"
+                    : "এখনো সাম্প্রতিক রিপোর্ট নেই।",
+                )}
+              </strong>
+              {recent.unique_reporters > 0 && (
+                <p>
+                  {t("বিদ্যুৎ আছে: {0} · বিদ্যুৎ নেই: {1}",
+                    formatNumber(recent.with_power),
+                    formatNumber(recent.without_power),
+                  )}
+                </p>
+              )}
+              {recent.latest_observed_at && (
+                <p>
+                  {t("সর্বশেষ পর্যবেক্ষণ:")}{" "}
+                  <time dateTime={recent.latest_observed_at}>
+                    {shortTime(recent.latest_observed_at)}
+                  </time>
+                </p>
+              )}
+            </div>
+          )}
+          {recent && recent.unique_reporters > 0 && buckets.length > 0 && (
+            <details className="area-pulse-details">
+              <summary>{t("গত এক ঘণ্টার রিপোর্ট দেখুন")}</summary>
               <div
                 className="report-pulse-bars"
                 role="img"
-                aria-label={t(
-                  "গত এক ঘণ্টায় প্রতি ১০ মিনিটে বিদ্যুৎ নেই রিপোর্ট: {0}",
+                aria-label={t("গত এক ঘণ্টায় প্রতি ১০ মিনিটে বিদ্যুৎ নেই রিপোর্ট: {0}",
                   buckets.map((count) => formatNumber(count)).join(", "),
                 )}
               >
@@ -145,17 +147,41 @@ export function QuickReport({ onReport }: { onReport: () => Promise<void> }) {
                   />
                 ))}
               </div>
-            </>
+            </details>
           )}
+          <div className="area-report-actions">
+            <h3>{t("নিজের সংযোগের অবস্থা জানান")}</h3>
+            <p className="hint">
+              {t("এটি GridWatch-এ রিপোর্ট, বিদ্যুৎ অফিসে অভিযোগ নয়।")}
+            </p>
+            <div className="inline-actions">
+              <Button
+                type="button"
+                className="btn-primary"
+                disabled={busy}
+                onClick={() => void send("power_back")}
+              >
+                <LuCheck aria-hidden="true" />
+                {t("বিদ্যুৎ আছে")}
+              </Button>
+              <Button
+                type="button"
+                className="btn-outline quick-report-off"
+                disabled={busy}
+                onClick={() => void send("power_off")}
+              >
+                <LuX aria-hidden="true" />
+                {t("বিদ্যুৎ নেই")}
+              </Button>
+            </div>
+            {message && <p role="status">{t(message)}</p>}
+            {error && (
+              <p className="field-error" role="alert">
+                {t(error)}
+              </p>
+            )}
+          </div>
         </>
-      ) : (
-        <Button
-          type="button"
-          className="btn-primary"
-          onClick={(event) => open(event.currentTarget)}
-        >
-          {t("এলাকা নির্বাচন করুন")}
-        </Button>
       )}
     </Card>
   );
