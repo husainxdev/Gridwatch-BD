@@ -171,6 +171,9 @@ export function QuickReport({ onReport }: { onReport: () => Promise<void> }) {
                 {t("বিদ্যুৎ নেই")}
               </Button>
             </div>
+            <a className="area-report-office-link" href="#emergency-contact">
+              {t("বিদ্যুৎ অফিসে যোগাযোগ")}
+            </a>
             {message && <p role="status">{t(message)}</p>}
             {error && (
               <p className="field-error" role="alert">
