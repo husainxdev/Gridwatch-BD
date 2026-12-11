@@ -141,6 +141,7 @@ export type CommunitySummary = {
   counts: Record<string, number>;
   unique_reporters: number;
   latest_observed_at: string | null;
+  next_report_expiry_at?: string | null;
   evidence_label: string;
   window_start: string;
   window_end: string;

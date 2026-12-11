@@ -1338,5 +1338,15 @@
   "মোবাইল নেভিগেশন": "Mobile navigation",
   "কল": "Call",
   "আজ কোনো ঘোষিত এলাকা নেই": "No areas have announced outages today",
-  "রিপোর্ট জমা হচ্ছে…": "Submitting report…"
+  "রিপোর্ট জমা হচ্ছে…": "Submitting report…",
+  "এলাকার সাম্প্রতিক অবস্থা": "Recent area observations",
+  "সাম্প্রতিক রিপোর্ট লোড হচ্ছে…": "Loading recent reports…",
+  "লাইভ অবস্থা এখন নিশ্চিত নয়": "Current status is unconfirmed",
+  "মিশ্র রিপোর্ট — কারও আছে, কারও নেই": "Mixed reports — some have power, others do not",
+  "রিপোর্ট কম — অবস্থা নিশ্চিত নয়": "Too few reports — status unconfirmed",
+  "বিদ্যুৎ নেই বলে রিপোর্ট এসেছে": "Reports of no electricity",
+  "ব্যবহারকারীর রিপোর্ট, সরকারি নয়": "User reports, not official information",
+  "গত {0} মিনিটে {1} জন স্বতন্ত্র রিপোর্টকারী": "{1} distinct reporters in the last {0} minutes",
+  "হালনাগাদ তথ্য না আসা পর্যন্ত পুরোনো রিপোর্ট লাইভ নয়।": "Old reports are not live until refreshed.",
+  "আগের সংগৃহীত রিপোর্টের হিসাব": "Previously collected report totals"
 }

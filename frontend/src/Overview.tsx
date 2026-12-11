@@ -23,6 +23,10 @@ import { shortTime } from "./client";
 import { HomeAreaSearch } from "./components/HomeAreaSearch";
 import { GlassCityMap } from "./components/GlassCityMap";
 import { QuickReport } from "./components/QuickReport";
+import {
+  LiveAreaStatus,
+  useCommunityFreshness,
+} from "./components/LiveAreaStatus";
 import { useSelectedArea } from "./selected-area";
 import {
   CivicTrust,
@@ -74,6 +78,10 @@ export function Overview() {
   );
   const summary = usePolling<HomeSummary>("/api/home-summary", "public");
   const snapshot = board.data;
+  const communityFresh = useCommunityFreshness(
+    snapshot?.community,
+    board.stale || snapshot?.available === false,
+  );
   const fictional = demo || snapshot?.instance_mode === "demo";
   const target = selected ? board : notices;
   const source = selected
@@ -170,18 +178,11 @@ export function Overview() {
           )}
         </div>
         {selected && (
-          <div className="civic-area-brief" aria-live="polite">
-            <strong>{t("বিদ্যুতের অবস্থা: নিশ্চিত নয়")}</strong>
-            <span>
-              {t(
-                board.error && !snapshot
-                  ? "এলাকার তথ্য এখন পাওয়া যাচ্ছে না।"
-                  : !snapshot
-                    ? "এলাকার তথ্য লোড হচ্ছে…"
-                    : "সরকারি নোটিশ ও স্থানীয় রিপোর্ট নিচে দেখুন।",
-              )}
-            </span>
-          </div>
+          <LiveAreaStatus
+            summary={snapshot?.community}
+            fresh={communityFresh}
+            loading={board.loading}
+          />
         )}
         {(!selected || !snapshot) &&
           (noData || target.error || (!pending && target.data)) && (
@@ -305,6 +306,9 @@ export function Overview() {
                 className="community-evidence"
               >
                 <CommunityReportBadge />
+                {!communityFresh && snapshot.community.unique_reporters > 0 && (
+                  <p className="hint">{t("আগের সংগৃহীত রিপোর্টের হিসাব")}</p>
+                )}
                 {snapshot.community.unique_reporters > 0 ? (
                   <>
                     <h3>

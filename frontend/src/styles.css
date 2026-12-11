@@ -7483,3 +7483,69 @@ html[data-low-data="true"] .app .ui-page-banner {
     transform: rotate(360deg);
   }
 }
+
+/* Step 3: community evidence is never an official supply-status indicator. */
+.app .live-area-status {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--civic-line);
+  border-inline-start: 4px solid #718277;
+  border-radius: 12px;
+  background: var(--civic-surface);
+  color: var(--civic-ink);
+}
+.app .live-area-status[data-state="on"] {
+  border-inline-start-color: var(--civic-green);
+}
+.app .live-area-status[data-state="off"] {
+  border-inline-start-color: #b3321b;
+}
+.app .live-area-status[data-state="mixed"] {
+  border-inline-start-color: #a36c22;
+}
+.live-area-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.live-area-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: var(--civic-green);
+  background: var(--civic-surface-muted);
+}
+.live-area-icon svg {
+  width: 22px;
+  height: 22px;
+}
+.app .live-area-status h3 {
+  margin: 0;
+  font-size: clamp(18px, 2.5vw, 22px);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.app .live-area-status p {
+  margin: 0;
+}
+.app .live-area-kicker,
+.app .live-area-time {
+  color: var(--civic-muted);
+}
+.live-area-disclaimer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--civic-green);
+  font-weight: 600;
+}
+.live-area-disclaimer svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
