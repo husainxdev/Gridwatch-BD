@@ -163,7 +163,9 @@ def test_summary_expiry_uses_earliest_counted_observation(accounts, monkeypatch)
     clock = now()
     monkeypatch.setattr(evidence, "now", lambda: clock)
     assert (
-        send(accounts, observed_at=(clock - timedelta(minutes=59)).isoformat()).status_code
+        send(
+            accounts, observed_at=(clock - timedelta(minutes=59)).isoformat()
+        ).status_code
         == 201
     )
     assert send(accounts, user=1, kind="power_back").status_code == 201
