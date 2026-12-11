@@ -14,6 +14,7 @@ import { CommunityReportBadge, reportBrowserId } from "./CommunityReports";
 import { Button, Card } from "./ui";
 import { SkeletonLine } from "./Skeleton";
 import { AreaControl } from "./AreaControl";
+import { useCommunityFreshness } from "./LiveAreaStatus";
 
 type Pulse = { recent: CommunitySummary; without_power_by_interval: number[] };
 
@@ -103,6 +104,7 @@ function ReportPanel({ onReport }: { onReport: () => Promise<void> }) {
   }
 
   const recent = pulse.data?.recent;
+  const pulseFresh = useCommunityFreshness(recent, pulse.stale);
   const buckets = pulse.data?.without_power_by_interval ?? [];
 
   return (
@@ -181,6 +183,9 @@ function ReportPanel({ onReport }: { onReport: () => Promise<void> }) {
           )}
           {recent && recent.unique_reporters > 0 && (
             <div className="area-report-summary">
+              {!pulseFresh && (
+                <p className="hint">{t("আগের সংগৃহীত রিপোর্টের হিসাব")}</p>
+              )}
               <strong>
                 {t(
                   recent.low_confidence
