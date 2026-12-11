@@ -151,8 +151,7 @@ def test_guest_idempotency_and_account_device_rate_limit(accounts, monkeypatch):
     assert send(accounts, device_id=browser).status_code == 429
     restored = client.post(
         "/api/reports/guest",
-        json=body
-        | {"kind": "power_back", "idempotency_key": str(uuid.uuid4())},
+        json=body | {"kind": "power_back", "idempotency_key": str(uuid.uuid4())},
     )
     assert restored.status_code == 201
     assert send(accounts, area=1, device_id=browser).status_code == 429

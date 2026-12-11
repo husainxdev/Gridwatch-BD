@@ -638,7 +638,10 @@ export function DashboardView({
                       onChange={(e) => setNote(e.target.value)}
                     />
                   </Field>
-                  <div className="report-actions one-tap-report-buttons" aria-busy={busy}>
+                  <div
+                    className="report-actions one-tap-report-buttons"
+                    aria-busy={busy}
+                  >
                     {(["power_off", "power_back"] as const).map((kind) => {
                       const Icon = reportIcons[kind];
                       return (
@@ -655,9 +658,7 @@ export function DashboardView({
                       );
                     })}
                   </div>
-                  {busy && (
-                    <p role="status">{t("রিপোর্ট জমা হচ্ছে…")}</p>
-                  )}
+                  {busy && <p role="status">{t("রিপোর্ট জমা হচ্ছে…")}</p>}
                   {pending?.location_id === selected && (
                     <p className="hint">
                       {t(

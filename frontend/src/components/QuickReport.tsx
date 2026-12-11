@@ -81,7 +81,11 @@ function ReportPanel({ onReport }: { onReport: () => Promise<void> }) {
       // Refresh failures must not turn a confirmed submission into a failure.
       await Promise.allSettled([pulse.refresh(), onReport()]);
     } catch (cause) {
-      if (cause instanceof ApiError && cause.status >= 400 && cause.status < 500)
+      if (
+        cause instanceof ApiError &&
+        cause.status >= 400 &&
+        cause.status < 500
+      )
         pending.current = null;
       if (activeArea.current === area.id) {
         setError(
@@ -116,11 +120,14 @@ function ReportPanel({ onReport }: { onReport: () => Promise<void> }) {
       ) : (
         <>
           <CommunityReportBadge />
-          <div className="area-report-actions" aria-busy={busy !== null}>
+          <div className="area-report-actions">
             <p className="hint">
               {t("এটি GridWatch-এ রিপোর্ট, বিদ্যুৎ অফিসে অভিযোগ নয়।")}
             </p>
-            <div className="inline-actions one-tap-report-buttons">
+            <div
+              className="inline-actions one-tap-report-buttons"
+              aria-busy={busy !== null}
+            >
               <Button
                 type="button"
                 className="btn-primary"
@@ -128,7 +135,10 @@ function ReportPanel({ onReport }: { onReport: () => Promise<void> }) {
                 onClick={() => void send("power_back")}
               >
                 {busy === "power_back" ? (
-                  <LuLoaderCircle className="report-submit-spinner" aria-hidden="true" />
+                  <LuLoaderCircle
+                    className="report-submit-spinner"
+                    aria-hidden="true"
+                  />
                 ) : (
                   <LuCheck aria-hidden="true" />
                 )}
@@ -141,7 +151,10 @@ function ReportPanel({ onReport }: { onReport: () => Promise<void> }) {
                 onClick={() => void send("power_off")}
               >
                 {busy === "power_off" ? (
-                  <LuLoaderCircle className="report-submit-spinner" aria-hidden="true" />
+                  <LuLoaderCircle
+                    className="report-submit-spinner"
+                    aria-hidden="true"
+                  />
                 ) : (
                   <LuX aria-hidden="true" />
                 )}
@@ -152,9 +165,7 @@ function ReportPanel({ onReport }: { onReport: () => Promise<void> }) {
               {t("বিদ্যুৎ অফিসে যোগাযোগ")}
             </a>
             <div className="report-feedback" role="status" aria-live="polite">
-              {busy && !message
-                ? t("রিপোর্ট জমা হচ্ছে…")
-                : message}
+              {busy && !message ? t("রিপোর্ট জমা হচ্ছে…") : message}
             </div>
             {error && (
               <p className="field-error report-error" role="alert">
@@ -219,7 +230,6 @@ function ReportPanel({ onReport }: { onReport: () => Promise<void> }) {
               </div>
             </details>
           )}
-
         </>
       )}
     </Card>

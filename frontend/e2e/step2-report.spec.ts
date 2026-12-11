@@ -1,11 +1,25 @@
-import { expect, test } from "@playwright/test";
-import { chooseArea } from "./area-drawer";
+import { expect, test, type Page } from "@playwright/test";
+
+async function selectReportArea(page: Page) {
+  const search = page.getByRole("search");
+  await search
+    .getByLabel("এলাকার নাম", { exact: true })
+    .fill("Browser district alias");
+  await search.getByRole("button", { name: "খুঁজুন", exact: true }).click();
+  const drawer = page.getByRole("dialog", { name: "এলাকা বদলান" });
+  await drawer
+    .getByRole("listbox")
+    .getByRole("option", { name: /^পরীক্ষামূলক জেলা/ })
+    .click();
+  await drawer.getByRole("button", { name: "এলাকা নিশ্চিত করুন" }).click();
+  await expect(drawer).toHaveCount(0);
+}
 
 test("guest report retries are idempotent and rapid taps send only one request", async ({
   page,
 }) => {
   await page.goto("/");
-  await chooseArea(page, "Browser district alias", /^পরীক্ষামূলক জেলা/);
+  await selectReportArea(page);
   const card = page.locator(".quick-report");
   const off = card.getByRole("button", { name: "বিদ্যুৎ নেই", exact: true });
   const on = card.getByRole("button", { name: "বিদ্যুৎ আছে", exact: true });
@@ -20,8 +34,12 @@ test("guest report retries are idempotent and rapid taps send only one request",
       await route.continue();
     }
   });
-  await off.click();
+  await off.evaluate((button: HTMLButtonElement) => {
+    button.click();
+    button.click();
+  });
   await expect(card.getByRole("alert")).toBeVisible();
+  expect(requests).toHaveLength(1);
   await off.click();
   await expect(
     card.getByText("ধন্যবাদ, আপনার সংযোগের রিপোর্ট জমা হয়েছে।"),
@@ -48,7 +66,7 @@ test("signed-in home reports use the personal endpoint", async ({ page }) => {
   await page.getByRole("button", { name: "অ্যাকাউন্ট খুলুন" }).click();
   await expect(page).toHaveURL(/\/dashboard(?:\?|$)/);
   await page.goto("/");
-  await chooseArea(page, "Browser district alias", /^পরীক্ষামূলক জেলা/);
+  await selectReportArea(page);
   const card = page.locator(".quick-report");
   const response = page.waitForResponse(
     (r) =>
