@@ -254,3 +254,42 @@ def test_email_opt_in_delivery_and_disable(setup, monkeypatch):
     assert client.delete(path, headers=headers[1]).json()["enabled"] is False
     assert alert_email.deliver_one() is True
     assert len(sent) == 2
+
+
+def test_push_consent_scope_and_delivery(setup, monkeypatch):
+    import base64
+
+    from app import alert_push
+
+    client, _, headers, _ = setup
+    path = "/api/alert-channels/push"
+    sent = []
+    monkeypatch.setattr(alert_push, "configured", lambda: True)
+    monkeypatch.setattr(
+        alert_push, "send_push", lambda sub, nid: sent.append((sub.id, nid)) or 201
+    )
+    body = {
+        "endpoint": "https://fcm.googleapis.com/fcm/send/test-isolated",
+        "keys": {
+            "p256dh": base64.urlsafe_b64encode(b"\\x04" + b"x" * 64).decode(),
+            "auth": base64.urlsafe_b64encode(b"x" * 16).decode(),
+        },
+    }
+    assert client.post(path + "/subscribe", json=body).status_code == 401
+    assert client.post(
+        path + "/subscribe", headers=headers[1],
+        json=body | {"endpoint": "https://127.0.0.1/private"}
+    ).status_code == 422
+    assert client.post(path + "/subscribe", headers=headers[1], json=body).status_code == 200
+    assert client.post(path + "/subscribe", headers=headers[2], json=body).status_code == 409
+    endpoint = {"endpoint": body["endpoint"]}
+    assert client.post(path + "/status", headers=headers[2], json=endpoint).json() == {"enabled": False}
+    assert client.post(path + "/unsubscribe", headers=headers[2], json=endpoint).status_code == 200
+    assert client.post(path + "/status", headers=headers[1], json=endpoint).json() == {"enabled": True}
+    schedule, _ = prepare_schedule(setup)
+    assert publish(setup, schedule).status_code == 200
+    assert alert_push.deliver_one() is True
+    assert alert_push.deliver_one() is False
+    assert len(sent) == 1
+    assert client.post(path + "/unsubscribe", headers=headers[1], json=endpoint).status_code == 200
+    assert client.post(path + "/status", headers=headers[1], json=endpoint).json() == {"enabled": False}

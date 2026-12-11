@@ -8,6 +8,7 @@ from sqlalchemy import and_, func, or_, select
 from sqlalchemy.dialects.postgresql import insert
 
 from .alert_email import enqueue_email
+from .alert_push import enqueue_push
 from .config import get_settings
 from .evidence_service import announced_schedules, area_coverage, effective_window
 from .models import (
@@ -178,6 +179,7 @@ def write_notification(db, values):
     ).scalar_one_or_none()
     if notification_id is not None:
         enqueue_email(db, notification_id, values)
+        enqueue_push(db, notification_id, values)
 
 
 def notification_values(notice, location_id, user_id, version, instant, **flags):

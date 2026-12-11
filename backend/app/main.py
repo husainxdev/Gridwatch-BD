@@ -10,6 +10,7 @@ from . import auditing  # noqa: F401
 from .admin_workspace import router as admin_workspace_router
 from .alert_email import alert_lifespan
 from .alert_email import router as alert_email_router
+from .alert_push import router as alert_push_router
 from .api import router as api_router
 from .area_insights import router as area_insights_router
 from .area_suggest import router as area_suggest_router
@@ -106,6 +107,7 @@ app.include_router(admin_workspace_router)
 app.include_router(planning_router)
 app.include_router(notifications_router)
 app.include_router(alert_email_router)
+app.include_router(alert_push_router)
 app.include_router(managed_notices_router)
 app.include_router(registry_router)
 

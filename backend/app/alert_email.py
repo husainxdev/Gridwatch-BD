@@ -14,6 +14,7 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
+from . import alert_push
 from .config import get_settings
 from .db import SessionLocal, get_db
 from .limiting import limit_auth
@@ -249,9 +250,10 @@ def deliver_one():
 async def delivery_loop():
     while True:
         try:
-            for _ in range(5):
-                if not await asyncio.to_thread(deliver_one):
-                    break
+            for delivery in (deliver_one, alert_push.deliver_one):
+                for _ in range(5):
+                    if not await asyncio.to_thread(delivery):
+                        break
         except Exception:
             log.warning("Email alert queue temporarily unavailable")
         await asyncio.sleep(30)
@@ -260,7 +262,7 @@ async def delivery_loop():
 @asynccontextmanager
 async def alert_lifespan(_app):
     # Nothing runs until the operator explicitly configures and enables delivery.
-    task = asyncio.create_task(delivery_loop()) if configured() else None
+    task = asyncio.create_task(delivery_loop()) if configured() or alert_push.configured() else None
     try:
         yield
     finally:
