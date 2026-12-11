@@ -7322,3 +7322,109 @@ html[data-low-data="true"] .app .ui-page-banner {
       url("/gridwatch-neighborhood.webp");
   }
 }
+
+/* Public city map: lightweight, open by default, with a compact civic frame. */
+.app .civic-city-map {
+  padding: clamp(14px, 2vw, 24px);
+  border: 1px solid var(--civic-line);
+  border-radius: 18px;
+  background: var(--civic-surface);
+  box-shadow: var(--civic-shadow);
+}
+.app .city-map-heading {
+  gap: 12px;
+}
+.city-map-title-group {
+  display: flex;
+  flex: 1 1 230px;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.city-map-icon {
+  display: grid;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--civic-green);
+  color: white;
+}
+.city-map-icon svg {
+  width: 24px;
+  height: 24px;
+}
+.city-map-kicker {
+  color: var(--civic-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.app .city-map-heading h2 {
+  color: var(--civic-ink);
+  font-size: clamp(20px, 2.4vw, 26px);
+  line-height: 1.4;
+}
+.city-map-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.city-map-toggle svg {
+  width: 18px;
+  height: 18px;
+}
+.city-map-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.app .city-map-description {
+  max-width: 76ch;
+  margin-block: 12px;
+  color: var(--civic-muted);
+}
+.app .city-map-frame {
+  display: block;
+  margin: 14px 0 0;
+  overflow: hidden;
+  border: 1px solid var(--civic-line);
+  border-radius: 14px;
+  background: var(--civic-surface-muted);
+}
+.app .city-map-frame iframe {
+  display: block;
+  width: 100%;
+  height: clamp(220px, 28vw, 320px);
+  border: 0;
+  border-radius: 0;
+}
+.city-map-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  margin-top: 4px;
+}
+.app .city-map-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+.city-map-links svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+@media (max-width: 600px) {
+  .city-map-heading .city-map-toggle {
+    width: 100%;
+  }
+  .app .city-map-frame iframe {
+    height: 240px;
+  }
+}

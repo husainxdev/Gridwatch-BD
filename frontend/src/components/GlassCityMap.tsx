@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLanguage } from "../language";
-import { LuMapPin } from "../icons";
+import { LuChevronDown, LuExternalLink, LuMapPin } from "../icons";
 import { Button, SectionHeading, Surface } from "./ui";
 
 const mapUrl =
@@ -14,17 +14,43 @@ export function GlassCityMap() {
   const en = locale === "en";
   const [loaded, setLoaded] = useState(false);
   const heading = en ? "Sylhet city map" : "সিলেট শহরের মানচিত্র";
+
+  useEffect(() => {
+    // Open for every visitor by default, without overriding low-data mode.
+    if (document.documentElement.dataset.lowData !== "true") {
+      setLoaded(true);
+    }
+    const observer = new MutationObserver(() => {
+      if (document.documentElement.dataset.lowData === "true") {
+        setLoaded(false);
+      }
+    });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-low-data"],
+    });
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <Surface
       className="civic-city-map civic-section"
       aria-labelledby="city-map-title"
     >
       <div className="city-map-heading">
-        <SectionHeading id="city-map-title">
-          <LuMapPin aria-hidden="true" /> {heading}
-        </SectionHeading>
+        <div className="city-map-title-group">
+          <span className="city-map-icon" aria-hidden="true">
+            <LuMapPin />
+          </span>
+          <div>
+            <span className="city-map-kicker">
+              {en ? "Geographic reference" : "ভৌগোলিক মানচিত্র"}
+            </span>
+            <SectionHeading id="city-map-title">{heading}</SectionHeading>
+          </div>
+        </div>
         <Button
-          className="btn-outline"
+          className="btn-outline city-map-toggle"
           aria-expanded={loaded}
           aria-controls="city-map-content"
           onClick={() => setLoaded((value) => !value)}
@@ -36,9 +62,10 @@ export function GlassCityMap() {
             : en
               ? "Load interactive map"
               : "মানচিত্র চালু করুন"}
+          <LuChevronDown aria-hidden="true" />
         </Button>
       </div>
-      <p>
+      <p className="city-map-description">
         {en
           ? "Geographic reference only. This map does not show verified outages, feeder coverage or ward boundaries."
           : "এটি ভৌগোলিক মানচিত্র। যাচাইকৃত বিদ্যুৎ বিভ্রাট, ফিডারের আওতা বা ওয়ার্ডের সীমানা এখানে দেখানো হয় না।"}
@@ -58,25 +85,28 @@ export function GlassCityMap() {
       {!loaded && (
         <p className="city-map-hint">
           {en
-            ? "Loads OpenStreetMap, a third-party service, only on request."
-            : "শুধু আপনার অনুরোধে বাইরের সেবা OpenStreetMap লোড হবে।"}
+            ? "Open the map to load OpenStreetMap, a third-party service."
+            : "মানচিত্র চালু করলে বাইরের সেবা OpenStreetMap লোড হবে।"}
         </p>
       )}
-      <div className="city-map-links">
-        <a href={fullMap} target="_blank" rel="noopener noreferrer">
-          {en ? "Open full map" : "সম্পূর্ণ মানচিত্র দেখুন"}
-        </a>
+      <div className="city-map-footer">
+        <small>
+          ©{" "}
+          <a
+            href="https://www.openstreetmap.org/copyright"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            OpenStreetMap contributors
+          </a>
+        </small>
+        <div className="city-map-links">
+          <a href={fullMap} target="_blank" rel="noopener noreferrer">
+            {en ? "Open full map" : "সম্পূর্ণ মানচিত্র দেখুন"}
+            <LuExternalLink aria-hidden="true" />
+          </a>
+        </div>
       </div>
-      <small>
-        ©{" "}
-        <a
-          href="https://www.openstreetmap.org/copyright"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          OpenStreetMap contributors
-        </a>
-      </small>
     </Surface>
   );
 }

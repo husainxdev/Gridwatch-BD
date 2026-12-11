@@ -27,13 +27,19 @@ for (const width of [320, 390, 768, 1440]) {
       await expect(mobile).toBeHidden();
     }
     const map = page.locator(".civic-city-map");
-    const toggle = map.getByRole("button", { name: "মানচিত্র চালু করুন" });
-    await expect(toggle).toHaveAttribute("aria-expanded", "false");
-    await expect(map.locator("iframe")).toHaveCount(0);
-    await toggle.click();
+    const toggle = map.getByRole("button", { name: "মানচিত্র বন্ধ করুন" });
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
     await expect(map.locator("iframe")).toHaveCount(1);
-    await map.getByRole("button", { name: "মানচিত্র বন্ধ করুন" }).click();
+    await toggle.click();
     await expect(map.locator("iframe")).toHaveCount(0);
+    await map.getByRole("button", { name: "মানচিত্র চালু করুন" }).click();
+    await expect(map.locator("iframe")).toHaveCount(1);
+    await expect(
+      map.getByRole("link", { name: "সম্পূর্ণ মানচিত্র দেখুন" }),
+    ).toHaveAttribute(
+      "href",
+      "https://www.openstreetmap.org/#map=13/24.8992/91.8685",
+    );
     for (const step of await page.locator(".civic-how li").all()) {
       const circle = await step.locator(".civic-step-number").boundingBox();
       const title = await step.locator("h3").boundingBox();
@@ -56,3 +62,22 @@ for (const width of [320, 390, 768, 1440]) {
     }
   });
 }
+
+test("low-data visitors can still choose to open the map", async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem("gridwatch-low-data", "1"),
+  );
+  await page.route("**/api/**", (route) =>
+    route.fulfill({ status: 503, json: { detail: "Unavailable" } }),
+  );
+  await page.route(
+    "https://www.openstreetmap.org/export/embed.html?**",
+    (route) => route.fulfill({ body: "Isolated map test" }),
+  );
+  await page.goto("/");
+  const map = page.locator(".civic-city-map");
+  await expect(page.locator("html")).toHaveAttribute("data-low-data", "true");
+  await expect(map.locator("iframe")).toHaveCount(0);
+  await map.getByRole("button", { name: "মানচিত্র চালু করুন" }).click();
+  await expect(map.locator("iframe")).toHaveCount(1);
+});
