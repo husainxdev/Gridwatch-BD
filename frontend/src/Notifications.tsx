@@ -13,6 +13,10 @@ import { useSelectedArea } from "./selected-area";
 import { useSession } from "./session";
 import { RequireUser } from "./pages";
 import { AreaControl } from "./components/AreaControl";
+import {
+  AlertChannels,
+  BrowserAlertListener,
+} from "./components/AlertChannels";
 import { NoticeProvenance } from "./components/NoticeEvidence";
 import { SkeletonLine, SkeletonMessage } from "./components/Skeleton";
 import {
@@ -52,22 +56,25 @@ export function NotificationBell({ userId }: { userId: string }) {
   const t = useTranslations();
   const count = useUnread(userId).data?.unread ?? 0;
   return (
-    <ButtonLink
-      className="btn-ghost notification-bell"
-      to="/notifications"
-      aria-label={
-        count
-          ? t("নোটিফিকেশন, {0}টি অপঠিত", formatNumber(count))
-          : t("নোটিফিকেশন")
-      }
-    >
-      <LuBell aria-hidden="true" />
-      {count > 0 && (
-        <span aria-hidden="true" className="notification-count">
-          {count > 99 ? t("৯৯+") : formatNumber(count)}
-        </span>
-      )}
-    </ButtonLink>
+    <>
+      <BrowserAlertListener userId={userId} />
+      <ButtonLink
+        className="btn-ghost notification-bell"
+        to="/notifications"
+        aria-label={
+          count
+            ? t("নোটিফিকেশন, {0}টি অপঠিত", formatNumber(count))
+            : t("নোটিফিকেশন")
+        }
+      >
+        <LuBell aria-hidden="true" />
+        {count > 0 && (
+          <span aria-hidden="true" className="notification-count">
+            {count > 99 ? t("৯৯+") : formatNumber(count)}
+          </span>
+        )}
+      </ButtonLink>
+    </>
   );
 }
 
@@ -148,7 +155,7 @@ export function NotificationsPage() {
         <Card title={t("নতুন কোনো বার্তা নেই")}>
           <p>
             {t(
-              "নির্বাচিত এলাকার নোটিশ ও সংরক্ষিত কাজের সংঘাতের খবর এখানে পাবেন।",
+              "নির্বাচিত ও সংরক্ষিত এলাকার নোটিশ এবং কাজের সংঘাতের খবর এখানে পাবেন।",
             )}
           </p>
         </Card>
@@ -332,17 +339,14 @@ export function NotificationSettingsPage() {
           {t("প্রতি এলাকার সেটিংস আলাদাভাবে সংরক্ষিত হয়।")}
         </EmptyState>
       )}
+      <AlertChannels key={user!.id} userId={user!.id} />
       <Card title={t("সাইটের বাইরের বার্তা")}>
         <ul>
           <li>{t("হোয়াটসঅ্যাপ · পরিকল্পনায়")}</li>
           <li>{t("মেসেঞ্জার · পরিকল্পনায়")}</li>
           <li>{t("এসএমএস · পরীক্ষামূলক পরিকল্পনা")}</li>
         </ul>
-        <p>
-          {t(
-            "এই চ্যানেলগুলোর নিবন্ধন চালু হলে এখানে সম্মতি দিয়ে বাছতে পারবেন। আপাতত সাইটের বার্তার সেটিংস ব্যবহার করুন।",
-          )}
-        </p>
+        <p>{t("হোয়াটসঅ্যাপ, মেসেঞ্জার ও এসএমএস এখনো চালু হয়নি।")}</p>
       </Card>
     </>
   );

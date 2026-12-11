@@ -143,7 +143,7 @@ test("public home renders real area evidence, preserves stale facts and changes 
     locations[0].name_bn,
   );
   await expect(page.locator(".home-counts dd")).toHaveText(["১", "১", "২"]);
-  await expect(page.getByText("এলাকার বিদ্যুৎ অবস্থা: অজানা")).toBeVisible();
+  await expect(page.getByText("বিদ্যুতের অবস্থা: নিশ্চিত নয়", { exact: true })).toBeVisible();
   await expect(page.getByText("PRIVATE PUBLIC TEST NOTE")).toHaveCount(0);
   // The same cleanup event is emitted when anonymous session restore gets 401.
   // Public evidence survives; separate account-switch tests enforce private clearing.
@@ -216,7 +216,8 @@ test("public home renders real area evidence, preserves stale facts and changes 
   await expect(
     page.getByRole("heading", { name: locations[1].name_bn }),
   ).toBeVisible();
-  await expect(page.locator(".home-counts dd")).toHaveText(["০", "০", "০"]);
+  await expect(page.locator(".home-counts dd")).toHaveCount(0);
+  await expect(page.getByText("সাম্প্রতিক স্থানীয় রিপোর্ট নেই।", { exact: true })).toBeVisible();
   await expect(page.getByText(title)).toHaveCount(0);
   expect(errors).toEqual([]);
 });
@@ -256,6 +257,6 @@ test("login/signup preserve the intended route and reject external or looping re
   );
   await expect(page).toHaveURL(/\/history\?status=completed$/);
   await expect(
-    page.getByRole("heading", { name: "আমার রেকর্ড করা বিভ্রাটের ইতিহাস" }),
+    page.getByRole("heading", { name: "আমার ইতিহাস" }),
   ).toBeVisible();
 });

@@ -279,7 +279,7 @@ def test_missing_english_names_preserve_uniqueness_and_safe_downgrade(directory_
     with directory_engine.connect() as db:
         assert (
             db.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
-            == "0016"
+            == "0018"
         )
         assert db.execute(text("SELECT COUNT(*) FROM locations")).scalar_one() == 2
 

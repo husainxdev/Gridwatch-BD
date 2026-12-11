@@ -3,6 +3,7 @@ for (const width of [1440, 390]) {
   test(`admin planning and private history journey at ${width}px`, async ({
     browser,
   }) => {
+    test.setTimeout(90000);
     const adminContext = await browser.newContext({
       viewport: { width, height: 1000 },
     });
@@ -105,6 +106,8 @@ for (const width of [1440, 390]) {
       await user
         .getByLabel("কাজের নাম", { exact: true })
         .fill("Online Exam <safe text>");
+      await user.getByRole("button", { name: "এলাকা দেখুন", exact: true }).click();
+      await user.getByRole("button", { name: "সময় বাছুন", exact: true }).click();
       await user
         .getByLabel("শুরু · বাংলাদেশ", { exact: true })
         .fill(schedule.start);
@@ -127,7 +130,7 @@ for (const width of [1440, 390]) {
         .click();
       await expect(admin.getByText("প্রকাশিত · সংস্করণ ৩")).toBeVisible();
       await user
-        .getByRole("button", { name: "খুলুন ও নতুন করে পরীক্ষা", exact: true })
+        .getByRole("button", { name: "সম্পাদনা ও নতুন করে পরীক্ষা", exact: true })
         .click();
       await expect(
         user.getByRole("heading", {
@@ -157,7 +160,7 @@ for (const width of [1440, 390]) {
       }, fixture.area);
       await user.goto(`/history?location_id=${fixture.area}`);
       await expect(
-        user.getByRole("heading", { name: "আমার রেকর্ড করা বিভ্রাটের ইতিহাস" }),
+        user.getByRole("heading", { name: "ব্যক্তিগত বিভ্রাটের রেকর্ড" }),
       ).toBeVisible();
       await expect(
         user.locator(".record strong").filter({ hasText: /^সম্পূর্ণ$/ }),

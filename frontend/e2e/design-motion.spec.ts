@@ -62,13 +62,15 @@ for (const width of [320, 375, 768, 1440]) {
     }
     if (width >= 768) {
       const [first, second] = await page
-        .locator(".civic-quick > a")
+        .locator(".home-section-nav > a")
         .evaluateAll((cards) =>
           cards.map((card) => {
             const { height, top } = card.getBoundingClientRect();
             return { height, top };
           }),
         );
+      expect(first).toBeDefined();
+      expect(second).toBeDefined();
       expect(first.height).toBeCloseTo(second.height);
       expect(first.top).toBeCloseTo(second.top);
     }

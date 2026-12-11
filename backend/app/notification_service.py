@@ -4,9 +4,11 @@ from datetime import UTC, datetime
 from types import SimpleNamespace
 from uuid import UUID
 
-from sqlalchemy import and_, func, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.dialects.postgresql import insert
 
+from .alert_email import enqueue_email
+from .alert_push import enqueue_push
 from .config import get_settings
 from .evidence_service import announced_schedules, area_coverage, effective_window
 from .models import (
@@ -127,7 +129,18 @@ def recipient_rows(db, schedule):
     return db.execute(
         select(User.id, Location, NotificationPreference)
         .select_from(User)
-        .join(Location, Location.id == selected_location())
+        .join(
+            Location,
+            or_(
+                Location.id == selected_location(),
+                select(SavedArea.location_id)
+                .where(
+                    SavedArea.user_id == User.id,
+                    SavedArea.location_id == Location.id,
+                )
+                .exists(),
+            ),
+        )
         .outerjoin(
             NotificationPreference,
             and_(
@@ -140,6 +153,7 @@ def recipient_rows(db, schedule):
             Location.verification_status == "verified",
             Location.id.in_(areas),
         )
+        .order_by(User.id, (Location.id == selected_location()).desc(), Location.id)
     ).all()
 
 
@@ -160,7 +174,12 @@ def write_notification(db, values):
         statement = statement.on_conflict_do_nothing(
             constraint="uq_notification_event_user"
         )
-    db.execute(statement)
+    notification_id = db.execute(
+        statement.returning(Notification.id)
+    ).scalar_one_or_none()
+    if notification_id is not None:
+        enqueue_email(db, notification_id, values)
+        enqueue_push(db, notification_id, values)
 
 
 def notification_values(notice, location_id, user_id, version, instant, **flags):

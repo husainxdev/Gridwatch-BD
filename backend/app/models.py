@@ -507,6 +507,56 @@ class NotificationPreference(Base):
     task_clash: Mapped[bool] = mapped_column(Boolean, server_default="true")
 
 
+class AlertEmailPreference(Base):
+    __tablename__ = "alert_email_preferences"
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    enabled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    token_hash: Mapped[str | None] = mapped_column(String(64))
+    token_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class EmailAlertDelivery(Base):
+    __tablename__ = "email_alert_deliveries"
+    notification_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("notifications.id", ondelete="CASCADE"), primary_key=True
+    )
+    queued_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    next_attempt_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    attempts: Mapped[int] = mapped_column(Integer, server_default="0")
+    state: Mapped[str] = mapped_column(String(12), server_default="pending")
+    __table_args__ = (Index("ix_email_alert_pending", "state", "next_attempt_at"),)
+
+
+class PushSubscription(Base):
+    __tablename__ = "push_subscriptions"
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    endpoint: Mapped[str] = mapped_column(Text)
+    p256dh: Mapped[str] = mapped_column(String(128))
+    auth: Mapped[str] = mapped_column(String(64))
+    enabled_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class PushAlertDelivery(Base):
+    __tablename__ = "push_alert_deliveries"
+    notification_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("notifications.id", ondelete="CASCADE"), primary_key=True
+    )
+    subscription_id: Mapped[str] = mapped_column(
+        ForeignKey("push_subscriptions.id", ondelete="CASCADE"), primary_key=True
+    )
+    queued_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    next_attempt_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    attempts: Mapped[int] = mapped_column(Integer, server_default="0")
+    state: Mapped[str] = mapped_column(String(12), server_default="pending")
+    __table_args__ = (Index("ix_push_alert_pending", "state", "next_attempt_at"),)
+
+
 class NotificationNoticeState(Base):
     __tablename__ = "notification_notice_state"
     notice_id: Mapped[uuid.UUID] = mapped_column(

@@ -200,3 +200,144 @@ def test_notified_user_can_read_notice_of_future_valid_window(setup):
         response.json()["source_url"]
         == "https://example.com/fictional-notification-source"
     )
+
+
+def test_saved_area_receives_verified_notice(setup):
+    client, areas, headers, _ = setup
+    response = client.post(f"/api/saved-areas/{areas[0]}", headers=headers[3])
+    assert response.is_success, response.text
+    schedule, _ = prepare_schedule(setup)
+    assert publish(setup, schedule).status_code == 200
+    assert inbox(setup, user=3)["items"][0]["location_id"] == areas[0]
+
+
+def test_email_opt_in_delivery_and_disable(setup, monkeypatch):
+    from app import alert_email
+
+    client, _, headers, _ = setup
+    path = "/api/alert-channels/email"
+    sent = []
+    monkeypatch.setattr(alert_email, "configured", lambda: True)
+    monkeypatch.setattr(alert_email, "send_email", lambda *args: sent.append(args))
+    assert client.get(path, headers=headers[1]).json()["enabled"] is False
+    assert client.post(path + "/request", headers=headers[1]).status_code == 200
+    token = sent[0][2].split("কোডটি লিখুন: ")[1].splitlines()[0]
+    assert client.post(path + "/request", headers=headers[1]).status_code == 429
+    assert (
+        client.post(
+            path + "/confirm", headers=headers[2], json={"code": token}
+        ).status_code
+        == 400
+    )
+    assert (
+        client.post(path + "/confirm", headers=headers[1], json={"code": token}).json()[
+            "enabled"
+        ]
+        is True
+    )
+    schedule, payload = prepare_schedule(setup)
+    published = publish(setup, schedule)
+    assert published.status_code == 200
+    assert alert_email.deliver_one() is True
+    assert alert_email.deliver_one() is False
+    assert len(sent) == 2
+    assert sent[0][0] == sent[1][0]
+    assert sent[1][3].startswith("gridwatch-notice-")
+    payload["ends_at"] = (now() + timedelta(hours=10)).isoformat()
+    updated = client.put(
+        f"/api/admin/schedules/{schedule['id']}",
+        headers=headers[0],
+        json=payload | {"version": published.json()["version"]},
+    )
+    assert updated.status_code == 200, updated.text
+    assert publish(setup, updated.json()).status_code == 200
+    assert client.delete(path, headers=headers[1]).json()["enabled"] is False
+    assert alert_email.deliver_one() is True
+    assert len(sent) == 2
+
+
+def test_push_consent_scope_and_delivery(setup, monkeypatch):
+    import base64
+
+    from app import alert_push
+
+    client, _, headers, _ = setup
+    path = "/api/alert-channels/push"
+    sent = []
+    monkeypatch.setattr(alert_push, "configured", lambda: True)
+    monkeypatch.setattr(
+        alert_push, "send_push", lambda sub, nid: sent.append((sub.id, nid)) or 201
+    )
+    body = {
+        "endpoint": "https://fcm.googleapis.com/fcm/send/test-isolated",
+        "keys": {
+            "p256dh": base64.urlsafe_b64encode(bytes([4]) + b"x" * 64).decode(),
+            "auth": base64.urlsafe_b64encode(b"x" * 16).decode(),
+        },
+    }
+    assert client.post(path + "/subscribe", json=body).status_code == 401
+    assert (
+        client.post(
+            path + "/subscribe",
+            headers=headers[1],
+            json=body | {"endpoint": "https://127.0.0.1/private"},
+        ).status_code
+        == 422
+    )
+    assert (
+        client.post(path + "/subscribe", headers=headers[1], json=body).status_code
+        == 200
+    )
+    assert (
+        client.post(path + "/subscribe", headers=headers[2], json=body).status_code
+        == 409
+    )
+    endpoint = {"endpoint": body["endpoint"]}
+    assert client.post(path + "/status", headers=headers[2], json=endpoint).json() == {
+        "enabled": False
+    }
+    assert (
+        client.post(
+            path + "/unsubscribe", headers=headers[2], json=endpoint
+        ).status_code
+        == 200
+    )
+    assert client.post(path + "/status", headers=headers[1], json=endpoint).json() == {
+        "enabled": True
+    }
+    schedule, _ = prepare_schedule(setup)
+    assert publish(setup, schedule).status_code == 200
+    assert alert_push.deliver_one() is True
+    assert alert_push.deliver_one() is False
+    assert len(sent) == 1
+    assert (
+        client.post(
+            path + "/unsubscribe", headers=headers[1], json=endpoint
+        ).status_code
+        == 200
+    )
+    assert client.post(path + "/status", headers=headers[1], json=endpoint).json() == {
+        "enabled": False
+    }
+    assert (
+        client.post(path + "/subscribe", headers=headers[1], json=body).status_code
+        == 200
+    )
+    payload = {
+        "location_id": setup[1][0],
+        "notice_id": setup[3]["id"],
+        "starts_at": (now() + timedelta(hours=8)).isoformat(),
+        "ends_at": (now() + timedelta(hours=10)).isoformat(),
+    }
+    revised = client.put(
+        f"/api/admin/schedules/{schedule['id']}",
+        headers=headers[0],
+        json=payload | {"version": 2},
+    )
+    assert revised.status_code == 200, revised.text
+    assert publish(setup, revised.json()).status_code == 200
+    monkeypatch.setattr(alert_push, "send_push", lambda sub, nid: 410)
+    assert alert_push.deliver_one() is True
+    assert client.post(path + "/status", headers=headers[1], json=endpoint).json() == {
+        "enabled": False
+    }
