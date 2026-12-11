@@ -53,7 +53,7 @@ export function CivicTrust({
             <div>
               <dt>{t("যাচাইকৃত প্রশাসনিক এলাকা")}</dt>
               <dd>
-                {data.verified_areas != null
+                {data.verified_areas != null && data.verified_areas > 0
                   ? t("{0}টি", number(data.verified_areas))
                   : t("এখনো তথ্য নেই")}
               </dd>
@@ -92,6 +92,8 @@ export function CivicTrust({
               </SectionHeading>
               {data.scheduled_load_shedding_areas == null ? (
                 <Badge>{t("এখনো তথ্য নেই")}</Badge>
+              ) : data.scheduled_load_shedding_areas === 0 ? (
+                <Badge>{t("আজ কোনো ঘোষিত এলাকা নেই")}</Badge>
               ) : (
                 <p className="civic-daily-count">
                   {t("{0}টি এলাকা", number(data.scheduled_load_shedding_areas))}
