@@ -72,7 +72,9 @@ def key_bytes(value, size):
     if not re.fullmatch(r"[A-Za-z0-9_-]+={0,2}", value):
         raise ValueError("Invalid push key")
     try:
-        raw = base64.urlsafe_b64decode(value.rstrip("=") + "=" * (-len(value.rstrip("=")) % 4))
+        raw = base64.urlsafe_b64decode(
+            value.rstrip("=") + "=" * (-len(value.rstrip("=")) % 4)
+        )
     except (ValueError, binascii.Error):
         raise ValueError("Invalid push key") from None
     if len(raw) != size or (size == 65 and raw[0] != 4):
@@ -123,7 +125,9 @@ def push_config(user: User = Depends(current_user)):
 
 @router.post("/status")
 def push_status(
-    body: EndpointBody, db: Session = Depends(get_db), user: User = Depends(current_user)
+    body: EndpointBody,
+    db: Session = Depends(get_db),
+    user: User = Depends(current_user),
 ):
     row = db.get(PushSubscription, digest(body.endpoint))
     return {"enabled": bool(row and row.user_id == user.id)}
@@ -131,7 +135,9 @@ def push_status(
 
 @router.post("/subscribe", dependencies=[Depends(limit_auth)])
 def subscribe(
-    body: SubscriptionBody, db: Session = Depends(get_db), user: User = Depends(current_user)
+    body: SubscriptionBody,
+    db: Session = Depends(get_db),
+    user: User = Depends(current_user),
 ):
     if not configured():
         raise HTTPException(503, "পুশ নোটিফিকেশন সেবা এখনো চালু করা হয়নি।")
@@ -148,15 +154,21 @@ def subscribe(
             row = None
     if not row:
         count = db.scalar(
-            select(func.count()).select_from(PushSubscription).where(PushSubscription.user_id == user.id)
+            select(func.count())
+            .select_from(PushSubscription)
+            .where(PushSubscription.user_id == user.id)
         )
         if count >= 10:
             raise HTTPException(429, "সর্বোচ্চ ১০টি ডিভাইস ব্যবহার করা যাবে।")
         result = db.execute(
             insert(PushSubscription)
             .values(
-                id=key, user_id=user.id, endpoint=body.endpoint,
-                p256dh=body.keys.p256dh, auth=body.keys.auth, enabled_at=now(),
+                id=key,
+                user_id=user.id,
+                endpoint=body.endpoint,
+                p256dh=body.keys.p256dh,
+                auth=body.keys.auth,
+                enabled_at=now(),
             )
             .on_conflict_do_nothing()
             .returning(PushSubscription.id)
@@ -169,11 +181,16 @@ def subscribe(
 
 @router.post("/unsubscribe")
 def unsubscribe(
-    body: EndpointBody, db: Session = Depends(get_db), user: User = Depends(current_user)
+    body: EndpointBody,
+    db: Session = Depends(get_db),
+    user: User = Depends(current_user),
 ):
     row = db.scalar(
         select(PushSubscription)
-        .where(PushSubscription.id == digest(body.endpoint), PushSubscription.user_id == user.id)
+        .where(
+            PushSubscription.id == digest(body.endpoint),
+            PushSubscription.user_id == user.id,
+        )
         .with_for_update()
     )
     if row:
@@ -183,7 +200,11 @@ def unsubscribe(
 
 
 def enqueue_push(db, notification_id, values):
-    if not configured() or values["is_demo"] or not (values["new_notice"] or values["time_changed"]):
+    if (
+        not configured()
+        or values["is_demo"]
+        or not (values["new_notice"] or values["time_changed"])
+    ):
         return
     instant = now()
     subscriptions = db.scalars(
@@ -195,15 +216,17 @@ def enqueue_push(db, notification_id, values):
     if subscriptions:
         db.execute(
             insert(PushAlertDelivery)
-            .values([
-                {
-                    "notification_id": notification_id,
-                    "subscription_id": row.id,
-                    "queued_at": instant,
-                    "next_attempt_at": instant,
-                }
-                for row in subscriptions
-            ])
+            .values(
+                [
+                    {
+                        "notification_id": notification_id,
+                        "subscription_id": row.id,
+                        "queued_at": instant,
+                        "next_attempt_at": instant,
+                    }
+                    for row in subscriptions
+                ]
+            )
             .on_conflict_do_nothing()
         )
 
@@ -244,7 +267,10 @@ def deliver_one():
     with SessionLocal.begin() as db:
         delivery = db.scalar(
             select(PushAlertDelivery)
-            .where(PushAlertDelivery.state == "pending", PushAlertDelivery.next_attempt_at <= now())
+            .where(
+                PushAlertDelivery.state == "pending",
+                PushAlertDelivery.next_attempt_at <= now(),
+            )
             .order_by(PushAlertDelivery.next_attempt_at)
             .limit(1)
             .with_for_update(skip_locked=True)
@@ -257,13 +283,19 @@ def deliver_one():
         notice = db.get(Notice, note.notice_id)
         pref = db.get(NotificationPreference, (note.user_id, note.location_id))
         eligible = (
-            sub and sub.user_id == note.user_id and user.is_active
+            sub
+            and sub.user_id == note.user_id
+            and user.is_active
             and sub.enabled_at <= delivery.queued_at
-            and not note.is_demo and not notice.is_demo
-            and notice.lifecycle == "published" and notice.verification_status == "verified"
+            and not note.is_demo
+            and not notice.is_demo
+            and notice.lifecycle == "published"
+            and notice.verification_status == "verified"
             and delivery.queued_at > now() - timedelta(hours=12)
-            and ((note.new_notice and (not pref or pref.new_notice))
-                 or (note.time_changed and (not pref or pref.time_changed)))
+            and (
+                (note.new_notice and (not pref or pref.new_notice))
+                or (note.time_changed and (not pref or pref.time_changed))
+            )
         )
         if not eligible:
             delivery.state = "skipped"

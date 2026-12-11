@@ -129,26 +129,38 @@ async function eventCache(cache, key, response, limit) {
 self.addEventListener("notificationclick", (event) => {
   if (!event.notification.data?.gridwatchAlert) return;
   event.notification.close();
-  event.waitUntil((async () => {
-    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-    for (const client of windows) {
-      if (new URL(client.url).origin === self.location.origin) {
-        await client.navigate("/notifications");
-        await client.focus();
-        return;
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({
+        type: "window",
+        includeUncontrolled: true,
+      });
+      for (const client of windows) {
+        if (new URL(client.url).origin === self.location.origin) {
+          await client.navigate("/notifications");
+          await client.focus();
+          return;
+        }
       }
-    }
-    await self.clients.openWindow("/notifications");
-  })());
+      await self.clients.openWindow("/notifications");
+    })(),
+  );
 });
 
 self.addEventListener("push", (event) => {
   let data;
-  try { data = event.data?.json(); } catch { return; }
-  if (!data || typeof data.id !== "string" || !/^[a-f0-9-]{36}$/i.test(data.id)) return;
-  event.waitUntil(self.registration.showNotification("GridWatch BD", {
-    body: "নতুন বিদ্যুৎ নোটিশ এসেছে। বিস্তারিত দেখুন।",
-    tag: "gridwatch-" + data.id,
-    data: { gridwatchAlert: true },
-  }));
+  try {
+    data = event.data?.json();
+  } catch {
+    return;
+  }
+  if (!data || typeof data.id !== "string" || !/^[a-f0-9-]{36}$/i.test(data.id))
+    return;
+  event.waitUntil(
+    self.registration.showNotification("GridWatch BD", {
+      body: "নতুন বিদ্যুৎ নোটিশ এসেছে। বিস্তারিত দেখুন।",
+      tag: "gridwatch-" + data.id,
+      data: { gridwatchAlert: true },
+    }),
+  );
 });

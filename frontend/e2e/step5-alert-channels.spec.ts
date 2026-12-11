@@ -31,8 +31,10 @@ test("browser alerts require consent and email stays off without provider", asyn
   await expect(browser).not.toBeChecked();
 });
 
-
-test("background push opt-in and opt-out use a device subscription", async ({ page, context }) => {
+test("background push opt-in and opt-out use a device subscription", async ({
+  page,
+  context,
+}) => {
   await context.grantPermissions(["notifications"]);
   await page.addInitScript(() => {
     let active = localStorage.getItem("test-push-device") === "1";
@@ -47,7 +49,7 @@ test("background push opt-in and opt-out use a device subscription", async ({ pa
       },
     };
     Object.defineProperty(PushManager.prototype, "getSubscription", {
-      value: async () => active ? sub : null,
+      value: async () => (active ? sub : null),
     });
     Object.defineProperty(PushManager.prototype, "subscribe", {
       value: async () => {
@@ -77,13 +79,19 @@ test("background push opt-in and opt-out use a device subscription", async ({ pa
   });
   await page.goto("/register");
   await page.getByLabel("নাম", { exact: true }).fill("Push test");
-  await page.getByLabel("ইমেইল", { exact: true }).fill(`push-${crypto.randomUUID()}@example.com`);
-  await page.getByLabel("পাসওয়ার্ড", { exact: true }).fill("SecurePushTest123!");
+  await page
+    .getByLabel("ইমেইল", { exact: true })
+    .fill(`push-${crypto.randomUUID()}@example.com`);
+  await page
+    .getByLabel("পাসওয়ার্ড", { exact: true })
+    .fill("SecurePushTest123!");
   await page.getByRole("button", { name: "অ্যাকাউন্ট খুলুন" }).click();
   await expect(page.getByRole("heading", { name: /, Push$/ })).toBeVisible();
   await page.goto("/notifications/settings");
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
-  const push = page.getByRole("switch", { name: "ব্যাকগ্রাউন্ড পুশ নোটিফিকেশন" });
+  const push = page.getByRole("switch", {
+    name: "ব্যাকগ্রাউন্ড পুশ নোটিফিকেশন",
+  });
   await expect(push).not.toBeChecked();
   await push.click();
   await expect(push).toBeChecked();

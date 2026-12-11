@@ -262,7 +262,11 @@ async def delivery_loop():
 @asynccontextmanager
 async def alert_lifespan(_app):
     # Nothing runs until the operator explicitly configures and enables delivery.
-    task = asyncio.create_task(delivery_loop()) if configured() or alert_push.configured() else None
+    task = (
+        asyncio.create_task(delivery_loop())
+        if configured() or alert_push.configured()
+        else None
+    )
     try:
         yield
     finally:
