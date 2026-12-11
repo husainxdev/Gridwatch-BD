@@ -19,6 +19,7 @@ import {
   LuCircleAlert,
   LuMenu,
   LuMapPin,
+  LuSearch,
   LuShield,
   LuX,
   LuZap,
@@ -208,6 +209,10 @@ export default function App({ children }: { children: ReactNode }) {
               </>
             )}
           </div>
+          <a className="btn emergency-header-link" href="#emergency-contact">
+            <LuPhone aria-hidden="true" />
+            {t("জরুরি কল")}
+          </a>
           <Button
             className="btn-ghost civic-mobile-toggle"
             type="button"
@@ -394,6 +399,24 @@ export default function App({ children }: { children: ReactNode }) {
           </a>
         </nav>
       </footer>
+      <nav className="civic-mobile-bottom" aria-label={t("মোবাইল নেভিগেশন")}>
+        <Link to="/#home-area-search">
+          <LuSearch aria-hidden="true" />
+          <span>{t("খুঁজুন")}</span>
+        </Link>
+        <NavLink to="/notices">
+          <LuBookOpen aria-hidden="true" />
+          <span>{t("নোটিশ")}</span>
+        </NavLink>
+        <Link to="/#quick-report">
+          <LuZap aria-hidden="true" />
+          <span>{t("রিপোর্ট")}</span>
+        </Link>
+        <a href="#emergency-contact">
+          <LuPhone aria-hidden="true" />
+          <span>{t("কল")}</span>
+        </a>
+      </nav>
     </div>
   );
 }
