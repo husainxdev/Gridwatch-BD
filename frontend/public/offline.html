@@ -32,12 +32,25 @@
     </main>
     <script>
       (async () => {
+        let english = false;
+        try { english = localStorage.getItem("gridwatch-language") === "en"; } catch {}
+        const tr = (bn, en) => english ? en : bn;
+        if (english) {
+          document.documentElement.lang = "en";
+          document.title = "Saved schedule · GridWatch BD";
+          document.querySelector("h1").textContent = "Last saved schedule";
+          document.querySelector(".notice").textContent = "Previously saved information — not live. Announced times may have changed or been cancelled. This does not guarantee electricity availability.";
+          document.querySelector("#schedule").setAttribute("aria-label", "Saved schedule");
+          document.querySelector("main > a").textContent = "Go to area information";
+          document.querySelector("main > p:last-child").textContent = "Return to the homepage when you are online to see updated information.";
+        }
         const status = document.getElementById("snapshot-status");
+        status.textContent = tr("সংরক্ষিত তথ্য খোঁজা হচ্ছে…", "Looking for saved information…");
         const items = document.getElementById("snapshot-items");
         const time = (value) => Number.isFinite(Date.parse(value)) ?
-          new Intl.DateTimeFormat("bn-BD", {
+          new Intl.DateTimeFormat(english ? "en-BD" : "bn-BD", {
             timeZone: "Asia/Dhaka", dateStyle: "medium", timeStyle: "short"
-          }).format(new Date(value)) : "সময় অজানা";
+          }).format(new Date(value)) : tr("সময় অজানা", "Time unknown");
         const add = (parent, tag, value) => {
           const element = document.createElement(tag);
           element.textContent = value;
@@ -48,29 +61,29 @@
           const response = await caches.match("/offline-schedule-snapshot.json", { cacheName: "gridwatch-public-v3" });
           if (!response) throw new Error("no saved snapshot");
           const data = await response.json();
-          status.textContent = "সর্বশেষ সংরক্ষিত এলাকা: " + data.area + " · সংরক্ষণের সময়: " + time(data.saved_at);
-          if (data.retrieved_at) add(items, "p", "উৎস থেকে পাওয়া তথ্যের সময়: " + time(data.retrieved_at));
-          if (!data.items.length) add(items, "p", "এই সংরক্ষিত পাতায় দেখানোর মতো সময়সূচি নেই। বর্তমান অবস্থা নিশ্চিত নয়।");
+          status.textContent = tr("সর্বশেষ সংরক্ষিত এলাকা: ", "Last saved area: ") + data.area + tr(" · সংরক্ষণের সময়: ", " · Saved at: ") + time(data.saved_at);
+          if (data.retrieved_at) add(items, "p", tr("উৎস থেকে পাওয়া তথ্যের সময়: ", "Source snapshot time: ") + time(data.retrieved_at));
+          if (!data.items.length) add(items, "p", tr("এই সংরক্ষিত পাতায় দেখানোর মতো সময়সূচি নেই। বর্তমান অবস্থা নিশ্চিত নয়।", "No schedule on this saved page. Current status is unconfirmed."));
           for (const row of data.items) {
             const card = document.createElement("article");
             add(card, "h2", row.title);
-            add(card, "p", "ঘোষিত সময়: " + time(row.starts_at) + " — " + time(row.ends_at));
+            add(card, "p", tr("ঘোষিত সময়: ", "Announced time: ") + time(row.starts_at) + " — " + time(row.ends_at));
             if (row.location) add(card, "p", row.location);
             if (row.coverage) add(card, "p", row.coverage);
-            add(card, "p", row.status === "cancelled" ? "সংরক্ষণের সময় বাতিল ছিল" : "সংরক্ষিত ঘোষণা");
+            add(card, "p", row.status === "cancelled" ? tr("সংরক্ষণের সময় বাতিল ছিল", "Cancelled when saved") : tr("সংরক্ষিত ঘোষণা", "Saved announcement"));
             if (row.source) {
               const url = new URL(row.source);
               if (["http:", "https:"].includes(url.protocol)) {
-                const link = add(card, "a", "মূল উৎস (ইন্টারনেট প্রয়োজন)");
+                const link = add(card, "a", tr("মূল উৎস (ইন্টারনেট প্রয়োজন)", "Original source (internet required)"));
                 link.href = url.href;
                 link.rel = "noopener noreferrer";
               }
             }
             items.append(card);
           }
-          if (data.total > data.items.length) add(items, "p", "শুধু সর্বশেষ সংরক্ষিত প্রথম পাতার সময়সূচি দেখানো হয়েছে।");
+          if (data.total > data.items.length) add(items, "p", tr("শুধু সর্বশেষ সংরক্ষিত প্রথম পাতার সময়সূচি দেখানো হয়েছে।", "Only the first page of the last saved schedule is shown."));
         } catch {
-          status.textContent = "এখনো অফলাইনের জন্য সময়সূচি সংরক্ষিত নেই। অনলাইনে এলাকা বেছে সময়সূচি দেখুন।";
+          status.textContent = tr("এখনো অফলাইনের জন্য সময়সূচি সংরক্ষিত নেই। অনলাইনে এলাকা বেছে সময়সূচি দেখুন।", "No schedule has been saved for offline use. Select an area and view its schedule online.");
         }
       })();
     </script>
