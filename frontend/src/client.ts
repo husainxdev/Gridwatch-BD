@@ -244,6 +244,10 @@ export async function api<T>(
     } catch {}
     throw new ApiError(apiErrorLabel(response.status, detail), response.status);
   }
+  if (response.headers.get("X-GridWatch-Offline") === "1") {
+    const data = await response.json();
+    return { ...data, __gridwatch_offline: true } as T;
+  }
   return response.status === 204 ? (undefined as T) : response.json();
 }
 export function shortTime(value: string | null) {

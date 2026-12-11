@@ -301,7 +301,8 @@ export function OfflineBanner() {
 
   return offline ? (
     <p className="offline-banner" role="status">
-      {t("অফলাইন, সর্বশেষ সংরক্ষিত তথ্য দেখানো হচ্ছে।")}
+      {t("অফলাইন, সর্বশেষ সংরক্ষিত তথ্য দেখানো হচ্ছে।")}{" "}
+      <a href="/offline.html">{t("সংরক্ষিত সময়সূচি দেখুন")}</a>
     </p>
   ) : null;
 }
