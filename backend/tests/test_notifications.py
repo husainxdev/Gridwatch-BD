@@ -200,3 +200,51 @@ def test_notified_user_can_read_notice_of_future_valid_window(setup):
         response.json()["source_url"]
         == "https://example.com/fictional-notification-source"
     )
+
+
+def test_saved_area_receives_verified_notice(setup):
+    client, areas, headers, _ = setup
+    response = client.post(f"/api/saved-areas/{areas[0]}", headers=headers[3])
+    assert response.is_success, response.text
+    schedule, _ = prepare_schedule(setup)
+    assert publish(setup, schedule).status_code == 200
+    assert inbox(setup, user=3)["items"][0]["location_id"] == areas[0]
+
+
+def test_email_opt_in_delivery_and_disable(setup, monkeypatch):
+    from app import alert_email
+
+    client, _, headers, _ = setup
+    path = "/api/alert-channels/email"
+    sent = []
+    monkeypatch.setattr(alert_email, "configured", lambda: True)
+    monkeypatch.setattr(alert_email, "send_email", lambda *args: sent.append(args))
+    assert client.get(path, headers=headers[1]).json()["enabled"] is False
+    assert client.post(path + "/request", headers=headers[1]).status_code == 200
+    token = sent[0][2].split("কোডটি লিখুন: ")[1].splitlines()[0]
+    assert client.post(path + "/request", headers=headers[1]).status_code == 429
+    assert client.post(
+        path + "/confirm", headers=headers[2], json={"code": token}
+    ).status_code == 400
+    assert client.post(
+        path + "/confirm", headers=headers[1], json={"code": token}
+    ).json()["enabled"] is True
+    schedule, payload = prepare_schedule(setup)
+    published = publish(setup, schedule)
+    assert published.status_code == 200
+    assert alert_email.deliver_one() is True
+    assert alert_email.deliver_one() is False
+    assert len(sent) == 2
+    assert sent[0][0] == sent[1][0]
+    assert sent[1][3].startswith("gridwatch-notice-")
+    payload["ends_at"] = (now() + timedelta(hours=10)).isoformat()
+    updated = client.put(
+        f"/api/admin/schedules/{schedule['id']}",
+        headers=headers[0],
+        json=payload | {"version": published.json()["version"]},
+    )
+    assert updated.status_code == 200, updated.text
+    assert publish(setup, updated.json()).status_code == 200
+    assert client.delete(path, headers=headers[1]).json()["enabled"] is False
+    assert alert_email.deliver_one() is True
+    assert len(sent) == 2

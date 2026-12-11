@@ -125,3 +125,19 @@ async function eventCache(cache, key, response, limit) {
     // Storage may be unavailable. Online navigation continues.
   }
 }
+
+self.addEventListener("notificationclick", (event) => {
+  if (!event.notification.data?.gridwatchAlert) return;
+  event.notification.close();
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const client of windows) {
+      if (new URL(client.url).origin === self.location.origin) {
+        await client.navigate("/notifications");
+        await client.focus();
+        return;
+      }
+    }
+    await self.clients.openWindow("/notifications");
+  })());
+});
