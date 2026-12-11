@@ -1,0 +1,46 @@
+name: Step 1 isolated preview
+on:
+  push:
+    branches: [ui/step-1-civic-design]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --prefix frontend
+      - name: Format diagnostics
+        working-directory: frontend
+        run: npx --no-install prettier --write src/App.tsx src/styles.css e2e/step1-civic-design.spec.ts && git diff -- src/App.tsx src/styles.css e2e/step1-civic-design.spec.ts
+      - run: npm run format:check --prefix frontend && npm run lint --prefix frontend && npm run check:release --prefix frontend && npm run build --prefix frontend
+      - run: node frontend/node_modules/@playwright/test/cli.js install --with-deps chromium
+      - name: Test and capture public offline-state preview
+        working-directory: frontend
+        env:
+          GRIDWATCH_STEP1_SCREENSHOTS: '1'
+        run: |
+          npm run start -- --hostname 127.0.0.1 --port 15173 > /tmp/step1-web.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:15173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:15173/ >/dev/null
+          node node_modules/@playwright/test/cli.js test step1-civic-design.spec.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: step1-public-preview
+          path: frontend/step1-preview/
+          if-no-files-found: warn
+          retention-days: 7
