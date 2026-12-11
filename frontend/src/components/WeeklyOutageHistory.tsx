@@ -77,7 +77,7 @@ export function WeeklyOutageHistory({ area }: { area: string }) {
           <>
             <div className="weekly-history-total">
               <span>{t("রেকর্ড করা জানা সময়")}</span>
-              <strong>{formatNumber(summary.known_minutes)} {t("মিনিট")}</strong>
+              <strong>{known.size ? formatNumber(summary.known_minutes) + " " + t("মিনিট") : t("এখনো তথ্য নেই")}</strong>
               <small>{t("রিপোর্টভিত্তিক হিসাব, প্রকৃত মোট বিভ্রাট নয়।")}</small>
             </div>
             <ul className="weekly-history-bars">
