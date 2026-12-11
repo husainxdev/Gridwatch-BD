@@ -7600,3 +7600,51 @@ html[data-low-data="true"] .app .ui-page-banner {
   max-width: 100%;
   white-space: normal;
 }
+
+/* Weekly personal observations; missing days are explicitly unknown. */
+.weekly-history-total {
+  display: grid;
+  gap: 4px;
+  background: #eef4ef;
+  color: #1b4d3e;
+  padding: 16px;
+  border-radius: 12px;
+}
+.weekly-history-total strong {
+  font-size: clamp(24px, 5vw, 32px);
+}
+.weekly-history-bars {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+  margin: 18px 0;
+}
+.weekly-history-bars li {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) minmax(100px, auto);
+  align-items: center;
+  gap: 10px;
+  min-height: 30px;
+}
+.weekly-history-track {
+  display: block;
+  height: 12px;
+  background: #e2eae4;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.weekly-history-fill {
+  display: block;
+  height: 100%;
+  background: #1b4d3e;
+  border-radius: 6px;
+}
+.weekly-history-bars [data-known-minutes="unknown"] .weekly-history-track {
+  background: transparent;
+  border: 1px dashed #9caaa1;
+}
+.weekly-history-value {
+  text-align: end;
+  overflow-wrap: anywhere;
+}

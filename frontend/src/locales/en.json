@@ -1356,5 +1356,15 @@
   "এখনো কোনো এলাকা সংরক্ষণ করা হয়নি।": "No saved areas yet.",
   "বর্তমান এলাকা সংরক্ষণ করুন": "Save current area",
   "ডিফল্ট": "Default",
-  "এখন অনুপলব্ধ": "Currently unavailable"
+  "এখন অনুপলব্ধ": "Currently unavailable",
+  "গত ৭ দিনের ব্যক্তিগত বিভ্রাট": "Personal outages in the last 7 days",
+  "সাপ্তাহিক বিভ্রাটের চার্ট": "Weekly outage chart",
+  "আজসহ গত ৭ দিন · নির্বাচিত এলাকা · বাংলাদেশ সময়": "Last 7 days including today · selected area · Bangladesh time",
+  "শুধু নিজের গৃহীত রিপোর্ট থেকে সম্পূর্ণ জানা বিভ্রাটের সময় দেখানো হয়েছে। তথ্য না থাকা মানে বিদ্যুৎ ছিল এমন নয়।": "Only known completed outage durations from your accepted reports are shown. Missing data does not mean electricity was available.",
+  "সাপ্তাহিক ইতিহাস লোড হচ্ছে…": "Loading weekly history…",
+  "সাপ্তাহিক ইতিহাস এখন পাওয়া যাচ্ছে না।": "Weekly history is currently unavailable.",
+  "রেকর্ড করা জানা সময়": "Recorded known duration",
+  "রিপোর্টভিত্তিক হিসাব, প্রকৃত মোট বিভ্রাট নয়।": "Report-based calculation, not actual total outage time.",
+  "খোলা, অসম্পূর্ণ বা অসঙ্গত রেকর্ডের অজানা সময় চার্টে যোগ করা হয়নি।": "Unknown durations of open, incomplete or inconsistent records are excluded.",
+  "বারের দৈর্ঘ্য এই সাত দিনের সর্বোচ্চ জানা সময়ের তুলনায় দেখানো হয়েছে।": "Bar lengths are relative to the largest known duration in these seven days."
 }
