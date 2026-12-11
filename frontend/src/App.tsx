@@ -399,10 +399,7 @@ export default function App({ children }: { children: ReactNode }) {
           </a>
         </nav>
       </footer>
-      <nav
-        className="civic-mobile-bottom"
-        aria-label={t("মোবাইল নেভিগেশন")}
-      >
+      <nav className="civic-mobile-bottom" aria-label={t("মোবাইল নেভিগেশন")}>
         <Link to="/#home-area-search">
           <LuSearch aria-hidden="true" />
           <span>{t("খুঁজুন")}</span>

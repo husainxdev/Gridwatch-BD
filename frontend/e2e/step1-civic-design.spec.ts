@@ -8,8 +8,10 @@ for (const width of [320, 390, 768, 1440]) {
     await page.route("**/api/**", (route) =>
       route.fulfill({ status: 503, json: { detail: "Unavailable" } }),
     );
-    await page.route("https://www.openstreetmap.org/export/embed.html?**", (route) =>
-      route.fulfill({ body: "Map provider blocked for isolated UI test" }),
+    await page.route(
+      "https://www.openstreetmap.org/export/embed.html?**",
+      (route) =>
+        route.fulfill({ body: "Map provider blocked for isolated UI test" }),
     );
     await page.goto("/");
     await expect(page.locator(".emergency-header-link")).toBeVisible();
@@ -18,10 +20,9 @@ for (const width of [320, 390, 768, 1440]) {
     if (width <= 900) {
       await expect(mobile).toBeVisible();
       await expect(mobile.getByRole("link")).toHaveCount(4);
-      await expect(mobile.getByRole("link", { name: "রিপোর্ট" })).toHaveAttribute(
-        "href",
-        "/#quick-report",
-      );
+      await expect(
+        mobile.getByRole("link", { name: "রিপোর্ট" }),
+      ).toHaveAttribute("href", "/#quick-report");
     } else {
       await expect(mobile).toBeHidden();
     }
