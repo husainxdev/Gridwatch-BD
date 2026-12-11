@@ -1,5 +1,6 @@
 import { usePlaceLabel, useTranslations } from "./language";
 import { AutoPlan } from "./components/AutoPlan";
+import { WeeklyOutageHistory } from "./components/WeeklyOutageHistory";
 import { TaskExports } from "./components/TaskExports";
 import { TodayPlan } from "./components/DailyPlan";
 import {
@@ -840,6 +841,7 @@ export function HistoryPage() {
         )
       ) : (
         <>
+          <WeeklyOutageHistory key={area} area={area} />
           <Card title={t("রিপোর্ট ছাঁকুন")}>
             <DateRangePresets
               onChange={(start, end) => {
