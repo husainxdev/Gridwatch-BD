@@ -13,7 +13,6 @@ import {
   LuCalendar,
   LuClock,
   LuChevronDown,
-  LuArrowRight,
   LuPhone,
   LuLayoutGrid,
   LuCircleHelp,
@@ -319,68 +318,63 @@ export default function App({ children }: { children: ReactNode }) {
           lang="bn"
           tabIndex={-1}
         >
-          <div className="emergency-hero">
-            <h2 id="emergency-title">
-              জরুরি <span>যোগাযোগ</span>
-            </h2>
+          <div className="emergency-heading">
+            <h2 id="emergency-title">জরুরি যোগাযোগ</h2>
             <p>
               বিলে লেখা সংস্থার নাম দেখে কল করুন। গ্রাহক নম্বর ও ঠিকানা কাছে
               রাখুন।
             </p>
           </div>
-          <div className="emergency-floating-panel">
-            <a className="emergency-danger-link" href="tel:999">
-              <div className="emergency-danger-copy">
-                <LuCircleAlert aria-hidden="true" />
-                <div>
-                  <h3>তাৎক্ষণিক বিপদ</h3>
-                  <p>ছেঁড়া তার বা আগুন থেকে দূরে থাকুন।</p>
-                </div>
+          <a className="emergency-danger-link" href="tel:999">
+            <div className="emergency-danger-copy">
+              <LuCircleAlert aria-hidden="true" />
+              <div>
+                <h3>তাৎক্ষণিক বিপদ</h3>
+                <p>ছেঁড়া তার বা আগুন থেকে দূরে থাকুন।</p>
               </div>
-              <span className="emergency-danger-call">
-                <LuPhone aria-hidden="true" />
-                কল করুন ৯৯৯
-              </span>
-            </a>
-            <ul className="emergency-provider-grid">
-              {[
-                ["বিপিডিবি", "সিলেট শহরের গ্রাহক", "১৬২০০", "16200"],
-                ["পল্লী বিদ্যুৎ", "সিলেট সমিতি ১ ও ২", "১৬৮৯৯", "16899"],
-                ["বিদ্যুৎ বিভাগ", "কেন্দ্রীয় সেবা", "১৬৯৯৯", "16999"],
-              ].map(([name, note, label, number]) => (
-                <li key={number}>
-                  <a className="emergency-provider" href={`tel:${number}`}>
+            </div>
+            <span className="emergency-danger-call">
+              <LuPhone aria-hidden="true" />
+              কল করুন ৯৯৯
+            </span>
+          </a>
+          <ul className="emergency-provider-grid">
+            {[
+              ["বিপিডিবি", "সিলেট শহরের গ্রাহক", "১৬২০০", "16200"],
+              ["পল্লী বিদ্যুৎ", "সিলেট সমিতি ১ ও ২", "১৬৮৯৯", "16899"],
+              ["বিদ্যুৎ বিভাগ", "কেন্দ্রীয় সেবা", "১৬৯৯৯", "16999"],
+            ].map(([name, note, label, number]) => (
+              <li key={number}>
+                <a className="emergency-provider" href={`tel:${number}`}>
+                  <div className="emergency-provider-copy">
                     <h3>{name}</h3>
                     <p>{note}</p>
                     <strong className="emergency-number">{label}</strong>
-                    <span className="emergency-provider-call">
-                      <LuPhone aria-hidden="true" />
-                      কল করুন
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
+                  </div>
+                  <span className="emergency-provider-call">
+                    <LuPhone aria-hidden="true" />
+                    কল করুন
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
           <div className="emergency-official">
             <h3 id="emergency-official-title">অফিসিয়াল পেজ</h3>
             <ul aria-labelledby="emergency-official-title">
               <li>
                 <a href="https://powerdivision.gov.bd/pages/static-pages/694032a435ce18e1c055fd65">
                   বিদ্যুৎ বিভাগের হটলাইন
-                  <LuArrowRight aria-hidden="true" />
                 </a>
               </li>
               <li>
                 <a href="https://pbs1.sylhet.gov.bd/pages/static-pages/696cb421c4774958d7ba377d">
                   সিলেট পল্লী বিদ্যুৎ ১ · গ্রাহকসেবা কেন্দ্র
-                  <LuArrowRight aria-hidden="true" />
                 </a>
               </li>
               <li>
                 <a href="https://pbs2.sylhet.gov.bd/pages/static-pages/696ca21bc4774958d7b932b9">
                   সিলেট পল্লী বিদ্যুৎ ২ · স্থানীয় অভিযোগ কেন্দ্র
-                  <LuArrowRight aria-hidden="true" />
                 </a>
               </li>
             </ul>
