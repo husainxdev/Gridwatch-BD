@@ -67,7 +67,11 @@ export function NoticeSourcePanel({
     return (
       <p className="civic-notice-unchecked" role="status">
         <LuInfo aria-hidden="true" />
-        {t("এখনো কোনো উৎস থেকে নোটিশের তথ্য আনা হয়নি।")}
+        <span>
+          <strong>{t("এখনো তথ্য নেই")}</strong>
+          <br />
+          {t("এখনো কোনো উৎস থেকে নোটিশের তথ্য আনা হয়নি।")}
+        </span>
       </p>
     );
   }

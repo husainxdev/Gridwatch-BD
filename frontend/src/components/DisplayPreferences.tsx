@@ -111,7 +111,8 @@ export function DisplayPreferences() {
           setOpen(true);
         }}
       >
-        Aa <LuChevronDown aria-hidden="true" />
+        <span aria-hidden="true">{locale === "bn" ? "অ" : "Aa"}</span>
+        <LuChevronDown aria-hidden="true" />
       </Button>
       <dialog
         ref={dialog}
