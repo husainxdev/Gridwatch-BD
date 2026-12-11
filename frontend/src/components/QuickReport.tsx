@@ -3,10 +3,10 @@
 import { useTranslations } from "../language";
 
 import { useRef, useState } from "react";
-import { api, shortTime } from "../client";
+import { ApiError, api, shortTime } from "../client";
 import { formatNumber } from "../bangla";
 import type { CommunitySummary } from "../evidence-types";
-import { LuCheck, LuX } from "../icons";
+import { LuCheck, LuLoaderCircle, LuX } from "../icons";
 import { usePolling } from "../polling";
 import { useSelectedArea } from "../selected-area";
 import { useSession } from "../session";
@@ -18,10 +18,21 @@ import { AreaControl } from "./AreaControl";
 type Pulse = { recent: CommunitySummary; without_power_by_interval: number[] };
 
 export function QuickReport({ onReport }: { onReport: () => Promise<void> }) {
+  const { user, checking } = useSession();
+  return (
+    <ReportPanel
+      key={checking ? "checking" : (user?.id ?? "guest")}
+      onReport={onReport}
+    />
+  );
+}
+
+function ReportPanel({ onReport }: { onReport: () => Promise<void> }) {
   const t = useTranslations();
   const { area, loading } = useSelectedArea();
-  const { user } = useSession();
-  const [busy, setBusy] = useState(false);
+  const { user, checking } = useSession();
+  const inFlight = useRef(false);
+  const [busy, setBusy] = useState<"power_off" | "power_back" | null>(null);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const pending = useRef<{ key: string; area: string; kind: string } | null>(
@@ -34,7 +45,7 @@ export function QuickReport({ onReport }: { onReport: () => Promise<void> }) {
     "public",
   );
   async function send(kind: "power_off" | "power_back") {
-    if (busy || !area) return;
+    if (inFlight.current || checking || loading || !area) return;
     const device = reportBrowserId();
     if (!device && !user) {
       setError(
@@ -50,7 +61,8 @@ export function QuickReport({ onReport }: { onReport: () => Promise<void> }) {
         ? retry.key
         : crypto.randomUUID();
     pending.current = { key, area: area.id, kind };
-    setBusy(true);
+    inFlight.current = true;
+    setBusy(kind);
     setMessage("");
     setError("");
     try {
@@ -66,11 +78,27 @@ export function QuickReport({ onReport }: { onReport: () => Promise<void> }) {
       pending.current = null;
       if (activeArea.current === area.id)
         setMessage(t("ধন্যবাদ, আপনার সংযোগের রিপোর্ট জমা হয়েছে।"));
-      await Promise.all([pulse.refresh(), onReport()]);
+      // Refresh failures must not turn a confirmed submission into a failure.
+      await Promise.allSettled([pulse.refresh(), onReport()]);
     } catch (cause) {
-      if (activeArea.current === area.id) setError((cause as Error).message);
+      if (
+        cause instanceof ApiError &&
+        cause.status >= 400 &&
+        cause.status < 500
+      )
+        pending.current = null;
+      if (activeArea.current === area.id) {
+        setError(
+          cause instanceof ApiError
+            ? cause.message
+            : t(
+                "রিপোর্ট জমা হয়েছে কি না নিশ্চিত করা যায়নি। আবার চেষ্টা করুন।",
+              ),
+        );
+      }
     } finally {
-      setBusy(false);
+      inFlight.current = false;
+      setBusy(null);
     }
   }
 
@@ -83,7 +111,7 @@ export function QuickReport({ onReport }: { onReport: () => Promise<void> }) {
       className="quick-report civic-section civic-area-status"
     >
       <AreaControl compact />
-      {loading ? (
+      {loading || checking ? (
         <SkeletonLine />
       ) : !area ? (
         <p className="hint">
@@ -92,6 +120,59 @@ export function QuickReport({ onReport }: { onReport: () => Promise<void> }) {
       ) : (
         <>
           <CommunityReportBadge />
+          <div className="area-report-actions">
+            <p className="hint">
+              {t("এটি GridWatch-এ রিপোর্ট, বিদ্যুৎ অফিসে অভিযোগ নয়।")}
+            </p>
+            <div
+              className="inline-actions one-tap-report-buttons"
+              aria-busy={busy !== null}
+            >
+              <Button
+                type="button"
+                className="btn-primary"
+                disabled={busy !== null}
+                onClick={() => void send("power_back")}
+              >
+                {busy === "power_back" ? (
+                  <LuLoaderCircle
+                    className="report-submit-spinner"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <LuCheck aria-hidden="true" />
+                )}
+                {t("বিদ্যুৎ আছে")}
+              </Button>
+              <Button
+                type="button"
+                className="btn-outline quick-report-off"
+                disabled={busy !== null}
+                onClick={() => void send("power_off")}
+              >
+                {busy === "power_off" ? (
+                  <LuLoaderCircle
+                    className="report-submit-spinner"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <LuX aria-hidden="true" />
+                )}
+                {t("বিদ্যুৎ নেই")}
+              </Button>
+            </div>
+            <a className="area-report-office-link" href="#emergency-contact">
+              {t("বিদ্যুৎ অফিসে যোগাযোগ")}
+            </a>
+            <div className="report-feedback" role="status" aria-live="polite">
+              {busy && !message ? t("রিপোর্ট জমা হচ্ছে…") : message}
+            </div>
+            {error && (
+              <p className="field-error report-error" role="alert">
+                {t(error)}
+              </p>
+            )}
+          </div>
           {pulse.loading && <SkeletonLine />}
           {pulse.error && (
             <p className="hint">
@@ -149,40 +230,6 @@ export function QuickReport({ onReport }: { onReport: () => Promise<void> }) {
               </div>
             </details>
           )}
-          <div className="area-report-actions">
-            <p className="hint">
-              {t("এটি GridWatch-এ রিপোর্ট, বিদ্যুৎ অফিসে অভিযোগ নয়।")}
-            </p>
-            <div className="inline-actions">
-              <Button
-                type="button"
-                className="btn-primary"
-                disabled={busy}
-                onClick={() => void send("power_back")}
-              >
-                <LuCheck aria-hidden="true" />
-                {t("বিদ্যুৎ আছে")}
-              </Button>
-              <Button
-                type="button"
-                className="btn-outline quick-report-off"
-                disabled={busy}
-                onClick={() => void send("power_off")}
-              >
-                <LuX aria-hidden="true" />
-                {t("বিদ্যুৎ নেই")}
-              </Button>
-            </div>
-            <a className="area-report-office-link" href="#emergency-contact">
-              {t("বিদ্যুৎ অফিসে যোগাযোগ")}
-            </a>
-            {message && <p role="status">{t(message)}</p>}
-            {error && (
-              <p className="field-error" role="alert">
-                {t(error)}
-              </p>
-            )}
-          </div>
         </>
       )}
     </Card>

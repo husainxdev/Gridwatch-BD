@@ -126,3 +126,32 @@ def test_summary_counts_latest_account_and_browser_once(accounts):
     ).json()
     assert summary["counts"] == {"power_off": 0, "power_back": 0, "still_off": 1}
     assert summary["unique_reporters"] == 1 and summary["low_confidence"]
+
+
+def test_guest_idempotency_and_account_device_rate_limit(accounts, monkeypatch):
+    client, locations, _, _ = accounts
+    monkeypatch.setattr(get_settings(), "report_rate_limit", 2)
+    browser = str(uuid.uuid4())
+    body = {
+        "location_id": locations[0],
+        "kind": "power_off",
+        "device_id": browser,
+        "idempotency_key": str(uuid.uuid4()),
+    }
+    first = client.post("/api/reports/guest", json=body)
+    assert first.status_code == 201
+    retry = client.post("/api/reports/guest", json=body)
+    assert retry.status_code == 201
+    assert retry.json()["id"] == first.json()["id"]
+    duplicate = client.post(
+        "/api/reports/guest", json=body | {"idempotency_key": str(uuid.uuid4())}
+    )
+    assert duplicate.status_code == 429
+    assert int(duplicate.headers["Retry-After"]) > 0
+    assert send(accounts, device_id=browser).status_code == 429
+    restored = client.post(
+        "/api/reports/guest",
+        json=body | {"kind": "power_back", "idempotency_key": str(uuid.uuid4())},
+    )
+    assert restored.status_code == 201
+    assert send(accounts, area=1, device_id=browser).status_code == 429
