@@ -39,6 +39,9 @@ class Settings(BaseSettings):
     smtp_username: str | None = None
     smtp_password: str | None = None
     mail_from: str = "no-reply@gridwatch.local"
+    alert_email_enabled: bool = False
+    alert_email_api_key: str | None = None
+    alert_email_from: str | None = None
     frontend_url: str = "http://localhost:5173"
     app_env: Literal["development", "test", "production"] = "development"
     demo_enabled: bool = False
