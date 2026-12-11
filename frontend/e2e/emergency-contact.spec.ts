@@ -9,6 +9,16 @@ for (const width of [320, 390, 1440]) {
     await expect(section.getByRole("heading", { level: 2 })).toHaveText(
       "জরুরি যোগাযোগ",
     );
+    await expect(section.locator(".emergency-hero")).toHaveCount(0);
+    await expect(section.locator(".emergency-floating-panel")).toHaveCount(0);
+    await expect(section.locator(".emergency-provider-grid")).toHaveCSS(
+      "grid-template-columns",
+      width <= 760 ? /^\d+(?:\.\d+)?px$/ : /px .*px .*px/,
+    );
+    await expect(section.locator(".emergency-number").first()).toHaveCSS(
+      "font-size",
+      "28px",
+    );
     for (const number of ["999", "16200", "16899", "16999"]) {
       const link = section.locator(`a[href="tel:${number}"]`);
       await expect(link).toHaveCount(1);
