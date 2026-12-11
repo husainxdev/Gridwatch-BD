@@ -5,6 +5,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { disableDevicePush, localPushEnabled } from "./push-alerts";
 import {
   api,
   csrf,
@@ -93,6 +94,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         "Session cookie missing. Reload to verify session status.",
       );
     await withSessionLock(async () => {
+      if (user && localPushEnabled(user.id)) {
+        await disableDevicePush(user.id).catch(() => {});
+      }
       await api("/api/auth/logout", { method: "POST" }, false);
       announceSignOut();
       setUser(null);

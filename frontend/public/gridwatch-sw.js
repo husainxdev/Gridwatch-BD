@@ -141,3 +141,14 @@ self.addEventListener("notificationclick", (event) => {
     await self.clients.openWindow("/notifications");
   })());
 });
+
+self.addEventListener("push", (event) => {
+  let data;
+  try { data = event.data?.json(); } catch { return; }
+  if (!data || typeof data.id !== "string" || !/^[a-f0-9-]{36}$/i.test(data.id)) return;
+  event.waitUntil(self.registration.showNotification("GridWatch BD", {
+    body: "নতুন বিদ্যুৎ নোটিশ এসেছে। বিস্তারিত দেখুন।",
+    tag: "gridwatch-" + data.id,
+    data: { gridwatchAlert: true },
+  }));
+});

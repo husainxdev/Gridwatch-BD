@@ -271,7 +271,7 @@ def test_push_consent_scope_and_delivery(setup, monkeypatch):
     body = {
         "endpoint": "https://fcm.googleapis.com/fcm/send/test-isolated",
         "keys": {
-            "p256dh": base64.urlsafe_b64encode(b"\\x04" + b"x" * 64).decode(),
+            "p256dh": base64.urlsafe_b64encode(bytes([4]) + b"x" * 64).decode(),
             "auth": base64.urlsafe_b64encode(b"x" * 16).decode(),
         },
     }

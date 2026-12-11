@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { api } from "../client";
 import { useTranslations } from "../language";
 import { usePolling } from "../polling";
+import { disableDevicePush, enableDevicePush, localPushEnabled, pushChanged, verifyDevicePush } from "../push-alerts";
 import { Badge, Button, Card } from "./ui";
 
 const changed = "gridwatch-browser-alert-settings";
@@ -21,9 +22,11 @@ function enabledAt(id: string) {
 function subscribe(fn: () => void) {
   window.addEventListener("storage", fn);
   window.addEventListener(changed, fn);
+  window.addEventListener(pushChanged, fn);
   return () => {
     window.removeEventListener("storage", fn);
     window.removeEventListener(changed, fn);
+    window.removeEventListener(pushChanged, fn);
   };
 }
 
@@ -48,14 +51,16 @@ type AlertInbox = {
 export function BrowserAlertListener({ userId }: { userId: string }) {
   const t = useTranslations();
   const since = useBrowserEnabled(userId);
+  const remote = useSyncExternalStore(subscribe, () => localPushEnabled(userId), () => false);
   const inbox = usePolling<AlertInbox>(
-    since ? "/api/notifications?page=1" : null,
+    since && !remote ? "/api/notifications?page=1" : null,
     userId,
   );
   const items = inbox.data?.items;
   useEffect(() => {
     if (
       !since ||
+      remote ||
       !items ||
       inbox.stale ||
       document.hidden ||
@@ -143,7 +148,7 @@ export function BrowserAlertListener({ userId }: { userId: string }) {
       active = false;
       window.removeEventListener("gridwatch-session-ended", cancel);
     };
-  }, [items, inbox.stale, since, userId, t]);
+  }, [items, inbox.stale, since, userId, t, remote]);
   return null;
 }
 
@@ -154,6 +159,11 @@ export function AlertChannels({ userId }: { userId: string }) {
   const t = useTranslations();
   const browser = useBrowserEnabled(userId);
   const email = usePolling<EmailStatus>(emailPath, userId);
+  const push = usePolling<{ configured: boolean; public_key: string | null }>("/api/alert-channels/push", userId);
+  const remote = useSyncExternalStore(subscribe, () => localPushEnabled(userId), () => false);
+  useEffect(() => {
+    if (push.data?.configured || localPushEnabled(userId)) void verifyDevicePush(userId).catch(() => {});
+  }, [userId, push.data?.configured]);
   const [busy, setBusy] = useState("");
   const [code, setCode] = useState("");
   const [message, setMessage] = useState("");
@@ -177,6 +187,20 @@ export function AlertChannels({ userId }: { userId: string }) {
       window.dispatchEvent(new Event(changed));
     } catch (cause) {
       setError((cause as Error).message);
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function togglePush() {
+    setBusy("push");
+    setError("");
+    setMessage("");
+    try {
+      if (remote) await disableDevicePush(userId);
+      else if (push.data?.public_key) await enableDevicePush(userId, push.data.public_key);
+    } catch (cause) {
+      setError(t((cause as Error).message));
     } finally {
       setBusy("");
     }
@@ -232,6 +256,20 @@ export function AlertChannels({ userId }: { userId: string }) {
             "এই ডিভাইসে সাইট খোলা থাকলে নতুন নোটিশের বার্তা পাবেন। সাইট বন্ধ থাকলে বার্তা আসবে না।",
           )}
         </p>
+        <Button
+          type="button"
+          className="btn-outline notification-switch"
+          role="switch"
+          aria-label={t("ব্যাকগ্রাউন্ড পুশ নোটিফিকেশন")}
+          aria-checked={remote}
+          disabled={!!busy || (!remote && !push.data?.configured)}
+          onClick={() => void togglePush()}
+        >
+          <span>{t("ব্যাকগ্রাউন্ড পুশ নোটিফিকেশন")}</span>
+          <Badge>{remote ? t("চালু") : t("বন্ধ")}</Badge>
+        </Button>
+        <p>{t("চালু করলে সমর্থিত ডিভাইসে সাইট বন্ধ থাকলেও নতুন যাচাইকৃত ঘোষণার বার্তা পাওয়া যেতে পারে।")}</p>
+        {push.data && !push.data.configured && <p>{t("পুশ নোটিফিকেশন সেবা এখনো চালু করা হয়নি।")}</p>}
         <Button
           type="button"
           className="btn-outline notification-switch"

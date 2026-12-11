@@ -1,0 +1,46 @@
+name: Step 5 Web Push review
+on:
+  push:
+    branches: [feature/step-5-alert-channels]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: '3.12'
+          version: '0.12.23'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: uv lock --project backend
+      - run: uv sync --project backend --frozen
+      - run: backend/.venv/bin/python scripts/init-local.py
+      - run: npm ci --prefix frontend
+      - name: Format diagnostics and dependency lock
+        run: |
+          backend/.venv/bin/ruff check --fix backend/app/alert_push.py backend/app/alert_email.py backend/app/main.py backend/tests/test_notifications.py scripts/generate-push-keys.py
+          backend/.venv/bin/ruff format backend scripts
+          cd frontend
+          npx --no-install prettier --write src/components/AlertChannels.tsx src/push-alerts.ts src/session.tsx src/locales/en.json public/gridwatch-sw.js
+          cd ..
+          git diff -- . ':!backend/uv.lock'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-push-lock
+          path: backend/uv.lock
+      - run: backend/.venv/bin/ruff check backend scripts
+      - run: npm run format:check --prefix frontend && npm run lint --prefix frontend && npm run check:release --prefix frontend && npm run build --prefix frontend
+      - run: backend/.venv/bin/python scripts/test.py tests/test_notifications.py
+      - run: node frontend/node_modules/@playwright/test/cli.js install --with-deps chromium
+      - run: backend/.venv/bin/python scripts/browser-test.py step5-alert-channels.spec.ts notifications.spec.ts
+      - if: always()
+        run: docker compose stop db
