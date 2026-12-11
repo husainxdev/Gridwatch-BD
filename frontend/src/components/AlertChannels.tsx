@@ -50,14 +50,14 @@ export function BrowserAlertListener({ userId }: { userId: string }) {
   );
   const items = inbox.data?.items;
   useEffect(() => {
-    if (!since || !items || inbox.stale || typeof Notification === "undefined")
+    if (!since || !items || inbox.stale || document.hidden || typeof Notification === "undefined")
       return;
     let active = true;
     const cancel = () => { active = false; };
     window.addEventListener("gridwatch-session-ended", cancel);
     async function deliver() {
       const registration = await navigator.serviceWorker?.getRegistration();
-      if (!active || enabledAt(userId) !== since || Notification.permission !== "granted")
+      if (!active || document.hidden || enabledAt(userId) !== since || Notification.permission !== "granted")
         return;
       let seen: string[];
       try {

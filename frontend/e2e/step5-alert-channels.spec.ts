@@ -4,10 +4,10 @@ test("browser alerts require consent and email stays off without provider", asyn
   await context.grantPermissions(["notifications"]);
   await page.goto("/register");
   await page.getByLabel("নাম", { exact: true }).fill("Alert test");
-  await page.getByLabel("ইমেইল", { exact: true }).fill(`alerts-${Date.now()}@example.com`);
+  await page.getByLabel("ইমেইল", { exact: true }).fill(`alerts-${crypto.randomUUID()}@example.com`);
   await page.getByLabel("পাসওয়ার্ড", { exact: true }).fill("SecureAlertTest123!");
-  await page.getByRole("button", { name: /অ্যাকাউন্ট খুলুন|নিবন্ধন করুন/ }).click();
-  await page.waitForURL(/dashboard/);
+  await page.getByRole("button", { name: "অ্যাকাউন্ট খুলুন" }).click();
+  await expect(page.getByRole("heading", { name: /, Alert$/ })).toBeVisible();
   await page.goto("/notifications/settings");
   const browser = page.getByRole("switch", { name: "ব্রাউজার নোটিফিকেশন" });
   const email = page.getByRole("switch", { name: "ইমেইল নোটিফিকেশন" });
