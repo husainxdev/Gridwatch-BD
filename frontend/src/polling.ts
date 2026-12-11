@@ -64,7 +64,9 @@ class Entry<T> {
           this.emit({
             data,
             status: null,
-            error: "",
+            error: (data as { __gridwatch_offline?: boolean })?.__gridwatch_offline
+              ? "অফলাইন, সর্বশেষ সংরক্ষিত তথ্য দেখানো হচ্ছে।"
+              : "",
             loading: false,
             retrievedAt: new Date().toISOString(),
           });

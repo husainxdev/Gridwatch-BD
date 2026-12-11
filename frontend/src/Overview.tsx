@@ -152,6 +152,7 @@ export function Overview() {
         aria-label={t("নির্বাচিত এলাকার প্রকাশ্য তথ্য")}
         tabIndex={-1}
       >
+        <a href="/offline.html" className="btn btn-outline">{t("সংরক্ষিত সময়সূচি দেখুন")}</a>
         <div className="home-board-heading">
           <div>
             {fictional && (

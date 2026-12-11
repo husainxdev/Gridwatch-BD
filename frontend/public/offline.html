@@ -3,47 +3,89 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#1b4d3e" />
     <title>অফলাইন · GridWatch BD</title>
     <style>
-      body {
-        background: #fafaf5;
-        color: #1b4d3e;
-        padding: 24px;
-        line-height: 1.7;
-      }
-      a {
-        display: inline-flex;
-        align-items: center;
-        min-height: 48px;
-        color: #1b4d3e;
-      }
-      a:focus-visible {
-        outline: 2px solid #1b4d3e;
-        outline-offset: 4px;
-      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: #fafaf5; color: #173d31; font-family: system-ui, sans-serif; font-size: 16px; line-height: 1.65; }
+      main { max-width: 720px; margin: auto; padding: 24px 16px; }
+      h1 { font-size: 28px; line-height: 1.3; }
+      h2 { font-size: 20px; margin-top: 0; }
+      .notice { border: 1px solid #d4c095; background: #fff7e6; color: #69490d; padding: 14px; border-radius: 12px; }
+      article { border: 1px solid #cddbd0; background: white; border-radius: 12px; padding: 16px; margin: 12px 0; overflow-wrap: anywhere; }
+      a { display: inline-flex; align-items: center; min-height: 44px; color: #1b4d3e; }
+      a:focus-visible { outline: 2px solid #1b4d3e; outline-offset: 4px; }
+      p { margin: 8px 0; }
     </style>
   </head>
   <body>
     <main>
-      <h1>অফলাইন</h1>
-      <p>
-        এই পাতা আগে সংরক্ষিত হয়নি। আগে দেখা প্রকাশিত তথ্য পাওয়া গেলে হোম পেজে
-        দেখুন।
-      </p>
+      <p><strong>GridWatch BD</strong></p>
+      <h1>সর্বশেষ সংরক্ষিত সময়সূচি</h1>
+      <p class="notice">পুরোনো সংরক্ষিত তথ্য — এটি লাইভ তথ্য নয়। ঘোষণার সময় পরিবর্তন বা বাতিল হয়ে থাকতে পারে। বিদ্যুৎ থাকার নিশ্চয়তা নয়।</p>
+      <section aria-label="সংরক্ষিত সময়সূচি" id="schedule" aria-live="polite">
+        <p id="snapshot-status">সংরক্ষিত তথ্য খোঁজা হচ্ছে…</p>
+        <div id="snapshot-items"></div>
+      </section>
       <a href="/">এলাকার তথ্যে যান</a>
+      <p>ইন্টারনেট ফিরে এলে হোম পেজ থেকে নতুন তথ্য দেখুন।</p>
     </main>
     <script>
-      try {
-        if (localStorage.getItem("gridwatch-language") === "en") {
+      (async () => {
+        let english = false;
+        try { english = localStorage.getItem("gridwatch-language") === "en"; } catch {}
+        const tr = (bn, en) => english ? en : bn;
+        if (english) {
           document.documentElement.lang = "en";
-          document.title = "Offline · GridWatch BD";
-          document.querySelector("h1").textContent = "Offline";
-          document.querySelector("main p").textContent =
-            "This page has not been saved for offline use. Previously viewed public information may still be available on the homepage.";
-          document.querySelector("main a").textContent =
-            "Go to area information";
+          document.title = "Saved schedule · GridWatch BD";
+          document.querySelector("h1").textContent = "Last saved schedule";
+          document.querySelector(".notice").textContent = "Previously saved information — not live. Announced times may have changed or been cancelled. This does not guarantee electricity availability.";
+          document.querySelector("#schedule").setAttribute("aria-label", "Saved schedule");
+          document.querySelector("main > a").textContent = "Go to area information";
+          document.querySelector("main > p:last-child").textContent = "Return to the homepage when you are online to see updated information.";
         }
-      } catch {}
+        const status = document.getElementById("snapshot-status");
+        status.textContent = tr("সংরক্ষিত তথ্য খোঁজা হচ্ছে…", "Looking for saved information…");
+        const items = document.getElementById("snapshot-items");
+        const time = (value) => Number.isFinite(Date.parse(value)) ?
+          new Intl.DateTimeFormat(english ? "en-BD" : "bn-BD", {
+            timeZone: "Asia/Dhaka", dateStyle: "medium", timeStyle: "short"
+          }).format(new Date(value)) : tr("সময় অজানা", "Time unknown");
+        const add = (parent, tag, value) => {
+          const element = document.createElement(tag);
+          element.textContent = value;
+          parent.append(element);
+          return element;
+        };
+        try {
+          const response = await caches.match("/offline-schedule-snapshot.json", { cacheName: "gridwatch-public-v3" });
+          if (!response) throw new Error("no saved snapshot");
+          const data = await response.json();
+          status.textContent = tr("সর্বশেষ সংরক্ষিত এলাকা: ", "Last saved area: ") + data.area + tr(" · সংরক্ষণের সময়: ", " · Saved at: ") + time(data.saved_at);
+          if (data.retrieved_at) add(items, "p", tr("উৎস থেকে পাওয়া তথ্যের সময়: ", "Source snapshot time: ") + time(data.retrieved_at));
+          if (!data.items.length) add(items, "p", tr("এই সংরক্ষিত পাতায় দেখানোর মতো সময়সূচি নেই। বর্তমান অবস্থা নিশ্চিত নয়।", "No schedule on this saved page. Current status is unconfirmed."));
+          for (const row of data.items) {
+            const card = document.createElement("article");
+            add(card, "h2", row.title);
+            add(card, "p", tr("ঘোষিত সময়: ", "Announced time: ") + time(row.starts_at) + " — " + time(row.ends_at));
+            if (row.location) add(card, "p", row.location);
+            if (row.coverage) add(card, "p", row.coverage);
+            add(card, "p", row.status === "cancelled" ? tr("সংরক্ষণের সময় বাতিল ছিল", "Cancelled when saved") : tr("সংরক্ষিত ঘোষণা", "Saved announcement"));
+            if (row.source) {
+              const url = new URL(row.source);
+              if (["http:", "https:"].includes(url.protocol)) {
+                const link = add(card, "a", tr("মূল উৎস (ইন্টারনেট প্রয়োজন)", "Original source (internet required)"));
+                link.href = url.href;
+                link.rel = "noopener noreferrer";
+              }
+            }
+            items.append(card);
+          }
+          if (data.total > data.items.length) add(items, "p", tr("শুধু সর্বশেষ সংরক্ষিত প্রথম পাতার সময়সূচি দেখানো হয়েছে।", "Only the first page of the last saved schedule is shown."));
+        } catch {
+          status.textContent = tr("এখনো অফলাইনের জন্য সময়সূচি সংরক্ষিত নেই। অনলাইনে এলাকা বেছে সময়সূচি দেখুন।", "No schedule has been saved for offline use. Select an area and view its schedule online.");
+        }
+      })();
     </script>
   </body>
 </html>
