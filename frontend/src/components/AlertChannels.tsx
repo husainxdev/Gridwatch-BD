@@ -28,7 +28,11 @@ function subscribe(fn: () => void) {
 }
 
 function useBrowserEnabled(id: string) {
-  return useSyncExternalStore(subscribe, () => enabledAt(id), () => "");
+  return useSyncExternalStore(
+    subscribe,
+    () => enabledAt(id),
+    () => "",
+  );
 }
 
 type AlertInbox = {
@@ -50,32 +54,62 @@ export function BrowserAlertListener({ userId }: { userId: string }) {
   );
   const items = inbox.data?.items;
   useEffect(() => {
-    if (!since || !items || inbox.stale || document.hidden || typeof Notification === "undefined")
+    if (
+      !since ||
+      !items ||
+      inbox.stale ||
+      document.hidden ||
+      typeof Notification === "undefined"
+    )
       return;
     let active = true;
-    const cancel = () => { active = false; };
+    const cancel = () => {
+      active = false;
+    };
     window.addEventListener("gridwatch-session-ended", cancel);
     async function deliver() {
       const registration = await navigator.serviceWorker?.getRegistration();
-      if (!active || document.hidden || enabledAt(userId) !== since || Notification.permission !== "granted")
+      if (
+        !active ||
+        document.hidden ||
+        enabledAt(userId) !== since ||
+        Notification.permission !== "granted"
+      )
         return;
       let seen: string[];
       try {
-        const stored = JSON.parse(localStorage.getItem(seenKey(userId)) || "[]");
-        seen = Array.isArray(stored) ? stored.filter((id) => typeof id === "string") : [];
+        const stored = JSON.parse(
+          localStorage.getItem(seenKey(userId)) || "[]",
+        );
+        seen = Array.isArray(stored)
+          ? stored.filter((id) => typeof id === "string")
+          : [];
       } catch {
         return;
       }
       for (const item of [...items!].reverse()) {
-        if (!active || enabledAt(userId) !== since || Notification.permission !== "granted")
+        if (
+          !active ||
+          enabledAt(userId) !== since ||
+          Notification.permission !== "granted"
+        )
           return;
-        if (item.is_demo || item.read_at || seen.includes(item.id) ||
-            !(Date.parse(item.created_at) >= Date.parse(since)) ||
-            !item.kinds.some((kind) => kind === "new_notice" || kind === "time_changed"))
+        if (
+          item.is_demo ||
+          item.read_at ||
+          seen.includes(item.id) ||
+          !(Date.parse(item.created_at) >= Date.parse(since)) ||
+          !item.kinds.some(
+            (kind) => kind === "new_notice" || kind === "time_changed",
+          )
+        )
           continue;
         seen.push(item.id);
         try {
-          localStorage.setItem(seenKey(userId), JSON.stringify(seen.slice(-200)));
+          localStorage.setItem(
+            seenKey(userId),
+            JSON.stringify(seen.slice(-200)),
+          );
         } catch {
           return;
         }
@@ -89,7 +123,9 @@ export function BrowserAlertListener({ userId }: { userId: string }) {
             await registration.showNotification("GridWatch BD", options);
           } else {
             const note = new Notification("GridWatch BD", options);
-            note.onclick = () => { window.location.assign("/notifications"); };
+            note.onclick = () => {
+              window.location.assign("/notifications");
+            };
           }
         } catch {
           // Browser permission or OS policy can prevent delivery; the inbox remains available.
@@ -97,7 +133,9 @@ export function BrowserAlertListener({ userId }: { userId: string }) {
       }
     }
     if (navigator.locks) {
-      void navigator.locks.request("gridwatch-alerts:" + userId, deliver).catch(() => {});
+      void navigator.locks
+        .request("gridwatch-alerts:" + userId, deliver)
+        .catch(() => {});
     } else {
       void deliver().catch(() => {});
     }
@@ -129,9 +167,11 @@ export function AlertChannels({ userId }: { userId: string }) {
       if (browser) {
         localStorage.removeItem(settingKey(userId));
       } else {
-        if (typeof Notification === "undefined") throw new Error(t("এই ব্রাউজারে নোটিফিকেশন সমর্থিত নয়।"));
+        if (typeof Notification === "undefined")
+          throw new Error(t("এই ব্রাউজারে নোটিফিকেশন সমর্থিত নয়।"));
         const permission = await Notification.requestPermission();
-        if (permission !== "granted") throw new Error(t("ব্রাউজারের নোটিফিকেশন অনুমতি পাওয়া যায়নি।"));
+        if (permission !== "granted")
+          throw new Error(t("ব্রাউজারের নোটিফিকেশন অনুমতি পাওয়া যায়নি।"));
         localStorage.setItem(settingKey(userId), new Date().toISOString());
       }
       window.dispatchEvent(new Event(changed));
@@ -149,11 +189,21 @@ export function AlertChannels({ userId }: { userId: string }) {
     try {
       await api(action === "disable" ? emailPath : emailPath + "/" + action, {
         method: action === "disable" ? "DELETE" : "POST",
-        ...(action === "confirm" ? { body: JSON.stringify({ code: code.trim() }) } : {}),
+        ...(action === "confirm"
+          ? { body: JSON.stringify({ code: code.trim() }) }
+          : {}),
       });
       await email.refresh();
       if (action !== "request") setCode("");
-      setMessage(t(action === "request" ? "যাচাই কোড ইমেইলে পাঠানো হয়েছে।" : action === "confirm" ? "ইমেইল নোটিফিকেশন চালু হয়েছে।" : "ইমেইল নোটিফিকেশন বন্ধ হয়েছে।"));
+      setMessage(
+        t(
+          action === "request"
+            ? "যাচাই কোড ইমেইলে পাঠানো হয়েছে।"
+            : action === "confirm"
+              ? "ইমেইল নোটিফিকেশন চালু হয়েছে।"
+              : "ইমেইল নোটিফিকেশন বন্ধ হয়েছে।",
+        ),
+      );
     } catch (cause) {
       setError((cause as Error).message);
       await email.refresh();
@@ -165,31 +215,92 @@ export function AlertChannels({ userId }: { userId: string }) {
   return (
     <Card title={t("ব্রাউজার ও ইমেইল নোটিফিকেশন")}>
       <div className="notification-switches">
-        <Button type="button" className="btn-outline notification-switch" role="switch" aria-label={t("ব্রাউজার নোটিফিকেশন")} aria-checked={!!browser} disabled={!!busy} onClick={() => void toggleBrowser()}>
+        <Button
+          type="button"
+          className="btn-outline notification-switch"
+          role="switch"
+          aria-label={t("ব্রাউজার নোটিফিকেশন")}
+          aria-checked={!!browser}
+          disabled={!!busy}
+          onClick={() => void toggleBrowser()}
+        >
           <span>{t("ব্রাউজার নোটিফিকেশন")}</span>
           <Badge>{browser ? t("চালু") : t("বন্ধ")}</Badge>
         </Button>
-        <p>{t("এই ডিভাইসে সাইট খোলা থাকলে নতুন নোটিশের বার্তা পাবেন। সাইট বন্ধ থাকলে বার্তা আসবে না।")}</p>
-        <Button type="button" className="btn-outline notification-switch" role="switch" aria-label={t("ইমেইল নোটিফিকেশন")} aria-checked={!!email.data?.enabled} disabled={!!busy || !email.data || (!email.data.configured && !email.data.enabled)} onClick={() => void emailAction(email.data?.enabled ? "disable" : "request")}>
+        <p>
+          {t(
+            "এই ডিভাইসে সাইট খোলা থাকলে নতুন নোটিশের বার্তা পাবেন। সাইট বন্ধ থাকলে বার্তা আসবে না।",
+          )}
+        </p>
+        <Button
+          type="button"
+          className="btn-outline notification-switch"
+          role="switch"
+          aria-label={t("ইমেইল নোটিফিকেশন")}
+          aria-checked={!!email.data?.enabled}
+          disabled={
+            !!busy ||
+            !email.data ||
+            (!email.data.configured && !email.data.enabled)
+          }
+          onClick={() =>
+            void emailAction(email.data?.enabled ? "disable" : "request")
+          }
+        >
           <span>{t("ইমেইল নোটিফিকেশন")}</span>
           <Badge>{email.data?.enabled ? t("চালু") : t("বন্ধ")}</Badge>
         </Button>
-        {email.data && !email.data.configured && <p>{t("ইমেইল সেবা এখনো চালু করা হয়নি।")}</p>}
-        {email.data?.configured && !email.data.enabled && <p>{t("চালু করতে নিবন্ধিত ইমেইলে পাঠানো কোড যাচাই করুন।")}</p>}
-        {email.data?.configured && email.data.pending && !email.data.enabled && (
-          <form onSubmit={(event) => { event.preventDefault(); void emailAction("confirm"); }}>
-            <label>
-              {t("ইমেইল যাচাই কোড")}
-              <input className="input" autoComplete="one-time-code" value={code} onChange={(event) => setCode(event.target.value)} maxLength={100} required />
-            </label>
-            <div className="inline-actions">
-              <Button type="submit" className="btn-primary" disabled={!!busy || code.trim().length < 20}>{t("কোড যাচাই করুন")}</Button>
-              <Button type="button" className="btn-outline" disabled={!!busy} onClick={() => void emailAction("disable")}>{t("বাতিল করুন")}</Button>
-            </div>
-          </form>
+        {email.data && !email.data.configured && (
+          <p>{t("ইমেইল সেবা এখনো চালু করা হয়নি।")}</p>
         )}
+        {email.data?.configured && !email.data.enabled && (
+          <p>{t("চালু করতে নিবন্ধিত ইমেইলে পাঠানো কোড যাচাই করুন।")}</p>
+        )}
+        {email.data?.configured &&
+          email.data.pending &&
+          !email.data.enabled && (
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                void emailAction("confirm");
+              }}
+            >
+              <label>
+                {t("ইমেইল যাচাই কোড")}
+                <input
+                  className="input"
+                  autoComplete="one-time-code"
+                  value={code}
+                  onChange={(event) => setCode(event.target.value)}
+                  maxLength={100}
+                  required
+                />
+              </label>
+              <div className="inline-actions">
+                <Button
+                  type="submit"
+                  className="btn-primary"
+                  disabled={!!busy || code.trim().length < 20}
+                >
+                  {t("কোড যাচাই করুন")}
+                </Button>
+                <Button
+                  type="button"
+                  className="btn-outline"
+                  disabled={!!busy}
+                  onClick={() => void emailAction("disable")}
+                >
+                  {t("বাতিল করুন")}
+                </Button>
+              </div>
+            </form>
+          )}
       </div>
-      {(error || email.error) && <p role="alert" className="alert alert-error">{error || email.error}</p>}
+      {(error || email.error) && (
+        <p role="alert" className="alert alert-error">
+          {error || email.error}
+        </p>
+      )}
       {message && <p role="status">{message}</p>}
     </Card>
   );

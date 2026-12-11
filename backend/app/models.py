@@ -527,9 +527,7 @@ class EmailAlertDelivery(Base):
     next_attempt_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     attempts: Mapped[int] = mapped_column(Integer, server_default="0")
     state: Mapped[str] = mapped_column(String(12), server_default="pending")
-    __table_args__ = (
-        Index("ix_email_alert_pending", "state", "next_attempt_at"),
-    )
+    __table_args__ = (Index("ix_email_alert_pending", "state", "next_attempt_at"),)
 
 
 class NotificationNoticeState(Base):

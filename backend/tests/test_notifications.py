@@ -223,12 +223,18 @@ def test_email_opt_in_delivery_and_disable(setup, monkeypatch):
     assert client.post(path + "/request", headers=headers[1]).status_code == 200
     token = sent[0][2].split("কোডটি লিখুন: ")[1].splitlines()[0]
     assert client.post(path + "/request", headers=headers[1]).status_code == 429
-    assert client.post(
-        path + "/confirm", headers=headers[2], json={"code": token}
-    ).status_code == 400
-    assert client.post(
-        path + "/confirm", headers=headers[1], json={"code": token}
-    ).json()["enabled"] is True
+    assert (
+        client.post(
+            path + "/confirm", headers=headers[2], json={"code": token}
+        ).status_code
+        == 400
+    )
+    assert (
+        client.post(path + "/confirm", headers=headers[1], json={"code": token}).json()[
+            "enabled"
+        ]
+        is True
+    )
     schedule, payload = prepare_schedule(setup)
     published = publish(setup, schedule)
     assert published.status_code == 200

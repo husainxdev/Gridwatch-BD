@@ -92,9 +92,7 @@ def status(row):
     return {
         "configured": configured(),
         "enabled": bool(row and row.enabled_at),
-        "pending": bool(
-            row and row.token_hash and row.token_expires_at > now()
-        ),
+        "pending": bool(row and row.token_hash and row.token_expires_at > now()),
     }
 
 
@@ -123,8 +121,7 @@ def request_code(db: Session = Depends(get_db), user: User = Depends(current_use
             user.email,
             "GridWatch BD — ইমেইল যাচাই",
             "আপনি ইমেইল নোটিফিকেশন চালু করতে চেয়েছেন। ২০ মিনিটের মধ্যে "
-            "সেটিংসে এই কোডটি লিখুন: " + token
-            + "\nআপনি অনুরোধ না করলে বার্তাটি উপেক্ষা করুন।",
+            "সেটিংসে এই কোডটি লিখুন: " + token + "\nআপনি অনুরোধ না করলে বার্তাটি উপেক্ষা করুন।",
             "verify-" + digest(token),
         )
     except Exception:

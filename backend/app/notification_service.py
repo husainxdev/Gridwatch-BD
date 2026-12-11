@@ -173,7 +173,9 @@ def write_notification(db, values):
         statement = statement.on_conflict_do_nothing(
             constraint="uq_notification_event_user"
         )
-    notification_id = db.execute(statement.returning(Notification.id)).scalar_one_or_none()
+    notification_id = db.execute(
+        statement.returning(Notification.id)
+    ).scalar_one_or_none()
     if notification_id is not None:
         enqueue_email(db, notification_id, values)
 
