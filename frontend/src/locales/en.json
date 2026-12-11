@@ -1348,5 +1348,13 @@
   "ব্যবহারকারীর রিপোর্ট, সরকারি নয়": "User reports, not official information",
   "গত {0} মিনিটে {1} জন স্বতন্ত্র রিপোর্টকারী": "{1} distinct reporters in the last {0} minutes",
   "হালনাগাদ তথ্য না আসা পর্যন্ত পুরোনো রিপোর্ট লাইভ নয়।": "Old reports are not live until refreshed.",
-  "আগের সংগৃহীত রিপোর্টের হিসাব": "Previously collected report totals"
+  "আগের সংগৃহীত রিপোর্টের হিসাব": "Previously collected report totals",
+  "দ্রুত সংরক্ষিত এলাকা বদল": "Quick saved area switching",
+  "আমার সংরক্ষিত এলাকা": "My saved areas",
+  "এলাকা পরিচালনা": "Manage areas",
+  "এলাকা হালনাগাদ করা যায়নি।": "Could not update area.",
+  "এখনো কোনো এলাকা সংরক্ষণ করা হয়নি।": "No saved areas yet.",
+  "বর্তমান এলাকা সংরক্ষণ করুন": "Save current area",
+  "ডিফল্ট": "Default",
+  "এখন অনুপলব্ধ": "Currently unavailable"
 }

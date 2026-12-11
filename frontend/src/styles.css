@@ -7549,3 +7549,54 @@ html[data-low-data="true"] .app .ui-page-banner {
   width: 18px;
   height: 18px;
 }
+
+/* Step 4: account-scoped quick area switching uses the shared area control. */
+.saved-area-switcher {
+  flex: 1 0 100%;
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+  border-top: 1px solid var(--civic-line);
+  padding-top: 12px;
+}
+.saved-area-switcher-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.saved-area-switcher-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.saved-area-switcher-items .btn {
+  min-height: 48px;
+  max-width: 100%;
+  height: auto;
+  padding: 8px 12px;
+  text-align: start;
+  white-space: normal;
+  justify-content: flex-start;
+}
+.saved-area-switcher-items .btn > span {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.saved-area-switcher-items small {
+  font-size: 0.75em;
+  font-weight: 400;
+}
+.saved-area-switcher-items svg {
+  flex: none;
+}
+.saved-area-switcher p {
+  margin: 0;
+}
+.saved-area-add {
+  justify-self: start;
+  max-width: 100%;
+  white-space: normal;
+}
