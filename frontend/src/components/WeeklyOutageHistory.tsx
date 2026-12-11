@@ -40,17 +40,22 @@ export function WeeklyOutageHistory({ area }: { area: string }) {
           .slice(0, 10),
       )
     : [];
-  const path = today && area && user
-    ? "/api/history?" + new URLSearchParams({
-        location_id: area,
-        start: days[0] + "T00:00:00+06:00",
-        end: new Date(Date.parse(today + "T00:00:00+06:00") + 86400000).toISOString(),
-        status: "all",
-        page_size: "1",
-      })
-    : null;
+  const path =
+    today && area && user
+      ? "/api/history?" +
+        new URLSearchParams({
+          location_id: area,
+          start: days[0] + "T00:00:00+06:00",
+          end: new Date(
+            Date.parse(today + "T00:00:00+06:00") + 86400000,
+          ).toISOString(),
+          status: "all",
+          page_size: "1",
+        })
+      : null;
   const history = usePolling<WeeklySummary>(path, user?.id ?? "anonymous");
-  const summary = !history.stale && !history.error ? history.data?.summary : null;
+  const summary =
+    !history.stale && !history.error ? history.data?.summary : null;
   const known = new Map(
     (summary?.daily ?? []).map((day) => [day.date, day.known_minutes]),
   );
@@ -62,14 +67,20 @@ export function WeeklyOutageHistory({ area }: { area: string }) {
           {t("আজসহ গত ৭ দিন · নির্বাচিত এলাকা · বাংলাদেশ সময়")}
         </p>
         <p>
-          {t("শুধু নিজের গৃহীত রিপোর্ট থেকে সম্পূর্ণ জানা বিভ্রাটের সময় দেখানো হয়েছে। তথ্য না থাকা মানে বিদ্যুৎ ছিল এমন নয়।")}
+          {t(
+            "শুধু নিজের গৃহীত রিপোর্ট থেকে সম্পূর্ণ জানা বিভ্রাটের সময় দেখানো হয়েছে। তথ্য না থাকা মানে বিদ্যুৎ ছিল এমন নয়।",
+          )}
         </p>
         {!today || history.loading ? (
           <p role="status">{t("সাপ্তাহিক ইতিহাস লোড হচ্ছে…")}</p>
         ) : !summary ? (
           <>
             <p role="status">{t("সাপ্তাহিক ইতিহাস এখন পাওয়া যাচ্ছে না।")}</p>
-            <Button type="button" className="btn-outline" onClick={() => void history.refresh()}>
+            <Button
+              type="button"
+              className="btn-outline"
+              onClick={() => void history.refresh()}
+            >
               {t("আবার চেষ্টা করুন")}
             </Button>
           </>
@@ -77,8 +88,14 @@ export function WeeklyOutageHistory({ area }: { area: string }) {
           <>
             <div className="weekly-history-total">
               <span>{t("রেকর্ড করা জানা সময়")}</span>
-              <strong>{known.size ? formatNumber(summary.known_minutes) + " " + t("মিনিট") : t("এখনো তথ্য নেই")}</strong>
-              <small>{t("রিপোর্টভিত্তিক হিসাব, প্রকৃত মোট বিভ্রাট নয়।")}</small>
+              <strong>
+                {known.size
+                  ? formatNumber(summary.known_minutes) + " " + t("মিনিট")
+                  : t("এখনো তথ্য নেই")}
+              </strong>
+              <small>
+                {t("রিপোর্টভিত্তিক হিসাব, প্রকৃত মোট বিভ্রাট নয়।")}
+              </small>
             </div>
             <ul className="weekly-history-bars">
               {days.map((day) => {
@@ -88,21 +105,40 @@ export function WeeklyOutageHistory({ area }: { area: string }) {
                     <time dateTime={day}>{displayDigits(day.slice(5))}</time>
                     <span className="weekly-history-track" aria-hidden="true">
                       {value !== undefined && (
-                        <span className="weekly-history-fill" style={{ width: `${value / maximum * 100}%` }} />
+                        <span
+                          className="weekly-history-fill"
+                          style={{ width: `${(value / maximum) * 100}%` }}
+                        />
                       )}
                     </span>
                     <span className="weekly-history-value">
-                      {value === undefined ? t("এখনো তথ্য নেই") : formatNumber(value) + " " + t("মিনিট")}
+                      {value === undefined
+                        ? t("এখনো তথ্য নেই")
+                        : formatNumber(value) + " " + t("মিনিট")}
                     </span>
                   </li>
                 );
               })}
             </ul>
             {summary.open + summary.incomplete + summary.contradictory > 0 && (
-              <p className="hint">{t("খোলা, অসম্পূর্ণ বা অসঙ্গত রেকর্ডের অজানা সময় চার্টে যোগ করা হয়নি।")}</p>
+              <p className="hint">
+                {t(
+                  "খোলা, অসম্পূর্ণ বা অসঙ্গত রেকর্ডের অজানা সময় চার্টে যোগ করা হয়নি।",
+                )}
+              </p>
             )}
-            <p className="hint">{t("বারের দৈর্ঘ্য এই সাত দিনের সর্বোচ্চ জানা সময়ের তুলনায় দেখানো হয়েছে।")}</p>
-            <Button type="button" className="btn-outline" onClick={() => void history.refresh()}>{t("হালনাগাদ করুন")}</Button>
+            <p className="hint">
+              {t(
+                "বারের দৈর্ঘ্য এই সাত দিনের সর্বোচ্চ জানা সময়ের তুলনায় দেখানো হয়েছে।",
+              )}
+            </p>
+            <Button
+              type="button"
+              className="btn-outline"
+              onClick={() => void history.refresh()}
+            >
+              {t("হালনাগাদ করুন")}
+            </Button>
           </>
         )}
       </section>
