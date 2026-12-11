@@ -7085,3 +7085,238 @@ html:not([data-low-data="true"]) .app .civic-footer:has(#emergency-contact) {
     margin-inline-start: auto;
   }
 }
+
+/* Step 1: cohesive, light civic UI; retain existing routes and evidence styles. */
+html:not([data-low-data="true"]) .app {
+  background:
+    radial-gradient(ellipse at 4% 12%, #d9efb426, transparent 45%),
+    var(--civic-cream);
+}
+.app {
+  --page-top: clamp(16px, 2.5vw, 32px);
+  --page-bottom: clamp(24px, 4vw, 48px);
+  --glass-shadow: 0 4px 18px #173e340d;
+}
+.civic-home {
+  --civic-section-gap: clamp(24px, 3vw, 40px);
+}
+.app > main p:not(.eyebrow) {
+  font-size: max(1rem, var(--civic-text-body));
+}
+.app .btn,
+.app :is(.input, .select, .textarea) {
+  min-block-size: 44px;
+}
+.app :is(.ui-surface, .record) {
+  border-radius: var(--civic-radius);
+}
+.app .empty-state {
+  flex: initial;
+  padding: 16px;
+  min-height: 0;
+  gap: 4px;
+  align-items: flex-start;
+  text-align: start;
+}
+.app .empty-state p {
+  max-width: none;
+}
+.app .empty-state h3 {
+  color: var(--civic-ink);
+  font-size: 1rem;
+}
+.app .empty-state > svg {
+  margin-bottom: 4px;
+  color: var(--civic-muted);
+}
+.app .ui-page-banner {
+  color: var(--civic-ink);
+  border-color: var(--civic-line);
+  background-color: var(--civic-surface-muted);
+  padding: clamp(18px, 3vw, 28px);
+}
+html:not([data-low-data="true"]) .app .ui-page-banner {
+  background-image:
+    linear-gradient(90deg, #f9faf5 0%, #f9faf5f5 58%, #f9faf59c 100%),
+    url("/gridwatch-neighborhood.webp");
+  background-position: center, right center;
+  background-size: cover;
+}
+html[data-low-data="true"] .app .ui-page-banner {
+  background-image: none;
+}
+.app .ui-page-banner :is(h1, p) {
+  color: var(--civic-ink);
+}
+.app .civic-how ol {
+  gap: 12px;
+}
+.app .civic-how ol > li {
+  grid-template-columns: 36px minmax(0, 1fr);
+  align-items: start;
+  background: var(--civic-surface);
+  border: 1px solid var(--civic-line);
+  border-radius: var(--civic-radius);
+  box-shadow: var(--civic-shadow);
+}
+.app .civic-how .civic-step-number {
+  position: static;
+  grid-column: 1;
+  grid-row: 1 / 3;
+  inset: auto;
+  margin: 0;
+  align-self: start;
+  background: var(--civic-surface-muted);
+}
+.app .civic-city-map {
+  padding: 16px;
+  background: var(--civic-surface);
+}
+.app .civic-city-map p {
+  margin-block: 8px;
+}
+.app .city-map-frame iframe {
+  height: clamp(200px, 28vw, 280px);
+}
+.app .city-map-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.app .city-map-heading h2 {
+  font-size: 20px;
+}
+.app .civic-city-map small {
+  display: block;
+}
+.app .civic-city-map small a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+#home-area-search,
+#quick-report,
+#emergency-contact {
+  scroll-margin-top: 160px;
+}
+.civic-header .emergency-header-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #b3321b;
+  border-radius: 12px;
+  color: #8f2716;
+  background: #fff6f2;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.civic-header .emergency-header-link svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.civic-mobile-bottom {
+  display: none;
+}
+@media (min-width: 901px) {
+  .civic-header .site-header-inner {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .civic-header .civic-main-nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+  .civic-header .account-actions {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .civic-header .emergency-header-link {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
+@media (min-width: 1440px) {
+  .civic-header .site-header-inner {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+  }
+  .civic-header .civic-main-nav {
+    grid-column: 2;
+    grid-row: 1;
+    justify-content: center;
+  }
+  .civic-header .account-actions {
+    grid-column: 3;
+  }
+  .civic-header .emergency-header-link {
+    grid-column: 4;
+  }
+}
+@media (max-width: 900px) {
+  .civic-header .emergency-header-link {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: end;
+  }
+  .civic-header .civic-mobile-toggle {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .app {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+  html {
+    scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+  .civic-mobile-bottom {
+    position: fixed;
+    z-index: 30;
+    inset: auto 0 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    padding: 6px 12px calc(6px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--civic-line);
+    background: var(--civic-surface);
+    box-shadow: 0 -4px 16px #173e3410;
+  }
+  .civic-mobile-bottom a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 56px;
+    min-width: 0;
+    padding: 6px 2px;
+    color: var(--civic-green);
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .civic-mobile-bottom a.active,
+  .civic-mobile-bottom a:hover {
+    background: var(--civic-surface-muted);
+  }
+  .civic-mobile-bottom svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+@media (max-width: 700px) {
+  .app .civic-how ol {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  html:not([data-low-data="true"]) .app .ui-page-banner {
+    background-image:
+      linear-gradient(90deg, #f9faf5f7, #f9faf5d9),
+      url("/gridwatch-neighborhood.webp");
+  }
+}
