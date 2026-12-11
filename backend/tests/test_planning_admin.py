@@ -1051,3 +1051,40 @@ def test_concurrent_saved_area_is_not_cascade_deleted(phase):
     finally:
         writer.rollback()
         writer.close()
+
+
+def test_visible_task_conflicts_refresh_and_are_private(phase):
+    c, areas, (admin, user, other), _ = phase
+    start = now() + timedelta(hours=3)
+    end = start + timedelta(hours=2)
+    task = c.post(
+        "/api/activities",
+        headers=user,
+        json={
+            "location_id": areas[1],
+            "title": "Exam",
+            "starts_at": start.isoformat(),
+            "ends_at": end.isoformat(),
+        },
+    )
+    assert task.status_code == 201, task.text
+    task_id = task.json()["id"]
+    params = {"activity_ids": [task_id]}
+    path = "/api/activities/conflicts"
+    assert c.get(path, params=params).status_code == 401
+    assert c.get(path, params=params, headers=other).json()["items"] == []
+    initial = c.get(path, params=params, headers=user).json()["items"][0]
+    assert initial["verdict"] == "clear"
+    sid, _ = announcement(c, admin, areas[1], start, end)
+    conflict = c.get(path, params=params, headers=user).json()["items"][0]
+    assert conflict["verdict"] == "conflict"
+    assert conflict["affected_minutes"] == 120
+    assert c.post(
+        f"/api/admin/schedules/{sid}/cancel",
+        headers=admin,
+        json={"version": 2, "reason": "Fictional source cancellation"},
+    ).status_code == 200
+    assert c.get(path, params=params, headers=user).json()["items"][0]["verdict"] == "clear"
+    assert c.get(
+        path, params={"activity_ids": [task_id] * 11}, headers=user
+    ).status_code == 422

@@ -19,6 +19,8 @@ import {
 } from "./components/Skeleton";
 import { AreaControl } from "./components/AreaControl";
 import { useSelectedArea } from "./selected-area";
+import { useSession } from "./session";
+import { usePolling } from "./polling";
 import { formatNumber, displayDigits } from "./bangla";
 import {
   BanglaDatePicker,
@@ -111,6 +113,44 @@ function CheckResult({ check }: { check: TaskClashResult }) {
     </RecordCard>
   );
 }
+type TaskWarning = {
+  id: string;
+  version: number;
+  verdict: "conflict" | "uncertain" | "clear" | "unknown";
+  affected_minutes: number | null;
+};
+
+function TaskWarningLabel({
+  warning,
+  loading,
+}: {
+  warning?: TaskWarning;
+  loading: boolean;
+}) {
+  const t = useTranslations();
+  const verdict = warning?.verdict ?? "unknown";
+  const label = loading
+    ? t("ঘোষিত সময় যাচাই হচ্ছে…")
+    : verdict === "conflict"
+      ? t("ঘোষিত বিদ্যুৎ-বিরতির সঙ্গে সংঘাত")
+      : verdict === "uncertain"
+        ? t("ঘোষণার আওতা অনিশ্চিত")
+        : verdict === "clear"
+          ? t("মিলে যায় এমন ঘোষণা পাওয়া যায়নি")
+          : t("সময়ের মিল এখন নিশ্চিত নয়");
+  return (
+    <div className={`task-warning task-warning-${loading ? "unknown" : verdict}`}>
+      <span>
+        {verdict === "conflict" && !loading && <LuCircleAlert aria-hidden="true" />}
+        {label}
+      </span>
+      {!loading && verdict === "conflict" && warning?.affected_minutes != null && (
+        <small>{t("মিলে যাওয়া সময়: {0} মিনিট", formatNumber(warning.affected_minutes))}</small>
+      )}
+    </div>
+  );
+}
+
 export function ActivitiesPage() {
   const placeLabel = usePlaceLabel();
   const t = useTranslations();
@@ -119,6 +159,20 @@ export function ActivitiesPage() {
   const area = selection.loading ? "" : selection.area?.id || "";
   const [version, setVersion] = useState(0);
   const list = useList<Activity>("/api/activities", version, area);
+  const { user } = useSession();
+  const taskIds = (list.data?.items ?? [])
+    .filter((task) => task.location_id === area && Date.parse(task.ends_at) > Date.now())
+    .map((task) => task.id)
+    .sort();
+  const warningQuery = new URLSearchParams();
+  taskIds.forEach((id) => warningQuery.append("activity_ids", id));
+  warningQuery.set("v", String(version));
+  const warnings = usePolling<{ items: TaskWarning[]; checked_at: string }>(
+    user && area && taskIds.length && !list.loading && !list.error
+      ? `/api/activities/conflicts?${warningQuery}`
+      : null,
+    user?.id ?? "anonymous",
+  );
   const [title, setTitle] = useState(""),
     [start, setStart] = useState(""),
     [end, setEnd] = useState("");
@@ -570,6 +624,9 @@ export function ActivitiesPage() {
             {selected && edit?.location_id === area && !check && (
               <FreshActivity id={selected} version={version} />
             )}
+            {step === 3 && preview && preview.verdict !== "clear" && (
+              <CheckResult check={preview} />
+            )}
             {step === 3 && preview?.plan && (
               <TodayPlan
                 plan={preview.plan}
@@ -589,6 +646,9 @@ export function ActivitiesPage() {
               {t(
                 "স্মরণিকা চালু থাকলে কাজ শুরুর ৩০ মিনিট আগে থেকে ড্যাশবোর্ডে দেখা যাবে।",
               )}
+            </p>
+            <p className="hint">
+              {t("ঘোষিত সময়ের মিল স্বয়ংক্রিয়ভাবে হালনাগাদ হয়। সংঘাত না পাওয়া বিদ্যুৎ থাকার নিশ্চয়তা নয়।")}
             </p>
             <Field label={t("কাজ খুঁজুন")}>
               <TextInput
@@ -622,6 +682,18 @@ export function ActivitiesPage() {
                   <RecordCard key={x.id} className="task-result-card">
                     <strong>{x.title}</strong>
                     {x.status_label && <Badge>{t(x.status_label)}</Badge>}
+                    {Date.parse(x.ends_at) > Date.now() && (
+                      <TaskWarningLabel
+                        loading={warnings.loading}
+                        warning={
+                          warnings.stale || warnings.error
+                            ? undefined
+                            : warnings.data?.items.find(
+                                (item) => item.id === x.id && item.version === x.version,
+                              )
+                        }
+                      />
+                    )}
                     <span>
                       {shortTime(x.starts_at)} → {shortTime(x.ends_at)}
                     </span>
