@@ -1,3 +1,4 @@
+import "./dashboard-refinement.css";
 import { usePlaceLabel, useTranslations } from "./language";
 import type { Activity, NoticePage } from "./evidence-types";
 import { TodayPlan, TodayStatus } from "./components/DailyPlan";
@@ -287,6 +288,27 @@ export function DashboardView({
         {refreshing ? t("রিপোর্ট ও ইতিহাস হালনাগাদ হচ্ছে…") : ""}
       </span>
       <AreaControl />
+      <div className="dashboard-empty-strip" aria-live="polite">
+        <strong>
+          {t("স্বতন্ত্র সাম্প্রতিক রিপোর্টকারী:")}{" "}
+          {data
+            ? formatNumber(data.community.unique_reporters)
+            : t("এখনো তথ্য নেই")}
+        </strong>
+        <span>
+          {t("সর্বশেষ প্রযোজ্য পর্যবেক্ষণ:")}{" "}
+          {data?.community.latest_observed_at
+            ? shortTime(data.community.latest_observed_at)
+            : t("এখনো তথ্য নেই")}
+        </span>
+        <Button
+          className="btn-outline"
+          onClick={(event) => selection.open(event.currentTarget)}
+        >
+          {t("সংরক্ষিত এলাকা")}
+        </Button>
+        <a href="#emergency-contact">{t("জরুরি কল")}</a>
+      </div>
       <nav className="inline-actions" aria-label={t("দ্রুত কাজ")}>
         <ButtonLink className="btn-primary" to="/activities#task-form">
           {t("নতুন কাজ যোগ করুন")}
@@ -370,7 +392,7 @@ export function DashboardView({
                   plan.entries.filter((item) => item.kind === "outage").length,
                 ) + t("টি ঘোষণা")
               ) : (
-                t("তথ্য নেই")
+                t("এখনো তথ্য নেই")
               )}
             </Card>
             <Card title={t("পরবর্তী নোটিশ")}>
@@ -379,7 +401,7 @@ export function DashboardView({
               ) : plan?.upcoming ? (
                 shortTime(plan.upcoming.starts_at)
               ) : (
-                t("তথ্য নেই")
+                t("এখনো তথ্য নেই")
               )}
             </Card>
             <Card title={t("আমার কাজের সংঘাত")}>
@@ -392,7 +414,7 @@ export function DashboardView({
                   ).length,
                 ) + t("টি কাজ")
               ) : (
-                t("তথ্য নেই")
+                t("এখনো তথ্য নেই")
               )}
             </Card>
             <Card title={t("এলাকার স্থিতিশীলতা")}>

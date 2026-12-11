@@ -1,0 +1,63 @@
+.dashboard-view {
+  display: grid;
+  gap: 24px;
+  font-size: 16px;
+  line-height: 1.7;
+}
+.dashboard-view .dashboard-heading {
+  padding: 32px;
+  border: 1px solid var(--civic-line);
+  border-radius: 16px;
+  background:
+    linear-gradient(90deg, #fafaf5 30%, #fafaf5e8 55%, #fafaf530),
+    url("/gridwatch-neighborhood.webp") right center/cover;
+  color: var(--civic-green);
+  min-height: 180px;
+}
+.dashboard-view .dashboard-heading :is(h1, p) {
+  color: var(--civic-green);
+}
+.dashboard-view .dashboard-heading h1 {
+  font-size: clamp(24px, 3vw, 36px);
+}
+.dashboard-view .dashboard-refresh {
+  background: white;
+  color: var(--civic-green);
+}
+.dashboard-empty-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  padding: 16px;
+  background: var(--civic-surface-muted);
+  border: 1px solid var(--civic-line);
+  border-radius: 12px;
+}
+.dashboard-view :is(.btn, input, select) {
+  min-height: 48px;
+}
+.dashboard-view .dashboard-stat-grid {
+  gap: 16px;
+}
+.dashboard-view .dashboard-stat-grid .panel {
+  padding: 16px;
+  margin: 0;
+}
+.dashboard-view .dashboard-report-button {
+  min-height: 56px;
+}
+@media (max-width: 600px) {
+  .dashboard-view {
+    gap: 20px;
+  }
+  .dashboard-view .dashboard-heading {
+    padding: 24px 16px;
+  }
+  .dashboard-view .dashboard-stat-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+html[data-low-data="true"] .dashboard-view .dashboard-heading {
+  background: var(--civic-surface-muted);
+}
