@@ -7600,3 +7600,35 @@ html[data-low-data="true"] .app .ui-page-banner {
   max-width: 100%;
   white-space: normal;
 }
+
+/* Task planning: current announcement match, not a live power claim. */
+.task-warning {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #eef4ef;
+  color: #1b4d3e;
+  border-inline-start: 3px solid currentColor;
+  overflow-wrap: anywhere;
+}
+.task-warning > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.task-warning svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+}
+.task-warning-conflict {
+  color: #a12b21;
+  background: #fff1ed;
+}
+.task-warning-uncertain,
+.task-warning-unknown {
+  color: #78500b;
+  background: #fff7e6;
+}

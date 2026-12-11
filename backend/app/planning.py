@@ -249,6 +249,49 @@ def activities(
     )
 
 
+@router.get("/activities/conflicts")
+def activity_conflicts(
+    activity_ids: list[uuid.UUID] = Query(..., min_length=1, max_length=10),
+    db: Session = Depends(get_db),
+    user: User = Depends(current_user),
+):
+    """Refresh warning summaries for at most one visible page of owned tasks."""
+    rows = db.scalars(
+        select(Activity).where(
+            Activity.user_id == user.id,
+            Activity.id.in_(activity_ids),
+        )
+    ).all()
+    instant = now()
+    items = []
+    for task in rows:
+        if task.ends_at <= instant:
+            continue
+        try:
+            result = check_activity(db, task.location_id, task.starts_at, task.ends_at)
+        except HTTPException as exc:
+            if exc.status_code not in (404, 422):
+                raise
+            items.append(
+                {
+                    "id": task.id,
+                    "version": task.version,
+                    "verdict": "unknown",
+                    "affected_minutes": None,
+                }
+            )
+            continue
+        items.append(
+            {
+                "id": task.id,
+                "version": task.version,
+                "verdict": result["verdict"],
+                "affected_minutes": result["affected_minutes"],
+            }
+        )
+    return {"items": items, "checked_at": instant}
+
+
 class AutoTask(BaseModel):
     title: str = Field(min_length=1, max_length=160)
     minutes: int = Field(ge=15, le=480)

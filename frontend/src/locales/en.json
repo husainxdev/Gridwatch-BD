@@ -1356,5 +1356,12 @@
   "এখনো কোনো এলাকা সংরক্ষণ করা হয়নি।": "No saved areas yet.",
   "বর্তমান এলাকা সংরক্ষণ করুন": "Save current area",
   "ডিফল্ট": "Default",
-  "এখন অনুপলব্ধ": "Currently unavailable"
+  "এখন অনুপলব্ধ": "Currently unavailable",
+  "ঘোষিত সময় যাচাই হচ্ছে…": "Checking announced schedule…",
+  "ঘোষিত বিদ্যুৎ-বিরতির সঙ্গে সংঘাত": "Conflicts with an announced outage",
+  "ঘোষণার আওতা অনিশ্চিত": "Announcement coverage is uncertain",
+  "মিলে যায় এমন ঘোষণা পাওয়া যায়নি": "No matching announcement found",
+  "সময়ের মিল এখন নিশ্চিত নয়": "Schedule match is currently unconfirmed",
+  "মিলে যাওয়া সময়: {0} মিনিট": "Overlapping time: {0} minutes",
+  "ঘোষিত সময়ের মিল স্বয়ংক্রিয়ভাবে হালনাগাদ হয়। সংঘাত না পাওয়া বিদ্যুৎ থাকার নিশ্চয়তা নয়।": "Announcement matches refresh automatically. No detected conflict does not guarantee electricity."
 }
