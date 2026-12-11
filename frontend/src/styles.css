@@ -6689,9 +6689,9 @@ html[data-low-data="true"] .btn:not(:disabled):active {
 }
 html:not([data-low-data="true"]) .app {
   background:
-    radial-gradient(ellipse at 4% 22%, #d9edb8 0%, transparent 47%),
-    radial-gradient(ellipse at 98% 42%, #b7d5c6 0%, transparent 47%),
-    radial-gradient(ellipse at 0% 85%, #d9edb8a0, transparent 40%),
+    radial-gradient(ellipse at 4% 22%, #d9edb84d 0%, transparent 47%),
+    radial-gradient(ellipse at 98% 42%, #b7d5c640 0%, transparent 47%),
+    radial-gradient(ellipse at 0% 85%, #d9edb836, transparent 40%),
     var(--civic-cream);
 }
 .site-header.civic-header {
@@ -6701,13 +6701,13 @@ html:not([data-low-data="true"]) .app {
 }
 .civic-hero.home-intro {
   box-shadow:
-    0 18px 38px #173e3433,
+    0 12px 28px #173e341a,
     inset 0 1px 0 #fff8;
 }
 .civic-hero .home-area-search-form {
   border: 1px solid #fff;
   box-shadow:
-    0 12px 30px #071f2955,
+    0 8px 22px #173e341a,
     inset 0 1px 0 #fff;
 }
 .app
@@ -6732,7 +6732,7 @@ html:not([data-low-data="true"]) .app {
   (backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))
 ) {
   html:not([data-low-data="true"]) .site-header.civic-header {
-    background: #fafaf5b8;
+    background: #fafaf5e8;
     -webkit-backdrop-filter: blur(24px) saturate(155%);
     backdrop-filter: blur(24px) saturate(155%);
   }
@@ -6755,7 +6755,7 @@ html:not([data-low-data="true"]) .app {
       .civic-city-map,
       .civic-emergency
     ) {
-    background: linear-gradient(145deg, #ffffffb8, #ffffff6b);
+    background: linear-gradient(145deg, #fffffff0, #ffffffbf);
     border-color: var(--glass-border);
     -webkit-backdrop-filter: blur(18px) saturate(135%);
     backdrop-filter: blur(18px) saturate(135%);
@@ -6763,8 +6763,8 @@ html:not([data-low-data="true"]) .app {
   }
   html:not([data-low-data="true"]) .app .civic-footer {
     background:
-      radial-gradient(ellipse at 95% 0%, #d9edb8c9, transparent 65%),
-      linear-gradient(135deg, #c9dfd2, var(--civic-cream) 70%);
+      radial-gradient(ellipse at 95% 0%, #d9edb84d, transparent 65%),
+      linear-gradient(135deg, #eef5eb, var(--civic-cream) 70%);
   }
 }
 @media (prefers-reduced-transparency: reduce) {
@@ -6845,5 +6845,43 @@ html:not([data-low-data="true"]) .app {
 @media (max-width: 600px) {
   .civic-city-map {
     padding: var(--civic-space-md);
+  }
+}
+
+/* Light-first glass: retain the original hero photograph and readable ink. */
+:root {
+  color-scheme: light;
+}
+.civic-hero.home-intro {
+  background: var(--civic-cream);
+  color: var(--civic-ink);
+  border-color: var(--civic-line);
+}
+.civic-hero::after {
+  background: linear-gradient(
+    90deg,
+    #fafaf5fc 0%,
+    #fafaf5f5 38%,
+    #fafaf5d9 58%,
+    #fafaf500 100%
+  );
+}
+.civic-hero.home-intro h1,
+.civic-hero.home-intro h1 span {
+  color: var(--civic-green);
+}
+.civic-hero .civic-tagline,
+.civic-hero .home-area-search > p,
+.civic-hero .home-area-search .civic-city-chips > span {
+  color: var(--civic-ink);
+}
+.civic-hero .civic-city-chips .btn {
+  background: #fafaf5eb;
+  border-color: var(--civic-control-line);
+  color: var(--civic-green);
+}
+@media (max-width: 600px) {
+  .civic-hero::after {
+    background: linear-gradient(100deg, #fafaf5fa 10%, #fafaf5d9 100%);
   }
 }
