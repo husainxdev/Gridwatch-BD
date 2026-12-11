@@ -4,15 +4,8 @@ import {
   DisplayPreferences,
   OfflineBanner,
 } from "./components/DisplayPreferences";
-import { displayDigits, getNumeralStyle, subscribeNumerals } from "./bangla";
-import { Button, ButtonLink, SectionHeading, Surface } from "./components/ui";
-import {
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type ReactNode,
-} from "react";
+import { Button, ButtonLink, SectionHeading } from "./components/ui";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, useCurrentPath } from "./navigation";
 import {
   LuActivity,
@@ -20,7 +13,7 @@ import {
   LuCalendar,
   LuClock,
   LuChevronDown,
-  LuInfo,
+  LuArrowRight,
   LuPhone,
   LuLayoutGrid,
   LuCircleHelp,
@@ -40,7 +33,6 @@ export { Sources, Help as Roadmap } from "./SitePages";
 
 export default function App({ children }: { children: ReactNode }) {
   const t = useTranslations();
-  useSyncExternalStore(subscribeNumerals, getNumeralStyle, () => "bangla");
   const { user, checking, signOut } = useSession();
   const menuToggle = useRef<HTMLButtonElement>(null);
   const desktopToggle = useRef<HTMLButtonElement>(null);
@@ -320,91 +312,83 @@ export default function App({ children }: { children: ReactNode }) {
         {children}
       </main>
       <footer className="site-footer civic-footer">
-        <div className="civic-footer-disclaimer">
-          <LuInfo aria-hidden="true" />
-          <p>
-            {t(
-              "এটি সরাসরি বিদ্যুৎ সরবরাহকারী বা জরুরি অভিযোগ গ্রহণের সেবা নয়।",
-            )}
-          </p>
-        </div>
-        <Surface
+        <section
           id="emergency-contact"
-          className="civic-emergency"
+          className="emergency-redesign"
           aria-labelledby="emergency-title"
+          lang="bn"
           tabIndex={-1}
         >
-          <SectionHeading id="emergency-title">
-            <LuPhone aria-hidden="true" />
-            {t(" জরুরি যোগাযোগ")}
-          </SectionHeading>
-          <div className="electricity-danger">
-            <LuCircleAlert aria-hidden="true" />
-            <div>
-              <h3>{t("তাৎক্ষণিক বিপদ")}</h3>
-              <p>
-                {t(
-                  "ছেঁড়া তার বা আগুন থেকে দূরে থাকুন। তাৎক্ষণিক বিপদে জাতীয় জরুরি সেবায় ফোন করুন।",
-                )}
-              </p>
-            </div>
-            <a className="electricity-call" href="tel:999">
-              <LuPhone aria-hidden="true" />
-              {t("কল করুন")} {displayDigits("999")}
-            </a>
+          <div className="emergency-hero">
+            <h2 id="emergency-title">
+              জরুরি <span>যোগাযোগ</span>
+            </h2>
+            <p>
+              বিলে লেখা সংস্থার নাম দেখে কল করুন। গ্রাহক নম্বর ও ঠিকানা কাছে
+              রাখুন।
+            </p>
           </div>
-          <h3>{t("বিদ্যুৎ বা বিলের অভিযোগ")}</h3>
-          <p>
-            {t(
-              "আপনার বিলের বিতরণ সংস্থার নাম দেখে নম্বর বাছুন। বিভ্রাট বা বিলের অভিযোগের সময় গ্রাহক নম্বর ও ঠিকানা কাছে রাখুন।",
-            )}
-          </p>
-          <dl className="electricity-contacts">
-            {[
-              ["বিপিডিবি · সিলেট শহরের গ্রাহক", "16200"],
-              ["পল্লী বিদ্যুৎ · সিলেট সমিতি ১ ও ২", "16899"],
-              ["বিদ্যুৎ বিভাগ · কেন্দ্রীয় সেবা", "16999"],
-            ].map(([label, number]) => (
-              <div key={number}>
-                <dt>{t(label)}</dt>
-                <dd>
-                  <a
-                    className="electricity-call"
-                    href={`tel:${number}`}
-                    aria-label={t(
-                      "{0}-এ কল করুন: {1}",
-                      t(label),
-                      displayDigits(number),
-                    )}
-                  >
-                    <LuPhone aria-hidden="true" />
-                    {t("কল করুন")} {displayDigits(number)}
-                  </a>
-                </dd>
+          <div className="emergency-floating-panel">
+            <a className="emergency-danger-link" href="tel:999">
+              <div className="emergency-danger-copy">
+                <LuCircleAlert aria-hidden="true" />
+                <div>
+                  <h3>তাৎক্ষণিক বিপদ</h3>
+                  <p>ছেঁড়া তার বা আগুন থেকে দূরে থাকুন।</p>
+                </div>
               </div>
-            ))}
-          </dl>
-          <ul
-            className="electricity-contact-sources"
-            aria-label={t("যোগাযোগের সরকারি উৎস")}
-          >
-            <li>
-              <a href="https://powerdivision.gov.bd/pages/static-pages/694032a435ce18e1c055fd65">
-                {t("বিদ্যুৎ বিভাগের হটলাইন")}
-              </a>
-            </li>
-            <li>
-              <a href="https://pbs1.sylhet.gov.bd/pages/static-pages/696cb421c4774958d7ba377d">
-                {t("সিলেট পল্লী বিদ্যুৎ ১ · গ্রাহকসেবা কেন্দ্র")}
-              </a>
-            </li>
-            <li>
-              <a href="https://pbs2.sylhet.gov.bd/pages/static-pages/696ca21bc4774958d7b932b9">
-                {t("সিলেট পল্লী বিদ্যুৎ ২ · স্থানীয় অভিযোগ কেন্দ্র")}
-              </a>
-            </li>
-          </ul>
-        </Surface>
+              <span className="emergency-danger-call">
+                <LuPhone aria-hidden="true" />
+                কল করুন ৯৯৯
+              </span>
+            </a>
+            <ul className="emergency-provider-grid">
+              {[
+                ["বিপিডিবি", "সিলেট শহরের গ্রাহক", "১৬২০০", "16200"],
+                ["পল্লী বিদ্যুৎ", "সিলেট সমিতি ১ ও ২", "১৬৮৯৯", "16899"],
+                ["বিদ্যুৎ বিভাগ", "কেন্দ্রীয় সেবা", "১৬৯৯৯", "16999"],
+              ].map(([name, note, label, number]) => (
+                <li key={number}>
+                  <a className="emergency-provider" href={`tel:${number}`}>
+                    <h3>{name}</h3>
+                    <p>{note}</p>
+                    <strong className="emergency-number">{label}</strong>
+                    <span className="emergency-provider-call">
+                      <LuPhone aria-hidden="true" />
+                      কল করুন
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="emergency-official">
+            <h3 id="emergency-official-title">অফিসিয়াল পেজ</h3>
+            <ul aria-labelledby="emergency-official-title">
+              <li>
+                <a href="https://powerdivision.gov.bd/pages/static-pages/694032a435ce18e1c055fd65">
+                  বিদ্যুৎ বিভাগের হটলাইন
+                  <LuArrowRight aria-hidden="true" />
+                </a>
+              </li>
+              <li>
+                <a href="https://pbs1.sylhet.gov.bd/pages/static-pages/696cb421c4774958d7ba377d">
+                  সিলেট পল্লী বিদ্যুৎ ১ · গ্রাহকসেবা কেন্দ্র
+                  <LuArrowRight aria-hidden="true" />
+                </a>
+              </li>
+              <li>
+                <a href="https://pbs2.sylhet.gov.bd/pages/static-pages/696ca21bc4774958d7b932b9">
+                  সিলেট পল্লী বিদ্যুৎ ২ · স্থানীয় অভিযোগ কেন্দ্র
+                  <LuArrowRight aria-hidden="true" />
+                </a>
+              </li>
+            </ul>
+          </div>
+          <p className="emergency-disclaimer">
+            এটি সরাসরি বিদ্যুৎ সরবরাহকারী বা জরুরি অভিযোগ গ্রহণের সেবা নয়।
+          </p>
+        </section>
         <nav aria-label={t("সহায়তা ও নীতিমালা")}>
           <Link to="/help">{t("সাহায্য")}</Link>
           <Link to="/sources">{t("তথ্যের উৎস")}</Link>
