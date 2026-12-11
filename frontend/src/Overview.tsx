@@ -306,9 +306,12 @@ export function Overview() {
                 className="community-evidence"
               >
                 <CommunityReportBadge />
-                {!communityFresh && snapshot.community.unique_reporters > 0 && (
-                  <p className="hint">{t("আগের সংগৃহীত রিপোর্টের হিসাব")}</p>
-                )}
+                {!communityFresh &&
+                  snapshot.community.unique_reporters > 0 && (
+                    <p className="hint">
+                      {t("আগের সংগৃহীত রিপোর্টের হিসাব")}
+                    </p>
+                  )}
                 {snapshot.community.unique_reporters > 0 ? (
                   <>
                     <h3>

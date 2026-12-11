@@ -108,8 +108,7 @@ export function LiveAreaStatus({
       )}
       {summary?.latest_observed_at && (
         <p className="live-area-time">
-          {t("সর্বশেষ পর্যবেক্ষণ:")}{" "}
-          {shortTime(summary.latest_observed_at)}
+          {t("সর্বশেষ পর্যবেক্ষণ:")} {shortTime(summary.latest_observed_at)}
         </p>
       )}
       <p>{t("বিদ্যুতের অবস্থা: নিশ্চিত নয়")}</p>

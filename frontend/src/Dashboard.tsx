@@ -700,7 +700,9 @@ export function DashboardView({
                 >
                   <CommunityReportBadge />
                   {!communityFresh && data.community.unique_reporters > 0 && (
-                    <p className="hint">{t("আগের সংগৃহীত রিপোর্টের হিসাব")}</p>
+                    <p className="hint">
+                      {t("আগের সংগৃহীত রিপোর্টের হিসাব")}
+                    </p>
                   )}
                   <h3>{t(communityLabels[data.community.evidence_label])}</h3>
                   <CommunityConfidence summary={data.community} />

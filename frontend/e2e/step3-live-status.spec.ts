@@ -13,6 +13,7 @@ test("public area observation expires without a successful network refresh", asy
   });
   expect(registration.status()).toBe(201);
   const token = (await registration.json()).access_token;
+  await page.clock.install();
   await page.goto("/");
   const search = page.getByRole("search");
   await search
@@ -44,10 +45,12 @@ test("public area observation expires without a successful network refresh", asy
   await page.reload();
   const status = page.locator(".live-area-status");
   await expect(status).toBeVisible();
-  await expect(status).not.toHaveAttribute("data-state", "stale");
+  await expect(status).toHaveAttribute(
+    "data-state",
+    /^(on|off|mixed|uncertain)$/,
+  );
   await expect(status).toContainText("ব্যবহারকারীর রিপোর্ট, সরকারি নয়");
   await page.route("**/api/area-overview?**", (route) => route.abort());
-  await page.clock.install();
   await page.clock.fastForward(125000);
   await expect(status).toHaveAttribute("data-state", "stale");
   await expect(status).toContainText("লাইভ অবস্থা এখন নিশ্চিত নয়");
