@@ -6,8 +6,14 @@ export async function generateMetadata(): Promise<Metadata> {
   const locale = await getSiteLocale();
   const [title, description] =
     locale === "en"
-      ? ["Power Interruption Notices | GridWatch BD", "Find published local power interruption notices, announced schedules, and links to the original sources."]
-      : ["বিদ্যুৎ বন্ধের নোটিশ ও সময়সূচি | GridWatch BD", "এলাকা অনুযায়ী প্রকাশিত বিদ্যুৎ বন্ধের নোটিশ, ঘোষিত সময়সূচি ও মূল উৎসের লিংক দেখুন।"];
+      ? [
+          "Power Interruption Notices | GridWatch BD",
+          "Find published local power interruption notices, announced schedules, and links to the original sources.",
+        ]
+      : [
+          "বিদ্যুৎ বন্ধের নোটিশ ও সময়সূচি | GridWatch BD",
+          "এলাকা অনুযায়ী প্রকাশিত বিদ্যুৎ বন্ধের নোটিশ, ঘোষিত সময়সূচি ও মূল উৎসের লিংক দেখুন।",
+        ];
   return {
     title,
     description,

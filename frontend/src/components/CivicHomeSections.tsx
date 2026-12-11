@@ -2,16 +2,10 @@ import { usePlaceLabel, useTranslations } from "../language";
 import { NoticeProvenance } from "./NoticeEvidence";
 import type { NoticeSourceStatus } from "../evidence-types";
 import { formatNumber } from "../bangla";
-import {
-  Surface,
-  SectionHeading,
-  ButtonLink,
-  Badge,
-} from "./ui";
+import { Surface, SectionHeading, ButtonLink, Badge } from "./ui";
 import {
   LuActivity,
   LuArrowRight,
-  LuBookOpen,
   LuCalendar,
   LuChevronDown,
   LuMapPin,
@@ -194,17 +188,23 @@ export function CivicHowAndFaq() {
         </SectionHeading>
         <ol>
           <li data-reveal>
-            <span className="civic-step-number" aria-hidden="true">১</span>
+            <span className="civic-step-number" aria-hidden="true">
+              ১
+            </span>
             <h3>{t("এলাকা নির্বাচন")}</h3>
             <p>{t("নাম লিখে বা তালিকা থেকে এলাকা বাছুন।")}</p>
           </li>
           <li data-reveal>
-            <span className="civic-step-number" aria-hidden="true">২</span>
+            <span className="civic-step-number" aria-hidden="true">
+              ২
+            </span>
             <h3>{t("আপডেট দেখুন")}</h3>
             <p>{t("ঘোষিত সময়সূচি ও সাম্প্রতিক পর্যবেক্ষণ দেখুন।")}</p>
           </li>
           <li data-reveal>
-            <span className="civic-step-number" aria-hidden="true">৩</span>
+            <span className="civic-step-number" aria-hidden="true">
+              ৩
+            </span>
             <h3>{t("রিপোর্ট করুন")}</h3>
             <p>{t("নিজের সংযোগের অবস্থার খবর জানান।")}</p>
           </li>
