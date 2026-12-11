@@ -6885,3 +6885,262 @@ html:not([data-low-data="true"]) .app {
     background: linear-gradient(100deg, #fafaf5fa 10%, #fafaf5d9 100%);
   }
 }
+
+/* Emergency contact redesign — isolated from all other site sections. */
+#emergency-contact.emergency-redesign {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  width: 100%;
+  max-width: 860px;
+  min-width: 0;
+  margin-inline: auto;
+  background: #f9faf5;
+  color: #1f3b33;
+  font-family: "Noto Sans Bengali", "Nirmala UI", sans-serif;
+  border-radius: 28px;
+  scroll-margin-top: 100px;
+}
+#emergency-contact .emergency-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 360px;
+  min-width: 0;
+  padding: 24px 24px 84px;
+  text-align: center;
+  border-radius: 28px;
+  background:
+    linear-gradient(180deg, #0b2d2a0d 0%, #0b2d2a66 38%, #0b2d2a 75%),
+    url("/gridwatch-neighborhood.webp") center 52% / cover no-repeat;
+  background-color: #0b2d2a;
+  color: #fff;
+}
+#emergency-contact .emergency-hero h2 {
+  margin: 0 0 8px;
+  color: #fff;
+  font-size: 44px;
+  font-weight: 750;
+  line-height: 1.3;
+}
+#emergency-contact .emergency-hero h2 span {
+  color: #d9efb4;
+}
+#emergency-contact .emergency-hero p {
+  margin: 0;
+  max-width: 620px;
+  color: #fff;
+  font-size: 16px;
+  line-height: 1.7;
+}
+#emergency-contact .emergency-floating-panel {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  min-width: 0;
+  gap: 20px;
+  margin: -76px 24px 0;
+  padding: 24px;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 12px 32px #1f3b331a;
+}
+#emergency-contact a {
+  min-height: 48px;
+  min-width: 0;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+#emergency-contact a:focus-visible {
+  outline: 3px solid #805204;
+  outline-offset: 3px;
+}
+#emergency-contact .emergency-danger-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px;
+  border-radius: 16px;
+  background: #b3321b;
+  color: #fff;
+}
+#emergency-contact .emergency-danger-copy {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+#emergency-contact .emergency-danger-copy > svg {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+}
+#emergency-contact .emergency-danger-link h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: inherit;
+}
+#emergency-contact .emergency-danger-link p {
+  margin: 4px 0 0;
+  color: inherit;
+  font-size: 14px;
+}
+#emergency-contact .emergency-danger-call {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 8px 14px;
+  border: 1px solid #ffffff80;
+  border-radius: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+#emergency-contact .emergency-provider-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+#emergency-contact .emergency-provider-grid li {
+  min-width: 0;
+}
+#emergency-contact .emergency-provider {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  padding: 18px;
+  border-radius: 16px;
+  background: #f1f6ee;
+  color: #1f3b33;
+}
+#emergency-contact .emergency-provider h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: inherit;
+}
+#emergency-contact .emergency-provider p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: #1f3b33;
+}
+#emergency-contact .emergency-number {
+  display: block;
+  margin: auto 0 0;
+  padding-block: 16px;
+  color: #1f3b33;
+  font-size: clamp(32px, 4vw, 40px);
+  font-weight: 750;
+  line-height: 1.25;
+}
+#emergency-contact .emergency-provider-call {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #0b2d2a;
+  color: #fff;
+  font-weight: 700;
+}
+#emergency-contact .emergency-provider-call svg,
+#emergency-contact .emergency-danger-call svg {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+}
+#emergency-contact .emergency-official {
+  margin-inline: 24px;
+  min-width: 0;
+  border: 1px solid #d9e5dc;
+  border-radius: 16px;
+  background: #fff;
+  overflow: hidden;
+}
+#emergency-contact .emergency-official h3 {
+  margin: 0;
+  padding: 16px 20px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #1f3b33;
+}
+#emergency-contact .emergency-official ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#emergency-contact .emergency-official a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 12px 20px;
+  border-top: 1px solid #d9e5dc;
+  color: #1f3b33;
+  font-weight: 600;
+}
+#emergency-contact .emergency-official a svg {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+}
+#emergency-contact .emergency-disclaimer {
+  max-width: none;
+  margin: 0 24px 20px;
+  color: #455e52;
+  font-size: 13px;
+  text-align: center;
+  line-height: 1.7;
+}
+#emergency-contact .emergency-danger-link:hover {
+  background: #982b17;
+}
+#emergency-contact .emergency-provider:hover {
+  background: #e5efdf;
+}
+#emergency-contact .emergency-official a:hover {
+  background: #f1f6ee;
+}
+html[data-low-data="true"] #emergency-contact .emergency-hero {
+  background-image: none;
+}
+@media (max-width: 760px) {
+  #emergency-contact .emergency-provider-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #emergency-contact .emergency-danger-link {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  #emergency-contact .emergency-danger-call {
+    white-space: normal;
+  }
+  #emergency-contact .emergency-hero h2 {
+    font-size: clamp(32px, 8vw, 44px);
+  }
+}
+@media (max-width: 440px) {
+  #emergency-contact .emergency-floating-panel {
+    margin-inline: 12px;
+    padding: 16px;
+  }
+  #emergency-contact .emergency-official,
+  #emergency-contact .emergency-disclaimer {
+    margin-inline: 12px;
+  }
+  #emergency-contact .emergency-hero {
+    padding-inline: 16px;
+  }
+}
