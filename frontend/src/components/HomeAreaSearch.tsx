@@ -84,8 +84,7 @@ export function HomeAreaSearch({ cities }: { cities: string[] }) {
           "no-speech": "কথা শোনা যায়নি। আবার চেষ্টা করুন বা এলাকার নাম লিখুন।",
         };
         setMessage(
-          errors[error] ??
-            "কথা বলে খোঁজা শুরু হয়নি। এলাকার নাম লিখুন।",
+          errors[error] ?? "কথা বলে খোঁজা শুরু হয়নি। এলাকার নাম লিখুন।",
         );
         input.current?.focus();
       };

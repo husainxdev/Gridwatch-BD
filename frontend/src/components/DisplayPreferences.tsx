@@ -50,7 +50,9 @@ export function DisplayPreferences() {
       if (preference === "large" || preference === "larger")
         setSize(preference);
       setLowData(window.localStorage.getItem("gridwatch-low-data") === "1");
-      setPauseHeading(window.localStorage.getItem("gridwatch-pause-heading") === "1");
+      setPauseHeading(
+        window.localStorage.getItem("gridwatch-pause-heading") === "1",
+      );
     } catch {}
     setReady(true);
     if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
@@ -77,7 +79,10 @@ export function DisplayPreferences() {
     try {
       window.localStorage.setItem("gridwatch-font-size", size);
       window.localStorage.setItem("gridwatch-low-data", lowData ? "1" : "0");
-      window.localStorage.setItem("gridwatch-pause-heading", pauseHeading ? "1" : "0");
+      window.localStorage.setItem(
+        "gridwatch-pause-heading",
+        pauseHeading ? "1" : "0",
+      );
     } catch {}
   }, [ready, size, lowData, latin, pauseHeading]);
   function chooseNumerals(nextLatin: boolean) {

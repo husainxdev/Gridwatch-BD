@@ -343,7 +343,9 @@ export default function App({ children }: { children: ReactNode }) {
             <div>
               <h3>{t("তাৎক্ষণিক বিপদ")}</h3>
               <p>
-                {t("ছেঁড়া তার বা আগুন থেকে দূরে থাকুন। তাৎক্ষণিক বিপদে জাতীয় জরুরি সেবায় ফোন করুন।")}
+                {t(
+                  "ছেঁড়া তার বা আগুন থেকে দূরে থাকুন। তাৎক্ষণিক বিপদে জাতীয় জরুরি সেবায় ফোন করুন।",
+                )}
               </p>
             </div>
             <a className="electricity-call" href="tel:999">
@@ -366,7 +368,15 @@ export default function App({ children }: { children: ReactNode }) {
               <div key={number}>
                 <dt>{t(label)}</dt>
                 <dd>
-                  <a className="electricity-call" href={`tel:${number}`} aria-label={t("{0}-এ কল করুন: {1}", t(label), displayDigits(number))}>
+                  <a
+                    className="electricity-call"
+                    href={`tel:${number}`}
+                    aria-label={t(
+                      "{0}-এ কল করুন: {1}",
+                      t(label),
+                      displayDigits(number),
+                    )}
+                  >
                     <LuPhone aria-hidden="true" />
                     {t("কল করুন")} {displayDigits(number)}
                   </a>
