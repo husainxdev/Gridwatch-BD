@@ -1,0 +1,118 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { formatNumber } from "../bangla";
+import { shortTime } from "../client";
+import type { CommunitySummary } from "../evidence-types";
+import { LuActivity, LuClock, LuInfo } from "../icons";
+import { useTranslations } from "../language";
+import { pollInterval } from "../polling";
+
+export function useCommunityFreshness(
+  summary: CommunitySummary | null | undefined,
+  stale: boolean,
+) {
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    const update = () => setNow(Date.now());
+    update();
+    const timer = window.setInterval(update, 1000);
+    window.addEventListener("pageshow", update);
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("pageshow", update);
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, []);
+  if (!summary || now === null) return false;
+  const retrieved = Date.parse(summary.retrieved_at);
+  const expiry = Date.parse(summary.next_report_expiry_at ?? "");
+  return (
+    !stale &&
+    Number.isFinite(retrieved) &&
+    now >= retrieved - 5000 &&
+    now < retrieved + pollInterval * 2 + 5000 &&
+    (summary.unique_reporters === 0 ||
+      (Number.isFinite(expiry) && now < expiry))
+  );
+}
+
+export function LiveAreaStatus({
+  summary,
+  fresh,
+  loading,
+}: {
+  summary?: CommunitySummary | null;
+  fresh: boolean;
+  loading?: boolean;
+}) {
+  const t = useTranslations();
+  const state =
+    !summary || !fresh
+      ? loading && !summary
+        ? "loading"
+        : "stale"
+      : !summary.unique_reporters
+        ? "empty"
+        : summary.with_power > 0 && summary.without_power > 0
+          ? "mixed"
+          : summary.low_confidence
+            ? "uncertain"
+            : summary.without_power > 0
+              ? "off"
+              : summary.with_power > 0
+                ? "on"
+                : "empty";
+  const labels = {
+    loading: "সাম্প্রতিক রিপোর্ট লোড হচ্ছে…",
+    stale: "লাইভ অবস্থা এখন নিশ্চিত নয়",
+    empty: "এখনো তথ্য নেই",
+    mixed: "মিশ্র রিপোর্ট — কারও আছে, কারও নেই",
+    uncertain: "রিপোর্ট কম — অবস্থা নিশ্চিত নয়",
+    off: "বিদ্যুৎ নেই বলে রিপোর্ট এসেছে",
+    on: "বিদ্যুৎ আছে বলে রিপোর্ট এসেছে",
+  };
+  const Icon = state === "loading" || state === "stale" ? LuClock : LuActivity;
+  return (
+    <section className="live-area-status" data-state={state}>
+      <div className="live-area-top">
+        <span className="live-area-icon" aria-hidden="true">
+          <Icon />
+        </span>
+        <div>
+          <p className="live-area-kicker">{t("এলাকার সাম্প্রতিক অবস্থা")}</p>
+          <h3 role="status">{t(labels[state])}</h3>
+        </div>
+      </div>
+      <p className="live-area-disclaimer">
+        <LuInfo aria-hidden="true" />
+        {t("ব্যবহারকারীর রিপোর্ট, সরকারি নয়")}
+      </p>
+      {fresh && summary && summary.unique_reporters > 0 && (
+        <>
+          <p>
+            {t(
+              "গত {0} মিনিটে {1} জন স্বতন্ত্র রিপোর্টকারী",
+              formatNumber(summary.window_minutes),
+              formatNumber(summary.unique_reporters),
+            )}
+          </p>
+          {summary.low_confidence && state === "mixed" && (
+            <p>{t("রিপোর্ট কম — অবস্থা নিশ্চিত নয়")}</p>
+          )}
+        </>
+      )}
+      {state === "stale" && (
+        <p>{t("হালনাগাদ তথ্য না আসা পর্যন্ত পুরোনো রিপোর্ট লাইভ নয়।")}</p>
+      )}
+      {summary?.latest_observed_at && (
+        <p className="live-area-time">
+          {t("সর্বশেষ পর্যবেক্ষণ:")}{" "}
+          {shortTime(summary.latest_observed_at)}
+        </p>
+      )}
+      <p>{t("বিদ্যুতের অবস্থা: নিশ্চিত নয়")}</p>
+    </section>
+  );
+}

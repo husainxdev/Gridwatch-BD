@@ -18,6 +18,10 @@ import {
 } from "./components/Skeleton";
 import { formatNumber } from "./bangla";
 import { AreaControl } from "./components/AreaControl";
+import {
+  LiveAreaStatus,
+  useCommunityFreshness,
+} from "./components/LiveAreaStatus";
 import { useSelectedArea } from "./selected-area";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "./navigation";
@@ -152,6 +156,10 @@ export function DashboardView({
     }
   }
   const data = dashboard.data;
+  const communityFresh = useCommunityFreshness(
+    data?.community,
+    dashboard.stale || data?.available === false,
+  );
   useEffect(() => {
     if (selected && (dashboard.status === 404 || data?.available === false))
       selection.refresh();
@@ -291,7 +299,7 @@ export function DashboardView({
       <div className="dashboard-empty-strip" aria-live="polite">
         <strong>
           {t("স্বতন্ত্র সাম্প্রতিক রিপোর্টকারী:")}{" "}
-          {data
+          {data && communityFresh
             ? formatNumber(data.community.unique_reporters)
             : t("এখনো তথ্য নেই")}
         </strong>
@@ -309,6 +317,13 @@ export function DashboardView({
         </Button>
         <a href="#emergency-contact">{t("জরুরি কল")}</a>
       </div>
+      {selected && (
+        <LiveAreaStatus
+          summary={data?.community}
+          fresh={communityFresh}
+          loading={dashboard.loading}
+        />
+      )}
       <nav className="inline-actions" aria-label={t("দ্রুত কাজ")}>
         <ButtonLink className="btn-primary" to="/activities#task-form">
           {t("নতুন কাজ যোগ করুন")}
@@ -684,6 +699,9 @@ export function DashboardView({
                   stale={stale}
                 >
                   <CommunityReportBadge />
+                  {!communityFresh && data.community.unique_reporters > 0 && (
+                    <p className="hint">{t("আগের সংগৃহীত রিপোর্টের হিসাব")}</p>
+                  )}
                   <h3>{t(communityLabels[data.community.evidence_label])}</h3>
                   <CommunityConfidence summary={data.community} />
                   <p data-testid="unique-reporters">

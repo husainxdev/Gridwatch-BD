@@ -149,6 +149,7 @@ class CommunitySummary(BaseModel):
     window_start: datetime
     window_end: datetime
     latest_observed_at: datetime | None
+    next_report_expiry_at: datetime | None = None
     retrieved_at: datetime
     scope: str
     area_status: str

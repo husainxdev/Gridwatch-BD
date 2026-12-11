@@ -1303,13 +1303,20 @@ def build_community_summary(db, location_id, instant, window=None):
     )
     counts = dict.fromkeys(["power_off", "power_back", "still_off"], 0)
     latest_time = None
-    for kind, count, observed in db.execute(
-        select(latest.c.kind, func.count(), func.max(latest.c.observed_at))
+    earliest_time = None
+    for kind, count, observed, earliest in db.execute(
+        select(
+            latest.c.kind,
+            func.count(),
+            func.max(latest.c.observed_at),
+            func.min(latest.c.observed_at),
+        )
         .where(latest.c.account_rank == 1, latest.c.device_rank == 1)
         .group_by(latest.c.kind)
     ):
         counts[kind] = count
         latest_time = max(latest_time, observed) if latest_time else observed
+        earliest_time = min(earliest_time, earliest) if earliest_time else earliest
     off = counts["power_off"] + counts["still_off"]
     label = (
         "mixed"
@@ -1333,6 +1340,9 @@ def build_community_summary(db, location_id, instant, window=None):
         "window_end": instant,
         "retrieved_at": instant,
         "latest_observed_at": latest_time,
+        "next_report_expiry_at": (
+            earliest_time + timedelta(minutes=window) if earliest_time else None
+        ),
         "scope": "individual_connections_only",
         "area_status": "unknown",
     }

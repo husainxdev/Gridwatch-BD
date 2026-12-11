@@ -1,6 +1,6 @@
 import uuid
 from concurrent.futures import ThreadPoolExecutor
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from test_dashboard import accounts as accounts
 
@@ -155,3 +155,36 @@ def test_guest_idempotency_and_account_device_rate_limit(accounts, monkeypatch):
     )
     assert restored.status_code == 201
     assert send(accounts, area=1, device_id=browser).status_code == 429
+
+
+def test_summary_expiry_uses_earliest_counted_observation(accounts, monkeypatch):
+    client, locations, _, _ = accounts
+    monkeypatch.setattr(get_settings(), "community_window_minutes", 60)
+    clock = now()
+    monkeypatch.setattr(evidence, "now", lambda: clock)
+    assert send(
+        accounts, observed_at=(clock - timedelta(minutes=59)).isoformat()
+    ).status_code == 201
+    assert send(accounts, user=1, kind="power_back").status_code == 201
+    params = {"location_id": locations[0]}
+
+    def summary():
+        response = client.get("/api/reports/summary", params=params)
+        assert response.status_code == 200
+        return response.json()
+
+    mixed = summary()
+    assert mixed["evidence_label"] == "mixed"
+    assert mixed["area_status"] == "unknown"
+    assert datetime.fromisoformat(mixed["next_report_expiry_at"]) == (
+        clock + timedelta(minutes=1)
+    )
+    clock += timedelta(minutes=2)
+    remaining = summary()
+    assert remaining["without_power"] == 0
+    assert remaining["with_power"] == 1
+    assert remaining["evidence_label"] == "restoration_reports"
+    clock += timedelta(minutes=60)
+    empty = summary()
+    assert empty["unique_reporters"] == 0
+    assert empty["next_report_expiry_at"] is None
