@@ -6695,16 +6695,32 @@ html:not([data-low-data="true"]) .app {
     var(--civic-cream);
 }
 .site-header.civic-header {
-  box-shadow: 0 8px 24px #173e341d, inset 0 1px 0 #fff;
+  box-shadow:
+    0 8px 24px #173e341d,
+    inset 0 1px 0 #fff;
 }
 .civic-hero.home-intro {
-  box-shadow: 0 18px 38px #173e3433, inset 0 1px 0 #fff8;
+  box-shadow:
+    0 18px 38px #173e3433,
+    inset 0 1px 0 #fff8;
 }
 .civic-hero .home-area-search-form {
   border: 1px solid #fff;
-  box-shadow: 0 12px 30px #071f2955, inset 0 1px 0 #fff;
+  box-shadow:
+    0 12px 30px #071f2955,
+    inset 0 1px 0 #fff;
 }
-.app :is(.panel, .record, .civic-notice, .civic-trust-stats, .civic-faq details, .civic-how li, .civic-emergency, .civic-city-map) {
+.app
+  :is(
+    .panel,
+    .record,
+    .civic-notice,
+    .civic-trust-stats,
+    .civic-faq details,
+    .civic-how li,
+    .civic-emergency,
+    .civic-city-map
+  ) {
   box-shadow: var(--glass-shadow);
 }
 .app .home-section-nav {
@@ -6712,7 +6728,9 @@ html:not([data-low-data="true"]) .app {
   border-radius: var(--civic-radius);
   box-shadow: var(--glass-shadow);
 }
-@supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
+@supports (
+  (backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))
+) {
   html:not([data-low-data="true"]) .site-header.civic-header {
     background: #fafaf5b8;
     -webkit-backdrop-filter: blur(24px) saturate(155%);
@@ -6726,7 +6744,17 @@ html:not([data-low-data="true"]) .app {
   html:not([data-low-data="true"]) .civic-hero .home-area-search-form .input {
     background: transparent;
   }
-  html:not([data-low-data="true"]) .app :is(.home-section-nav, .civic-dropdown:not([hidden]), .civic-notice, .civic-faq details, .civic-how li, .civic-city-map, .civic-emergency) {
+  html:not([data-low-data="true"])
+    .app
+    :is(
+      .home-section-nav,
+      .civic-dropdown:not([hidden]),
+      .civic-notice,
+      .civic-faq details,
+      .civic-how li,
+      .civic-city-map,
+      .civic-emergency
+    ) {
     background: linear-gradient(145deg, #ffffffb8, #ffffff6b);
     border-color: var(--glass-border);
     -webkit-backdrop-filter: blur(18px) saturate(135%);
@@ -6743,7 +6771,18 @@ html:not([data-low-data="true"]) .app {
   .app {
     background: var(--civic-cream) !important;
   }
-  .app :is(.site-header.civic-header, .home-section-nav, .civic-dropdown:not([hidden]), .civic-hero .home-area-search-form, .civic-notice, .civic-faq details, .civic-how li, .civic-city-map, .civic-emergency) {
+  .app
+    :is(
+      .site-header.civic-header,
+      .home-section-nav,
+      .civic-dropdown:not([hidden]),
+      .civic-hero .home-area-search-form,
+      .civic-notice,
+      .civic-faq details,
+      .civic-how li,
+      .civic-city-map,
+      .civic-emergency
+    ) {
     background: var(--civic-surface) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;

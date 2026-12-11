@@ -381,7 +381,9 @@ export function Overview() {
           {t("কাজের সময় মিলিয়ে নিন")}
         </Link>
       </section>
-      {selected && <QuickReport key={selected} onReport={() => board.refresh()} />}
+      {selected && (
+        <QuickReport key={selected} onReport={() => board.refresh()} />
+      )}
       <nav className="home-section-nav" aria-label={t("এই পাতায় দ্রুত যান")}>
         <a href="#area-overview">
           <LuBookOpen aria-hidden="true" />
