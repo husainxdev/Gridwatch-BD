@@ -7428,3 +7428,58 @@ html[data-low-data="true"] .app .ui-page-banner {
     height: 240px;
   }
 }
+
+/* Step 2: fast, accessible report controls; server limits remain authoritative. */
+.app .one-tap-report-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-block: 8px;
+}
+.app .one-tap-report-buttons > button {
+  min-width: 0;
+  min-height: 56px;
+  height: auto;
+  padding: 12px 8px;
+  white-space: normal;
+  font-size: max(1rem, var(--civic-text-body));
+  font-weight: 700;
+  border-radius: 12px;
+}
+.app .one-tap-report-buttons > button svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+.app .quick-report .area-report-actions {
+  border-block-start: 0;
+  padding-block-start: 0;
+}
+.app .quick-report .area-report-summary {
+  border-block-start: 1px solid var(--civic-line);
+  padding-block-start: 12px;
+}
+.app .report-feedback:empty {
+  display: none;
+}
+.app .report-feedback:not(:empty) {
+  padding: 10px 12px;
+  border: 1px solid var(--civic-line);
+  border-radius: 10px;
+  background: var(--civic-surface-muted);
+  color: var(--civic-ink);
+  overflow-wrap: anywhere;
+}
+.app .report-error {
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-low-data="true"]) .report-submit-spinner {
+    animation: report-submit-spin 1s linear infinite;
+  }
+}
+@keyframes report-submit-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

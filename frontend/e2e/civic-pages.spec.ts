@@ -126,15 +126,15 @@ test("a guest can report without creating a personal history", async ({
   await drawer.getByRole("listbox").getByRole("option").first().click();
   await drawer.getByRole("button", { name: "এলাকা নিশ্চিত করুন" }).click();
   const card = page.locator(".quick-report");
-  await card.getByRole("button", { name: "নেই", exact: true }).click();
+  await card.getByRole("button", { name: "বিদ্যুৎ নেই", exact: true }).click();
   await expect(
     card.getByText("ধন্যবাদ, আপনার সংযোগের রিপোর্ট জমা হয়েছে।"),
   ).toBeVisible();
-  await expect(card.getByText(/গত ১০ মিনিটে ১ জন/)).toBeVisible();
+  await expect(card.getByText(/বিদ্যুৎ আছে: .*বিদ্যুৎ নেই:/)).toBeVisible();
   await expect(
     card.getByText("ব্যবহারকারীর রিপোর্ট, সরকারি ঘোষণা নয়"),
   ).toBeVisible();
-  await card.getByRole("button", { name: "নেই", exact: true }).click();
+  await card.getByRole("button", { name: "বিদ্যুৎ নেই", exact: true }).click();
   await expect(card.getByRole("alert")).toContainText(
     "আপনি ইতিমধ্যে রিপোর্ট করেছেন",
   );
