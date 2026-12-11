@@ -293,3 +293,19 @@ def test_push_consent_scope_and_delivery(setup, monkeypatch):
     assert len(sent) == 1
     assert client.post(path + "/unsubscribe", headers=headers[1], json=endpoint).status_code == 200
     assert client.post(path + "/status", headers=headers[1], json=endpoint).json() == {"enabled": False}
+    assert client.post(path + "/subscribe", headers=headers[1], json=body).status_code == 200
+    payload = {
+        "location_id": setup[1][0],
+        "notice_id": setup[3]["id"],
+        "starts_at": (now() + timedelta(hours=8)).isoformat(),
+        "ends_at": (now() + timedelta(hours=10)).isoformat(),
+    }
+    revised = client.put(
+        f"/api/admin/schedules/{schedule['id']}", headers=headers[0],
+        json=payload | {"version": 2},
+    )
+    assert revised.status_code == 200, revised.text
+    assert publish(setup, revised.json()).status_code == 200
+    monkeypatch.setattr(alert_push, "send_push", lambda sub, nid: 410)
+    assert alert_push.deliver_one() is True
+    assert client.post(path + "/status", headers=headers[1], json=endpoint).json() == {"enabled": False}

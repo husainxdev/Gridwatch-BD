@@ -30,9 +30,10 @@ jobs:
           backend/.venv/bin/ruff check --fix backend/app/alert_push.py backend/app/alert_email.py backend/app/main.py backend/tests/test_notifications.py scripts/generate-push-keys.py
           backend/.venv/bin/ruff format backend scripts
           cd frontend
-          npx --no-install prettier --write src/components/AlertChannels.tsx src/push-alerts.ts src/session.tsx src/locales/en.json public/gridwatch-sw.js
+          npx --no-install prettier --write src/components/AlertChannels.tsx src/push-alerts.ts src/session.tsx src/locales/en.json public/gridwatch-sw.js e2e/step5-alert-channels.spec.ts
           cd ..
           git diff -- . ':!backend/uv.lock'
+          git diff -- backend/uv.lock
       - uses: actions/upload-artifact@v4
         with:
           name: web-push-lock

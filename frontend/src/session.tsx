@@ -93,10 +93,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       throw new Error(
         "Session cookie missing. Reload to verify session status.",
       );
+    if (user && localPushEnabled(user.id)) {
+      await disableDevicePush(user.id).catch(() => {});
+    }
     await withSessionLock(async () => {
-      if (user && localPushEnabled(user.id)) {
-        await disableDevicePush(user.id).catch(() => {});
-      }
       await api("/api/auth/logout", { method: "POST" }, false);
       announceSignOut();
       setUser(null);

@@ -52,6 +52,7 @@ def endpoint_allowed(endpoint):
             and url.username is None
             and url.password is None
             and not url.fragment
+            and "\\" not in endpoint
             and bool(url.path.strip("/"))
             and not any(ord(c) < 33 or ord(c) == 127 for c in endpoint)
             and (

@@ -74,11 +74,11 @@ export async function disableDevicePush(userId: string) {
     try {
       await api(pushPath + "/unsubscribe", { method: "POST", body: JSON.stringify({endpoint: sub.endpoint}) });
       serverRemoved = true;
-    } finally {
-      const removed = await sub.unsubscribe().catch(() => false);
-      if (removed || serverRemoved) saveLocal(userId, false);
-      if (!removed && !serverRemoved) throw new Error("পুশ বন্ধ করা যায়নি। আবার চেষ্টা করুন।");
+    } catch {
+      // A device unsubscribe can still stop delivery when the API is unreachable.
     }
+    const removed = await sub.unsubscribe().catch(() => false);
+    if (!removed && !serverRemoved) throw new Error("পুশ বন্ধ করা যায়নি। আবার চেষ্টা করুন।");
   }
   saveLocal(userId, false);
 }
