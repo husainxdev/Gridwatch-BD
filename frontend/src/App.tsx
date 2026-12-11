@@ -5,12 +5,7 @@ import {
   OfflineBanner,
 } from "./components/DisplayPreferences";
 import { Button, ButtonLink, SectionHeading } from "./components/ui";
-import {
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, useCurrentPath } from "./navigation";
 import {
   LuActivity,
@@ -329,7 +324,8 @@ export default function App({ children }: { children: ReactNode }) {
               জরুরি <span>যোগাযোগ</span>
             </h2>
             <p>
-              বিলে লেখা সংস্থার নাম দেখে কল করুন। গ্রাহক নম্বর ও ঠিকানা কাছে রাখুন।
+              বিলে লেখা সংস্থার নাম দেখে কল করুন। গ্রাহক নম্বর ও ঠিকানা কাছে
+              রাখুন।
             </p>
           </div>
           <div className="emergency-floating-panel">
