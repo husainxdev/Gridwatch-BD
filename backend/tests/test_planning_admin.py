@@ -1079,12 +1079,19 @@ def test_visible_task_conflicts_refresh_and_are_private(phase):
     conflict = c.get(path, params=params, headers=user).json()["items"][0]
     assert conflict["verdict"] == "conflict"
     assert conflict["affected_minutes"] == 120
-    assert c.post(
-        f"/api/admin/schedules/{sid}/cancel",
-        headers=admin,
-        json={"version": 2, "reason": "Fictional source cancellation"},
-    ).status_code == 200
-    assert c.get(path, params=params, headers=user).json()["items"][0]["verdict"] == "clear"
-    assert c.get(
-        path, params={"activity_ids": [task_id] * 11}, headers=user
-    ).status_code == 422
+    assert (
+        c.post(
+            f"/api/admin/schedules/{sid}/cancel",
+            headers=admin,
+            json={"version": 2, "reason": "Fictional source cancellation"},
+        ).status_code
+        == 200
+    )
+    assert (
+        c.get(path, params=params, headers=user).json()["items"][0]["verdict"]
+        == "clear"
+    )
+    assert (
+        c.get(path, params={"activity_ids": [task_id] * 11}, headers=user).status_code
+        == 422
+    )

@@ -139,14 +139,25 @@ function TaskWarningLabel({
           ? t("মিলে যায় এমন ঘোষণা পাওয়া যায়নি")
           : t("সময়ের মিল এখন নিশ্চিত নয়");
   return (
-    <div className={`task-warning task-warning-${loading ? "unknown" : verdict}`}>
+    <div
+      className={`task-warning task-warning-${loading ? "unknown" : verdict}`}
+    >
       <span>
-        {verdict === "conflict" && !loading && <LuCircleAlert aria-hidden="true" />}
+        {verdict === "conflict" && !loading && (
+          <LuCircleAlert aria-hidden="true" />
+        )}
         {label}
       </span>
-      {!loading && verdict === "conflict" && warning?.affected_minutes != null && (
-        <small>{t("মিলে যাওয়া সময়: {0} মিনিট", formatNumber(warning.affected_minutes))}</small>
-      )}
+      {!loading &&
+        verdict === "conflict" &&
+        warning?.affected_minutes != null && (
+          <small>
+            {t(
+              "মিলে যাওয়া সময়: {0} মিনিট",
+              formatNumber(warning.affected_minutes),
+            )}
+          </small>
+        )}
     </div>
   );
 }
@@ -161,7 +172,10 @@ export function ActivitiesPage() {
   const list = useList<Activity>("/api/activities", version, area);
   const { user } = useSession();
   const taskIds = (list.data?.items ?? [])
-    .filter((task) => task.location_id === area && Date.parse(task.ends_at) > Date.now())
+    .filter(
+      (task) =>
+        task.location_id === area && Date.parse(task.ends_at) > Date.now(),
+    )
     .map((task) => task.id)
     .sort();
   const warningQuery = new URLSearchParams();
@@ -648,7 +662,9 @@ export function ActivitiesPage() {
               )}
             </p>
             <p className="hint">
-              {t("ঘোষিত সময়ের মিল স্বয়ংক্রিয়ভাবে হালনাগাদ হয়। সংঘাত না পাওয়া বিদ্যুৎ থাকার নিশ্চয়তা নয়।")}
+              {t(
+                "ঘোষিত সময়ের মিল স্বয়ংক্রিয়ভাবে হালনাগাদ হয়। সংঘাত না পাওয়া বিদ্যুৎ থাকার নিশ্চয়তা নয়।",
+              )}
             </p>
             <Field label={t("কাজ খুঁজুন")}>
               <TextInput
@@ -689,7 +705,9 @@ export function ActivitiesPage() {
                           warnings.stale || warnings.error
                             ? undefined
                             : warnings.data?.items.find(
-                                (item) => item.id === x.id && item.version === x.version,
+                                (item) =>
+                                  item.id === x.id &&
+                                  item.version === x.version,
                               )
                         }
                       />

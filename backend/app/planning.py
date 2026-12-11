@@ -268,9 +268,7 @@ def activity_conflicts(
         if task.ends_at <= instant:
             continue
         try:
-            result = check_activity(
-                db, task.location_id, task.starts_at, task.ends_at
-            )
+            result = check_activity(db, task.location_id, task.starts_at, task.ends_at)
         except HTTPException as exc:
             if exc.status_code not in (404, 422):
                 raise

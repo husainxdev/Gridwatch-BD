@@ -28,7 +28,7 @@ jobs:
         run: |
           backend/.venv/bin/ruff format backend/app/planning.py backend/tests/test_planning_admin.py
           cd frontend
-          npx --no-install prettier --write src/Planning.tsx src/styles.css src/locales/en.json
+          npx --no-install prettier --write src/Planning.tsx src/styles.css src/locales/en.json e2e/planning.spec.ts
           cd ..
           git diff
       - run: backend/.venv/bin/ruff check backend scripts
