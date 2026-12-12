@@ -7605,3 +7605,13 @@ html[data-low-data="true"] .app .ui-page-banner {
     min-block-size: 2lh;
   }
 }
+
+/* Do not let fallback font metrics decide whether the action wraps. */
+@media (max-width: 480px) {
+  .notice-banner + .shared-area .dashboard-area-copy {
+    flex-basis: 0;
+  }
+  .notice-banner + .shared-area > .btn {
+    flex-basis: 100%;
+  }
+}
