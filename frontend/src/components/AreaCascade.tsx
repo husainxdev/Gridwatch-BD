@@ -1,3 +1,4 @@
+import { formatNumber } from "../bangla";
 import { usePlaceLabel, useTranslations } from "../language";
 import { Button, Field, Select } from "./ui";
 import { LuChevronDown } from "../icons";
@@ -128,6 +129,23 @@ export function AreaCascade({
           </span>
         </Field>
       ))}
+      {city && !wards.loading && !wards.error && wardList.length > 0 && (
+        <section className="ward-options" aria-label={t("ওয়ার্ড বাছুন")}>
+          <h3>{t("আপনার ওয়ার্ড বেছে নিন ")} <span>{formatNumber(wards.data?.total ?? wardList.length)}{t("টি ওয়ার্ড")}</span></h3>
+          <div className="ward-grid">
+            {wardList.map((node) => (
+              <Button type="button" className="btn-outline" key={node.id} aria-pressed={locality?.id === node.id}
+                onClick={() => choose(node.id, wardList, chain.filter((parent) => parent.kind === "division" || parent.kind === "district"))}>
+                {placeLabel(node.name_bn, node.name_en)}
+              </Button>
+            ))}
+          </div>
+          <p className="hint">{t("ওয়ার্ডের প্রশাসনিক পরিচয় দেখানো হচ্ছে। এখান থেকে বিদ্যুতের ফিডার বা সরবরাহের অবস্থা অনুমান করা হয় না।")}</p>
+        </section>
+      )}
+      {!rootOptions.loading && !rootOptions.error && !divisionList.length && (
+        <p className="location-empty" role="status">{t("এখনো কোনো এলাকা প্রকাশিত হয়নি। যাচাই করে এলাকা যোগ হলে এখানে খুঁজে পাবেন।")}</p>
+      )}
       {failed.length > 0 ? (
         <div className="area-picker-inline" role="status">
           <span>

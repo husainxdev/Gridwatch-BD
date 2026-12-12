@@ -125,9 +125,10 @@ test("public home renders real area evidence, preserves stale facts and changes 
       ).status(),
     ).toBe(201);
   }
+  const displayName = (name: string) => name.replace(/[0-9]/g, (digit) => "০১২৩৪৫৬৭৮৯"[Number(digit)]);
   await page.goto(`/?location_id=${area}`);
   await expect(
-    page.getByRole("heading", { name: locations[0].name_bn }),
+    page.getByRole("heading", { name: displayName(locations[0].name_bn) }),
   ).toBeVisible();
   await expect(page.getByText(title)).toBeVisible();
   const reports = page.locator(".community-report-history");
@@ -141,7 +142,7 @@ test("public home renders real area evidence, preserves stale facts and changes 
     "বিদ্যুৎ নেই",
   );
   await expect(reports.locator(".home-report-list").last()).toContainText(
-    locations[0].name_bn,
+    displayName(locations[0].name_bn),
   );
   await expect(page.locator(".home-counts dd")).toHaveText(["১", "১", "২"]);
   await expect(
@@ -211,13 +212,14 @@ test("public home renders real area evidence, preserves stale facts and changes 
   expect(
     await page.locator(".home-report-list li span").first().textContent(),
   ).toBe(observed);
-  await page.getByLabel("এলাকার নাম খুঁজুন").fill(`Public B ${suffix}`);
-  await page
-    .getByRole("button")
-    .filter({ hasText: locations[1].name_bn })
-    .click();
+  const search = page.getByRole("search");
+  await search.getByLabel("এলাকার নাম", { exact: true }).fill(`Public B ${suffix}`);
+  await search.getByRole("button", { name: "খুঁজুন", exact: true }).click();
+  const picker = page.getByRole("dialog", { name: "এলাকা বদলান" });
+  await picker.getByRole("option").filter({ hasText: displayName(locations[1].name_bn) }).click();
+  await picker.getByRole("button", { name: "এলাকা নিশ্চিত করুন" }).click();
   await expect(
-    page.getByRole("heading", { name: locations[1].name_bn }),
+    page.getByRole("heading", { name: displayName(locations[1].name_bn) }),
   ).toBeVisible();
   await expect(page.locator(".home-counts dd")).toHaveCount(0);
   await expect(

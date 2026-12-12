@@ -6,7 +6,8 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import { api, ApiError, type Location } from "../client";
+import { api, ApiError, type Location, type Page } from "../client";
+import type { DirectoryPlace } from "../AreaDirectory";
 import { uiLabel } from "../bangla";
 import { usePlaceLabel, useTranslations } from "../language";
 import { LuMapPin, LuSearch, LuX } from "../icons";
@@ -115,6 +116,7 @@ export function DrawerAreaPicker({
   const [chainAttempt, setChainAttempt] = useState(0);
   const [chainError, setChainError] = useState(false);
   const [response, setResponse] = useState<SuggestionState | null>(null);
+  const [historical, setHistorical] = useState<{ term: string; items: DirectoryPlace[] } | null>(null);
   const term = query.normalize("NFKC").trim();
   const loaded =
     response?.term === term && response.attempt === attempt ? response : null;
@@ -179,6 +181,27 @@ export function DrawerAreaPicker({
       controller.abort();
     };
   }, [term, open, attempt, selectedAreaId]);
+
+  // Historical census places are informational only, never report targets.
+  useEffect(() => {
+    if (!term || !open) return;
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      void api<Page<DirectoryPlace>>(
+        `/api/directory?branch=census2022&search=${encodeURIComponent(term)}&page_size=3`,
+        { signal: controller.signal },
+        false,
+      ).then((result) => {
+        if (!controller.signal.aborted) setHistorical({ term, items: result.items });
+      }).catch(() => {
+        if (!controller.signal.aborted) setHistorical({ term, items: [] });
+      });
+    }, 300);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [term, open, attempt]);
 
   function choose({ area, ancestors }: Suggestion) {
     resolved.current = area.id;
@@ -409,6 +432,28 @@ export function DrawerAreaPicker({
           </section>
         )}
       </div>
+      {term && historical?.term === term && historical.items.length > 0 && (
+        <section className="finder-historical" aria-label={t("গ্রাম ও মহল্লার পরিচয়")}>
+          <h3>{t("গ্রাম ও মহল্লার তালিকায় পাওয়া গেছে")}</h3>
+          <p>{t("২০২২ সালের পরিচয়। বর্তমান বিদ্যুৎ রিপোর্ট দেওয়ার এলাকা হিসেবে যাচাই করা হয়নি।")}</p>
+          <ul>
+            {historical.items.map((place) => (
+              <li key={place.id}>
+                <a href={`/areas?branch=census2022&search=${encodeURIComponent(place.name_en || place.name_bn || term)}`}>
+                  <LuMapPin aria-hidden="true" />
+                  <span>
+                    <strong>{placeLabel(place.name_bn, place.name_en)}</strong>
+                    <small>{place.ancestors.map((node) => node.name).join(" › ")}</small>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <a className="directory-discovery" href={term ? `/areas?search=${encodeURIComponent(term)}` : "/areas"}>
+        {t(term ? "সব তালিকায় খুঁজুন" : "উপজেলা, ইউনিয়ন, গ্রাম ও মহল্লার বড় তালিকা খুঁজুন")}
+      </a>
       {!term && savedContent}
       {chainError && (
         <div className="area-picker-inline" role="status">

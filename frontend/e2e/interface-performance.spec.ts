@@ -69,6 +69,10 @@ test("notice placeholders hold the layout while the connection is slow", async (
     });
   });
   await page.goto("/notices", { waitUntil: "domcontentloaded" });
+  const areaDrawer = await openArea(page);
+  await areaDrawer.getByLabel("এলাকার নাম খুঁজুন").fill("Browser district alias");
+  await areaDrawer.getByRole("option", { name: /^পরীক্ষামূলক জেলা/ }).click();
+  await areaDrawer.getByRole("button", { name: "এলাকা নিশ্চিত করুন" }).click();
   const notices = page.getByRole("region", { name: "নোটিশের তালিকা" });
   const schedules = page.getByRole("region", {
     name: "ঘোষিত সময়সূচির তালিকা",

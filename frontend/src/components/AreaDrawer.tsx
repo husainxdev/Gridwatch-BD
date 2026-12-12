@@ -392,6 +392,13 @@ export function AreaDrawer({
               ? t("বাছাই: {0}", placeLabel(draft.name_bn, draft.name_en))
               : t("একটি যাচাইকৃত এলাকা বাছুন।")}
           </p>
+          {draft?.source_url && (
+            <div className="chosen-location">
+              <small>{t("প্রশাসনিক পরিচয়:")}{" "}
+                <a href={draft.source_url} target="_blank" rel="noopener noreferrer">{t("মূল উৎস ")}</a>
+              </small>
+            </div>
+          )}
           <Button
             type="button"
             className="btn-primary"

@@ -31,10 +31,10 @@ jobs:
       - name: Format diagnostics
         run: |
           cd frontend
-          npx --no-install prettier --write e2e/planning.spec.ts e2e/public-home.spec.ts e2e/design-motion.spec.ts
+          npx --no-install prettier --write e2e src/components/AreaCascade.tsx src/components/AreaDrawer.tsx src/components/DrawerAreaPicker.tsx
           cd ..
           git diff
       - run: node frontend/node_modules/@playwright/test/cli.js install --with-deps chromium
-      - run: backend/.venv/bin/python scripts/browser-test.py planning.spec.ts public-home.spec.ts design-motion.spec.ts
+      - run: backend/.venv/bin/python scripts/browser-test.py source-directory.spec.ts location-catalog.spec.ts public-website.spec.ts
       - if: always()
         run: docker compose stop db

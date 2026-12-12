@@ -66,7 +66,8 @@ test("unified directory finds real source records without making historical repo
   ).toBeVisible();
   // Search from the actual homepage also shows village identities directly.
   await page.goto("/");
-  await page.getByLabel("এলাকার নাম খুঁজুন").fill("আম্বরখানা");
+  await page.getByRole("search").getByLabel("এলাকার নাম", { exact: true }).fill("আম্বরখানা");
+  await page.getByRole("search").getByRole("button", { name: "খুঁজুন", exact: true }).click();
   await expect(
     page.getByRole("region", { name: "গ্রাম ও মহল্লার পরিচয়" }),
   ).toContainText("Ambarkhana");

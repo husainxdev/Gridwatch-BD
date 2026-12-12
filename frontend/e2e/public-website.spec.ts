@@ -90,18 +90,19 @@ test("area loading failure has an honest retry and successful empty state", asyn
         }),
   );
   await page.goto("/");
-  const picker = page.locator(".home-picker");
-  await expect(picker.getByRole("alert")).toBeVisible();
+  await page.getByRole("button", { name: "এলাকা বেছে নিন", exact: true }).click();
+  const picker = page.getByRole("dialog", { name: "এলাকা বদলান" });
+  await expect(picker.getByText("এলাকার তালিকা আংশিক পাওয়া যাচ্ছে। নাম দিয়ে খুঁজুন।", { exact: true })).toBeVisible();
   await expect(
     picker.getByText("এখনো কোনো এলাকা প্রকাশিত হয়নি।", { exact: false }),
   ).toHaveCount(0);
   failed = false;
-  await picker.getByRole("button", { name: "এলাকা আবার লোড করুন" }).click();
+  await picker.getByRole("button", { name: "তালিকা আবার লোড করুন" }).click();
   await expect(picker.getByRole("alert")).toHaveCount(0);
   await expect(
     picker.getByText("এখনো কোনো এলাকা প্রকাশিত হয়নি।", { exact: false }),
   ).toBeVisible();
   await expect(
-    picker.getByRole("button", { name: "পরবর্তী", exact: true }),
-  ).toHaveCount(0);
+    picker.getByRole("button", { name: "এলাকা নিশ্চিত করুন", exact: true }),
+  ).toBeDisabled();
 });

@@ -39,6 +39,10 @@ test("leaving pages cancels pending fetches without unhandled rejections", async
       await route.fulfill({ status: 401, json: { detail: "No session" } });
       return;
     }
+    if (![ "/api/area-overview", "/api/notices", "/api/schedules" ].includes(path)) {
+      await route.continue();
+      return;
+    }
     pending.push(path);
     await gate;
     await route
