@@ -1,3 +1,4 @@
+import { DirectoryMatches } from "./DirectoryMatches";
 import {
   useEffect,
   useId,
@@ -387,6 +388,14 @@ export function DrawerAreaPicker({
               </ul>
             )}
           </div>
+        )}
+        {open && term && (
+          <DirectoryMatches
+            key={term}
+            term={term}
+            attempt={attempt}
+            showLink={!!loaded}
+          />
         )}
         {!term && recent.length > 0 && (
           <section
