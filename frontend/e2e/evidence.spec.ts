@@ -32,7 +32,11 @@ test("admin publication and personal outage restoration use real backend", async
   });
   await page.goto("/admin");
   await page.getByRole("button", { name: "নোটিশ", exact: true }).click();
-  await page.getByRole("button", { name: "প্রকাশ", exact: true }).click();
+  await page
+    .locator(".record")
+    .filter({ hasText: "Fictional browser notice" })
+    .getByRole("button", { name: "প্রকাশ", exact: true })
+    .click();
   await expect(page.getByText("প্রকাশিত · সংস্করণ ৩")).toBeVisible();
   await page.evaluate(async ({ notice, area }) => {
     const { api } = window.__gridwatchTest!;
@@ -67,23 +71,21 @@ test("admin publication and personal outage restoration use real backend", async
   await expect(
     page.getByRole("heading", { name: /, Observation$/ }),
   ).toBeVisible();
-  await page.goto("/notices");
+  await page.goto(`/notices?location_id=${ids.area}`);
   // Allow cookie rotation/session restoration to finish before the next
   // deliberate full-document navigation (the app normally uses Next links).
-  await expect(page.locator(".account-name")).toHaveText("Observation tester");
+  await expect(page.locator(".account-name")).toHaveText("Observation");
   await expect(page.getByText("Fictional browser notice")).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: "ঘোষিত সময়সূচি" }),
-  ).toBeVisible();
+
   const sourceRecord = page
-    .locator("details")
+    .locator(".notice-result-card")
     .filter({ has: page.locator('a[href="https://example.com/browser.pdf"]') });
-  await sourceRecord.locator("summary").click();
+  await expect(sourceRecord).toContainText("পরীক্ষামূলক জেলা");
   await expect(
-    sourceRecord.getByRole("link", { name: "মূল নোটিশের উৎস" }),
+    sourceRecord.getByRole("link", { name: "মূল নোটিশ খুলুন" }),
   ).toHaveAttribute("target", "_blank");
   await expect(
-    sourceRecord.getByRole("link", { name: "মূল নোটিশের উৎস" }),
+    sourceRecord.getByRole("link", { name: "মূল নোটিশ খুলুন" }),
   ).toHaveAttribute("rel", /noopener/);
   await page.goto("/dashboard");
   await chooseArea(page, "Browser district alias", /^পরীক্ষামূলক জেলা/);
@@ -112,7 +114,7 @@ test("admin publication and personal outage restoration use real backend", async
     if (replay.id !== r.id) throw Error("Retry created another observation");
   });
   await page.getByRole("button", { name: "বিদ্যুৎ আছে", exact: true }).click();
-  await page.getByRole("button", { name: "রিপোর্ট ও ইতিহাস রিফ্রেশ" }).click();
+  await page.getByRole("button", { name: "হালনাগাদ করুন" }).click();
   await expect(
     page.getByRole("heading", { name: "আমার সংযোগের বিভ্রাট ইতিহাস" }),
   ).toBeVisible();

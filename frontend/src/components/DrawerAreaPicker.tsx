@@ -388,7 +388,7 @@ export function DrawerAreaPicker({
             )}
           </div>
         )}
-        {open && !term && recent.length > 0 && (
+        {!term && recent.length > 0 && (
           <section
             className="area-drawer-recents"
             aria-label={t("সাম্প্রতিক এলাকা")}

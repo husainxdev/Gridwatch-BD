@@ -182,7 +182,7 @@ export function AreaDirectory() {
     });
   }
   function browse(id: string, source: string) {
-    setQuery("");
+    // Let the URL update clear the query so a pending debounce cannot drop the parent.
     setParams({ branch: source, parent: id });
   }
   function changePage(nextPage: number) {

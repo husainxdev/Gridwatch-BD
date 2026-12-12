@@ -5873,7 +5873,7 @@ html[data-font-size="larger"]
   --hero-inset-block: var(--civic-space-lg);
   --hero-stack-gap: var(--civic-space-md);
   --hero-control: var(--civic-control-height);
-  --home-search-control: 44px;
+  --home-search-control: 48px;
 }
 
 @media (min-width: 601px) {
@@ -7599,4 +7599,11 @@ html[data-low-data="true"] .app .ui-page-banner {
   justify-self: start;
   max-width: 100%;
   white-space: normal;
+}
+
+/* Reserve two lines while the Bengali webfont replaces the device font. */
+@media (max-width: 480px) {
+  .notice-explainer {
+    min-block-size: 2lh;
+  }
 }

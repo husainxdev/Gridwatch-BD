@@ -1,6 +1,8 @@
 import { test, expect } from "@playwright/test";
+import { chooseArea } from "./area-drawer";
 import AxeBuilder from "@axe-core/playwright";
 
+test.use({ serviceWorkers: "block" });
 test("public home renders real area evidence, preserves stale facts and changes area safely", async ({
   page,
   request,
@@ -17,7 +19,9 @@ test("public home renders real area evidence, preserves stale facts and changes 
     })
   ).json();
   const headers = { Authorization: "Bearer " + admin.access_token };
-  const suffix = crypto.randomUUID();
+  const suffix = crypto
+    .randomUUID()
+    .replace(/\d/g, (d) => String.fromCharCode(97 + Number(d)));
   const locations: { id: string; name_bn: string }[] = [];
   for (const letter of ["A", "B"]) {
     const response = await request.post("/api/admin/locations", {
@@ -143,7 +147,7 @@ test("public home renders real area evidence, preserves stale facts and changes 
     locations[0].name_bn,
   );
   await expect(page.locator(".home-counts dd")).toHaveText(["১", "১", "২"]);
-  await expect(page.getByText("এলাকার বিদ্যুৎ অবস্থা: অজানা")).toBeVisible();
+  await expect(page.getByText("বিদ্যুতের অবস্থা: নিশ্চিত নয়")).toBeVisible();
   await expect(page.getByText("PRIVATE PUBLIC TEST NOTE")).toHaveCount(0);
   // The same cleanup event is emitted when anonymous session restore gets 401.
   // Public evidence survives; separate account-switch tests enforce private clearing.
@@ -208,15 +212,21 @@ test("public home renders real area evidence, preserves stale facts and changes 
   expect(
     await page.locator(".home-report-list li span").first().textContent(),
   ).toBe(observed);
-  await page.getByLabel("এলাকার নাম খুঁজুন").fill(`Public B ${suffix}`);
+  await page.locator("#home-area-search").fill(`Public B ${suffix}`);
+  await page.locator("#home-area-search").press("Enter");
   await page
-    .getByRole("button")
+    .getByRole("listbox")
+    .getByRole("option")
     .filter({ hasText: locations[1].name_bn })
     .click();
+  await page.getByRole("button", { name: "এলাকা নিশ্চিত করুন" }).click();
   await expect(
     page.getByRole("heading", { name: locations[1].name_bn }),
   ).toBeVisible();
-  await expect(page.locator(".home-counts dd")).toHaveText(["০", "০", "০"]);
+  await expect(page.locator(".live-area-status")).toHaveAttribute(
+    "data-state",
+    "empty",
+  );
   await expect(page.getByText(title)).toHaveCount(0);
   expect(errors).toEqual([]);
 });
@@ -239,6 +249,7 @@ test("login/signup preserve the intended route and reject external or looping re
   await page.locator("input[name=password]").fill("return-test-only-password");
   await page.getByRole("button", { name: "অ্যাকাউন্ট খুলুন" }).click();
   await expect(page).toHaveURL(/\/activities\?search=return-check$/);
+  await chooseArea(page, "Browser district alias", /^পরীক্ষামূলক জেলা/);
   await expect(page.getByLabel("কাজ খুঁজুন")).toHaveValue("return-check");
   for (const unsafe of [
     "https://escape.invalid/path",
@@ -256,6 +267,6 @@ test("login/signup preserve the intended route and reject external or looping re
   );
   await expect(page).toHaveURL(/\/history\?status=completed$/);
   await expect(
-    page.getByRole("heading", { name: "আমার রেকর্ড করা বিভ্রাটের ইতিহাস" }),
+    page.getByRole("heading", { name: "আমার ইতিহাস" }),
   ).toBeVisible();
 });

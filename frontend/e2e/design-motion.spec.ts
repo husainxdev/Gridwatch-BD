@@ -62,7 +62,7 @@ for (const width of [320, 375, 768, 1440]) {
     }
     if (width >= 768) {
       const [first, second] = await page
-        .locator(".civic-quick > a")
+        .locator(".home-section-nav > a")
         .evaluateAll((cards) =>
           cards.map((card) => {
             const { height, top } = card.getBoundingClientRect();
@@ -135,7 +135,7 @@ test("scroll reveals are finite and do not move the document layout", async ({
   await expect(page.locator(".notice-source-state")).toBeVisible();
   // Measure the scroll animation after async session/area placeholders settle.
   await expect(
-    page.getByRole("button", { name: "এলাকা বদলান", exact: true }),
+    page.locator(".home-area-search-form .btn-primary"),
   ).toBeEnabled();
   await expect(page.locator(".quick-report .skeleton-line")).toHaveCount(0);
   await page.evaluate(

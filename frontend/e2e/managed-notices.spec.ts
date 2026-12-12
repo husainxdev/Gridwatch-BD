@@ -18,7 +18,8 @@ test("admin creates a scoped draft, publishes it, copies it and stops publicatio
   const drawer = page.getByRole("dialog", { name: "এলাকা বদলান" });
   await drawer.getByLabel("এলাকার নাম খুঁজুন").fill("Browser district alias");
   await drawer
-    .getByRole("button", { name: /পরীক্ষামূলক বিভাগ \/ পরীক্ষামূলক জেলা/ })
+    .getByRole("listbox")
+    .getByRole("option", { name: /^পরীক্ষামূলক জেলা/ })
     .click();
   await drawer.getByRole("button", { name: "এলাকা নিশ্চিত করুন" }).click();
   await expect(drawer).toHaveCount(0);
@@ -40,8 +41,12 @@ test("admin creates a scoped draft, publishes it, copies it and stops publicatio
     month: "2-digit",
     day: "2-digit",
   }).format(tomorrow);
-  await form.getByLabel("শুরুর সময় · বাংলাদেশ").fill(`${day}T10:00`);
-  await form.getByLabel("শেষের সময় · বাংলাদেশ").fill(`${day}T11:00`);
+  await form
+    .getByLabel("শুরুর সময় · বাংলাদেশ", { exact: true })
+    .fill(`${day} 10:00`);
+  await form
+    .getByLabel("শেষের সময় · বাংলাদেশ", { exact: true })
+    .fill(`${day} 11:00`);
   await form.getByRole("button", { name: "সংরক্ষণ", exact: true }).click();
   const row = page.locator(".record").filter({ hasText: title });
   await expect(row.getByText(/খসড়া · সংস্করণ/)).toBeVisible();

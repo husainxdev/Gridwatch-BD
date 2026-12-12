@@ -264,6 +264,10 @@ function AreaStore({
           "") !== requested)
     )
       return;
+    // A protected route can still be mounted while an expired session redirects.
+    // Its account-specific URL must never become the next guest's preference.
+    if (!account && ["/dashboard", "/history", "/activities"].includes(path))
+      return;
     if (!deepLink) {
       if (handled) setHandled("");
       if (resolvedLink) resolveLink("");
@@ -303,6 +307,7 @@ function AreaStore({
     handled,
     resolvedLink,
     restored,
+    account,
     requested,
     areaId,
     scope,

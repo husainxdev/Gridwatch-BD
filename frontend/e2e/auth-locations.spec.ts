@@ -91,6 +91,13 @@ for (const width of [1440, 390]) {
         () => document.documentElement.scrollWidth > innerWidth,
       ),
     ).toBe(false);
+    if (
+      !(await page
+        .getByRole("button", { name: "লগআউট", exact: true })
+        .isVisible())
+    ) {
+      await page.getByRole("button", { name: "মেনু খুলুন" }).click();
+    }
     await page.getByRole("button", { name: "লগআউট", exact: true }).click();
     await expect(
       page.getByRole("heading", { name: "অ্যাকাউন্টে প্রবেশ" }),
@@ -108,6 +115,13 @@ for (const width of [1440, 390]) {
     await settings.getByRole("button", { name: "সরান", exact: true }).click();
     await expect(settings.locator(".saved-area-chip")).toHaveCount(0);
     await page.keyboard.press("Escape");
+    if (
+      !(await page
+        .getByRole("button", { name: "লগআউট", exact: true })
+        .isVisible())
+    ) {
+      await page.getByRole("button", { name: "মেনু খুলুন" }).click();
+    }
     await page.getByRole("button", { name: "লগআউট", exact: true }).click();
     await expect(
       page.getByRole("heading", { name: "অ্যাকাউন্টে প্রবেশ" }),

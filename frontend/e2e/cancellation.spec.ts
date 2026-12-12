@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 
+test.use({ serviceWorkers: "block" });
 test("leaving pages cancels pending fetches without unhandled rejections", async ({
   page,
   request,
@@ -39,6 +40,7 @@ test("leaving pages cancels pending fetches without unhandled rejections", async
       await route.fulfill({ status: 401, json: { detail: "No session" } });
       return;
     }
+    if (path.startsWith("/api/locations/")) return route.continue();
     pending.push(path);
     await gate;
     await route
@@ -59,19 +61,18 @@ test("leaving pages cancels pending fetches without unhandled rejections", async
     await expect.poll(() => pending.includes("/api/area-overview")).toBe(true);
     const nav = page.getByRole("navigation", { name: "প্রধান নেভিগেশন" });
     await nav.getByRole("link", { name: "নোটিশ", exact: true }).click();
-    await expect
-      .poll(
-        () =>
-          pending.includes("/api/notices") &&
-          pending.includes("/api/schedules"),
-      )
-      .toBe(true);
+    await expect.poll(() => pending.includes("/api/notices")).toBe(true);
+    await nav.getByRole("button", { name: "আরও" }).click();
     await nav
       .getByRole("link", { name: "উৎস ও তথ্যনীতি", exact: true })
       .click();
     await expect(page).toHaveURL(/\/sources$/);
     release();
-    for (const path of ["/api/area-overview", "/api/notices", "/api/schedules"])
+    for (const path of [
+      "/api/area-overview",
+      "/api/notices",
+      "/api/home-summary",
+    ])
       await expect.poll(() => aborted.includes(path)).toBe(true);
     expect(
       await page.evaluate(
