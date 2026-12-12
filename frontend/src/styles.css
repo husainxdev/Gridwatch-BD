@@ -7615,3 +7615,25 @@ html[data-low-data="true"] .app .ui-page-banner {
     flex-basis: 100%;
   }
 }
+
+/* Keep navigation and search controls stable during the Bengali font swap. */
+.brand {
+  font-family: system-ui, sans-serif;
+}
+@media (max-width: 900px) {
+  .civic-header .emergency-header-link {
+    inline-size: 10em;
+    max-inline-size: 100%;
+  }
+  .civic-mobile-bottom a span {
+    inline-size: 100%;
+    text-align: center;
+  }
+  .reading-trigger > span {
+    inline-size: 1.4em;
+    text-align: center;
+  }
+  .filter-row > .btn-primary {
+    inline-size: 6em;
+  }
+}

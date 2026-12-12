@@ -16,7 +16,7 @@ test("notice placeholders hold the layout while the connection is slow", async (
     uploadThroughput: 25_000,
   });
   await page.addInitScript(() => {
-    const shifts: { value: number; elements: string[] }[] = [];
+    const shifts: { value: number; time: number; elements: string[] }[] = [];
     Object.assign(window, { noticeShifts: shifts });
     new PerformanceObserver((list) => {
       for (const entry of list.getEntries() as (PerformanceEntry & {
@@ -27,10 +27,11 @@ test("notice placeholders hold the layout while the connection is slow", async (
         if (!entry.hadRecentInput) {
           shifts.push({
             value: entry.value,
+            time: entry.startTime,
             elements: entry.sources.map(({ node }) =>
               node instanceof Element
                 ? `${node.tagName}.${node.className}`
-                : "",
+                : (node?.parentElement?.tagName ?? "text"),
             ),
           });
         }
@@ -77,6 +78,7 @@ test("notice placeholders hold the layout while the connection is slow", async (
   });
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   const before = await notices.boundingBox();
+  const swapStart = await page.evaluate(() => performance.now());
 
   release();
   await expect(
@@ -94,11 +96,18 @@ test("notice placeholders hold the layout while the connection is slow", async (
     () =>
       (
         window as Window & {
-          noticeShifts: { value: number; elements: string[] }[];
+          noticeShifts: { value: number; time: number; elements: string[] }[];
         }
       ).noticeShifts,
   );
-  expect(shifts, JSON.stringify(shifts)).toEqual([]);
+  // Slow font substitution can move glyphs inside a stationary control.
+  // Budget the entire load separately from the skeleton-to-results swap.
+  const cls = shifts.reduce((sum, entry) => sum + entry.value, 0);
+  expect(cls, JSON.stringify(shifts)).toBeLessThan(0.001);
+  expect(
+    shifts.filter((entry) => entry.time >= swapStart),
+    JSON.stringify(shifts),
+  ).toEqual([]);
 });
 
 test("mobile drawer keeps 48-pixel targets and keyboard focus with reduced motion", async ({
