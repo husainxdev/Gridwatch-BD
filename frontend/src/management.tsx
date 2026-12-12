@@ -306,7 +306,7 @@ export function AdminOverview() {
       <div className="overview-grid">
         {cards.map(([key, title, tab, status, description]) => (
           <Card key={key} title={title}>
-            <strong>{result.data?.[key] ?? "…"}</strong>
+            <strong>{formatNumber(result.data?.[key])}</strong>
             <p>{description}</p>
             <ButtonLink
               to={`/admin?tab=${tab}&status=${status}${key === "upcoming_schedules" ? `&start=${encodeURIComponent(new Date().toISOString())}` : ""}`}

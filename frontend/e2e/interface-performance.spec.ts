@@ -1,8 +1,10 @@
 import { test, expect } from "@playwright/test";
 import { openArea } from "./area-drawer";
 
+test.use({ serviceWorkers: "block" });
 test("notice placeholders hold the layout while the connection is slow", async ({
   page,
+  request,
 }) => {
   test.setTimeout(90_000);
   await page.setViewportSize({ width: 390, height: 850 });
@@ -62,32 +64,26 @@ test("notice placeholders hold the layout while the connection is slow", async (
       },
     });
   });
-  await page.route("**/api/schedules?**", async (route) => {
-    await gate;
-    await route.fulfill({
-      json: { page: 1, page_size: 20, total: 0, items: [] },
-    });
+  const locations = await request.get(
+    "/api/locations?kind=ward&status=verified&page_size=1",
+  );
+  const area = (await locations.json()).items[0];
+  await page.goto(`/notices?location_id=${area.id}`, {
+    waitUntil: "domcontentloaded",
   });
-  await page.goto("/notices", { waitUntil: "domcontentloaded" });
   const notices = page.getByRole("region", { name: "নোটিশের তালিকা" });
-  const schedules = page.getByRole("region", {
-    name: "ঘোষিত সময়সূচির তালিকা",
-  });
   await expect(notices).toHaveAttribute("aria-busy", "true", {
     timeout: 20000,
   });
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   const before = await notices.boundingBox();
-  const schedulesBefore = await schedules.boundingBox();
+
   release();
   await expect(
     notices.getByRole("heading", { name: "নমুনা বিদ্যুৎ নোটিশ" }),
   ).toBeVisible();
-  await expect(
-    schedules.getByText(/কোনো প্রকাশিত সময়সূচি পাওয়া যায়নি/),
-  ).toBeVisible();
+  await expect(notices).not.toHaveAttribute("aria-busy", "true");
   expect(await notices.boundingBox()).toEqual(before);
-  expect(await schedules.boundingBox()).toEqual(schedulesBefore);
   await page.evaluate(
     () =>
       new Promise((resolve) =>
@@ -140,14 +136,10 @@ test("dashboard timeline, saved tasks and area chips keep their loading dimensio
     const gate = new Promise<void>((resolve) => {
       release = resolve;
     });
-    await page.route(
-      pattern,
-      async (route) => {
-        await gate;
-        await route.continue();
-      },
-      { times: 1 },
-    );
+    await page.route(pattern, async (route) => {
+      await gate;
+      await route.continue();
+    });
     return release;
   };
   const dashboardGate = await hold("**/api/dashboard?**");
@@ -169,6 +161,7 @@ test("dashboard timeline, saved tasks and area chips keep their loading dimensio
   expect((await timeline.boundingBox())!.height).toBe(timelineHeight);
   expect((await status.boundingBox())!.height).toBe(statusHeight);
 
+  const areasGate = await hold("**/api/saved-areas?page=1");
   const tasksGate = await hold("**/api/activities?**");
   await page.goto("/activities");
   const tasks = page.getByRole("region", { name: "সংরক্ষিত কাজের তালিকা" });
@@ -178,7 +171,6 @@ test("dashboard timeline, saved tasks and area chips keep their loading dimensio
   await expect(tasks).not.toHaveAttribute("aria-busy", "true");
   expect(await tasks.boundingBox()).toEqual(tasksBounds);
 
-  const areasGate = await hold("**/api/saved-areas?page=1");
   const drawer = await openArea(page);
   const chips = drawer.getByRole("region", { name: "সংরক্ষিত এলাকার চিপ" });
   await expect(chips).toHaveAttribute("aria-busy", "true");

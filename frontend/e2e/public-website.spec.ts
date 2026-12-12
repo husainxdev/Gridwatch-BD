@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
+test.use({ serviceWorkers: "block" });
 test("normal website has no demo branding and mobile menu is keyboard usable", async ({
   page,
 }) => {
@@ -27,15 +28,17 @@ test("normal website has no demo branding and mobile menu is keyboard usable", a
   await expect(help).toBeVisible();
   await help.click();
   await expect(
-    page.getByRole("heading", { name: "শুরু করুন তিনটি সহজ ধাপে" }),
+    page.getByRole("heading", { name: "ব্যবহার নির্দেশনা" }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "মেনু খুলুন" }),
   ).toHaveAttribute("aria-expanded", "false");
-  const question = page.locator("summary").filter({ hasText: "সময়সূচি শেষ" });
+  const question = page
+    .locator(".civic-accordion button")
+    .filter({ hasText: "সময়সূচি শেষ" });
   await question.focus();
   await page.keyboard.press("Enter");
-  await expect(question.locator("..")).toHaveAttribute("open", "");
+  await expect(question).toHaveAttribute("aria-expanded", "true");
   await expect(question.locator("..")).toContainText(
     "বিদ্যুৎ ফেরার নিশ্চয়তা নয়",
   );
@@ -90,14 +93,15 @@ test("area loading failure has an honest retry and successful empty state", asyn
         }),
   );
   await page.goto("/");
-  const picker = page.locator(".home-picker");
-  await expect(picker.getByRole("alert")).toBeVisible();
+  await page.locator(".home-area-search-form .btn-primary").click();
+  const picker = page.locator(".civic-cascade");
+  await expect(picker.getByText(/এলাকার তালিকা আংশিক/)).toBeVisible();
   await expect(
     picker.getByText("এখনো কোনো এলাকা প্রকাশিত হয়নি।", { exact: false }),
   ).toHaveCount(0);
   failed = false;
-  await picker.getByRole("button", { name: "এলাকা আবার লোড করুন" }).click();
-  await expect(picker.getByRole("alert")).toHaveCount(0);
+  await picker.getByRole("button", { name: "তালিকা আবার লোড করুন" }).click();
+  await expect(picker.getByText(/এলাকার তালিকা আংশিক/)).toHaveCount(0);
   await expect(
     picker.getByText("এখনো কোনো এলাকা প্রকাশিত হয়নি।", { exact: false }),
   ).toBeVisible();

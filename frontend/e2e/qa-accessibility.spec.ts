@@ -75,12 +75,13 @@ for (const width of [360, 390, 768, 1440]) {
     const drawer = await openArea(page);
     const search = drawer.getByLabel("এলাকার নাম খুঁজুন");
     await search.fill("Browser district alias");
-    const choice = page
-      .getByRole("button")
-      .filter({ hasText: "Browser test district" });
+    const choice = drawer
+      .getByRole("listbox")
+      .getByRole("option", { name: /^পরীক্ষামূলক জেলা/ });
     await expect(choice).toBeVisible();
-    await page.keyboard.press("Tab");
-    await expect(choice).toBeFocused();
+    await search.press("ArrowDown");
+    await expect(search).toBeFocused();
+    await expect(choice).toHaveAttribute("aria-selected", "true");
     await page.keyboard.press("Enter");
     await drawer.getByRole("button", { name: "এলাকা নিশ্চিত করুন" }).click();
     await expect(
@@ -112,6 +113,10 @@ for (const width of [360, 390, 768, 1440]) {
       expect(
         await title.evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
       ).toBeGreaterThanOrEqual(16);
+    await page
+      .getByRole("button", { name: "এলাকা দেখুন", exact: true })
+      .click();
+    await page.getByRole("button", { name: "সময় বাছুন", exact: true }).click();
     await page
       .getByRole("button", { name: "সংরক্ষণ ও মিলিয়ে দেখুন", exact: true })
       .scrollIntoViewIfNeeded();

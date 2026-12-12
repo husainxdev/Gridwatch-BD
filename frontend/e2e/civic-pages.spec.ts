@@ -21,7 +21,7 @@ test("seven civic pages use one selected area and fit a 375px viewport", async (
   await page.goto("/register");
   await page.locator("input[name=email]").fill(`ux-${Date.now()}@example.com`);
   await page.locator("input[name=password]").fill("StrongPass12345!");
-  await page.getByLabel(/নাম/).first().fill("হোসেন রহমান");
+  await page.getByLabel("নাম", { exact: true }).fill("হোসেন রহমান");
   await page
     .locator("form")
     .getByRole("button", { name: "অ্যাকাউন্ট খুলুন" })
@@ -41,7 +41,7 @@ test("seven civic pages use one selected area and fit a 375px viewport", async (
     await expect(
       page.getByRole("heading", { name: title, level: 1 }),
     ).toBeVisible();
-    const current = page.locator(".shared-area strong");
+    const current = page.locator(".shared-area .dashboard-area-copy strong");
     await expect(current).toContainText(/২৯ নম্বর ওয়ার্ড|ওয়ার্ড ২৯/);
     if (!area) area = await current.innerText();
     await expect(current).toHaveText(area);
@@ -90,9 +90,13 @@ test("seven civic pages use one selected area and fit a 375px viewport", async (
   });
   await numeralButton.click();
   await expect(numeralButton).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator(".shared-area strong")).toContainText("29");
+  await expect(
+    page.locator(".shared-area .dashboard-area-copy strong"),
+  ).toContainText("29");
   await page.getByRole("button", { name: "১২৩", exact: true }).click();
-  await expect(page.locator(".shared-area strong")).toContainText("২৯");
+  await expect(
+    page.locator(".shared-area .dashboard-area-copy strong"),
+  ).toContainText("২৯");
   await page.goto("/history");
   await page.getByRole("button", { name: "কাস্টম", exact: true }).click();
   await page
