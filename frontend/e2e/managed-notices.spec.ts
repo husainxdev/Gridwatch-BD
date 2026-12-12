@@ -18,7 +18,7 @@ test("admin creates a scoped draft, publishes it, copies it and stops publicatio
   const drawer = page.getByRole("dialog", { name: "এলাকা বদলান" });
   await drawer.getByLabel("এলাকার নাম খুঁজুন").fill("Browser district alias");
   await drawer
-    .getByRole("button", { name: /পরীক্ষামূলক বিভাগ \/ পরীক্ষামূলক জেলা/ })
+    .getByRole("option", { name: /^পরীক্ষামূলক জেলা/ })
     .click();
   await drawer.getByRole("button", { name: "এলাকা নিশ্চিত করুন" }).click();
   await expect(drawer).toHaveCount(0);

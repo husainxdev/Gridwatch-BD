@@ -23,7 +23,7 @@ test("large saved collection pages preserve selection and activity picker access
     .getByRole("button", { name: "আরও সংরক্ষিত এলাকা", exact: true })
     .click();
   await expect(chips).toHaveCount(5);
-  await chips.filter({ hasText: "কাল্পনিক QA এলাকা 100" }).click();
+  await chips.filter({ hasText: "কাল্পনিক QA এলাকা ১০০" }).click();
   await drawer
     .getByRole("button", { name: "ডিফল্ট করুন", exact: true })
     .click();
@@ -31,14 +31,14 @@ test("large saved collection pages preserve selection and activity picker access
   await drawer
     .getByRole("button", { name: "আরও সংরক্ষিত এলাকা", exact: true })
     .click();
-  await chips.filter({ hasText: "কাল্পনিক QA এলাকা 101" }).click();
+  await chips.filter({ hasText: "কাল্পনিক QA এলাকা ১০১" }).click();
   await drawer.getByRole("button", { name: "এলাকা নিশ্চিত করুন" }).click();
   await expect(page.locator(".selected-area strong")).toHaveText(
-    "দেখছেন: কাল্পনিক QA এলাকা 101",
+    "দেখছেন: কাল্পনিক QA এলাকা ১০১",
   );
   await page.goto("/activities");
   await expect(page.locator(".selected-area strong")).toHaveText(
-    "দেখছেন: কাল্পনিক QA এলাকা 101",
+    "দেখছেন: কাল্পনিক QA এলাকা ১০১",
   );
   await openArea(page);
   await drawer

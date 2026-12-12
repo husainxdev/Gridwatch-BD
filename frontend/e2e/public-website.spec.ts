@@ -27,7 +27,7 @@ test("normal website has no demo branding and mobile menu is keyboard usable", a
   await expect(help).toBeVisible();
   await help.click();
   await expect(
-    page.getByRole("heading", { name: "শুরু করুন তিনটি সহজ ধাপে" }),
+    page.getByText("শুরু করুন তিনটি সহজ ধাপে।", { exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "মেনু খুলুন" }),

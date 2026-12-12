@@ -56,9 +56,9 @@ for (const width of [320, 375]) {
       "large",
     );
     await page.keyboard.press("Tab");
-    await expect(panel.getByRole("switch")).toBeFocused();
+    await expect(panel.getByRole("switch", { name: "কম ডেটা" })).toBeFocused();
     await page.keyboard.press("Space");
-    await expect(panel.getByRole("switch")).toHaveAttribute(
+    await expect(panel.getByRole("switch", { name: "কম ডেটা" })).toHaveAttribute(
       "aria-checked",
       "true",
     );

@@ -299,7 +299,7 @@ async function verifyNoticeState(
         : "নোটিশ নেই";
   await expect(panel.getByText(label, { exact: true })).toBeVisible();
   if (mode === "source-down")
-    await expect(panel.getByText(/পুরোনো হিসেবে/)).toBeVisible();
+    await expect(panel.getByText("উৎসের আগের তথ্য দেখানো হচ্ছে।", { exact: true })).toBeVisible();
   if (savedTitle)
     await expect(
       panel.getByRole("heading", { name: savedTitle }),

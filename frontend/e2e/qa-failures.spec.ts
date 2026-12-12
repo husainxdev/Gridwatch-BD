@@ -22,6 +22,11 @@ test("failed notices are not empty facts and retry preserves search", async ({
       : r.continue(),
   );
   await page.goto("/notices");
+  const drawer = await openArea(page);
+  await drawer.getByLabel("এলাকার নাম খুঁজুন").fill("Browser district alias");
+  await drawer.getByRole("option", { name: /^পরীক্ষামূলক জেলা/ }).click();
+  await drawer.getByRole("button", { name: "এলাকা নিশ্চিত করুন" }).click();
+  await expect(drawer).toHaveCount(0);
   await expect(page.locator("main").getByRole("alert")).toHaveCount(2);
   await expect(
     page.getByRole("heading", { name: "এই তালিকায় কোনো নোটিশ নেই" }),
@@ -31,7 +36,7 @@ test("failed notices are not empty facts and retry preserves search", async ({
       "কোনো প্রকাশিত সময়সূচি পাওয়া যায়নি; বিদ্যুৎ থাকার নিশ্চয়তা নয়।",
     ),
   ).toHaveCount(0);
-  await page.getByLabel("শিরোনাম খুঁজুন").fill("qa-no-matching-notice");
+  await page.getByLabel("নোটিশ খুঁজুন").fill("qa-no-matching-notice");
   await page.getByRole("button", { name: "খুঁজুন", exact: true }).click();
   fail = false;
   await page.getByRole("button", { name: "নোটিশ আবার লোড করুন" }).click();
@@ -39,7 +44,7 @@ test("failed notices are not empty facts and retry preserves search", async ({
   await expect(
     page.getByRole("heading", { name: "এই তালিকায় কোনো নোটিশ নেই" }),
   ).toBeVisible();
-  await expect(page.getByLabel("শিরোনাম খুঁজুন")).toHaveValue(
+  await expect(page.getByLabel("নোটিশ খুঁজুন")).toHaveValue(
     "qa-no-matching-notice",
   );
   await expect(page.locator("main").getByRole("alert")).toHaveCount(0);
@@ -108,7 +113,7 @@ test("two users retain independent histories across a lost response and retry", 
       ).toBeVisible();
       const drawer = await openArea(tab);
       await drawer.getByLabel("এলাকার নাম খুঁজুন").fill(alias);
-      await drawer.getByRole("button").filter({ hasText: areaName }).click();
+      await drawer.getByRole("option").filter({ hasText: "কাল্পনিক QA জেলা " + alias }).click();
       await drawer.getByRole("button", { name: "এলাকা নিশ্চিত করুন" }).click();
       await expect(
         tab.getByRole("button", { name: "বিদ্যুৎ নেই", exact: true }),

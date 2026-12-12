@@ -137,7 +137,7 @@ test("scroll reveals are finite and do not move the document layout", async ({
   await expect(page.locator(".notice-source-state")).toBeVisible();
   // Measure the scroll animation after async session/area placeholders settle.
   await expect(
-    page.getByRole("button", { name: "এলাকা বদলান", exact: true }),
+    page.getByRole("button", { name: "এলাকা বেছে নিন", exact: true }),
   ).toBeEnabled();
   await expect(page.locator(".quick-report .skeleton-line")).toHaveCount(0);
   await page.evaluate(

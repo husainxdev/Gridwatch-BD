@@ -106,13 +106,17 @@ for (const width of [1440, 390]) {
       await user
         .getByLabel("কাজের নাম", { exact: true })
         .fill("Online Exam <safe text>");
-      await user.getByRole("button", { name: "এলাকা দেখুন", exact: true }).click();
-      await user.getByRole("button", { name: "সময় বাছুন", exact: true }).click();
       await user
-        .getByLabel("শুরু · বাংলাদেশ", { exact: true })
+        .getByRole("button", { name: "এলাকা দেখুন", exact: true })
+        .click();
+      await user
+        .getByRole("button", { name: "সময় বাছুন", exact: true })
+        .click();
+      await user
+        .getByLabel("শুরু", { exact: true })
         .fill(schedule.start);
       await user
-        .getByLabel("শেষ · বাংলাদেশ", { exact: true })
+        .getByLabel("শেষ", { exact: true })
         .fill(schedule.end);
       await user
         .getByRole("button", { name: "সংরক্ষণ ও মিলিয়ে দেখুন", exact: true })
@@ -130,7 +134,10 @@ for (const width of [1440, 390]) {
         .click();
       await expect(admin.getByText("প্রকাশিত · সংস্করণ ৩")).toBeVisible();
       await user
-        .getByRole("button", { name: "সম্পাদনা ও নতুন করে পরীক্ষা", exact: true })
+        .getByRole("button", {
+          name: "সম্পাদনা ও নতুন করে পরীক্ষা",
+          exact: true,
+        })
         .click();
       await expect(
         user.getByRole("heading", {

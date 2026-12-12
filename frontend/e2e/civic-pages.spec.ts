@@ -21,7 +21,7 @@ test("seven civic pages use one selected area and fit a 375px viewport", async (
   await page.goto("/register");
   await page.locator("input[name=email]").fill(`ux-${Date.now()}@example.com`);
   await page.locator("input[name=password]").fill("StrongPass12345!");
-  await page.getByLabel(/নাম/).first().fill("হোসেন রহমান");
+  await page.getByLabel("নাম", { exact: true }).fill("হোসেন রহমান");
   await page
     .locator("form")
     .getByRole("button", { name: "অ্যাকাউন্ট খুলুন" })

@@ -70,7 +70,7 @@ test("admin publication and personal outage restoration use real backend", async
   await page.goto("/notices");
   // Allow cookie rotation/session restoration to finish before the next
   // deliberate full-document navigation (the app normally uses Next links).
-  await expect(page.locator(".account-name")).toHaveText("Observation tester");
+  await expect(page.locator(".account-name")).toHaveText("Observation");
   await expect(page.getByText("Fictional browser notice")).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "ঘোষিত সময়সূচি" }),

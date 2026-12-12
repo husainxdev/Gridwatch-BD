@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { openArea } from "./area-drawer";
 import AxeBuilder from "@axe-core/playwright";
 
 test("public home renders real area evidence, preserves stale facts and changes area safely", async ({
@@ -143,7 +144,9 @@ test("public home renders real area evidence, preserves stale facts and changes 
     locations[0].name_bn,
   );
   await expect(page.locator(".home-counts dd")).toHaveText(["১", "১", "২"]);
-  await expect(page.getByText("বিদ্যুতের অবস্থা: নিশ্চিত নয়", { exact: true })).toBeVisible();
+  await expect(
+    page.getByText("বিদ্যুতের অবস্থা: নিশ্চিত নয়", { exact: true }),
+  ).toBeVisible();
   await expect(page.getByText("PRIVATE PUBLIC TEST NOTE")).toHaveCount(0);
   // The same cleanup event is emitted when anonymous session restore gets 401.
   // Public evidence survives; separate account-switch tests enforce private clearing.
@@ -217,7 +220,9 @@ test("public home renders real area evidence, preserves stale facts and changes 
     page.getByRole("heading", { name: locations[1].name_bn }),
   ).toBeVisible();
   await expect(page.locator(".home-counts dd")).toHaveCount(0);
-  await expect(page.getByText("সাম্প্রতিক স্থানীয় রিপোর্ট নেই।", { exact: true })).toBeVisible();
+  await expect(
+    page.getByText("সাম্প্রতিক স্থানীয় রিপোর্ট নেই।", { exact: true }),
+  ).toBeVisible();
   await expect(page.getByText(title)).toHaveCount(0);
   expect(errors).toEqual([]);
 });
@@ -240,6 +245,11 @@ test("login/signup preserve the intended route and reject external or looping re
   await page.locator("input[name=password]").fill("return-test-only-password");
   await page.getByRole("button", { name: "অ্যাকাউন্ট খুলুন" }).click();
   await expect(page).toHaveURL(/\/activities\?search=return-check$/);
+  await expect(page.getByRole("heading", { name: "আগে এলাকা বেছে নিন" })).toBeVisible();
+  const drawer = await openArea(page);
+  await drawer.getByLabel("এলাকার নাম খুঁজুন").fill("Browser district alias");
+  await drawer.getByRole("option", { name: /^পরীক্ষামূলক জেলা/ }).click();
+  await drawer.getByRole("button", { name: "এলাকা নিশ্চিত করুন" }).click();
   await expect(page.getByLabel("কাজ খুঁজুন")).toHaveValue("return-check");
   for (const unsafe of [
     "https://escape.invalid/path",

@@ -35,6 +35,8 @@ for (const width of [1440, 390]) {
     await saved
       .getByRole("button", { name: "সংরক্ষণ করুন", exact: true })
       .click();
+    await expect(saved.locator(".saved-area-chip")).toHaveCount(1);
+    await saved.locator(".saved-area-chip").click();
     await saved.getByText("সংরক্ষিত এলাকার সেটিংস", { exact: true }).click();
     await saved.getByLabel("এলাকার সংক্ষিপ্ত নাম").fill("বাসা");
     await saved.getByRole("button", { name: "লেবেল সংরক্ষণ" }).click();
@@ -84,7 +86,7 @@ for (const width of [1440, 390]) {
     });
     expect(restoration.status()).toBe(201);
     await page
-      .getByRole("button", { name: "রিপোর্ট ও ইতিহাস রিফ্রেশ" })
+      .getByRole("button", { name: "হালনাগাদ করুন" })
       .click();
     await expect(
       page.getByRole("heading", {
@@ -149,13 +151,15 @@ for (const width of [1440, 390]) {
     ).toBe(false);
     // Native controls remain keyboard-operable.
     await page
-      .getByRole("button", { name: "রিপোর্ট ও ইতিহাস রিফ্রেশ" })
+      .getByRole("button", { name: "হালনাগাদ করুন" })
       .focus();
     await expect(
-      page.getByRole("button", { name: "রিপোর্ট ও ইতিহাস রিফ্রেশ" }),
+      page.getByRole("button", { name: "হালনাগাদ করুন" }),
     ).toBeFocused();
     await page.keyboard.press("Enter");
     await openArea(page);
+    await expect(saved.locator(".saved-area-chip")).toHaveCount(1);
+    await saved.locator(".saved-area-chip").click();
     await saved.getByText("সংরক্ষিত এলাকার সেটিংস", { exact: true }).click();
     await saved.getByRole("button", { name: "সরান", exact: true }).click();
     await expect(saved.getByText("সংরক্ষিত এলাকা সরানো হয়েছে।")).toBeVisible();
@@ -195,7 +199,7 @@ test("rapid area switch, stale failure, refresh expiry and logout isolate privat
       }
     } else await route.continue();
   });
-  await page.getByRole("button", { name: "রিপোর্ট ও ইতিহাস রিফ্রেশ" }).click();
+  await page.getByRole("button", { name: "হালনাগাদ করুন" }).click();
   await arrived;
   await select(page, "Alternate area alias");
   await expect(
@@ -214,7 +218,7 @@ test("rapid area switch, stale failure, refresh expiry and logout isolate privat
       body: JSON.stringify({ detail: "Test network unavailable" }),
     }),
   );
-  await page.getByRole("button", { name: "রিপোর্ট ও ইতিহাস রিফ্রেশ" }).click();
+  await page.getByRole("button", { name: "হালনাগাদ করুন" }).click();
   await expect(page.locator("main").getByRole("alert")).toContainText(
     "অনুরোধটি সম্পন্ন করা যায়নি। কিছুক্ষণ পরে আবার চেষ্টা করুন।",
   );
@@ -228,7 +232,7 @@ test("rapid area switch, stale failure, refresh expiry and logout isolate privat
     page.getByRole("button", { name: "বিদ্যুৎ নেই", exact: true }),
   ).toBeDisabled();
   await page.unroute("**/api/dashboard?**");
-  await page.getByRole("button", { name: "রিপোর্ট ও ইতিহাস রিফ্রেশ" }).click();
+  await page.getByRole("button", { name: "হালনাগাদ করুন" }).click();
   await expect(page.locator("main").getByRole("alert")).toHaveCount(0);
   // A failed startup refresh must clear all private query entries.
   await page.route("**/api/auth/refresh", (route) =>
@@ -245,7 +249,7 @@ test("rapid area switch, stale failure, refresh expiry and logout isolate privat
       body: JSON.stringify({ detail: "Expired access test" }),
     }),
   );
-  await page.getByRole("button", { name: "রিপোর্ট ও ইতিহাস রিফ্রেশ" }).click();
+  await page.getByRole("button", { name: "হালনাগাদ করুন" }).click();
   await expect(
     page.getByRole("heading", { name: "অ্যাকাউন্টে প্রবেশ" }),
   ).toBeVisible();
@@ -306,9 +310,9 @@ test("shared polling deduplicates, backs off, and pauses while hidden or offline
       });
     else await route.continue();
   });
-  await page.getByRole("button", { name: "রিপোর্ট ও ইতিহাস রিফ্রেশ" }).click();
+  await page.getByRole("button", { name: "হালনাগাদ করুন" }).click();
   await waiting;
-  await page.getByRole("button", { name: "রিপোর্ট ও ইতিহাস রিফ্রেশ" }).click();
+  await page.getByRole("button", { name: "হালনাগাদ করুন" }).click();
   expect(calls).toBe(1);
   const first = page.waitForResponse(
     (r) => r.url().includes("/api/dashboard?") && r.status() === 200,
@@ -316,7 +320,7 @@ test("shared polling deduplicates, backs off, and pauses while hidden or offline
   release();
   await first;
   fail = true;
-  await page.getByRole("button", { name: "রিপোর্ট ও ইতিহাস রিফ্রেশ" }).click();
+  await page.getByRole("button", { name: "হালনাগাদ করুন" }).click();
   await expect(page.locator("main").getByRole("alert")).toContainText(
     "অনুরোধটি সম্পন্ন করা যায়নি। কিছুক্ষণ পরে আবার চেষ্টা করুন।",
   );
@@ -430,7 +434,7 @@ test("unavailable saved default has an explicit fallback without choosing anothe
     await drawer.locator(".saved-area-chip").click();
     await drawer.getByText("সংরক্ষিত এলাকার সেটিংস", { exact: true }).click();
     await drawer.getByRole("button", { name: "সরান", exact: true }).click();
-    await expect(drawer.getByText("এখনো সংরক্ষিত এলাকা নেই।")).toBeVisible();
+    await expect(drawer.getByText("এখনো কোনো এলাকা সংরক্ষণ করা হয়নি।")).toBeVisible();
   } finally {
     expect(
       (
