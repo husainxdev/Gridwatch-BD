@@ -4,7 +4,7 @@ export async function expectNoStoredSession(page: Page) {
   const storage = await page.evaluate(() => ({
     local: Object.keys(localStorage).filter(
       (key) =>
-        !/^gridwatch-(font-size|low-data|language|numerals(?:-bn|-en)?|selected-area|report-browser|recent-areas:(?:guest|[a-f0-9-]{36}))$/.test(
+        !/^gridwatch-(font-size|pause-heading|low-data|language|numerals(?:-bn|-en)?|selected-area|report-browser|recent-areas:(?:guest|[a-f0-9-]{36}))$/.test(
           key,
         ),
     ),

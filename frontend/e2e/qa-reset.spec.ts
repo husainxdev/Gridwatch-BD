@@ -64,7 +64,7 @@ test("reset email browser journey is single-use and revokes another live session
       .fill("qa-third-password");
     await reset.getByRole("button", { name: "পাসওয়ার্ড বদলান" }).click();
     await expect(reset.locator("main").getByRole("alert")).toContainText(
-      "Invalid or expired reset link",
+      "অনুরোধের তথ্য মিলিয়ে আবার চেষ্টা করুন।",
     );
     await reset.goto("/login");
     await reset.getByLabel("ইমেইল", { exact: true }).fill(email);

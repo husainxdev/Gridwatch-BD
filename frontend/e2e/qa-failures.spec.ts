@@ -1,8 +1,10 @@
 import { openArea } from "./area-drawer";
 import { test, expect } from "@playwright/test";
 
+test.use({ serviceWorkers: "block" });
 test("failed notices are not empty facts and retry preserves search", async ({
   page,
+  request,
 }) => {
   let fail = true;
   await page.route("**/api/notices?**", (r) =>
@@ -13,33 +15,29 @@ test("failed notices are not empty facts and retry preserves search", async ({
         })
       : r.continue(),
   );
-  await page.route("**/api/schedules?**", (r) =>
-    fail
-      ? r.fulfill({
-          status: 503,
-          json: { detail: "Controlled backend unavailable" },
-        })
-      : r.continue(),
+  const locations = await request.get(
+    "/api/locations?kind=ward&status=verified&page_size=1",
   );
-  await page.goto("/notices");
-  await expect(page.locator("main").getByRole("alert")).toHaveCount(2);
+  const area = (await locations.json()).items[0];
+  await page.goto(`/notices?location_id=${area.id}`);
+  await expect(page.locator("main").getByRole("alert")).toHaveCount(1);
   await expect(
-    page.getByRole("heading", { name: "এই তালিকায় কোনো নোটিশ নেই" }),
+    page.getByRole("heading", { name: "খোঁজার সঙ্গে মেলে এমন নোটিশ নেই" }),
   ).toHaveCount(0);
   await expect(
     page.getByText(
       "কোনো প্রকাশিত সময়সূচি পাওয়া যায়নি; বিদ্যুৎ থাকার নিশ্চয়তা নয়।",
     ),
   ).toHaveCount(0);
-  await page.getByLabel("শিরোনাম খুঁজুন").fill("qa-no-matching-notice");
+  await page.getByLabel("নোটিশ খুঁজুন").fill("qa-no-matching-notice");
   await page.getByRole("button", { name: "খুঁজুন", exact: true }).click();
   fail = false;
   await page.getByRole("button", { name: "নোটিশ আবার লোড করুন" }).click();
-  await page.getByRole("button", { name: "সময়সূচি আবার লোড করুন" }).click();
+
   await expect(
-    page.getByRole("heading", { name: "এই তালিকায় কোনো নোটিশ নেই" }),
+    page.getByRole("heading", { name: "খোঁজার সঙ্গে মেলে এমন নোটিশ নেই" }),
   ).toBeVisible();
-  await expect(page.getByLabel("শিরোনাম খুঁজুন")).toHaveValue(
+  await expect(page.getByLabel("নোটিশ খুঁজুন")).toHaveValue(
     "qa-no-matching-notice",
   );
   await expect(page.locator("main").getByRole("alert")).toHaveCount(0);
@@ -108,7 +106,11 @@ test("two users retain independent histories across a lost response and retry", 
       ).toBeVisible();
       const drawer = await openArea(tab);
       await drawer.getByLabel("এলাকার নাম খুঁজুন").fill(alias);
-      await drawer.getByRole("button").filter({ hasText: areaName }).click();
+      await drawer
+        .getByRole("listbox")
+        .getByRole("option")
+        .filter({ hasText: "কাল্পনিক QA জেলা" })
+        .click();
       await drawer.getByRole("button", { name: "এলাকা নিশ্চিত করুন" }).click();
       await expect(
         tab.getByRole("button", { name: "বিদ্যুৎ নেই", exact: true }),

@@ -147,6 +147,8 @@ export function AreaCascade({
         <p className="hint" role="status">
           {t("এলাকার তালিকা লোড হচ্ছে…")}
         </p>
+      ) : rootOptions.data && !divisionList.length ? (
+        <p role="status">{t("এখনো কোনো এলাকা প্রকাশিত হয়নি।")}</p>
       ) : null}
     </div>
   );

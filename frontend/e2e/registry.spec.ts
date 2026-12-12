@@ -17,7 +17,11 @@ test("admin reviews sourced office and feeder mapping, then suspends it", async 
     .fill(process.env.BROWSER_TEST_PASSWORD!);
   await page.getByRole("button", { name: "প্রবেশ করুন", exact: true }).click();
   await expect(page.getByRole("heading", { name: /, Phase$/ })).toBeVisible();
-  const title = "Fictional office " + Date.now();
+  const title =
+    "Fictional office " +
+    crypto
+      .randomUUID()
+      .replace(/\d/g, (d) => String.fromCharCode(97 + Number(d)));
   await page.goto("/admin?tab=offices");
   await page.getByLabel("বাংলা নাম", { exact: true }).fill(title);
   await page.getByLabel("ইংরেজি নাম", { exact: true }).fill(title);

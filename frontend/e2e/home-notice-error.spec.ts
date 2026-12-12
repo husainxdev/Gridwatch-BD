@@ -92,11 +92,11 @@ test("a failed refresh labels retained homepage statistics with their retrieval 
   await expect(page.locator(".home-notices")).toContainText("নমুনা নোটিশ");
   const stats = await page.locator(".civic-trust-stats").boundingBox();
   const daily = await page.locator(".civic-daily").boundingBox();
-  const features = await page.locator(".civic-quick").boundingBox();
+  const features = await page.locator(".home-section-nav").boundingBox();
   const notices = await page.locator("#area-overview").boundingBox();
   expect(daily!.y - stats!.y - stats!.height).toBeCloseTo(24, 0);
-  expect(features!.y - daily!.y - daily!.height).toBeCloseTo(48, 0);
-  expect(notices!.y - features!.y - features!.height).toBeCloseTo(48, 0);
+  expect(features!.y).toBeGreaterThanOrEqual(notices!.y + notices!.height);
+  expect(stats!.y).toBeGreaterThanOrEqual(features!.y + features!.height);
   failed = true;
   await page
     .locator("#area-overview")

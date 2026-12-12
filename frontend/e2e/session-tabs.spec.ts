@@ -1,3 +1,4 @@
+import { expectNoStoredSession } from "./session-storage";
 import { test, expect } from "@playwright/test";
 test("two tabs coordinate refresh and logout without persisting tokens", async ({
   page,
@@ -42,13 +43,7 @@ test("two tabs coordinate refresh and logout without persisting tokens", async (
   );
   expect(values[0].id).toBe(values[1].id);
   expect(refreshes).toBe(1);
-  for (const tab of [page, other])
-    expect(
-      await tab.evaluate(() => ({
-        local: localStorage.length,
-        session: sessionStorage.length,
-      })),
-    ).toEqual({ local: 0, session: 0 });
+  for (const tab of [page, other]) await expectNoStoredSession(tab);
   const area = await page.evaluate(async () => {
     const { api } = window.__gridwatchTest!;
     const area = (

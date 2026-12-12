@@ -524,7 +524,7 @@ function NoticeResults({ area, waiting }: { area: string; waiting: boolean }) {
   const pending = waiting || notices.loading;
   return (
     <>
-      <p className="hint">
+      <p className="hint notice-explainer">
         {t("ঘোষিত সময়সূচি বাস্তব বিদ্যুৎ বন্ধ বা ফেরার প্রমাণ নয়।")}
       </p>
       <form
