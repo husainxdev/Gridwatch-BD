@@ -26,7 +26,13 @@ import {
   dhakaDay,
 } from "./components/BanglaDatePicker";
 import { CommunityReportBadge } from "./components/CommunityReports";
-import { useEffect, useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import { useSearchParams } from "./navigation";
 import toast from "react-hot-toast";
 import { api, bdToIso, localInputTime, shortTime } from "./client";
@@ -177,11 +183,17 @@ export function ActivitiesPage() {
         setEnd(localInputTime(new Date(parsed.valueOf() + hours * 3_600_000)));
     }
   }
+  // Move focus after React commits the new step, before the next Tab press.
+  const previousStep = useRef(step);
+  useLayoutEffect(() => {
+    if (previousStep.current === step) return;
+    previousStep.current = step;
+    document.getElementById("task-step-title")?.focus();
+  }, [step]);
+
   function changeStep(next: number) {
-    setStep(next);
-    requestAnimationFrame(() =>
-      document.getElementById("task-step-title")?.focus(),
-    );
+    if (step === next) document.getElementById("task-step-title")?.focus();
+    else setStep(next);
   }
   function startPreset(value: string) {
     chooseStart(value);

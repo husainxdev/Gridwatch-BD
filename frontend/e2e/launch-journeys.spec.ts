@@ -430,6 +430,13 @@ for (const [index, mode] of modes.entries()) {
       await ui.activate(
         page.getByRole("button", { name: "এলাকা দেখুন", exact: true }),
       );
+      if (ui.keyboard)
+        await expect(
+          page.getByRole("heading", {
+            name: "এলাকা নিশ্চিত করুন",
+            exact: true,
+          }),
+        ).toBeFocused();
       await ui.activate(
         page.getByRole("button", { name: "সময় বাছুন", exact: true }),
       );
