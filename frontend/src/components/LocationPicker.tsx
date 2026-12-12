@@ -4,7 +4,7 @@ import { Field, TextInput, Button, Select, ExternalLinkIcon } from "./ui";
 import { useEffect, useId, useRef, useState } from "react";
 import { LuArrowRight, LuCheck, LuMapPin, LuSearch, LuX } from "../icons";
 import { Link } from "../navigation";
-import type { DirectoryPlace } from "../AreaDirectory";
+import { DirectoryMatches } from "./DirectoryMatches";
 import { api, shortTime, type Location, type Page } from "../client";
 
 export function LocationPicker({
@@ -27,8 +27,6 @@ export function LocationPicker({
   const [featured, setFeatured] = useState<Location[]>([]);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Location[]>([]);
-  const [historical, setHistorical] = useState<DirectoryPlace[]>([]);
-  const [historicalError, setHistoricalError] = useState(false);
   const [browseError, setBrowseError] = useState("");
   const [searchError, setSearchError] = useState("");
   const [choiceError, setChoiceError] = useState("");
@@ -105,28 +103,6 @@ export function LocationPicker({
           if (!controller.signal.aborted) setSearchLoading(false);
         });
     }, 250);
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [term, attempt]);
-  useEffect(() => {
-    const controller = new AbortController();
-    setHistorical([]);
-    setHistoricalError(false);
-    if (!term) return () => controller.abort();
-    const timer = setTimeout(() => {
-      api<Page<DirectoryPlace>>(
-        `/api/directory?branch=census2022&search=${encodeURIComponent(term)}&page_size=3`,
-        { signal: controller.signal },
-      )
-        .then((data) => {
-          if (!controller.signal.aborted) setHistorical(data.items);
-        })
-        .catch(() => {
-          if (!controller.signal.aborted) setHistoricalError(true);
-        });
-    }, 300);
     return () => {
       clearTimeout(timer);
       controller.abort();
@@ -334,50 +310,13 @@ export function LocationPicker({
           )}
         </>
       )}
-      {term && historical.length > 0 && (
-        <section
-          className="finder-historical"
-          aria-label={t("গ্রাম ও মহল্লার পরিচয়")}
-        >
-          <h3>{t("গ্রাম ও মহল্লার তালিকায় পাওয়া গেছে")}</h3>
-          <p>
-            {t(
-              "২০২২ সালের পরিচয়। বর্তমান বিদ্যুৎ রিপোর্ট দেওয়ার এলাকা হিসেবে যাচাই করা হয়নি।",
-            )}
-          </p>
-          <ul>
-            {historical.map((place) => (
-              <li key={place.id}>
-                <Link
-                  to={`/areas?branch=census2022&search=${encodeURIComponent(place.name_en || place.name_bn || term)}`}
-                >
-                  <LuMapPin aria-hidden="true" />
-                  <span>
-                    <strong>{placeLabel(place.name_bn, place.name_en)}</strong>
-                    <small>
-                      {place.ancestors.map((node) => node.name).join(" › ")}
-                    </small>
-                  </span>
-                  <LuArrowRight aria-hidden="true" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      {term && !searchLoading && !searchError && (
-        <Link
-          className="directory-discovery"
-          to={`/areas?search=${encodeURIComponent(term)}`}
-        >
-          <span>
-            {historicalError
-              ? t("গ্রাম ও মহল্লার সেবায় সংযোগ হয়নি।")
-              : t("আরও এলাকা ও পরিচয় দেখুন।")}{" "}
-            {t("সব তালিকায় খুঁজুন")}
-          </span>
-          <LuArrowRight aria-hidden="true" />
-        </Link>
+      {term && (
+        <DirectoryMatches
+          key={term}
+          term={term}
+          attempt={attempt}
+          showLink={!searchLoading && !searchError}
+        />
       )}
       {error && (
         <div className="alert alert-error" role="alert">

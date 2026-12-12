@@ -93,6 +93,9 @@ test("area loading failure has an honest retry and successful empty state", asyn
         }),
   );
   await page.goto("/");
+  await expect(
+    page.getByRole("button", { name: "এলাকা বেছে নিন", exact: true }),
+  ).toBeEnabled();
   await page.locator(".home-area-search-form .btn-primary").click();
   const picker = page.locator(".civic-cascade");
   await expect(picker.getByText(/এলাকার তালিকা আংশিক/)).toBeVisible();
