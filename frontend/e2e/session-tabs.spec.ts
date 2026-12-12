@@ -90,7 +90,7 @@ test("two tabs coordinate refresh and logout without persisting tokens", async (
     other.getByText("Private old-account activity", { exact: true }),
   ).toHaveCount(0);
   await expect(
-    other.getByText("সংরক্ষিত কাজ নেই।", { exact: true }),
+    other.getByRole("heading", { name: "সংরক্ষিত কাজ নেই", exact: true }),
   ).toBeVisible();
   const intended = new URL(other.url());
   await page.getByRole("button", { name: "লগআউট", exact: true }).click();
