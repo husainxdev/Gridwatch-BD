@@ -7,6 +7,32 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import make_url
 
 
+def canonical_web_origin(value: str) -> str:
+    """Match the browser serialization of a configured HTTP(S) origin."""
+    value = value.strip()
+    parsed = urlsplit(value)
+    if (
+        parsed.scheme not in ("http", "https")
+        or not parsed.hostname
+        or parsed.username is not None
+        or parsed.password is not None
+        or parsed.path not in ("", "/")
+        or "?" in value
+        or "#" in value
+        or "\\" in value
+        or any(c.isspace() for c in value)
+    ):
+        raise ValueError("Expected a web origin without credentials or path")
+    host = parsed.hostname
+    if ":" in host:
+        host = f"[{host}]"
+    port = parsed.port
+    suffix = (
+        "" if port in (None, 443 if parsed.scheme == "https" else 80) else f":{port}"
+    )
+    return f"{parsed.scheme}://{host}{suffix}"
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env", extra="ignore", hide_input_in_errors=True
@@ -44,12 +70,17 @@ class Settings(BaseSettings):
     demo_enabled: bool = False
     cors_origins: list[str] = ["http://localhost:5173"]
 
+    @field_validator("frontend_url")
+    @classmethod
+    def frontend_origin(cls, value):
+        return canonical_web_origin(value)
+
     @field_validator("cors_origins")
     @classmethod
     def explicit_origins(cls, value):
         if "*" in value:
             raise ValueError("Credentialed CORS requires explicit origins")
-        return value
+        return [canonical_web_origin(origin) for origin in value]
 
     @field_validator("database_url")
     @classmethod

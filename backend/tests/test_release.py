@@ -719,3 +719,25 @@ def test_populated_demo_walkthrough_and_normal_instance_exclusion(
     finally:
         app.dependency_overrides.pop(get_db, None)
         engine.dispose()
+
+
+def test_browser_origin_normalization():
+    from app.config import canonical_web_origin
+
+    assert (
+        canonical_web_origin(" HTTPS://GridWatch-BD.Vercel.App:443/ ")
+        == "https://gridwatch-bd.vercel.app"
+    )
+    assert canonical_web_origin("http://[::1]:5173/") == "http://[::1]:5173"
+    assert (
+        canonical_web_origin("https://example.com:8080") == "https://example.com:8080"
+    )
+    for invalid in [
+        "*",
+        "https://bad.example/path",
+        "https://user@example.com",
+        "https://test.invalid?a",
+        "https://bad.example#x",
+    ]:
+        with pytest.raises(ValueError):
+            canonical_web_origin(invalid)
