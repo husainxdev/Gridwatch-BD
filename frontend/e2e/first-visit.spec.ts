@@ -46,3 +46,24 @@ test("dated national facts survive API failure, verified ward shortcuts persist 
   );
   expect(refreshes).toBe(0);
 });
+
+test("the area drawer can reopen immediately after Escape restores focus", async ({
+  page,
+}) => {
+  await page.goto("/notices");
+  const trigger = page.getByRole("button", {
+    name: "এলাকা বদলান",
+    exact: true,
+  });
+  const search = page
+    .getByRole("dialog", { name: "এলাকা বদলান" })
+    .getByLabel("এলাকার নাম খুঁজুন");
+  await trigger.click();
+  for (let i = 0; i < 4; i++) {
+    await expect(search).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
+    await page.keyboard.press("Enter");
+  }
+  await expect(search).toBeFocused();
+});
