@@ -522,6 +522,9 @@ function NoticeResults({ area, waiting }: { area: string; waiting: boolean }) {
     "public",
   );
   const pending = waiting || notices.loading;
+  const unchecked =
+    !notices.data?.source_status ||
+    notices.data.source_status.state === "unchecked";
   return (
     <>
       <p className="hint notice-explainer">
@@ -562,12 +565,13 @@ function NoticeResults({ area, waiting }: { area: string; waiting: boolean }) {
         className="notice-result-region"
         label={t("নোটিশের তালিকা")}
       >
-        {!pending && (
-          <NoticeSourcePanel
-            source={notices.data?.source_status}
-            failed={!!notices.error}
-          />
-        )}
+        {!pending &&
+          (!unchecked || !!notices.data?.items.length || !!notices.error) && (
+            <NoticeSourcePanel
+              source={notices.data?.source_status}
+              failed={!!notices.error}
+            />
+          )}
         <ErrorBox message={notices.error} />
         {notices.error && (
           <Button onClick={() => void notices.refresh()}>
@@ -619,7 +623,11 @@ function NoticeResults({ area, waiting }: { area: string; waiting: boolean }) {
                     ? t(
                         "অন্য শিরোনাম দিয়ে খুঁজুন বা এই এলাকার সব নোটিশ দেখুন।",
                       )
-                    : t("নতুন ঘোষণা এলে এখানে মূল উৎস ও সময় দেখা যাবে।")}
+                    : unchecked
+                      ? t(
+                          "উৎস যাচাইয়ের রেকর্ড নেই। পরে আবার খুঁজুন বা বিদ্যুৎ অফিসে যোগাযোগ করুন।",
+                        )
+                      : t("নতুন ঘোষণা এলে এখানে মূল উৎস ও সময় দেখা যাবে।")}
                 </EmptyState>
               )}
       </ResultRegion>
