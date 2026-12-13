@@ -134,9 +134,14 @@ test("a guest can report without creating a personal history", async ({
   await expect(
     card.getByText("ধন্যবাদ, আপনার সংযোগের রিপোর্ট জমা হয়েছে।"),
   ).toBeVisible();
-  await expect(card.getByText(/বিদ্যুৎ আছে: .*বিদ্যুৎ নেই:/)).toBeVisible();
+  const pulse = card.locator("details.area-pulse-details");
+  await expect(pulse).not.toHaveAttribute("open");
+  await pulse.locator("summary").click();
+  await expect(pulse.getByText(/বিদ্যুৎ আছে: .*বিদ্যুৎ নেই:/)).toBeVisible();
   await expect(
-    card.getByText("এলাকার মানুষের দেওয়া খবর। সরকারি নোটিশ আলাদা।"),
+    page
+      .locator(".area-at-a-glance .live-area-status")
+      .getByText("ব্যবহারকারীর রিপোর্ট, সরকারি নয়"),
   ).toBeVisible();
   await card.getByRole("button", { name: "বিদ্যুৎ নেই", exact: true }).click();
   await expect(card.getByRole("alert")).toContainText(
