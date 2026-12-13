@@ -8,8 +8,8 @@ const routes = [
   ["/history", "আমার ইতিহাস"],
   ["/dashboard", /শুভ|স্বাগতম/],
   ["/activities", "কাজের সময় ও ঘোষণার মিল"],
-  ["/help", "ব্যবহার নির্দেশনা"],
-  ["/sources", "তথ্যের উৎস ও সীমাবদ্ধতা"],
+  ["/help", "কীভাবে ব্যবহার করবেন"],
+  ["/sources", "তথ্য কোথা থেকে আসে"],
 ] as const;
 
 test.use({ viewport: { width: 375, height: 812 }, reducedMotion: "reduce" });
@@ -128,7 +128,7 @@ test("a guest can report without creating a personal history", async ({
   const drawer = page.getByRole("dialog", { name: "এলাকা বদলান" });
   await expect(drawer.getByLabel("এলাকার নাম খুঁজুন")).toHaveValue("Ward 35");
   await drawer.getByRole("listbox").getByRole("option").first().click();
-  await drawer.getByRole("button", { name: "এলাকা নিশ্চিত করুন" }).click();
+  await drawer.getByRole("button", { name: "এই এলাকা বেছে নিন" }).click();
   const card = page.locator(".quick-report");
   await card.getByRole("button", { name: "বিদ্যুৎ নেই", exact: true }).click();
   await expect(
@@ -136,7 +136,7 @@ test("a guest can report without creating a personal history", async ({
   ).toBeVisible();
   await expect(card.getByText(/বিদ্যুৎ আছে: .*বিদ্যুৎ নেই:/)).toBeVisible();
   await expect(
-    card.getByText("ব্যবহারকারীর রিপোর্ট, সরকারি ঘোষণা নয়"),
+    card.getByText("এলাকার মানুষের দেওয়া খবর। সরকারি নোটিশ আলাদা।"),
   ).toBeVisible();
   await card.getByRole("button", { name: "বিদ্যুৎ নেই", exact: true }).click();
   await expect(card.getByRole("alert")).toContainText(

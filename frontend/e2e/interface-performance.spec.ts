@@ -157,7 +157,7 @@ test("dashboard timeline, saved tasks and area chips keep their loading dimensio
   await page
     .getByLabel("পাসওয়ার্ড", { exact: true })
     .fill(process.env.BROWSER_TEST_PASSWORD!);
-  await page.getByRole("button", { name: "প্রবেশ করুন", exact: true }).click();
+  await page.getByRole("button", { name: "লগইন করুন", exact: true }).click();
   const timeline = page.getByRole("region", { name: "সাম্প্রতিক রিপোর্ট" });
   await expect(timeline).toHaveAttribute("aria-busy", "true");
   const status = page

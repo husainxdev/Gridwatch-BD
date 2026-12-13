@@ -9,7 +9,7 @@ test("guest confirms a ward at mobile width, cancels a draft, and restores selec
   await page.goto("/notices");
   const drawer = await openArea(page);
   const search = drawer.getByLabel("এলাকার নাম খুঁজুন");
-  const confirm = drawer.getByRole("button", { name: "এলাকা নিশ্চিত করুন" });
+  const confirm = drawer.getByRole("button", { name: "এই এলাকা বেছে নিন" });
   await expect(search).toBeFocused();
   await expect(drawer.getByLabel("জেলা", { exact: true })).toBeDisabled();
   await expect(

@@ -53,7 +53,7 @@ for (const width of [320, 375, 768, 1440]) {
         menu.getByRole("link", { name: "অ্যাকাউন্ট খুলুন" }),
       ).toBeVisible();
       await expect(
-        menu.getByRole("link", { name: "প্রবেশ", exact: true }),
+        menu.getByRole("link", { name: "লগইন", exact: true }),
       ).toBeVisible();
       await page.keyboard.press("Escape");
       await expect(
@@ -117,9 +117,7 @@ test("hero plays a visible staged entrance and its planning shortcut works", asy
     .getByRole("link", { name: "কাজের পরিকল্পনা" })
     .click();
   await expect(page).toHaveURL(/\/activities(?:\?|$)/);
-  await expect(
-    page.getByRole("heading", { name: "অ্যাকাউন্টে প্রবেশ" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "লগইন করুন" })).toBeVisible();
   await page.goto("/notices");
   await expect(page.locator(".ui-page-banner .ui-page-title")).toHaveCSS(
     "animation-name",
