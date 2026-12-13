@@ -15,8 +15,10 @@ from .db import get_db
 from .evidence import area_report_timeline, build_community_summary
 from .evidence_contracts import AreaStatus, DashboardStatus
 from .evidence_service import (
+    announced_schedules,
     area_coverage,
     coverage_result,
+    effective_window,
     notice_json,
     notice_source_status,
     public_schedules,
@@ -67,6 +69,29 @@ def build_area_overview(db, area, coverage, instant, page):
         | {"notice": notice_json(n, instant, include_body=False)}
         for s, n in rows
     ]
+    upcoming, starts, _ = announced_schedules()
+    next_row = db.execute(
+        upcoming.where(
+            started_notices(instant),
+            coverage.candidates(),
+            Notice.verification_status == "verified",
+            starts > instant,
+            starts < horizon,
+        )
+        .order_by(starts, Schedule.id)
+        .limit(1)
+    ).first()
+    next_notice = None
+    if next_row:
+        scheduled, notice = next_row
+        starts_at, ends_at = effective_window(scheduled, notice)
+        next_notice = {
+            "title": notice.title,
+            "source_url": notice.source_url,
+            "starts_at": starts_at,
+            "ends_at": ends_at,
+            "coverage_label": coverage_result(coverage, scheduled)["coverage_label"],
+        }
     community = build_community_summary(db, location_id, instant)
     current_reports, older_reports, older_total = area_report_timeline(
         db, area, instant
@@ -95,6 +120,7 @@ def build_area_overview(db, area, coverage, instant, page):
             "from": day_start,
             "until": horizon,
         },
+        "next_notice": next_notice,
         "community": community,
         "instance_mode": "demo" if get_settings().demo_instance else "pilot",
         "recent_reports": current_reports,
