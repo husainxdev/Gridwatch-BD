@@ -242,6 +242,15 @@ test("signed-in mobile header preserves the bell and exposes account actions in 
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 812 });
+  await page
+    .context()
+    .addCookies([
+      {
+        name: "gridwatch_csrf",
+        value: "ui-fixture",
+        url: "http://localhost:15173",
+      },
+    ]);
   await page.route("**/api/auth/refresh", (route) =>
     route.fulfill({
       json: {
