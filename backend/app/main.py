@@ -46,6 +46,11 @@ def live():
     return {
         "status": "ok",
         "service": "gridwatch-bd",
+        # Only identify already-public sites. Never serialize arbitrary settings.
+        "frontend": {
+            "https://gridwatch-bd.vercel.app": "vercel",
+            "https://gridwatchbd.netlify.app": "netlify",
+        }.get(settings.frontend_url, "other"),
         "revision": settings.release_revision,
         "instance_mode": "demo" if settings.demo_instance else "pilot",
     }
