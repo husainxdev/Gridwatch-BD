@@ -22,6 +22,7 @@ type Recognition = {
 
 export function HomeAreaSearch({ cities }: { cities: string[] }) {
   const { locale, t } = useLanguage();
+  const [ready, setReady] = useState(false);
   const [query, setQuery] = useState("");
   const [listening, setListening] = useState(false);
   const [message, setMessage] = useState("");
@@ -31,6 +32,7 @@ export function HomeAreaSearch({ cities }: { cities: string[] }) {
   const activeRecognition = useRef<Recognition | null>(null);
 
   useEffect(() => {
+    setReady(true);
     return () => {
       const recognition = activeRecognition.current;
       activeRecognition.current = null;
@@ -122,15 +124,17 @@ export function HomeAreaSearch({ cities }: { cities: string[] }) {
       <form
         className="home-area-search-form"
         role="search"
+        aria-busy={!ready}
         onSubmit={(event) => {
           event.preventDefault();
           cancelListening();
-          if (input.current) open(input.current, query.trim());
+          if (ready && input.current) open(input.current, query.trim());
         }}
       >
         <TextInput
           ref={input}
           id="home-area-search"
+          disabled={!ready}
           aria-label={t("এলাকার নাম")}
           placeholder={t("এলাকার নাম")}
           value={query}
@@ -142,13 +146,13 @@ export function HomeAreaSearch({ cities }: { cities: string[] }) {
         <Button
           className="btn-outline"
           type="button"
-          disabled={listening}
+          disabled={!ready || listening}
           aria-label={t("কথা বলে এলাকা খুঁজুন")}
           onClick={listen}
         >
           <LuMic aria-hidden="true" />
         </Button>
-        <Button className="btn-primary">
+        <Button className="btn-primary" disabled={!ready}>
           <LuSearch aria-hidden="true" />
           {t("খুঁজুন")}
         </Button>
@@ -166,6 +170,7 @@ export function HomeAreaSearch({ cities }: { cities: string[] }) {
               type="button"
               className="btn-outline"
               key={city}
+              disabled={!ready}
               onClick={(event) => open(event.currentTarget, city)}
             >
               {t(city)}

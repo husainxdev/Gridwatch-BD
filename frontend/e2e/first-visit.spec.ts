@@ -73,3 +73,35 @@ test("the area drawer can reopen immediately after Escape restores focus", async
   }
   await expect(search).toBeFocused();
 });
+
+test("homepage search waits for JavaScript before taking a query", async ({
+  page,
+}) => {
+  let unblock!: () => void;
+  const held = new Promise<void>((resolve) => {
+    unblock = resolve;
+  });
+  await page.route("**/_next/static/**/*.js", async (route) => {
+    await held;
+    await route.continue();
+  });
+  try {
+    await page.goto("/", { waitUntil: "commit" });
+    const search = page.getByRole("search");
+    await expect(
+      search.getByLabel("এলাকার নাম", { exact: true }),
+    ).toBeDisabled();
+    await expect(
+      search.getByRole("button", { name: "খুঁজুন", exact: true }),
+    ).toBeDisabled();
+    await expect(search).toHaveAttribute("aria-busy", "true");
+  } finally {
+    unblock();
+  }
+  const search = page.getByRole("search");
+  await search.getByLabel("এলাকার নাম", { exact: true }).fill("sylht WaDr 01");
+  await search.getByRole("button", { name: "খুঁজুন", exact: true }).click();
+  await expect(
+    page.getByRole("listbox").getByRole("option").first(),
+  ).toContainText("১ নম্বর ওয়ার্ড");
+});
