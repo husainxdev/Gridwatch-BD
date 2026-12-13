@@ -157,6 +157,13 @@ export type AreaStatus = Evidence & {
   breadcrumb: Pick<Location, "id" | "name_bn">[];
   retrieved_at: string;
   schedules: Page<AreaSchedule> & { from: string; until: string };
+  next_notice?: {
+    title: string;
+    source_url: string;
+    starts_at: string;
+    ends_at: string;
+    coverage_label: string;
+  } | null;
   community: CommunitySummary;
   instance_mode: "demo" | "pilot";
   recent_reports: Report[];

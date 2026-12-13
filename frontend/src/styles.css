@@ -7763,3 +7763,52 @@ html[data-low-data="true"] .app .ui-page-banner {
 .ward-shortcuts[aria-hidden] strong {
   width: 11rem;
 }
+
+.area-at-a-glance {
+  display: grid;
+  gap: var(--space-4, 16px);
+  margin-block: 16px;
+  padding: clamp(16px, 3vw, 24px);
+  border: 1px solid #c7dfd0;
+  border-radius: 16px;
+  background: #f2f8f3;
+  color: #163a2c;
+}
+
+.area-at-a-glance h3,
+.area-at-a-glance p,
+.area-at-a-glance dl,
+.area-at-a-glance dd {
+  margin: 0;
+}
+
+.area-at-a-glance dl {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+
+.area-at-a-glance dl > div {
+  padding: 12px;
+  border: 1px solid #d5e3d9;
+  border-radius: 12px;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+
+.area-at-a-glance dt {
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.area-at-a-glance > a,
+.area-at-a-glance dd > a {
+  justify-self: start;
+  min-height: 48px;
+}
+
+.area-at-a-glance dd > a {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: underline;
+}

@@ -36,6 +36,12 @@ test("dated national facts survive API failure, verified ward shortcuts persist 
   await first.click();
   await expect(page.locator(".shared-area")).toContainText("১ নম্বর ওয়ার্ড");
   await expect(facts).toContainText("সারা দেশের বছরভিত্তিক হিসাব");
+  const glance = page.getByRole("region", { name: "এলাকার খবর এক নজরে" });
+  await expect(glance).toContainText("এই এলাকার পরের কোনো ঘোষণা পাওয়া যায়নি।");
+  await expect(glance).toContainText("সাম্প্রতিক রিপোর্ট পাওয়া যায়নি।");
+  await expect(
+    glance.getByRole("link", { name: "বিদ্যুৎ আছে কি না জানান" }),
+  ).toHaveAttribute("href", "#quick-report");
   await page.goto("/notices");
   await expect(page.locator(".shared-area")).toContainText("১ নম্বর ওয়ার্ড");
   await expect(page.locator(".notice-result-region")).toContainText(
