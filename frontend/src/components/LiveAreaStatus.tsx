@@ -42,10 +42,12 @@ export function LiveAreaStatus({
   summary,
   fresh,
   loading,
+  compact = false,
 }: {
   summary?: CommunitySummary | null;
   fresh: boolean;
   loading?: boolean;
+  compact?: boolean;
 }) {
   const t = useTranslations();
   const state =
@@ -75,13 +77,22 @@ export function LiveAreaStatus({
   };
   const Icon = state === "loading" || state === "stale" ? LuClock : LuActivity;
   return (
-    <section className="live-area-status" data-state={state}>
+    <section
+      className={
+        compact ? "live-area-status live-area-compact" : "live-area-status"
+      }
+      data-state={state}
+    >
       <div className="live-area-top">
-        <span className="live-area-icon" aria-hidden="true">
-          <Icon />
-        </span>
+        {!compact && (
+          <span className="live-area-icon" aria-hidden="true">
+            <Icon />
+          </span>
+        )}
         <div>
-          <p className="live-area-kicker">{t("এলাকার সাম্প্রতিক অবস্থা")}</p>
+          {!compact && (
+            <p className="live-area-kicker">{t("এলাকার সাম্প্রতিক অবস্থা")}</p>
+          )}
           <h3 role="status">{t(labels[state])}</h3>
         </div>
       </div>
@@ -111,7 +122,9 @@ export function LiveAreaStatus({
           {t("সর্বশেষ পর্যবেক্ষণ:")} {shortTime(summary.latest_observed_at)}
         </p>
       )}
-      <p>{t("বিদ্যুতের অবস্থা: নিশ্চিত নয়")}</p>
+      {(!compact || ["mixed", "on", "off"].includes(state)) && (
+        <p>{t("বিদ্যুতের অবস্থা: নিশ্চিত নয়")}</p>
+      )}
     </section>
   );
 }

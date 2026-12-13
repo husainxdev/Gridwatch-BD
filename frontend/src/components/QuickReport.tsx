@@ -10,7 +10,7 @@ import { LuCheck, LuLoaderCircle, LuX } from "../icons";
 import { usePolling } from "../polling";
 import { useSelectedArea } from "../selected-area";
 import { useSession } from "../session";
-import { CommunityReportBadge, reportBrowserId } from "./CommunityReports";
+import { reportBrowserId } from "./CommunityReports";
 import { Button, Card } from "./ui";
 import { SkeletonLine } from "./Skeleton";
 import { AreaControl } from "./AreaControl";
@@ -18,17 +18,30 @@ import { useCommunityFreshness } from "./LiveAreaStatus";
 
 type Pulse = { recent: CommunitySummary; without_power_by_interval: number[] };
 
-export function QuickReport({ onReport }: { onReport: () => Promise<void> }) {
+export function QuickReport({
+  onReport,
+  compact = false,
+}: {
+  onReport: () => Promise<void>;
+  compact?: boolean;
+}) {
   const { user, checking } = useSession();
   return (
     <ReportPanel
       key={checking ? "checking" : (user?.id ?? "guest")}
       onReport={onReport}
+      compact={compact}
     />
   );
 }
 
-function ReportPanel({ onReport }: { onReport: () => Promise<void> }) {
+function ReportPanel({
+  onReport,
+  compact,
+}: {
+  onReport: () => Promise<void>;
+  compact: boolean;
+}) {
   const t = useTranslations();
   const placeLabel = usePlaceLabel();
   const { area, loading } = useSelectedArea();
@@ -37,13 +50,14 @@ function ReportPanel({ onReport }: { onReport: () => Promise<void> }) {
   const [busy, setBusy] = useState<"power_off" | "power_back" | null>(null);
   const [receipt, setReceipt] = useState<Report | null>(null);
   const [error, setError] = useState("");
+  const [showPulse, setShowPulse] = useState(false);
   const pending = useRef<{ key: string; area: string; kind: string } | null>(
     null,
   );
   const activeArea = useRef(area?.id);
   activeArea.current = area?.id;
   const pulse = usePolling<Pulse>(
-    area ? `/api/reports/pulse?location_id=${area.id}` : null,
+    area && showPulse ? `/api/reports/pulse?location_id=${area.id}` : null,
     "public",
   );
   async function send(kind: "power_off" | "power_back") {
@@ -113,7 +127,11 @@ function ReportPanel({ onReport }: { onReport: () => Promise<void> }) {
   return (
     <Card
       title={t("নিজের সংযোগের অবস্থা জানান")}
-      className="quick-report civic-section civic-area-status"
+      className={
+        compact
+          ? "quick-report quick-report-compact"
+          : "quick-report civic-section civic-area-status"
+      }
     >
       <AreaControl compact />
       {loading || checking ? (
@@ -124,7 +142,6 @@ function ReportPanel({ onReport }: { onReport: () => Promise<void> }) {
         </p>
       ) : (
         <>
-          <CommunityReportBadge />
           <div className="area-report-actions">
             <p className="hint">
               {t("এটি GridWatch-এ রিপোর্ট, বিদ্যুৎ অফিসে অভিযোগ নয়।")}
@@ -196,25 +213,22 @@ function ReportPanel({ onReport }: { onReport: () => Promise<void> }) {
               </p>
             )}
           </div>
-          {pulse.loading && <SkeletonLine />}
-          {pulse.error && (
-            <p className="hint">
-              {t("সাম্প্রতিক রিপোর্টের হিসাব পাওয়া যায়নি।")}
-            </p>
-          )}
-          {recent && recent.unique_reporters > 0 && (
-            <div className="area-report-summary">
-              {!pulseFresh && (
-                <p className="hint">{t("আগের সংগৃহীত রিপোর্টের হিসাব")}</p>
-              )}
-              <strong>
-                {t(
-                  recent.low_confidence
-                    ? "পাওয়া রিপোর্ট দিয়ে এলাকার অবস্থা নিশ্চিত নয়।"
-                    : "সাম্প্রতিক ব্যবহারকারীর রিপোর্ট",
+          <details
+            className="area-pulse-details"
+            onToggle={(event) => setShowPulse(event.currentTarget.open)}
+          >
+            <summary>{t("গত এক ঘণ্টার রিপোর্ট দেখুন")}</summary>
+            {pulse.loading ? (
+              <SkeletonLine />
+            ) : pulse.error ? (
+              <p className="hint">
+                {t("সাম্প্রতিক রিপোর্টের হিসাব পাওয়া যায়নি।")}
+              </p>
+            ) : recent && recent.unique_reporters > 0 ? (
+              <>
+                {!pulseFresh && (
+                  <p className="hint">{t("আগের সংগৃহীত রিপোর্টের হিসাব")}</p>
                 )}
-              </strong>
-              {recent.unique_reporters > 0 && (
                 <p>
                   {t(
                     "বিদ্যুৎ আছে: {0} · বিদ্যুৎ নেই: {1}",
@@ -222,40 +236,31 @@ function ReportPanel({ onReport }: { onReport: () => Promise<void> }) {
                     formatNumber(recent.without_power),
                   )}
                 </p>
-              )}
-              {recent.latest_observed_at && (
-                <p>
-                  {t("সর্বশেষ পর্যবেক্ষণ:")}{" "}
-                  <time dateTime={recent.latest_observed_at}>
-                    {shortTime(recent.latest_observed_at)}
-                  </time>
-                </p>
-              )}
-            </div>
-          )}
-          {recent && recent.unique_reporters > 0 && buckets.length > 0 && (
-            <details className="area-pulse-details">
-              <summary>{t("গত এক ঘণ্টার রিপোর্ট দেখুন")}</summary>
-              <div
-                className="report-pulse-bars"
-                role="img"
-                aria-label={t(
-                  "গত এক ঘণ্টায় প্রতি ১০ মিনিটে বিদ্যুৎ নেই রিপোর্ট: {0}",
-                  buckets.map((count) => formatNumber(count)).join(", "),
+                {buckets.length > 0 && (
+                  <div
+                    className="report-pulse-bars"
+                    role="img"
+                    aria-label={t(
+                      "গত এক ঘণ্টায় প্রতি ১০ মিনিটে বিদ্যুৎ নেই রিপোর্ট: {0}",
+                      buckets.map((count) => formatNumber(count)).join(", "),
+                    )}
+                  >
+                    {buckets.map((count, index) => (
+                      <meter
+                        key={index}
+                        min={0}
+                        max={Math.max(1, ...buckets)}
+                        value={count}
+                        aria-hidden="true"
+                      />
+                    ))}
+                  </div>
                 )}
-              >
-                {buckets.map((count, index) => (
-                  <meter
-                    key={index}
-                    min={0}
-                    max={Math.max(1, ...buckets)}
-                    value={count}
-                    aria-hidden="true"
-                  />
-                ))}
-              </div>
-            </details>
-          )}
+              </>
+            ) : recent ? (
+              <p>{t("সাম্প্রতিক রিপোর্ট পাওয়া যায়নি।")}</p>
+            ) : null}
+          </details>
         </>
       )}
     </Card>

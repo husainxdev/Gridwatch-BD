@@ -27,13 +27,13 @@ for (const width of [320, 390, 768, 1440]) {
       await expect(mobile).toBeHidden();
     }
     const map = page.locator(".civic-city-map");
-    const toggle = map.getByRole("button", { name: "মানচিত্র বন্ধ করুন" });
-    await expect(toggle).toHaveAttribute("aria-expanded", "true");
-    await expect(map.locator("iframe")).toHaveCount(1);
-    await toggle.click();
+    const toggle = map.getByRole("button", { name: "মানচিত্র চালু করুন" });
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
     await expect(map.locator("iframe")).toHaveCount(0);
-    await map.getByRole("button", { name: "মানচিত্র চালু করুন" }).click();
+    await toggle.click();
     await expect(map.locator("iframe")).toHaveCount(1);
+    await map.getByRole("button", { name: "মানচিত্র বন্ধ করুন" }).click();
+    await expect(map.locator("iframe")).toHaveCount(0);
     await expect(
       map.getByRole("link", { name: "সম্পূর্ণ মানচিত্র দেখুন" }),
     ).toHaveAttribute(
