@@ -111,7 +111,7 @@ test("two users retain independent histories across a lost response and retry", 
         .getByRole("option")
         .filter({ hasText: "কাল্পনিক QA জেলা" })
         .click();
-      await drawer.getByRole("button", { name: "এলাকা নিশ্চিত করুন" }).click();
+      await drawer.getByRole("button", { name: "এই এলাকা বেছে নিন" }).click();
       await expect(
         tab.getByRole("button", { name: "বিদ্যুৎ নেই", exact: true }),
       ).toBeEnabled();

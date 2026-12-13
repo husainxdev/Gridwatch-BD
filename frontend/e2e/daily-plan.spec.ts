@@ -112,7 +112,7 @@ test("dashboard displays a two-row plan and a chronological mobile view", async 
     },
     { area, starts: at("10:00"), ends: at("11:30") },
   );
-  await page.getByRole("button", { name: "হালনাগাদ করুন" }).click();
+  await page.getByRole("button", { name: "আবার দেখুন" }).click();
 
   const desktop = plan.getByRole("region", { name: "আজকের সময়রেখা" });
   await expect(

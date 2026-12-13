@@ -12,7 +12,7 @@ test("admin creates a scoped draft, publishes it, copies it and stops publicatio
   await page
     .getByLabel("পাসওয়ার্ড", { exact: true })
     .fill(process.env.BROWSER_TEST_PASSWORD!);
-  await page.getByRole("button", { name: "প্রবেশ করুন", exact: true }).click();
+  await page.getByRole("button", { name: "লগইন করুন", exact: true }).click();
   const form = page.locator("#admin-notice-form");
   await form.getByRole("button", { name: /নোটিশের এলাকা বেছে নিন/ }).click();
   const drawer = page.getByRole("dialog", { name: "এলাকা বদলান" });
@@ -21,7 +21,7 @@ test("admin creates a scoped draft, publishes it, copies it and stops publicatio
     .getByRole("listbox")
     .getByRole("option", { name: /^পরীক্ষামূলক জেলা/ })
     .click();
-  await drawer.getByRole("button", { name: "এলাকা নিশ্চিত করুন" }).click();
+  await drawer.getByRole("button", { name: "এই এলাকা বেছে নিন" }).click();
   await expect(drawer).toHaveCount(0);
   const title = "এক ফর্মের পরীক্ষামূলক নোটিশ";
   await form.getByLabel("শিরোনাম").fill(title);
