@@ -753,3 +753,46 @@ def test_deployment_tag_is_stable_and_service_specific(monkeypatch):
     assert first == deployment_tag() and len(first) == 24 and "srv-" not in first
     monkeypatch.setenv("RENDER_SERVICE_ID", "srv-beta")
     assert deployment_tag() != first
+
+
+@pytest.mark.parametrize(
+    "tag,old,expected",
+    [
+        (
+            "3d50963533685131b900eaf9",
+            "https://gridwatchbd.netlify.app",
+            "https://gridwatch-bd.vercel.app",
+        ),
+        (
+            "2f46ea42aa422dc695a79268",
+            "https://gridwatch-bd.vercel.app",
+            "https://gridwatchbd.netlify.app",
+        ),
+    ],
+)
+def test_crossed_render_origins(monkeypatch, tag, old, expected):
+    monkeypatch.setattr("app.config.deployment_tag", lambda: tag)
+    values = dict(
+        _env_file=None,
+        database_url="postgres://localhost/gridwatch?sslmode=require",
+        jwt_secret="release-test-key-with-sufficient-length-1234",
+        app_env="production",
+        release_revision="a" * 40,
+        frontend_url=old,
+        cors_origins=[old],
+    )
+    settings = Settings(**values)
+    assert settings.frontend_url == expected
+    assert settings.cors_origins == [expected]
+    with pytest.raises(ValidationError):
+        Settings(**(values | {"cors_origins": [old, expected]}))
+    for site in (expected, "https://another.example.com"):
+        assert (
+            Settings(
+                **(values | {"frontend_url": site, "cors_origins": [site]})
+            ).frontend_url
+            == site
+        )
+    assert Settings(**(values | {"app_env": "test"})).frontend_url == old
+    monkeypatch.setattr("app.config.deployment_tag", lambda: None)
+    assert Settings(**values).frontend_url == old

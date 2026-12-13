@@ -156,3 +156,23 @@ For the Vercel pilot only, set Render FRONTEND_URL to
 a preflight for POST /api/auth/refresh from that origin returns the matching
 Access-Control-Allow-Origin. Test login, reload and logout with a designated
 test account. Never add arbitrary preview domains or bypass CSRF checks.
+
+### Verify the session origin before release
+
+Both Render services can run the same Git revision. Compare the opaque
+`deployment` from `/api/health/live` on the public site and directly on Render
+before changing production settings. The Vercel site maps to
+`3d50963533685131b900eaf9`, the Netlify site to `2f46ea42aa422dc695a79268`.
+The `frontend` field identifies the effective site without publishing custom
+configuration. Run `scripts/live-smoke.py` with the intended public frontend,
+direct backend and revision to check both the target and session preflights.
+
+For those two production services only, Settings corrects the reversed legacy
+pair after validating the stored origin and CORS list. Each accepts just one
+origin. Set FRONTEND_URL and the single CORS_ORIGINS entry on the matching
+Render service to its own frontend address. Once the stored settings match,
+the correction is inactive. Remove the mapping before intentionally swapping
+the two proxies or transferring either domain. Custom domains are unaffected.
+No cookie migration or database change is needed. To roll back the mapping,
+first confirm the stored values match the proxies, then revert the correction
+commit and rerun both session preflights.

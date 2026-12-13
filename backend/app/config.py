@@ -17,6 +17,18 @@ def deployment_tag() -> str | None:
     return hashlib.sha256(service.encode()).hexdigest()[:24]
 
 
+VERCEL_SITE = "https://gridwatch-bd.vercel.app"
+NETLIFY_SITE = "https://gridwatchbd.netlify.app"
+
+# Public proxy pairings verified through /api/health/live on both sites.
+# Only correct the two crossed legacy values. Custom domains and other
+# environments retain their own settings. Never infer trust from a request.
+_CROSSED_ORIGINS = {
+    ("3d50963533685131b900eaf9", NETLIFY_SITE): VERCEL_SITE,
+    ("2f46ea42aa422dc695a79268", VERCEL_SITE): NETLIFY_SITE,
+}
+
+
 def canonical_web_origin(value: str) -> str:
     """Match the browser serialization of a configured HTTP(S) origin."""
     value = value.strip()
@@ -162,6 +174,11 @@ class Settings(BaseSettings):
                 )
             if self.demo_enabled or self.demo_instance:
                 raise ValueError("Public production instances cannot enable demo data")
+            # Correct only after validating the original, single-origin pair.
+            corrected = _CROSSED_ORIGINS.get((deployment_tag(), self.frontend_url))
+            if corrected:
+                self.frontend_url = corrected
+                self.cors_origins = [corrected]
         return self
 
 
