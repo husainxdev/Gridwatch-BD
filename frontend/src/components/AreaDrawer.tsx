@@ -170,7 +170,11 @@ export function AreaDrawer({
     void Promise.allSettled(
       panel.getAnimations().map((animation) => animation.finished),
     ).then(() => {
-      if (panel.isConnected && panel.open) panel.close();
+      if (!panel.isConnected || !panel.open) return;
+      // Native close restores focus now but dispatches "close" later. Clear
+      // this instance now so a quick Enter can open a fresh drawer safely.
+      panel.close();
+      onClose();
     });
   }
 
@@ -188,7 +192,6 @@ export function AreaDrawer({
       ref={dialog}
       className="area-drawer"
       aria-labelledby={titleId}
-      onClose={onClose}
       onCancel={(event) => {
         event.preventDefault();
         requestClose();
