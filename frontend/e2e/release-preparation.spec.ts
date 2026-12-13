@@ -45,6 +45,6 @@ test("public home uses real published notices and treats backend failure as an e
     page.locator("#area-overview .notice-source-fetch_failed"),
   ).toHaveCount(0);
   await expect(
-    page.getByRole("link", { name: /সব প্রকাশিত নোটিশ দেখুন/ }),
+    page.getByRole("link", { name: /সব নোটিশ দেখুন/ }),
   ).toBeVisible();
 });
