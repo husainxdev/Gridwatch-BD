@@ -4,7 +4,7 @@ import argparse
 import json
 import re
 from urllib.parse import urlsplit
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 
 def origin(value):
@@ -56,6 +56,29 @@ def check(frontend, backend, expected):
         item.get("revision") != expected for item in (web, proxied, direct)
     ) or web.get("instance_mode") != proxied.get("instance_mode"):
         raise ValueError("Frontend/backend source or instance-mode mismatch")
+    if proxied.get("deployment") != direct.get("deployment"):
+        raise ValueError("Frontend proxy points to another backend service")
+    for path in ("/api/auth/refresh", "/api/auth/logout"):
+        request = Request(
+            frontend + path,
+            method="OPTIONS",
+            headers={
+                "Origin": frontend,
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "content-type,x-csrf-token",
+            },
+        )
+        with urlopen(request, timeout=30) as response:
+            if (
+                response.url != request.full_url
+                or response.status != 200
+                or response.headers.get("Access-Control-Allow-Origin") != frontend
+                or response.headers.get("Access-Control-Allow-Credentials") != "true"
+            ):
+                raise ValueError("Session origin mismatch")
+            checks.append(
+                {"path": path, "method": "OPTIONS", "status": response.status}
+            )
     return {
         "source_revision": expected,
         "frontend": frontend,
