@@ -20,9 +20,7 @@ for (const width of [390, 1440]) {
     await page.goto("/login");
     await page.locator("input[name=email]").fill(user.email);
     await page.locator("input[name=password]").fill(user.password);
-    await page
-      .getByRole("button", { name: "প্রবেশ করুন", exact: true })
-      .click();
+    await page.getByRole("button", { name: "লগইন করুন", exact: true }).click();
     await expect(
       page.getByRole("heading", { name: /, কাল্পনিক$/ }),
     ).toBeVisible();
@@ -31,13 +29,13 @@ for (const width of [390, 1440]) {
       page.getByText("কাল্পনিক ডেমো — অনুশীলনের ঘোষিত সময়সূচি").first(),
     ).toBeVisible();
     await expect(
-      page.getByText("আপনার ব্যক্তিগত পুনঃসংযোগ রেকর্ড হয়েছে"),
+      page.getByText("আপনার বিদ্যুৎ ফেরার খবর সেভ হয়েছে"),
     ).toBeVisible();
     const savedResponse = await page.request.get("/api/notices");
     expect((await savedResponse.json()).total).toBe(1);
     await page.reload();
     await expect(
-      page.getByText("আপনার ব্যক্তিগত পুনঃসংযোগ রেকর্ড হয়েছে"),
+      page.getByText("আপনার বিদ্যুৎ ফেরার খবর সেভ হয়েছে"),
     ).toBeVisible();
     if (width <= 900)
       await page.getByRole("button", { name: "মেনু খুলুন" }).click();
@@ -84,9 +82,7 @@ for (const width of [390, 1440]) {
     const admin = records.find((x) => x.role === "admin")!;
     await page.locator("input[name=email]").fill(admin.email);
     await page.locator("input[name=password]").fill(admin.password);
-    await page
-      .getByRole("button", { name: "প্রবেশ করুন", exact: true })
-      .click();
+    await page.getByRole("button", { name: "লগইন করুন", exact: true }).click();
     const adminMenu = page.getByRole("button", {
       name: width <= 900 ? "মেনু খুলুন" : "আরও",
       exact: true,
@@ -108,7 +104,7 @@ for (const width of [390, 1440]) {
     ).toBeVisible();
     await page.getByRole("button", { name: "লগআউট", exact: true }).click();
     await expect(
-      page.getByRole("heading", { name: "অ্যাকাউন্টে প্রবেশ" }),
+      page.getByRole("heading", { name: "লগইন করুন" }),
     ).toBeVisible();
     expect(await page.evaluate(() => "__gridwatchTest" in window)).toBe(false);
     expect(errors).toEqual([]);

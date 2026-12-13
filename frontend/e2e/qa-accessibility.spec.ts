@@ -47,9 +47,7 @@ for (const width of [360, 390, 768, 1440]) {
     await page
       .getByLabel("পাসওয়ার্ড", { exact: true })
       .fill(process.env.BROWSER_TEST_PASSWORD!);
-    await page
-      .getByRole("button", { name: "প্রবেশ করুন", exact: true })
-      .click();
+    await page.getByRole("button", { name: "লগইন করুন", exact: true }).click();
     await expect(page.getByRole("heading", { name: /, Phase$/ })).toBeVisible();
     for (const path of [
       "/dashboard",
@@ -83,7 +81,7 @@ for (const width of [360, 390, 768, 1440]) {
     await expect(search).toBeFocused();
     await expect(choice).toHaveAttribute("aria-selected", "true");
     await page.keyboard.press("Enter");
-    await drawer.getByRole("button", { name: "এলাকা নিশ্চিত করুন" }).click();
+    await drawer.getByRole("button", { name: "এই এলাকা বেছে নিন" }).click();
     await expect(
       page.getByRole("button", { name: "বিদ্যুৎ নেই", exact: true }),
     ).toBeEnabled();

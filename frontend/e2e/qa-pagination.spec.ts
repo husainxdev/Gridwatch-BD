@@ -9,7 +9,7 @@ test("large saved collection pages preserve selection and activity picker access
   await page
     .getByLabel("পাসওয়ার্ড", { exact: true })
     .fill(process.env.BROWSER_TEST_PASSWORD!);
-  await page.getByRole("button", { name: "প্রবেশ করুন", exact: true }).click();
+  await page.getByRole("button", { name: "লগইন করুন", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: /, Fictional$/ }),
   ).toBeVisible();
@@ -32,7 +32,7 @@ test("large saved collection pages preserve selection and activity picker access
     .getByRole("button", { name: "আরও সংরক্ষিত এলাকা", exact: true })
     .click();
   await chips.filter({ hasText: "কাল্পনিক QA এলাকা ১০১" }).click();
-  await drawer.getByRole("button", { name: "এলাকা নিশ্চিত করুন" }).click();
+  await drawer.getByRole("button", { name: "এই এলাকা বেছে নিন" }).click();
   await expect(
     page.locator(".selected-area .dashboard-area-copy strong"),
   ).toHaveText("দেখছেন: কাল্পনিক QA এলাকা ১০১");

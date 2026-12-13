@@ -39,7 +39,7 @@ test("dated national facts survive API failure, verified ward shortcuts persist 
   await page.goto("/notices");
   await expect(page.locator(".shared-area")).toContainText("১ নম্বর ওয়ার্ড");
   await expect(page.locator(".notice-result-region")).toContainText(
-    "উৎস যাচাইয়ের রেকর্ড নেই",
+    "এই এলাকার নোটিশ এখনো যাচাই করা হয়নি",
   );
   await expect(page.locator(".notice-result-region")).not.toContainText(
     "সর্বশেষ খোঁজা হয়েছে",

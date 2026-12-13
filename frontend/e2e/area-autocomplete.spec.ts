@@ -51,7 +51,7 @@ test("first-character suggestions, exact ward, parent labels and keyboard select
       .getByLabel("উপজেলা / ওয়ার্ড", { exact: true })
       .locator("option:checked"),
   ).toHaveText("১ নম্বর ওয়ার্ড");
-  const confirm = drawer.getByRole("button", { name: "এলাকা নিশ্চিত করুন" });
+  const confirm = drawer.getByRole("button", { name: "এই এলাকা বেছে নিন" });
   await expect(confirm).toBeEnabled();
   await confirm.click();
   await expect(drawer).toBeHidden();
@@ -108,7 +108,7 @@ test("suggestion failure stays inline and the cascading lists remain usable", as
   await locality.selectOption({ label: "সিলেট সিটি কর্পোরেশন" });
   await locality.selectOption({ label: "২ নম্বর ওয়ার্ড" });
   await expect(
-    drawer.getByRole("button", { name: "এলাকা নিশ্চিত করুন" }),
+    drawer.getByRole("button", { name: "এই এলাকা বেছে নিন" }),
   ).toBeEnabled();
 
   await input.fill("zzzxxy-not-available");

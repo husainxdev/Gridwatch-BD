@@ -15,7 +15,7 @@ test("admin reviews sourced office and feeder mapping, then suspends it", async 
   await page
     .locator("input[name=password]")
     .fill(process.env.BROWSER_TEST_PASSWORD!);
-  await page.getByRole("button", { name: "প্রবেশ করুন", exact: true }).click();
+  await page.getByRole("button", { name: "লগইন করুন", exact: true }).click();
   await expect(page.getByRole("heading", { name: /, Phase$/ })).toBeVisible();
   const title =
     "Fictional office " +

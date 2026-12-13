@@ -23,7 +23,7 @@ for (const width of [1440, 390]) {
         .locator("input[name=password]")
         .fill(process.env.BROWSER_TEST_PASSWORD!);
       await admin
-        .getByRole("button", { name: "প্রবেশ করুন", exact: true })
+        .getByRole("button", { name: "লগইন করুন", exact: true })
         .click();
       await expect(
         admin.getByRole("heading", { name: /, Phase$/ }),

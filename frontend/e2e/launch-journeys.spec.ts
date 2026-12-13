@@ -264,7 +264,7 @@ async function chooseWard(controls: Controls, padded: string) {
   } else {
     await result.click();
   }
-  const confirm = drawer.getByRole("button", { name: "এলাকা নিশ্চিত করুন" });
+  const confirm = drawer.getByRole("button", { name: "এই এলাকা বেছে নিন" });
   await controls.activate(confirm);
   await expect(drawer).toBeHidden();
 }
@@ -433,7 +433,7 @@ for (const [index, mode] of modes.entries()) {
       if (ui.keyboard)
         await expect(
           page.getByRole("heading", {
-            name: "এলাকা নিশ্চিত করুন",
+            name: "এই এলাকা বেছে নিন",
             exact: true,
           }),
         ).toBeFocused();
@@ -512,7 +512,7 @@ for (const [index, mode] of modes.entries()) {
       expect((await sent).status()).toBe(201);
       const community = page.locator(".community-report-history");
       await expect(
-        community.getByText("ব্যবহারকারীর রিপোর্ট, সরকারি ঘোষণা নয়"),
+        community.getByText("এলাকার মানুষের দেওয়া খবর। সরকারি নোটিশ আলাদা।"),
       ).toBeVisible();
       await expect(
         community.getByText("বিদ্যুৎ নেই", { exact: true }),
@@ -601,7 +601,7 @@ for (const [index, mode] of modes.entries()) {
           .getByRole("link", { name: "নোটিফিকেশন, ২টি অপঠিত" }),
       ).toBeVisible();
       await ui.activate(
-        page.getByRole("button", { name: "সব পড়া হিসেবে চিহ্নিত করুন" }),
+        page.getByRole("button", { name: "সব নোটিফিকেশন পড়া হয়েছে দেখান" }),
       );
       await expect(
         page
