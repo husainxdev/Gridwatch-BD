@@ -61,7 +61,9 @@ export function CivicTrust({
             <div>
               <dt>{t("যাচাই করা প্রকাশিত নোটিশ")}</dt>
               <dd>
-                {data.verified_notices != null
+                {data.verified_notices != null &&
+                (data.verified_notices > 0 ||
+                  data.notice_source_status?.checked_at)
                   ? t("{0}টি", number(data.verified_notices))
                   : t("এখনো তথ্য নেই")}
               </dd>
@@ -90,7 +92,9 @@ export function CivicTrust({
                   {t("আজকের ঘোষিত লোডশেডিং")}
                 </span>
               </SectionHeading>
-              {data.scheduled_load_shedding_areas == null ? (
+              {data.scheduled_load_shedding_areas == null ||
+              (!data.scheduled_load_shedding_areas &&
+                !data.notice_source_status?.checked_at) ? (
                 <Badge>{t("এখনো তথ্য নেই")}</Badge>
               ) : data.scheduled_load_shedding_areas === 0 ? (
                 <Badge>{t("আজ কোনো ঘোষিত এলাকা নেই")}</Badge>

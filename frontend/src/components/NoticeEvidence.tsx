@@ -67,11 +67,7 @@ export function NoticeSourcePanel({
     return (
       <p className="civic-notice-unchecked" role="status">
         <LuInfo aria-hidden="true" />
-        <span>
-          <strong>{t("এখনো তথ্য নেই")}</strong>
-          <br />
-          {t("এখনো কোনো উৎস থেকে নোটিশের তথ্য আনা হয়নি।")}
-        </span>
+        <span>{t("এখনো কোনো উৎস থেকে নোটিশের তথ্য আনা হয়নি।")}</span>
       </p>
     );
   }
@@ -81,15 +77,20 @@ export function NoticeSourcePanel({
       <div>
         <strong>{t(title)}</strong>
         {(!empty || failed) && <p>{t(description)}</p>}
-        <p>
-          {t("সর্বশেষ খোঁজা হয়েছে: ")}
-          <SourceCheckTime value={source?.checked_at} />
-        </p>
-        <p>
-          {t("সর্বশেষ সফল খোঁজ:")}{" "}
-          <SourceCheckTime value={source?.last_successful_check_at} />
-        </p>
-        {!source?.checked_at && !source?.last_successful_check_at && (
+        {source?.checked_at && (
+          <p>
+            {t("সর্বশেষ খোঁজা হয়েছে: ")}
+            <SourceCheckTime value={source?.checked_at} />
+          </p>
+        )}
+        {source?.last_successful_check_at &&
+          source.last_successful_check_at !== source.checked_at && (
+            <p>
+              {t("সর্বশেষ সফল খোঁজ:")}{" "}
+              <SourceCheckTime value={source?.last_successful_check_at} />
+            </p>
+          )}
+        {!hasCheck && failed && (
           <p>{t("এখনো কোনো উৎস থেকে তথ্য আনা হয়নি।")}</p>
         )}
         {state === "fetch_failed" && source?.last_successful_check_at && (

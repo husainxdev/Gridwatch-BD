@@ -138,3 +138,21 @@ After migration, a fresh normal pilot can receive the bundled source-reviewed Sy
 ## Supplied source import / schema 0007
 
 After the backed-up controlled migration to head `0007`, run `backend/.venv/bin/python scripts/import-supplied-directory.py --expected-database ACTUAL_NAME` once in the authorized backend environment. It imports into PostgreSQL and requires the committed SQLite bytes to match the independent review manifest. Repeating the command is a no-op; it does not overwrite Admin changes or add accounts/power data. The bundled binary is reference input, not a replacement runtime SQLite database. Never run the local automatic-backup launcher against production. [Checks, API and caveats](SUPPLIED-DIRECTORY.md).
+
+### First-visit electricity data
+
+The public Next.js endpoint `/national-electricity` revalidates after 24 hours.
+It joins Bangladesh electricity access (EG.ELC.ACCS.ZS) and annual consumption
+in kWh per capita (EG.USE.ELEC.KH.PC) by year. The included snapshot uses
+the [access API](https://api.worldbank.org/v2/country/BGD/indicator/EG.ELC.ACCS.ZS?format=json&mrnev=5)
+and [consumption API](https://api.worldbank.org/v2/country/BGD/indicator/EG.USE.ELEC.KH.PC?format=json&mrnev=5)
+for 2020–2024. Review both series before replacing the fallback. These figures
+are separate from reports, supply status and notices. The ward shortcuts use
+the existing public verified location directory.
+
+For the Vercel pilot only, set Render FRONTEND_URL to
+`https://gridwatch-bd.vercel.app` and CORS_ORIGINS to
+`["https://gridwatch-bd.vercel.app"]` together. Redeploy and verify that
+a preflight for POST /api/auth/refresh from that origin returns the matching
+Access-Control-Allow-Origin. Test login, reload and logout with a designated
+test account. Never add arbitrary preview domains or bypass CSRF checks.

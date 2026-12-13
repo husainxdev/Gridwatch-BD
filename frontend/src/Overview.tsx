@@ -20,6 +20,7 @@ import {
   LuRefreshCw,
 } from "./icons";
 import { shortTime } from "./client";
+import { ElectricityFacts, WardShortcuts } from "./components/ElectricityFacts";
 import { HomeAreaSearch } from "./components/HomeAreaSearch";
 import { GlassCityMap } from "./components/GlassCityMap";
 import { QuickReport } from "./components/QuickReport";
@@ -145,6 +146,12 @@ export function Overview() {
           <HomeAreaSearch cities={summary.data?.quick_cities ?? []} />
         </div>
       </section>
+      {!selection.area && !fictional && (
+        <>
+          <ElectricityFacts />
+          <WardShortcuts />
+        </>
+      )}
       <section
         id="area-overview"
         className="home-board civic-section"
