@@ -1,6 +1,6 @@
 # Next.js frontend migration
 
-The requested framework is **Next.js**, as clarified by the user. The frontend now runs Next.js 16.4.3 App Router with React, TypeScript (compiled to JavaScript), Tailwind CSS 4 and DaisyUI 5. FastAPI/PostgreSQL remain the backend. Vite, its plugin/config/HTML entry, and React Router have been removed from active dependencies and execution.
+The requested framework is **Next.js**, as clarified by the user. The frontend now runs Next.js 16.4.5 App Router with React, TypeScript (compiled to JavaScript), Tailwind CSS 4 and DaisyUI 5. FastAPI/PostgreSQL remain the backend. Vite, its plugin/config/HTML entry, and React Router have been removed from active dependencies and execution.
 
 ## How it works
 

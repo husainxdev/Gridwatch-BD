@@ -24,7 +24,9 @@ assert (
     and provider["backend"]["public_origin"] is None
 )
 assert "reload" not in provider["backend"]["start_command"]
-assert package["dependencies"]["next"] == "16.4.3"
+assert package["dependencies"]["next"] == "16.4.5"
+lock = json.loads((root / "frontend/package-lock.json").read_text())
+assert lock["packages"]["node_modules/next"]["version"] == package["dependencies"]["next"]
 assert (root / "backend/uv.lock").exists() and (
     root / "frontend/package-lock.json"
 ).exists()
