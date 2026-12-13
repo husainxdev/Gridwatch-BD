@@ -1,7 +1,6 @@
 import { usePlaceLabel, useTranslations } from "./language";
 import {
   CommunityConfidence,
-  CommunityReportBadge,
   CommunityReportHistory,
 } from "./components/CommunityReports";
 import {
@@ -16,6 +15,7 @@ import {
   LuBookOpen,
   LuCalendar,
   LuCircleHelp,
+  LuChevronDown,
   LuLayoutGrid,
   LuRefreshCw,
 } from "./icons";
@@ -37,7 +37,6 @@ import {
   type HomeSummary,
 } from "./components/CivicHomeSections";
 import {
-  Card,
   EvidenceBadge,
   PageHeading,
   SectionHeading,
@@ -90,6 +89,14 @@ export function Overview() {
     ? snapshot?.notice_source_status
     : notices.data?.source_status;
   const failed = Boolean(target.error) || source?.state === "fetch_failed";
+  const hasNoticeDetails = Boolean(
+    snapshot?.schedules.total || source?.checked_at,
+  );
+  const hasReportDetails = Boolean(
+    snapshot?.recent_reports.length ||
+    snapshot?.older_reports_total ||
+    snapshot?.community.unique_reporters,
+  );
   const statistics = summary.data;
   const hasStatistics = Boolean(
     statistics &&
@@ -155,7 +162,7 @@ export function Overview() {
       )}
       <section
         id="area-overview"
-        className="home-board civic-section"
+        className={`home-board civic-section${selected ? " home-board-selected" : ""}`}
         data-reveal
         aria-label={t("নির্বাচিত এলাকার প্রকাশ্য তথ্য")}
         tabIndex={-1}
@@ -185,25 +192,34 @@ export function Overview() {
             </div>
           )}
         </div>
-        {selected && snapshot && snapshot.available && (
-          <AreaAtAGlance
-            snapshot={snapshot}
-            stale={board.stale || Boolean(board.error)}
-            communityFresh={communityFresh}
-          />
-        )}
-        {selected && (
-          <LiveAreaStatus
-            summary={snapshot?.community}
-            fresh={communityFresh}
-            loading={board.loading}
-          />
-        )}
-        {(!selected || !snapshot) &&
-          (noData || target.error || (!pending && target.data)) && (
+        <div className={selected ? "area-overview-primary" : undefined}>
+          {selected &&
+            (snapshot?.available ? (
+              <AreaAtAGlance
+                snapshot={snapshot}
+                stale={board.stale || Boolean(board.error)}
+                communityFresh={communityFresh}
+              />
+            ) : (
+              <LiveAreaStatus
+                summary={snapshot?.community}
+                fresh={communityFresh}
+                loading={board.loading}
+              />
+            ))}
+          <div id="quick-report" tabIndex={-1}>
+            <QuickReport
+              key={selected || "unselected"}
+              onReport={() => board.refresh()}
+              compact={Boolean(selected)}
+            />
+          </div>
+        </div>
+        {(!selected || !snapshot || failed) &&
+          (failed || noData || target.error || (!pending && target.data)) && (
             <NoticeSourcePanel
               source={source}
-              empty={noData}
+              empty={selected ? !snapshot?.schedules.items.length : noData}
               compact
               failed={failed || (noData && Boolean(summary.error))}
               onRetry={() => void refresh()}
@@ -220,161 +236,163 @@ export function Overview() {
             </div>
           </div>
         )}
-        {target.stale && target.data && !failed && (
+        {!selected && target.stale && target.data && !failed && (
           <p role="status" className="freshness-warning">
             {t(
               "আগের সংগ্রহ করা তথ্য দেখানো হচ্ছে; নিচের উৎস ও পর্যবেক্ষণের সময় মিলিয়ে নিন।",
             )}
           </p>
         )}
-        {selected && snapshot && !noData && (
-          <div className={board.stale ? "outdated" : ""}>
-            {!snapshot.available && (
-              <p role="status">
-                {t(
-                  "এলাকার যাচাই বর্তমানে উপলব্ধ নয়; নতুন রিপোর্টের আগে যাচাইকৃত এলাকা বাছুন।",
-                )}
-              </p>
-            )}
-            <div className="home-evidence-grid">
-              <Card
-                title={t("সরকারি নোটিশ")}
-                className="official-notice-evidence"
-              >
-                <NoticeSourcePanel
-                  source={source}
-                  empty={!snapshot.schedules.items.length}
-                  compact
-                  failed={failed}
-                  onRetry={() => void refresh()}
-                  retrying={refreshing}
-                />
-                {!failed &&
-                  source?.state === "verified_notice" &&
-                  !snapshot.schedules.total && (
-                    <p>
-                      {t(
-                        "এই এলাকার জন্য আজ থেকে সাত দিনের কোনো সংরক্ষিত ঘোষণা নেই।",
-                      )}
-                    </p>
+        {selected &&
+          snapshot &&
+          !noData &&
+          (!snapshot.available || hasNoticeDetails || hasReportDetails) && (
+            <div className={board.stale ? "outdated" : ""}>
+              {!snapshot.available && (
+                <p role="status">
+                  {t(
+                    "এলাকার যাচাই বর্তমানে উপলব্ধ নয়; নতুন রিপোর্টের আগে যাচাইকৃত এলাকা বাছুন।",
                   )}
-                {snapshot.schedules.items.map((schedule) => (
-                  <RecordCard as="article" key={schedule.id}>
-                    <strong>{schedule.notice.title}</strong>
-                    <p className="civic-schedule-meta">
-                      <span>{t(schedule.category_label)}</span>
-                      {schedule.coverage
-                        .map((area) => placeLabel(area.name_bn))
-                        .filter(Boolean)
-                        .join(" · ") ||
-                        placeLabel(
-                          snapshot.area.name_bn,
-                          snapshot.area.name_en,
-                        )}
-                    </p>
-                    <EvidenceBadge>{t(schedule.overview_label)}</EvidenceBadge>
-                    <p>
-                      {shortTime(schedule.starts_at)} →{" "}
-                      {shortTime(schedule.ends_at)}
-                    </p>
-                    <p>{t(schedule.coverage_label)}</p>
-                    <NoticeProvenance notice={schedule.notice} />
-                  </RecordCard>
-                ))}
-                {snapshot.schedules.total > 10 && (
-                  <div className="pager">
-                    <Button
-                      className="btn-sm"
-                      disabled={page <= 1}
-                      onClick={() =>
-                        setParams((old) => {
-                          const n = new URLSearchParams(old);
-                          n.set("page", String(page - 1));
-                          return n;
-                        })
-                      }
-                    >
-                      {t("পূর্ববর্তী ঘোষণা")}
-                    </Button>
-                    <span>
-                      {t("মোট ")}
-                      {formatNumber(snapshot.schedules.total)}
-                    </span>
-                    <Button
-                      className="btn-sm"
-                      disabled={page * 10 >= snapshot.schedules.total}
-                      onClick={() =>
-                        setParams((old) => {
-                          const n = new URLSearchParams(old);
-                          n.set("page", String(page + 1));
-                          return n;
-                        })
-                      }
-                    >
-                      {t("পরবর্তী ঘোষণা")}
-                    </Button>
-                  </div>
+                </p>
+              )}
+              <div className="home-evidence-grid">
+                {hasNoticeDetails && (
+                  <details
+                    className="homepage-evidence-details official-notice-evidence"
+                    key={selected}
+                  >
+                    <summary>
+                      {t("সরকারি নোটিশের বিস্তারিত")}
+                      <LuChevronDown aria-hidden="true" />
+                    </summary>
+                    <div className="homepage-evidence-content">
+                      {!failed && (
+                        <NoticeSourcePanel
+                          source={source}
+                          empty={!snapshot.schedules.items.length}
+                          compact
+                        />
+                      )}
+                      {snapshot.schedules.items.map((schedule) => (
+                        <RecordCard as="article" key={schedule.id}>
+                          <strong>{schedule.notice.title}</strong>
+                          <p className="civic-schedule-meta">
+                            <span>{t(schedule.category_label)}</span>
+                            {schedule.coverage
+                              .map((area) => placeLabel(area.name_bn))
+                              .filter(Boolean)
+                              .join(" · ") ||
+                              placeLabel(
+                                snapshot.area.name_bn,
+                                snapshot.area.name_en,
+                              )}
+                          </p>
+                          <EvidenceBadge>
+                            {t(schedule.overview_label)}
+                          </EvidenceBadge>
+                          <p>
+                            {shortTime(schedule.starts_at)} →{" "}
+                            {shortTime(schedule.ends_at)}
+                          </p>
+                          <p>{t(schedule.coverage_label)}</p>
+                          <NoticeProvenance notice={schedule.notice} />
+                        </RecordCard>
+                      ))}
+                      {snapshot.schedules.total > 10 && (
+                        <div className="pager">
+                          <Button
+                            className="btn-sm"
+                            disabled={page <= 1}
+                            onClick={() =>
+                              setParams((old) => {
+                                const n = new URLSearchParams(old);
+                                n.set("page", String(page - 1));
+                                return n;
+                              })
+                            }
+                          >
+                            {t("পূর্ববর্তী ঘোষণা")}
+                          </Button>
+                          <span>
+                            {t("মোট ")}
+                            {formatNumber(snapshot.schedules.total)}
+                          </span>
+                          <Button
+                            className="btn-sm"
+                            disabled={page * 10 >= snapshot.schedules.total}
+                            onClick={() =>
+                              setParams((old) => {
+                                const n = new URLSearchParams(old);
+                                n.set("page", String(page + 1));
+                                return n;
+                              })
+                            }
+                          >
+                            {t("পরবর্তী ঘোষণা")}
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                  </details>
                 )}
-              </Card>
-              <Card
-                title={t("স্থানীয় রিপোর্ট")}
-                className="community-evidence"
-              >
-                <CommunityReportBadge />
-                {!communityFresh && snapshot.community.unique_reporters > 0 && (
-                  <p className="hint">{t("আগের সংগৃহীত রিপোর্টের হিসাব")}</p>
+                {hasReportDetails && (
+                  <details
+                    className="homepage-evidence-details community-evidence"
+                    key={snapshot.area.id}
+                  >
+                    <summary>
+                      {t("রিপোর্টের তালিকা ও ইতিহাস")}
+                      <LuChevronDown aria-hidden="true" />
+                    </summary>
+                    <div className="homepage-evidence-content">
+                      {snapshot.community.unique_reporters > 0 && (
+                        <>
+                          {!communityFresh && (
+                            <p className="hint">
+                              {t("আগের সংগৃহীত রিপোর্টের হিসাব")}
+                            </p>
+                          )}
+                          <h3>
+                            {t(labels[snapshot.community.evidence_label]) ||
+                              t("পর্যবেক্ষণের সারাংশ")}
+                          </h3>
+                          <p>
+                            {t("সময়ের সীমা: ")}
+                            {shortTime(snapshot.community.window_start)} →{" "}
+                            {shortTime(snapshot.community.window_end)}
+                          </p>
+                          <dl className="home-counts">
+                            <div>
+                              <dt>{t("নেই / এখনো আসেনি")}</dt>
+                              <dd>
+                                {formatNumber(snapshot.community.without_power)}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt>{t("আছে বলে রিপোর্ট")}</dt>
+                              <dd>
+                                {formatNumber(snapshot.community.with_power)}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt>{t("স্বতন্ত্র রিপোর্টকারী")}</dt>
+                              <dd>
+                                {formatNumber(
+                                  snapshot.community.unique_reporters,
+                                )}
+                              </dd>
+                            </div>
+                          </dl>
+                          <CommunityConfidence summary={snapshot.community} />
+                        </>
+                      )}
+                      <CommunityReportHistory snapshot={snapshot} />
+                    </div>
+                  </details>
                 )}
-                {snapshot.community.unique_reporters > 0 ? (
-                  <>
-                    <h3>
-                      {t(labels[snapshot.community.evidence_label]) ||
-                        t("পর্যবেক্ষণের সারাংশ")}
-                    </h3>
-                    <p>
-                      {t("সময়ের সীমা: ")}
-                      {shortTime(snapshot.community.window_start)} →{" "}
-                      {shortTime(snapshot.community.window_end)}
-                    </p>
-                    <dl className="home-counts">
-                      <div>
-                        <dt>{t("নেই / এখনো আসেনি")}</dt>
-                        <dd>
-                          {formatNumber(snapshot.community.without_power)}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>{t("আছে বলে রিপোর্ট")}</dt>
-                        <dd>{formatNumber(snapshot.community.with_power)}</dd>
-                      </div>
-                      <div>
-                        <dt>{t("স্বতন্ত্র রিপোর্টকারী")}</dt>
-                        <dd>
-                          {formatNumber(snapshot.community.unique_reporters)}
-                        </dd>
-                      </div>
-                    </dl>
-                    <CommunityConfidence summary={snapshot.community} />
-                    <p>
-                      {t("সর্বশেষ পর্যবেক্ষণ:")}{" "}
-                      {snapshot.community.latest_observed_at
-                        ? shortTime(snapshot.community.latest_observed_at)
-                        : t("সময়ের সীমায় কোনো রিপোর্ট নেই")}
-                    </p>
-                  </>
-                ) : (
-                  <p>{t("সাম্প্রতিক স্থানীয় রিপোর্ট নেই।")}</p>
-                )}
-              </Card>
+              </div>
             </div>
-            {(snapshot.recent_reports.length > 0 ||
-              snapshot.older_reports_total > 0) && (
-              <CommunityReportHistory
-                key={snapshot.area.id}
-                snapshot={snapshot}
-              />
-            )}
-          </div>
-        )}
+          )}
         {!selection.loading &&
           !selected &&
           Boolean(notices.data?.items.length) && (
@@ -400,13 +418,6 @@ export function Overview() {
           {t("কাজের সময় মিলিয়ে নিন")}
         </Link>
       </section>
-      <div id="quick-report" tabIndex={-1}>
-        <QuickReport
-          key={selected || "unselected"}
-          onReport={() => board.refresh()}
-        />
-      </div>
-      {selection.area && !fictional && <ElectricityFacts />}
       <nav className="home-section-nav" aria-label={t("এই পাতায় দ্রুত যান")}>
         <a href="#area-overview">
           <LuBookOpen aria-hidden="true" />
@@ -426,6 +437,7 @@ export function Overview() {
         </a>
       </nav>
       <GlassCityMap />
+      {selection.area && !fictional && <ElectricityFacts />}
       <CivicTrust
         data={hasStatistics ? statistics : null}
         isDemo={fictional}

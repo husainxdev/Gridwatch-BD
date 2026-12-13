@@ -1,7 +1,7 @@
 import { shortTime } from "../client";
 import type { AreaStatus } from "../evidence-types";
 import { useTranslations } from "../language";
-import { formatNumber } from "../bangla";
+import { LiveAreaStatus } from "./LiveAreaStatus";
 
 export function AreaAtAGlance({
   snapshot,
@@ -15,7 +15,6 @@ export function AreaAtAGlance({
   const t = useTranslations();
   const notice = snapshot.next_notice;
   const checked = snapshot.notice_source_status.last_successful_check_at;
-  const latest = snapshot.community.latest_observed_at;
   const sourceState = snapshot.notice_source_status.state;
   return (
     <section className="area-at-a-glance" aria-labelledby="area-glance-heading">
@@ -42,13 +41,11 @@ export function AreaAtAGlance({
         <div>
           <dt>{t("এলাকার মানুষের শেষ রিপোর্ট")}</dt>
           <dd>
-            {latest && communityFresh
-              ? t(
-                  "{0} জন খবর দিয়েছেন · শেষ রিপোর্ট {1}",
-                  formatNumber(snapshot.community.unique_reporters),
-                  shortTime(latest),
-                )
-              : t("সাম্প্রতিক রিপোর্ট পাওয়া যায়নি।")}
+            <LiveAreaStatus
+              summary={snapshot.community}
+              fresh={communityFresh}
+              compact
+            />
           </dd>
         </div>
         <div>
@@ -71,9 +68,6 @@ export function AreaAtAGlance({
           </dd>
         </div>
       </dl>
-      <a href="#quick-report" className="btn btn-outline">
-        {t("বিদ্যুৎ আছে কি না জানান")}
-      </a>
     </section>
   );
 }

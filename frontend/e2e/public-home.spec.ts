@@ -132,6 +132,13 @@ test("public home renders real area evidence, preserves stale facts and changes 
   await expect(
     page.getByRole("heading", { name: locations[0].name_bn }),
   ).toBeVisible();
+  const noticeDetails = page.locator("details.official-notice-evidence");
+  const reportDetails = page.locator("details.community-evidence");
+  await expect(noticeDetails.locator("summary")).toBeVisible();
+  await expect(noticeDetails).not.toHaveAttribute("open");
+  await expect(reportDetails).not.toHaveAttribute("open");
+  await noticeDetails.locator("summary").click();
+  await reportDetails.locator("summary").click();
   await expect(
     page.locator(".official-notice-evidence").getByText(title),
   ).toBeVisible();

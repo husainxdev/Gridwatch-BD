@@ -16,10 +16,6 @@ export function GlassCityMap() {
   const heading = en ? "Sylhet city map" : "সিলেট শহরের মানচিত্র";
 
   useEffect(() => {
-    // Open for every visitor by default, without overriding low-data mode.
-    if (document.documentElement.dataset.lowData !== "true") {
-      setLoaded(true);
-    }
     const observer = new MutationObserver(() => {
       if (document.documentElement.dataset.lowData === "true") {
         setLoaded(false);
