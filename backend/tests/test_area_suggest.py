@@ -167,3 +167,10 @@ def test_selected_city_wins_between_exact_ward_matches(catalog):
     )
     # Do not attribute another city's ward to Sylhet.
     assert qualified.json()["items"][0]["area"]["slug"] == original.slug
+
+
+@pytest.mark.parametrize("query", ["WARD 01 SYLHET", "sylht WaDr 01", "০১ ওয়ার্ড সিলেট"])
+def test_reordered_or_misspelled_ward_keeps_exact_number(catalog, query):
+    response = client.get("/api/areas/suggest", params={"q": query})
+    assert response.status_code == 200
+    assert response.json()["items"][0]["area"]["slug"] == "sylhet-city-ward-01"

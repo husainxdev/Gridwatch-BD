@@ -27,6 +27,15 @@ RANKED_SUGGESTIONS = text(r"""
           AND (
               area_suggest_document(name_bn, name_en, aliases) LIKE :contains
               OR (:fuzzy AND area_suggest_document(name_bn, name_en, aliases) %> :term)
+              OR (:multiple AND NOT EXISTS (
+                  SELECT 1 FROM unnest(CAST(:words AS text[])) AS word(value)
+                  WHERE NOT (
+                      area_suggest_document(name_bn, name_en, aliases)
+                          LIKE '%' || word.value || '%'
+                      OR (char_length(word.value) >= 4 AND
+                          area_suggest_document(name_bn, name_en, aliases) %> word.value)
+                  )
+              ))
           )
           AND (
               :ward_pattern = '' OR
@@ -40,7 +49,14 @@ RANKED_SUGGESTIONS = text(r"""
                    WHEN label = :term THEN 0
                    WHEN starts_with(label, :term) THEN 1
                    WHEN strpos(label, :term) > 0 THEN 2
-                   ELSE 3 END) AS rank,
+                   WHEN :multiple AND NOT EXISTS (
+                       SELECT 1 FROM unnest(CAST(:words AS text[])) AS word(value)
+                       WHERE NOT (
+                           word.value = ANY(string_to_array(label, ' '))
+                           OR (char_length(word.value) >= 4 AND label %> word.value)
+                       )
+                   ) THEN 3
+                   ELSE 4 END) AS rank,
                max(word_similarity(:term, label)) AS score,
                min(char_length(label)) AS shortest
         FROM (
@@ -87,13 +103,18 @@ def suggest(
     term = db.scalar(text("SELECT area_suggest_normalize(:query)"), {"query": q})
     if not term:
         return {"items": []}
-    ward = re.search(r"\bward ([0-9]+)\b", term)
+    term = re.sub(r"\b(?:wadr|wrd|wa rd)\b", "ward", term)
+    term = re.sub(r"\b([0-9]+) ward\b", r"ward \1", term)
+    words = term.split()
+    ward = re.search(r"\bward(?: [^0-9 ]+)* ([0-9]+)\b", term)
     matches = db.execute(
         RANKED_SUGGESTIONS,
         {
             "term": term,
             "contains": f"%{term}%",
             "fuzzy": len(term) >= 3,
+            "words": words,
+            "multiple": len(words) > 1,
             "ward_pattern": rf"\mward {ward[1]}\M" if ward else "",
             "limit": limit,
             "selected_area": selected_area,
@@ -117,7 +138,7 @@ def suggest(
             {
                 "area": nodes[row.id],
                 "ancestors": [nodes[key] for key in chains[row.id][:-1]],
-                "match": ("exact", "prefix", "fuzzy", "fuzzy")[row.rank],
+                "match": ("exact", "prefix", "fuzzy", "fuzzy", "fuzzy")[row.rank],
             }
             for row in matches
         ]
