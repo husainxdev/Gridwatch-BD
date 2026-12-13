@@ -1,11 +1,11 @@
 "use client";
 
-import { useTranslations } from "../language";
+import { usePlaceLabel, useTranslations } from "../language";
 
 import { useRef, useState } from "react";
 import { ApiError, api, shortTime } from "../client";
 import { formatNumber } from "../bangla";
-import type { CommunitySummary } from "../evidence-types";
+import type { CommunitySummary, Report } from "../evidence-types";
 import { LuCheck, LuLoaderCircle, LuX } from "../icons";
 import { usePolling } from "../polling";
 import { useSelectedArea } from "../selected-area";
@@ -30,11 +30,12 @@ export function QuickReport({ onReport }: { onReport: () => Promise<void> }) {
 
 function ReportPanel({ onReport }: { onReport: () => Promise<void> }) {
   const t = useTranslations();
+  const placeLabel = usePlaceLabel();
   const { area, loading } = useSelectedArea();
   const { user, checking } = useSession();
   const inFlight = useRef(false);
   const [busy, setBusy] = useState<"power_off" | "power_back" | null>(null);
-  const [message, setMessage] = useState("");
+  const [receipt, setReceipt] = useState<Report | null>(null);
   const [error, setError] = useState("");
   const pending = useRef<{ key: string; area: string; kind: string } | null>(
     null,
@@ -64,21 +65,23 @@ function ReportPanel({ onReport }: { onReport: () => Promise<void> }) {
     pending.current = { key, area: area.id, kind };
     inFlight.current = true;
     setBusy(kind);
-    setMessage("");
+    setReceipt(null);
     setError("");
     try {
-      await api(user ? "/api/reports" : "/api/reports/guest", {
-        method: "POST",
-        body: JSON.stringify({
-          location_id: area.id,
-          kind,
-          device_id: device,
-          idempotency_key: key,
-        }),
-      });
+      const report = await api<Report>(
+        user ? "/api/reports" : "/api/reports/guest",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            location_id: area.id,
+            kind,
+            device_id: device,
+            idempotency_key: key,
+          }),
+        },
+      );
       pending.current = null;
-      if (activeArea.current === area.id)
-        setMessage(t("ধন্যবাদ, আপনার সংযোগের রিপোর্ট জমা হয়েছে।"));
+      if (activeArea.current === area.id) setReceipt(report);
       // Refresh failures must not turn a confirmed submission into a failure.
       await Promise.allSettled([pulse.refresh(), onReport()]);
     } catch (cause) {
@@ -167,7 +170,25 @@ function ReportPanel({ onReport }: { onReport: () => Promise<void> }) {
               {t("বিদ্যুৎ অফিসে যোগাযোগ")}
             </a>
             <div className="report-feedback" role="status" aria-live="polite">
-              {busy && !message ? t("রিপোর্ট জমা হচ্ছে…") : message}
+              {receipt ? (
+                <>
+                  <p>{t("ধন্যবাদ, আপনার সংযোগের রিপোর্ট জমা হয়েছে।")}</p>
+                  <p>
+                    {t(
+                      "{0} · {1} · {2}",
+                      placeLabel(area.name_bn, area.name_en),
+                      t(
+                        receipt.kind === "power_off"
+                          ? "বিদ্যুৎ নেই"
+                          : "বিদ্যুৎ আছে",
+                      ),
+                      shortTime(receipt.observed_at),
+                    )}
+                  </p>
+                </>
+              ) : busy ? (
+                t("রিপোর্ট জমা হচ্ছে…")
+              ) : null}
             </div>
             {error && (
               <p className="field-error report-error" role="alert">

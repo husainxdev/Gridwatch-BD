@@ -176,6 +176,14 @@ def test_public_overview_privacy_visibility_latest_counts_and_bounds(accounts):
     assert data["community"]["evidence_label"] == "mixed"
     assert data["community"]["area_status"] == "unknown"
     assert data["schedules"]["total"] == 1
+    next_notice = data["next_notice"]
+    assert next_notice["title"] == "Fictional public board public"
+    assert next_notice["source_url"] == "https://example.com/fictional-board"
+    second_page = client.get(
+        "/api/area-overview", params={"location_id": area, "page": 2}
+    ).json()
+    assert second_page["schedules"]["items"] == []
+    assert second_page["next_notice"] == next_notice
     assert len(data["recent_reports"]) == 3
     for report in data["recent_reports"]:
         assert not {

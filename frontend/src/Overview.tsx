@@ -23,6 +23,7 @@ import { shortTime } from "./client";
 import { ElectricityFacts, WardShortcuts } from "./components/ElectricityFacts";
 import { HomeAreaSearch } from "./components/HomeAreaSearch";
 import { GlassCityMap } from "./components/GlassCityMap";
+import { AreaAtAGlance } from "./components/AreaAtAGlance";
 import { QuickReport } from "./components/QuickReport";
 import {
   LiveAreaStatus,
@@ -184,6 +185,13 @@ export function Overview() {
             </div>
           )}
         </div>
+        {selected && snapshot && snapshot.available && (
+          <AreaAtAGlance
+            snapshot={snapshot}
+            stale={board.stale || Boolean(board.error)}
+            communityFresh={communityFresh}
+          />
+        )}
         {selected && (
           <LiveAreaStatus
             summary={snapshot?.community}

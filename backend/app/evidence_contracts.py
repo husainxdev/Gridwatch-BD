@@ -175,6 +175,14 @@ class BreadcrumbItem(BaseModel):
     name_bn: str
 
 
+class NextAreaNotice(BaseModel):
+    title: str
+    source_url: str
+    starts_at: datetime
+    ends_at: datetime
+    coverage_label: str
+
+
 class AreaStatus(EvidenceResponse):
     notice_source_status: NoticeSourceStatus
     area: AreaIdentity
@@ -182,6 +190,7 @@ class AreaStatus(EvidenceResponse):
     breadcrumb: list[BreadcrumbItem]
     retrieved_at: datetime
     schedules: SchedulePage
+    next_notice: NextAreaNotice | None = None
     community: CommunitySummary
     instance_mode: Literal["demo", "pilot"]
     recent_reports: list[Report]

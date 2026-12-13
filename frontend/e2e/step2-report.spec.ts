@@ -44,6 +44,9 @@ test("guest report retries are idempotent and rapid taps send only one request",
   await expect(
     card.getByText("ধন্যবাদ, আপনার সংযোগের রিপোর্ট জমা হয়েছে।"),
   ).toBeVisible();
+  await expect(card.getByRole("status")).toContainText(
+    /পরীক্ষামূলক জেলা.*বিদ্যুৎ নেই/,
+  );
   expect(requests).toHaveLength(2);
   expect(requests[0]).toBe(requests[1]);
   await off.click();

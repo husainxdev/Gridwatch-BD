@@ -1371,5 +1371,17 @@
   "এখনো কোনো এলাকা সংরক্ষণ করা হয়নি।": "No saved areas yet.",
   "বর্তমান এলাকা সংরক্ষণ করুন": "Save current area",
   "ডিফল্ট": "Default",
-  "এখন অনুপলব্ধ": "Currently unavailable"
+  "এখন অনুপলব্ধ": "Currently unavailable",
+  "এলাকার খবর এক নজরে": "Your area at a glance",
+  "আগের তথ্য দেখানো হচ্ছে।": "Showing earlier information.",
+  "পরের বিদ্যুৎ বন্ধের ঘোষণা": "Next scheduled interruption",
+  "এই এলাকার পরের কোনো ঘোষণা পাওয়া যায়নি।": "No upcoming announcement found for this area.",
+  "এলাকার মানুষের শেষ রিপোর্ট": "Latest community reports",
+  "{0} জন খবর দিয়েছেন · শেষ রিপোর্ট {1}": "{0} people reported · Latest report {1}",
+  "সাম্প্রতিক রিপোর্ট পাওয়া যায়নি।": "No recent reports found.",
+  "বিদ্যুৎ অফিসের নোটিশ শেষ দেখা": "Electricity office notices last checked",
+  "এখনো যাচাই করা হয়নি।": "Not checked yet.",
+  "নতুন তথ্য আনতে সমস্যা হয়েছে।": "Could not get new information.",
+  "শেষ দেখা তথ্য পুরোনো।": "The last check is out of date.",
+  "বিদ্যুৎ আছে কি না জানান": "Report whether you have power"
 }
