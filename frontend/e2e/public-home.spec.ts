@@ -132,7 +132,12 @@ test("public home renders real area evidence, preserves stale facts and changes 
   await expect(
     page.getByRole("heading", { name: locations[0].name_bn }),
   ).toBeVisible();
-  await expect(page.getByText(title)).toBeVisible();
+  await expect(
+    page.locator(".official-notice-evidence").getByText(title),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "এলাকার খবর এক নজরে" }),
+  ).toContainText(title);
   const reports = page.locator(".community-report-history");
   await expect(
     reports.getByText("এলাকার মানুষের দেওয়া খবর। সরকারি নোটিশ আলাদা।"),
