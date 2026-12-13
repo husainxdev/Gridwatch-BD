@@ -12,7 +12,7 @@ from .api import router as api_router
 from .area_insights import router as area_insights_router
 from .area_suggest import router as area_suggest_router
 from .auth import router as auth_router
-from .config import get_settings
+from .config import deployment_tag, get_settings
 from .dashboard import router as dashboard_router
 from .db import get_db
 from .directory import router as directory_router
@@ -46,6 +46,7 @@ def live():
     return {
         "status": "ok",
         "service": "gridwatch-bd",
+        "deployment": deployment_tag(),
         # Only identify already-public sites. Never serialize arbitrary settings.
         "frontend": {
             "https://gridwatch-bd.vercel.app": "vercel",

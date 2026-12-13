@@ -741,3 +741,15 @@ def test_browser_origin_normalization():
     ]:
         with pytest.raises(ValueError):
             canonical_web_origin(invalid)
+
+
+def test_deployment_tag_is_stable_and_service_specific(monkeypatch):
+    from app.config import deployment_tag
+
+    monkeypatch.delenv("RENDER_SERVICE_ID", raising=False)
+    assert deployment_tag() is None
+    monkeypatch.setenv("RENDER_SERVICE_ID", "srv-alpha")
+    first = deployment_tag()
+    assert first == deployment_tag() and len(first) == 24 and "srv-" not in first
+    monkeypatch.setenv("RENDER_SERVICE_ID", "srv-beta")
+    assert deployment_tag() != first

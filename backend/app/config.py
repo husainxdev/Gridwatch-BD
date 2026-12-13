@@ -1,3 +1,5 @@
+import hashlib
+import os
 from functools import lru_cache
 from typing import Literal
 from urllib.parse import urlsplit
@@ -5,6 +7,14 @@ from urllib.parse import urlsplit
 from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import make_url
+
+
+def deployment_tag() -> str | None:
+    """Stable public identifier for matching a proxy to its Render service."""
+    service = os.environ.get("RENDER_SERVICE_ID")
+    if not service or not service.startswith("srv-"):
+        return None
+    return hashlib.sha256(service.encode()).hexdigest()[:24]
 
 
 def canonical_web_origin(value: str) -> str:
