@@ -35,7 +35,7 @@ test("dated national facts survive API failure, verified ward shortcuts persist 
   }
   await first.click();
   await expect(page.locator(".shared-area")).toContainText("১ নম্বর ওয়ার্ড");
-  await expect(facts).toHaveCount(0);
+  await expect(facts).toContainText("সারা দেশের বছরভিত্তিক হিসাব");
   await page.goto("/notices");
   await expect(page.locator(".shared-area")).toContainText("১ নম্বর ওয়ার্ড");
   await expect(page.locator(".notice-result-region")).toContainText(

@@ -398,6 +398,7 @@ export function Overview() {
           onReport={() => board.refresh()}
         />
       </div>
+      {selection.area && !fictional && <ElectricityFacts />}
       <nav className="home-section-nav" aria-label={t("এই পাতায় দ্রুত যান")}>
         <a href="#area-overview">
           <LuBookOpen aria-hidden="true" />
