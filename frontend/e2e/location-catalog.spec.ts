@@ -26,7 +26,7 @@ test("source-reviewed Sylhet wards can be found, selected and saved through the 
         .locator("option:checked"),
     ).toHaveText("১ নম্বর ওয়ার্ড");
   }
-  await picker.getByRole("button", { name: "এলাকা নিশ্চিত করুন" }).click();
+  await picker.getByRole("button", { name: "এই এলাকা বেছে নিন" }).click();
   await expect(page.locator(".home-board h2").first()).toHaveText(
     "১ নম্বর ওয়ার্ড",
   );
@@ -40,10 +40,8 @@ test("source-reviewed Sylhet wards can be found, selected and saved through the 
     "empty",
   );
   await page.getByRole("button", { name: "মেনু খুলুন" }).click();
-  await page.getByRole("link", { name: "প্রবেশ", exact: true }).click();
-  await expect(
-    page.getByRole("heading", { name: "অ্যাকাউন্টে প্রবেশ" }),
-  ).toBeVisible();
+  await page.getByRole("link", { name: "লগইন", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "লগইন করুন" })).toBeVisible();
   await page.getByRole("link", { name: "নিবন্ধন", exact: true }).click();
   await page
     .getByLabel("নাম", { exact: true })
@@ -83,16 +81,14 @@ test("source-reviewed Sylhet wards can be found, selected and saved through the 
     .first()
     .click();
   await dashboardPicker
-    .getByRole("button", { name: "এলাকা নিশ্চিত করুন" })
+    .getByRole("button", { name: "এই এলাকা বেছে নিন" })
     .click();
   await expect(page.locator(".selected-area")).toContainText("২ নম্বর ওয়ার্ড");
   await page.goBack();
   await expect(page.locator(".selected-area")).toContainText("১ নম্বর ওয়ার্ড");
   await page.getByRole("button", { name: "মেনু খুলুন" }).click();
   await page.getByRole("button", { name: "লগআউট", exact: true }).click();
-  await expect(
-    page.getByRole("heading", { name: "অ্যাকাউন্টে প্রবেশ" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "লগইন করুন" })).toBeVisible();
   expect(errors).toEqual([]);
 });
 

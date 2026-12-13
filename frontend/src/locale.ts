@@ -1,3 +1,4 @@
+import bangla from "./locales/bn.json";
 import english from "./locales/en.json";
 
 export type Locale = "bn" | "en";
@@ -13,7 +14,10 @@ export function supportedLocale(value: string | null | undefined): Locale {
   return value === "en" ? "en" : defaultLocale;
 }
 
-const messages: Readonly<Record<string, string>> = english;
+const messages: Record<Locale, Readonly<Record<string, string>>> = {
+  bn: bangla,
+  en: english,
+};
 
 export function translate(
   locale: Locale,
@@ -22,9 +26,11 @@ export function translate(
 ) {
   if (!message) return "";
   let template = message;
-  if (locale === "en") {
+  {
     const key = message.trim().replace(/\s+/g, " ");
-    const translated = Object.hasOwn(messages, key) ? messages[key] : undefined;
+    const translated = Object.hasOwn(messages[locale], key)
+      ? messages[locale][key]
+      : undefined;
     if (translated !== undefined) {
       template =
         (message.match(/^\s+/)?.[0] ?? "") +
@@ -32,9 +38,10 @@ export function translate(
         (message.match(/\s+$/)?.[0] ?? "");
     }
     // Convert numerals in the interface copy only. User-entered values are interpolated later.
-    template = template.replace(/[০-৯]/g, (digit) =>
-      String(digit.charCodeAt(0) - 0x09e6),
-    );
+    if (locale === "en")
+      template = template.replace(/[০-৯]/g, (digit) =>
+        String(digit.charCodeAt(0) - 0x09e6),
+      );
   }
   return values.length
     ? template.replace(/\{(\d+)\}/g, (whole, index) =>

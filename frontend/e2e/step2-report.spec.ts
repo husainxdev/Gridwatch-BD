@@ -11,7 +11,7 @@ async function selectReportArea(page: Page) {
     .getByRole("listbox")
     .getByRole("option", { name: /^পরীক্ষামূলক জেলা/ })
     .click();
-  await drawer.getByRole("button", { name: "এলাকা নিশ্চিত করুন" }).click();
+  await drawer.getByRole("button", { name: "এই এলাকা বেছে নিন" }).click();
   await expect(drawer).toHaveCount(0);
 }
 

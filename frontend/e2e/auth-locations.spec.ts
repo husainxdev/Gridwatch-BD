@@ -13,7 +13,7 @@ for (const width of [1440, 390]) {
     const password = "browser-only-test-password";
     await page.goto("/dashboard");
     await expect(
-      page.getByRole("heading", { name: "অ্যাকাউন্টে প্রবেশ" }),
+      page.getByRole("heading", { name: "লগইন করুন" }),
     ).toBeVisible();
     await page.getByRole("link", { name: "নিবন্ধন", exact: true }).click();
     await page.locator("input[name=name]").fill("Browser Test");
@@ -100,13 +100,11 @@ for (const width of [1440, 390]) {
     }
     await page.getByRole("button", { name: "লগআউট", exact: true }).click();
     await expect(
-      page.getByRole("heading", { name: "অ্যাকাউন্টে প্রবেশ" }),
+      page.getByRole("heading", { name: "লগইন করুন" }),
     ).toBeVisible();
     await page.locator("input[name=email]").fill(email);
     await page.locator("input[name=password]").fill(password);
-    await page
-      .getByRole("button", { name: "প্রবেশ করুন", exact: true })
-      .click();
+    await page.getByRole("button", { name: "লগইন করুন", exact: true }).click();
     await expect(
       page.getByRole("heading", { name: /, Browser$/ }),
     ).toBeVisible();
@@ -124,7 +122,7 @@ for (const width of [1440, 390]) {
     }
     await page.getByRole("button", { name: "লগআউট", exact: true }).click();
     await expect(
-      page.getByRole("heading", { name: "অ্যাকাউন্টে প্রবেশ" }),
+      page.getByRole("heading", { name: "লগইন করুন" }),
     ).toBeVisible();
     expect(errors).toEqual([]);
   });

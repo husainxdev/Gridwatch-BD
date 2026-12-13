@@ -25,7 +25,7 @@ test("public area observation expires without a successful network refresh", asy
     .getByRole("listbox")
     .getByRole("option", { name: /^পরীক্ষামূলক জেলা/ })
     .click();
-  await drawer.getByRole("button", { name: "এলাকা নিশ্চিত করুন" }).click();
+  await drawer.getByRole("button", { name: "এই এলাকা বেছে নিন" }).click();
   await expect(drawer).toHaveCount(0);
   const area = new URL(page.url()).searchParams.get("location_id");
   expect(area).toBeTruthy();

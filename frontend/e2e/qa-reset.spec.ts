@@ -71,16 +71,12 @@ test("reset email browser journey is single-use and revokes another live session
     await reset
       .getByLabel("পাসওয়ার্ড", { exact: true })
       .fill("qa-old-password");
-    await reset
-      .getByRole("button", { name: "প্রবেশ করুন", exact: true })
-      .click();
+    await reset.getByRole("button", { name: "লগইন করুন", exact: true }).click();
     await expect(reset.locator("main").getByRole("alert")).toBeVisible();
     await reset
       .getByLabel("পাসওয়ার্ড", { exact: true })
       .fill("qa-new-password");
-    await reset
-      .getByRole("button", { name: "প্রবেশ করুন", exact: true })
-      .click();
+    await reset.getByRole("button", { name: "লগইন করুন", exact: true }).click();
     await expect(
       reset.getByRole("heading", { name: /, Fictional$/ }),
     ).toBeVisible();

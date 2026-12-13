@@ -135,7 +135,7 @@ test("public home renders real area evidence, preserves stale facts and changes 
   await expect(page.getByText(title)).toBeVisible();
   const reports = page.locator(".community-report-history");
   await expect(
-    reports.getByText("ব্যবহারকারীর রিপোর্ট, সরকারি ঘোষণা নয়"),
+    reports.getByText("এলাকার মানুষের দেওয়া খবর। সরকারি নোটিশ আলাদা।"),
   ).toBeVisible();
   await expect(
     reports.getByRole("heading", { name: "পুরোনো রিপোর্ট" }),
@@ -197,7 +197,7 @@ test("public home renders real area evidence, preserves stale facts and changes 
         })
       : route.continue(),
   );
-  await page.getByRole("button", { name: "হালনাগাদ করুন" }).click();
+  await page.getByRole("button", { name: "আবার দেখুন" }).click();
   await expect(
     page.locator("#area-overview .notice-source-fetch_failed"),
   ).toContainText("তথ্য আনতে সমস্যা হয়েছে");
@@ -219,7 +219,7 @@ test("public home renders real area evidence, preserves stale facts and changes 
     .getByRole("option")
     .filter({ hasText: locations[1].name_bn })
     .click();
-  await page.getByRole("button", { name: "এলাকা নিশ্চিত করুন" }).click();
+  await page.getByRole("button", { name: "এই এলাকা বেছে নিন" }).click();
   await expect(
     page.getByRole("heading", { name: locations[1].name_bn }),
   ).toBeVisible();
@@ -235,9 +235,7 @@ test("login/signup preserve the intended route and reject external or looping re
   page,
 }) => {
   await page.goto("/activities?search=return-check");
-  await expect(
-    page.getByRole("heading", { name: "অ্যাকাউন্টে প্রবেশ" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "লগইন করুন" })).toBeVisible();
   expect(new URL(page.url()).searchParams.get("next")).toBe(
     "/activities?search=return-check",
   );

@@ -9,7 +9,7 @@ test("admin publication and personal outage restoration use real backend", async
   await page
     .locator("input[name=password]")
     .fill(process.env.BROWSER_TEST_PASSWORD!);
-  await page.getByRole("button", { name: "প্রবেশ করুন", exact: true }).click();
+  await page.getByRole("button", { name: "লগইন করুন", exact: true }).click();
   await expect(page.getByRole("heading", { name: /, Phase$/ })).toBeVisible();
   const ids = await page.evaluate(async () => {
     const { api } = window.__gridwatchTest!;
@@ -59,7 +59,7 @@ test("admin publication and personal outage restoration use real backend", async
   // Full-document navigation must wait for confirmed server-side logout,
   // otherwise it can cancel the queued session request before it is sent.
   await expect(
-    page.getByRole("banner").getByRole("link", { name: "প্রবেশ", exact: true }),
+    page.getByRole("banner").getByRole("link", { name: "লগইন", exact: true }),
   ).toBeVisible();
   await page.goto("/register");
   await page.locator("input[name=name]").fill("Observation tester");
@@ -114,9 +114,9 @@ test("admin publication and personal outage restoration use real backend", async
     if (replay.id !== r.id) throw Error("Retry created another observation");
   });
   await page.getByRole("button", { name: "বিদ্যুৎ আছে", exact: true }).click();
-  await page.getByRole("button", { name: "হালনাগাদ করুন" }).click();
+  await page.getByRole("button", { name: "আবার দেখুন" }).click();
   await expect(
-    page.getByRole("heading", { name: "আমার সংযোগের বিভ্রাট ইতিহাস" }),
+    page.getByRole("heading", { name: "আমার বিদ্যুৎ যাওয়ার হিসাব" }),
   ).toBeVisible();
   await expect
     .poll(() =>
