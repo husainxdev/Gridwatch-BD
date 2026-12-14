@@ -531,3 +531,10 @@ html body .app.app .civic-footer:has(#emergency-contact) {
     justify-self: start;
   }
 }
+.resident-tools[hidden] {
+  display: none;
+}
+.local-overview:has(.resident-tools[hidden]) {
+  min-block-size: 460px;
+  align-items: start;
+}
