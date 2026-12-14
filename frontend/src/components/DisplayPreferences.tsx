@@ -76,15 +76,22 @@ export function DisplayPreferences() {
     document.documentElement.dataset.fontSize = size;
     document.documentElement.dataset.lowData = String(lowData);
     document.documentElement.dataset.pauseHeading = String(pauseHeading);
+  }, [ready, size, lowData, latin, pauseHeading]);
+
+  // Persist explicit choices only. A late hydration effect must not
+  // overwrite preferences changed in another tab.
+  function persist(key: string, value: string | boolean) {
     try {
-      window.localStorage.setItem("gridwatch-font-size", size);
-      window.localStorage.setItem("gridwatch-low-data", lowData ? "1" : "0");
-      window.localStorage.setItem(
-        "gridwatch-pause-heading",
-        pauseHeading ? "1" : "0",
+      localStorage.setItem(
+        "gridwatch-" + key,
+        typeof value === "boolean" ? (value ? "1" : "0") : value,
       );
     } catch {}
-  }, [ready, size, lowData, latin, pauseHeading]);
+  }
+  function chooseSize(next: Size) {
+    setSize(next);
+    persist("font-size", next);
+  }
   function chooseNumerals(nextLatin: boolean) {
     setNumberStyle({ locale, latin: nextLatin });
     try {
@@ -207,7 +214,7 @@ export function DisplayPreferences() {
               aria-label={t("অ− লেখা ছোট করুন")}
               disabled={size === "normal"}
               aria-disabled={size === "normal"}
-              onClick={() => setSize(size === "larger" ? "large" : "normal")}
+              onClick={() => chooseSize(size === "larger" ? "large" : "normal")}
             >
               অ−
             </Button>
@@ -216,7 +223,7 @@ export function DisplayPreferences() {
               aria-label={t("অ+ লেখা বড় করুন")}
               disabled={size === "larger"}
               aria-disabled={size === "larger"}
-              onClick={() => setSize(size === "normal" ? "large" : "larger")}
+              onClick={() => chooseSize(size === "normal" ? "large" : "larger")}
             >
               অ+
             </Button>
@@ -234,7 +241,10 @@ export function DisplayPreferences() {
             aria-checked={lowData}
             aria-labelledby={`${id}-data`}
             aria-describedby={`${id}-data-help`}
-            onClick={() => setLowData((value) => !value)}
+            onClick={() => {
+              persist("low-data", !lowData);
+              setLowData(!lowData);
+            }}
           >
             <span className="reading-switch-track" aria-hidden="true">
               <span>{lowData && <LuCheck />}</span>
@@ -249,7 +259,10 @@ export function DisplayPreferences() {
             role="switch"
             aria-checked={pauseHeading}
             aria-labelledby={`${id}-motion`}
-            onClick={() => setPauseHeading((value) => !value)}
+            onClick={() => {
+              persist("pause-heading", !pauseHeading);
+              setPauseHeading(!pauseHeading);
+            }}
           >
             <span className="reading-switch-track" aria-hidden="true">
               <span>{pauseHeading && <LuCheck />}</span>
