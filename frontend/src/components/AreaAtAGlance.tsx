@@ -1,3 +1,4 @@
+import { formatNumber } from "../bangla";
 import { shortTime } from "../client";
 import type { AreaStatus } from "../evidence-types";
 import { useTranslations } from "../language";
@@ -20,8 +21,32 @@ export function AreaAtAGlance({
     <section className="area-at-a-glance" aria-labelledby="area-glance-heading">
       <h3 id="area-glance-heading">{t("এলাকার খবর এক নজরে")}</h3>
       {stale && <p role="status">{t("আগের তথ্য দেখানো হচ্ছে।")}</p>}
-      <dl>
-        <div>
+      <div className="area-pair">
+        <dl className="resident-summary">
+          <dt>{t("এলাকার মানুষের শেষ রিপোর্ট")}</dt>
+          <dd>
+            <LiveAreaStatus
+              summary={snapshot.community}
+              fresh={communityFresh}
+              compact
+            />
+            {communityFresh && snapshot.community.unique_reporters > 0 && (
+              <div className="observation-counts">
+                <span>
+                  {t("বিদ্যুৎ আছে")}
+                  <strong>{formatNumber(snapshot.community.with_power)}</strong>
+                </span>
+                <span>
+                  {t("বিদ্যুৎ নেই")}
+                  <strong>
+                    {formatNumber(snapshot.community.without_power)}
+                  </strong>
+                </span>
+              </div>
+            )}
+          </dd>
+        </dl>
+        <dl className="office-summary">
           <dt>{t("পরের বিদ্যুৎ বন্ধের ঘোষণা")}</dt>
           <dd>
             {notice ? (
@@ -37,18 +62,7 @@ export function AreaAtAGlance({
               t("এই এলাকার পরের কোনো ঘোষণা পাওয়া যায়নি।")
             )}
           </dd>
-        </div>
-        <div>
-          <dt>{t("এলাকার মানুষের শেষ রিপোর্ট")}</dt>
-          <dd>
-            <LiveAreaStatus
-              summary={snapshot.community}
-              fresh={communityFresh}
-              compact
-            />
-          </dd>
-        </div>
-        <div>
+
           <dt>{t("বিদ্যুৎ অফিসের নোটিশ শেষ দেখা")}</dt>
           <dd>
             {checked ? (
@@ -66,8 +80,8 @@ export function AreaAtAGlance({
               </p>
             )}
           </dd>
-        </div>
-      </dl>
+        </dl>
+      </div>
     </section>
   );
 }

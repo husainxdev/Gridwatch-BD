@@ -149,6 +149,7 @@ export function WardShortcuts() {
           type="button"
           className="btn-outline"
           key={item.id}
+          aria-pressed={selection.area?.id === item.id}
           disabled={busy || selection.loading}
           onClick={async () => {
             setBusy(true);
