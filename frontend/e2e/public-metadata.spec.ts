@@ -42,3 +42,27 @@ test("only the standard homepage preloads the original photograph", async ({
   await expect(page.locator(photo)).toHaveCount(0);
   await expect(page.locator(".civic-hero-photo")).toBeHidden();
 });
+
+test("mobile preloads only the resized photo and low data skips both sizes", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const requests: string[] = [];
+  page.on("request", (r) => {
+    if (r.url().includes("gridwatch-neighborhood.webp")) requests.push(r.url());
+  });
+  const small = "/_next/image?url=%2Fgridwatch-neighborhood.webp&w=640&q=75";
+  const loaded = page.waitForResponse((r) => r.url().endsWith(small));
+  await page.goto("/");
+  expect((await loaded).ok()).toBe(true);
+  await expect(page.locator(".civic-hero-photo")).toHaveCSS(
+    "background-image",
+    /w=640/,
+  );
+  expect(requests).toHaveLength(1);
+  await page.evaluate(() => localStorage.setItem("gridwatch-low-data", "1"));
+  await page.reload();
+  await expect(page.locator(".civic-hero-photo")).toBeHidden();
+  await expect(page.locator('link[rel="preload"][as="image"]')).toHaveCount(0);
+  expect(requests).toHaveLength(1);
+});

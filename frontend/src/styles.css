@@ -6480,6 +6480,7 @@ html[data-low-data="true"] .btn:not(:disabled):active {
   }
 
   .civic-hero-photo {
+    background-image: url("/_next/image?url=%2Fgridwatch-neighborhood.webp&w=640&q=75");
     background-position: 65% center;
   }
 }
@@ -7327,7 +7328,7 @@ html[data-low-data="true"] .app .ui-page-banner {
   html:not([data-low-data="true"]) .app .ui-page-banner {
     background-image:
       linear-gradient(90deg, #f9faf5f7, #f9faf5d9),
-      url("/gridwatch-neighborhood.webp");
+      url("/_next/image?url=%2Fgridwatch-neighborhood.webp&w=640&q=75");
   }
 }
 
