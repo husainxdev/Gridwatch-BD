@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { languagePreference, supportedLocale } from "../src/locale";
 
-export const siteOrigin = "https://gridwatchbd.netlify.app";
+export const siteOrigin = "https://gridwatch-bd.vercel.app";
 
 export async function getSiteLocale() {
   return supportedLocale((await cookies()).get(languagePreference)?.value);
@@ -37,5 +37,21 @@ export function shareMetadata(
       description,
       images: [new URL("/share-image", siteOrigin)],
     },
+  };
+}
+
+export async function publicMetadata(
+  path: string,
+  bn: [string, string],
+  en: [string, string],
+): Promise<Metadata> {
+  const locale = await getSiteLocale();
+  const [name, description] = locale === "en" ? en : bn;
+  const title = name + " | GridWatch BD";
+  return {
+    title,
+    description,
+    alternates: { canonical: path },
+    ...shareMetadata(locale, title, description, path),
   };
 }
