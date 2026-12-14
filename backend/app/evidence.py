@@ -16,7 +16,8 @@ from pydantic import (
     field_validator,
     model_validator,
 )
-from sqlalchemy import String, func, literal, or_, select, text, true
+from sqlalchemy import String, func, literal, or_, select, true
+from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session, joinedload
 
 from .api import NoticeInput, ReportInput, ScheduleInput, aware, find, list_page
@@ -40,7 +41,9 @@ from .evidence_contracts import (
 from .evidence_service import (
     apply_notice_action,
     area_coverage,
+    build_location_coverage,
     category_label,
+    escape_like,
     load_shedding_schedule,
     notice_json,
     notice_source_status,
@@ -309,9 +312,10 @@ def notice_list(
     if feeder:
         stmt = stmt.where(False)
     if search:
+        pattern = f"%{escape_like(search)}%"
         stmt = stmt.where(
             or_(
-                Notice.title.ilike("%" + search + "%"),
+                Notice.title.ilike(pattern, escape="\\"),
                 Notice.id.cast(String) == search,
             )
         )
@@ -336,7 +340,7 @@ def notice_list(
             .add_columns(Location.name_bn, Notice)
             .join(Location, Location.id == Schedule.location_id)
             .where(Schedule.notice_id.in_(ids), *schedule_filters)
-            .distinct(Schedule.notice_id)
+            .ext(distinct_on(Schedule.notice_id))
             .order_by(
                 Schedule.notice_id,
                 (Schedule.status == "announced").desc(),
@@ -651,9 +655,10 @@ def schedule_list(
         area = db.get(Location, location_id)
         stmt = stmt.where(area_coverage(db, area).candidates() if area else False)
     if search:
+        pattern = f"%{escape_like(search)}%"
         stmt = stmt.where(
             or_(
-                Notice.title.ilike("%" + search + "%"),
+                Notice.title.ilike(pattern, escape="\\"),
                 Schedule.id.cast(String) == search,
             )
         )
@@ -728,34 +733,7 @@ def schedule_values(db, body):
     notice = find(db, Notice, body.notice_id)
     if notice.verification_status != "verified":
         raise HTTPException(422, "Verified notice required")
-    ids = list(dict.fromkeys([body.location_id] + body.location_ids))
-    ancestor_rows = db.execute(
-        text("""
-        WITH RECURSIVE chain AS (
-          SELECT id AS root,id,parent_id,ARRAY[id] AS path FROM locations WHERE id=ANY(:keys)
-          UNION ALL
-          SELECT c.root,p.id,p.parent_id,c.path || p.id FROM chain c
-          JOIN locations p ON p.id=c.parent_id WHERE NOT p.id=ANY(c.path)
-        ) SELECT root,id FROM chain WHERE root!=id
-    """),
-        {"keys": ids},
-    ).all()
-    ancestors = {key: [] for key in ids}
-    for root, ancestor in ancestor_rows:
-        ancestors[root].append(str(ancestor))
-    coverage = []
-    for key in ids:
-        loc = find(db, Location, key)
-        if loc.verification_status != "verified":
-            raise HTTPException(422, "Verified locations required")
-        coverage.append(
-            {
-                "id": str(loc.id),
-                "name_bn": loc.name_bn,
-                "kind": loc.kind,
-                "ancestor_ids": ancestors[key],
-            }
-        )
+    coverage = build_location_coverage(db, [body.location_id] + body.location_ids)
     data = body.model_dump(exclude={"version", "location_ids", "feeder_id"})
     return data | {"coverage": coverage, "is_demo": notice.is_demo}
 
@@ -1255,14 +1233,53 @@ def summary(location_id: uuid.UUID, db: Session = Depends(get_db)):
     return build_community_summary(db, location_id, now())
 
 
+def _summarize_pulse_window(rows, end_t, window, config):
+    start = end_t - timedelta(minutes=window)
+    counts = dict.fromkeys(["power_off", "power_back", "still_off"], 0)
+    seen_accounts = set()
+    seen_devices = set()
+    latest_time = None
+    earliest_time = None
+    for kind, observed_at, user_id, device_hash in rows:
+        if observed_at > end_t or observed_at < start:
+            continue
+        account_key = str(user_id) if user_id is not None else device_hash
+        device_key = device_hash if device_hash is not None else str(user_id)
+        first_account = account_key not in seen_accounts
+        first_device = device_key not in seen_devices
+        seen_accounts.add(account_key)
+        seen_devices.add(device_key)
+        if first_account and first_device:
+            counts[kind] += 1
+            latest_time = max(latest_time, observed_at) if latest_time else observed_at
+            earliest_time = (
+                min(earliest_time, observed_at) if earliest_time else observed_at
+            )
+    return _community_result(counts, latest_time, earliest_time, end_t, window, config)
+
+
 @router.get("/reports/pulse")
 def guest_report_summary(location_id: uuid.UUID, db: Session = Depends(get_db)):
     instant = now()
-    recent = build_community_summary(db, location_id, instant, 10)
+    config = get_settings()
+    rows = db.execute(
+        select(
+            Report.kind,
+            Report.observed_at,
+            Report.user_id,
+            Report.device_hash,
+        )
+        .where(
+            *public_report_filter(location_id, instant),
+            Report.observed_at >= instant - timedelta(minutes=60),
+        )
+        .order_by(Report.observed_at.desc(), Report.created_at.desc(), Report.id.desc())
+    ).all()
+    recent = _summarize_pulse_window(rows, instant, 10, config)
     buckets = [
-        build_community_summary(
-            db, location_id, instant - timedelta(minutes=offset), 10
-        )["without_power"]
+        _summarize_pulse_window(rows, instant - timedelta(minutes=offset), 10, config)[
+            "without_power"
+        ]
         for offset in (50, 40, 30, 20, 10, 0)
     ]
     return {"recent": recent, "without_power_by_interval": buckets}
@@ -1317,6 +1334,13 @@ def build_community_summary(db, location_id, instant, window=None):
         counts[kind] = count
         latest_time = max(latest_time, observed) if latest_time else observed
         earliest_time = min(earliest_time, earliest) if earliest_time else earliest
+    return _community_result(
+        counts, latest_time, earliest_time, instant, window, config
+    )
+
+
+def _community_result(counts, latest_time, earliest_time, instant, window, config):
+    start = instant - timedelta(minutes=window)
     off = counts["power_off"] + counts["still_off"]
     label = (
         "mixed"
@@ -1422,7 +1446,7 @@ def admin_notice_list(
     return list_page(
         db,
         select(Notice)
-        .where(Notice.title.ilike("%" + search + "%"))
+        .where(Notice.title.ilike(f"%{escape_like(search)}%", escape="\\"))
         .order_by(Notice.created_at.desc(), Notice.id),
         page,
         page_size,

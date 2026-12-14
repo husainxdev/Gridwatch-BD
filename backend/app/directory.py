@@ -289,7 +289,7 @@ def detail(place_id: uuid.UUID, db: Session = Depends(get_db)):
         raise HTTPException(404, "Directory record not found")
     current = db.get(Location, row.location_id) if row.location_id else None
     item = db.get(DirectoryDataset, row.dataset_id)
-    source = next(s for s in item.sources if s["id"] == row.source_id)
+    source = next((s for s in item.sources if s["id"] == row.source_id), None)
     return render(
         row,
         current.verification_status if current else None,

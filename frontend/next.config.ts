@@ -88,7 +88,8 @@ const config: NextConfig = {
           },
           {
             key: "Content-Security-Policy",
-            value: "frame-ancestors 'none'; object-src 'none'; base-uri 'self'",
+            value:
+              "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src https://www.openstreetmap.org; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self';",
           },
         ],
       },

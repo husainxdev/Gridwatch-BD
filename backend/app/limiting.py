@@ -1,6 +1,6 @@
-"""Thread-safe process-local limiter. Multi-worker deployments need ingress limits."""
+"""Thread-safe bounded process-local limiter. Multi-worker deployments need ingress limits."""
 
-from collections import deque
+from collections import OrderedDict, deque
 from threading import Lock
 from time import monotonic
 
@@ -8,31 +8,57 @@ from fastapi import HTTPException, Request
 
 from .config import get_settings
 
-_buckets = {}
+MAX_BUCKETS = 10_000
+_buckets: OrderedDict[tuple[str, str, int], deque[float]] = OrderedDict()
 _lock = Lock()
+
+
+def _prune_expired(instant: float) -> None:
+    expired = [
+        k
+        for k, values in _buckets.items()
+        if not values or values[-1] <= instant - k[2]
+    ]
+    for k in expired:
+        del _buckets[k]
+
+
+def allow_request(bucket: str, identity: str, limit: int, window: int) -> bool:
+    """Record a hit for (bucket, identity) and return False when over limit."""
+    key = (identity, bucket, window)
+    with _lock:
+        instant = monotonic()
+        if len(_buckets) >= MAX_BUCKETS:
+            _prune_expired(instant)
+        values = _buckets.get(key)
+        if values is None:
+            while len(_buckets) >= MAX_BUCKETS:
+                _buckets.popitem(last=False)
+            values = deque()
+            _buckets[key] = values
+        else:
+            _buckets.move_to_end(key)
+        while values and values[0] <= instant - window:
+            values.popleft()
+        if len(values) >= limit:
+            return False
+        values.append(instant)
+        return True
 
 
 def limit_auth(request: Request):
     if request.method != "POST":
         return
     settings = get_settings()
-    key = (request.client.host if request.client else "unknown", request.url.path)
-    instant = monotonic()
-    with _lock:
-        expired = [
-            k
-            for k, values in _buckets.items()
-            if not values or values[-1] <= instant - settings.auth_rate_window_seconds
-        ]
-        for k in expired:
-            del _buckets[k]
-        values = _buckets.setdefault(key, deque())
-        while values and values[0] <= instant - settings.auth_rate_window_seconds:
-            values.popleft()
-        if len(values) >= settings.auth_rate_limit:
-            raise HTTPException(
-                429,
-                "Too many attempts; try again later",
-                headers={"Retry-After": str(settings.auth_rate_window_seconds)},
-            )
-        values.append(instant)
+    host = request.client.host if request.client else "unknown"
+    if not allow_request(
+        request.url.path,
+        host,
+        settings.auth_rate_limit,
+        settings.auth_rate_window_seconds,
+    ):
+        raise HTTPException(
+            429,
+            "Too many attempts; try again later",
+            headers={"Retry-After": str(settings.auth_rate_window_seconds)},
+        )

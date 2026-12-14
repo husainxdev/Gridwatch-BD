@@ -216,7 +216,7 @@ export function DisplayPreferences() {
               aria-disabled={size === "normal"}
               onClick={() => chooseSize(size === "larger" ? "large" : "normal")}
             >
-              অ−
+              {locale === "en" ? "A−" : "অ−"}
             </Button>
             <Button
               type="button"
@@ -225,7 +225,7 @@ export function DisplayPreferences() {
               aria-disabled={size === "larger"}
               onClick={() => chooseSize(size === "normal" ? "large" : "larger")}
             >
-              অ+
+              {locale === "en" ? "A+" : "অ+"}
             </Button>
           </div>
         </div>

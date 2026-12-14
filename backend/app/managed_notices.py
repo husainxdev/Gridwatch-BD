@@ -13,7 +13,11 @@ from .api import NoticeInput, aware, find
 from .config import get_settings
 from .db import get_db
 from .evidence import NoticeBody, VersionBody, audit, locked
-from .evidence_service import apply_notice_action, notice_json
+from .evidence_service import (
+    apply_notice_action,
+    build_location_coverage,
+    notice_json,
+)
 from .models import Location, Notice, Schedule, User
 from .notification_service import (
     lock_notification_changes,
@@ -117,6 +121,8 @@ def set_managed_notice(db, body, actor, item=None, schedule=None):
     if creating and actor:
         audit(db, actor, item, "create")
     new_schedule = schedule is None
+    needs_coverage = new_schedule or schedule.location_id != area.id
+    coverage = build_location_coverage(db, [area.id]) if needs_coverage else None
     if new_schedule:
         schedule = Schedule(
             notice_id=item.id, created_by=actor_id, is_demo=item.is_demo
@@ -125,11 +131,9 @@ def set_managed_notice(db, body, actor, item=None, schedule=None):
     else:
         schedule.version += 1
     schedule.updated_by = actor_id
-    if new_schedule or schedule.location_id != area.id:
+    if needs_coverage:
         schedule.location_id = area.id
-        schedule.coverage = [
-            {"id": str(area.id), "name_bn": area.name_bn, "kind": area.kind}
-        ]
+        schedule.coverage = coverage
         schedule.coverage_scope = "named_locations"
     schedule.starts_at, schedule.ends_at = body.starts_at, body.ends_at
     schedule.status = "announced"

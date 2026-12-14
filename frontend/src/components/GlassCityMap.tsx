@@ -8,9 +8,30 @@ import { useLanguage, usePlaceLabel } from "../language";
 import { LuChevronDown, LuExternalLink, LuMapPin } from "../icons";
 import { Button, SectionHeading, Surface } from "./ui";
 
-const mapUrl =
-  "https://www.openstreetmap.org/export/embed.html?bbox=91.826%2C24.865%2C91.915%2C24.934&layer=mapnik";
-const fullMap = "https://www.openstreetmap.org/#map=13/24.8992/91.8685";
+type GeoView = {
+  bbox: string;
+  fullMap: string;
+};
+
+const regionalViews: Record<string, GeoView> = {
+  sylhet_div: {
+    bbox: "90.90,23.95,92.55,25.25",
+    fullMap: "https://www.openstreetmap.org/#map=9/24.65/91.75",
+  },
+  sylhet_dist: {
+    bbox: "91.45,24.55,92.45,25.20",
+    fullMap: "https://www.openstreetmap.org/#map=10/24.8992/91.8685",
+  },
+  sylhet_city: {
+    bbox: "91.826,24.865,91.915,24.934",
+    fullMap: "https://www.openstreetmap.org/#map=13/24.8992/91.8685",
+  },
+};
+
+function buildEmbedUrl(view: GeoView): string {
+  const params = new URLSearchParams({ bbox: view.bbox, layer: "mapnik" });
+  return `https://www.openstreetmap.org/export/embed.html?${params.toString()}`;
+}
 
 export function GlassCityMap({
   snapshot,
@@ -30,9 +51,15 @@ export function GlassCityMap({
   const [pending, setPending] = useState(false);
   const [slow, setSlow] = useState(false);
   const { locale } = useLanguage();
+
   const en = locale === "en";
   const [loaded, setLoaded] = useState(false);
-  const heading = en ? "Sylhet city map" : "সিলেট শহরের মানচিত্র";
+
+  // The map scale is independent of private selections. Never pin a city centre as a ward.
+  const [scope, setScope] = useState("sylhet_city");
+  const heading = en ? "Sylhet reference map" : "সিলেটের মানচিত্র";
+  const geo = regionalViews[scope];
+  const mapUrl = buildEmbedUrl(geo);
 
   useEffect(() => {
     if (!loaded || !pending) return;
@@ -70,6 +97,7 @@ export function GlassCityMap({
           </div>
         </div>
         <Button
+          type="button"
           className="btn-outline city-map-toggle"
           aria-expanded={loaded}
           aria-controls="city-map-content"
@@ -92,7 +120,7 @@ export function GlassCityMap({
       <p className="city-map-description">
         {en
           ? "Geographic reference only. This map does not show verified outages, feeder coverage or ward boundaries."
-          : "এটি সিলেট শহরের সাধারণ মানচিত্র। এখানে ওয়ার্ডের সীমানা বা কোথায় বিদ্যুৎ নেই তা দেখানো হয় না।"}
+          : "এটি সিলেটের সাধারণ মানচিত্র। এখানে ওয়ার্ডের সীমানা বা কোথায় বিদ্যুৎ নেই তা দেখানো হয় না।"}
       </p>
       <div id="city-map-content" hidden={!loaded}>
         {loaded && (
@@ -130,6 +158,27 @@ export function GlassCityMap({
                 </a>
               )}
             </div>
+            <label className="map-scale">
+              {en ? "Map view" : "মানচিত্রে দেখুন"}
+              <select
+                value={scope}
+                onChange={(event) => {
+                  setScope(event.target.value);
+                  setSlow(false);
+                  setPending(true);
+                }}
+              >
+                <option value="sylhet_city">
+                  {en ? "Sylhet city" : "সিলেট শহর"}
+                </option>
+                <option value="sylhet_dist">
+                  {en ? "Sylhet district" : "সিলেট জেলা"}
+                </option>
+                <option value="sylhet_div">
+                  {en ? "Sylhet division" : "সিলেট বিভাগ"}
+                </option>
+              </select>
+            </label>
             {pending && (
               <span role="status">
                 {slow
@@ -143,6 +192,7 @@ export function GlassCityMap({
             )}
             <iframe
               onLoad={() => setPending(false)}
+              key={mapUrl}
               title={heading}
               src={mapUrl}
               loading="lazy"
@@ -170,7 +220,7 @@ export function GlassCityMap({
           </a>
         </small>
         <div className="city-map-links">
-          <a href={fullMap} target="_blank" rel="noopener noreferrer">
+          <a href={geo.fullMap} target="_blank" rel="noopener noreferrer">
             {en ? "Open full map" : "সম্পূর্ণ মানচিত্র দেখুন"}
             <LuExternalLink aria-hidden="true" />
           </a>

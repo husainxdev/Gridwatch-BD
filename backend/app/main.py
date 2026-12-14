@@ -28,11 +28,21 @@ from .security import secret_key
 
 settings = get_settings()
 secret_key()  # fail startup instead of serving auth with a missing/weak signing secret
-app = FastAPI(
-    title="GridWatch BD",
-    version="0.3.0",
-    description="Source-reviewed plans and recorded personal observations. No live official feed.",
-)
+
+
+def create_app(app_settings=None) -> FastAPI:
+    active = app_settings or settings
+    return FastAPI(
+        title="GridWatch BD",
+        version="0.3.0",
+        description="Source-reviewed plans and recorded personal observations. No live official feed.",
+        docs_url=None if active.app_env == "production" else "/docs",
+        redoc_url=None if active.app_env == "production" else "/redoc",
+        openapi_url=None if active.app_env == "production" else "/openapi.json",
+    )
+
+
+app = create_app(settings)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,

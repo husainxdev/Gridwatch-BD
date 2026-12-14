@@ -8064,3 +8064,17 @@ html[data-low-data="true"] .app .ui-page-banner {
 .city-map-frame iframe {
   height: clamp(230px, 33vw, 340px);
 }
+
+.map-scale {
+  display: grid;
+  gap: 8px;
+  margin-block: 12px;
+}
+.map-scale select {
+  min-height: 48px;
+  width: 100%;
+  padding-inline: 12px;
+  background: white;
+  border: 1px solid var(--civic-muted);
+  border-radius: 12px;
+}
