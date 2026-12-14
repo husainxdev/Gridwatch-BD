@@ -181,3 +181,29 @@ test("obsolete searches never replace newer results and pagination/filtering use
   expect(names).not.toEqual(first);
   await expect(page.locator(".directory-results h3")).toHaveText(names);
 });
+
+test("a delayed directory script cannot erase the first search", async ({
+  page,
+}) => {
+  let unblock!: () => void;
+  const held = new Promise<void>((resolve) => {
+    unblock = resolve;
+  });
+  await page.route("**/_next/static/**/*.js", async (route) => {
+    await held;
+    await route.continue();
+  });
+  const search = page.locator(".explorer-search");
+  const input = search.getByRole("textbox");
+  try {
+    await page.goto("/areas", { waitUntil: "commit" });
+    await expect(search).toHaveAttribute("aria-busy", "true");
+    await expect(input).toBeDisabled();
+    await expect(search.getByRole("button", { name: "খুঁজুন" })).toBeDisabled();
+  } finally {
+    unblock();
+  }
+  await input.fill("Ambarkhana");
+  await expect(page.locator(".directory-results")).toContainText("Ambarkhana");
+  await expect(input).toHaveValue("Ambarkhana");
+});
