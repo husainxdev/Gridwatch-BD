@@ -13,29 +13,35 @@ export function useCommunityFreshness(
   stale: boolean,
 ) {
   const [now, setNow] = useState<number | null>(null);
+  const retrieved = Date.parse(summary?.retrieved_at ?? "");
+  const start = retrieved - 5000;
+  const end = Math.min(
+    retrieved + pollInterval * 2 + 5000,
+    summary?.unique_reporters
+      ? Date.parse(summary.next_report_expiry_at ?? "")
+      : Infinity,
+  );
   useEffect(() => {
-    const update = () => setNow(Date.now());
+    if (stale || !Number.isFinite(end)) return;
+    let timer: number | undefined;
+    function update() {
+      window.clearTimeout(timer);
+      const instant = Date.now();
+      setNow(instant);
+      const next = instant < start ? start : end;
+      if (next > instant)
+        timer = window.setTimeout(update, Math.min(next - instant, 2147483647));
+    }
     update();
-    const timer = window.setInterval(update, 1000);
     window.addEventListener("pageshow", update);
     document.addEventListener("visibilitychange", update);
     return () => {
-      window.clearInterval(timer);
+      window.clearTimeout(timer);
       window.removeEventListener("pageshow", update);
       document.removeEventListener("visibilitychange", update);
     };
-  }, []);
-  if (!summary || now === null) return false;
-  const retrieved = Date.parse(summary.retrieved_at);
-  const expiry = Date.parse(summary.next_report_expiry_at ?? "");
-  return (
-    !stale &&
-    Number.isFinite(retrieved) &&
-    now >= retrieved - 5000 &&
-    now < retrieved + pollInterval * 2 + 5000 &&
-    (summary.unique_reporters === 0 ||
-      (Number.isFinite(expiry) && now < expiry))
-  );
+  }, [start, end, stale]);
+  return !stale && now !== null && now >= start && now < end;
 }
 
 export function LiveAreaStatus({
