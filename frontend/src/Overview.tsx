@@ -13,6 +13,7 @@ import { formatNumber } from "./bangla";
 import type { AreaStatus, NoticePage } from "./evidence-types";
 import { useState } from "react";
 import {
+  LuShield,
   LuArrowRight,
   LuBookOpen,
   LuCalendar,
@@ -139,29 +140,27 @@ export function Overview() {
           className="civic-hero-photo"
         />
         <div className="civic-hero-content">
+          <span className="civic-identity">
+            <LuShield aria-hidden="true" />
+            {t("নাগরিক বিদ্যুৎ তথ্যসেবা · বাংলাদেশ")}
+          </span>
           <PageHeading
             id="home-title"
             aria-label={t("আপনার এলাকার বিদ্যুতের খবর")}
           >
-            <span>{t("আপনার এলাকার ")}</span>
-            <span className="hero-title-cycle" aria-hidden="true">
-              <span>{t("বিদ্যুতের খবর")}</span>
-              <span>{t("বিভ্রাটের নোটিশ")}</span>
-              <span>{t("বিদ্যুৎ সূচি")}</span>
-            </span>
+            <span>{t("আপনার এলাকার বিদ্যুতের খবর")}</span>{" "}
+            <span>{t("ও ঘোষিত সময়সূচি")}</span>
           </PageHeading>
           <p className="civic-tagline">
-            {t("এলাকা খুঁজে বিদ্যুতের নোটিশ দেখুন।")}
+            {t(
+              "এলাকা বেছে নিন। বিদ্যুৎ অফিসের নোটিশ, মানুষের রিপোর্ট ও মানচিত্র একসঙ্গে দেখুন।",
+            )}
           </p>
-          <HomeAreaSearch cities={summary.data?.quick_cities ?? []} />
+          <HomeAreaSearch cities={summary.data?.quick_cities ?? []}>
+            {!fictional && <WardShortcuts />}
+          </HomeAreaSearch>
         </div>
       </section>
-      {!selection.area && !fictional && (
-        <>
-          <ElectricityFacts />
-          <WardShortcuts />
-        </>
-      )}
       <section
         id="area-overview"
         className={`home-board civic-section${selected ? " home-board-selected" : ""}`}
@@ -194,29 +193,6 @@ export function Overview() {
             </div>
           )}
         </div>
-        <div className={selected ? "area-overview-primary" : undefined}>
-          {selected &&
-            (snapshot?.available ? (
-              <AreaAtAGlance
-                snapshot={snapshot}
-                stale={board.stale || Boolean(board.error)}
-                communityFresh={communityFresh}
-              />
-            ) : (
-              <LiveAreaStatus
-                summary={snapshot?.community}
-                fresh={communityFresh}
-                loading={board.loading}
-              />
-            ))}
-          <div id="quick-report" tabIndex={-1}>
-            <QuickReport
-              key={selected || "unselected"}
-              onReport={() => board.refresh()}
-              compact={Boolean(selected)}
-            />
-          </div>
-        </div>
         {(!selected || !snapshot || failed) &&
           (failed || noData || target.error || (!pending && target.data)) && (
             <NoticeSourcePanel
@@ -238,6 +214,32 @@ export function Overview() {
             </div>
           </div>
         )}
+        <div className="local-overview">
+          {selected &&
+            (snapshot?.available ? (
+              <AreaAtAGlance
+                snapshot={snapshot}
+                stale={board.stale || Boolean(board.error)}
+                communityFresh={communityFresh}
+              />
+            ) : (
+              <LiveAreaStatus
+                summary={snapshot?.community}
+                fresh={communityFresh}
+                loading={board.loading}
+              />
+            ))}
+          <div className="resident-tools">
+            <div id="quick-report" tabIndex={-1}>
+              <QuickReport
+                key={selected || "unselected"}
+                onReport={() => board.refresh()}
+                compact={Boolean(selected)}
+              />
+            </div>
+            <GlassCityMap snapshot={snapshot} fresh={communityFresh} />
+          </div>
+        </div>
         {!selected && target.stale && target.data && !failed && (
           <p role="status" className="freshness-warning">
             {t(
@@ -420,6 +422,7 @@ export function Overview() {
           {t("কাজের সময় মিলিয়ে নিন")}
         </Link>
       </section>
+      {!fictional && <ElectricityFacts />}
       <nav className="home-section-nav" aria-label={t("এই পাতায় দ্রুত যান")}>
         <a href="#area-overview">
           <LuBookOpen aria-hidden="true" />
@@ -438,8 +441,7 @@ export function Overview() {
           <span>{t("সাধারণ প্রশ্ন")}</span>
         </a>
       </nav>
-      <GlassCityMap snapshot={snapshot} fresh={communityFresh} />
-      {selection.area && !fictional && <ElectricityFacts />}
+
       <CivicTrust
         data={hasStatistics ? statistics : null}
         isDemo={fictional}

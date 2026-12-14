@@ -6,7 +6,10 @@ import { SavedAreaSwitcher } from "./SavedAreaSwitcher";
 import { Button } from "./ui";
 import { SkeletonLine } from "./Skeleton";
 
-export function AreaControl({ compact = false }: { compact?: boolean } = {}) {
+export function AreaControl({
+  compact = false,
+  showSaved = true,
+}: { compact?: boolean; showSaved?: boolean } = {}) {
   const placeLabel = usePlaceLabel();
   const t = useTranslations();
   const { user, checking } = useSession();
@@ -41,7 +44,7 @@ export function AreaControl({ compact = false }: { compact?: boolean } = {}) {
       >
         {t(compact && !area ? "এলাকা বেছে নিন" : "এলাকা বদলান")}
       </Button>
-      {!checking && user && (
+      {showSaved && !checking && user && (
         <SavedAreaSwitcher key={user.id} account={user.id} />
       )}
     </div>
