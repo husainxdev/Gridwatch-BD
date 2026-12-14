@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator
 from sqlalchemy import String, or_, select, text
 from sqlalchemy.orm import Session
 
+from . import admin_contracts as admin_out
 from .api import find, list_page
 from .db import get_db
 from .evidence import audit, serialize
@@ -91,7 +92,11 @@ def payload(body):
     return body.model_dump(exclude={"version"}) | {"source_url": str(body.source_url)}
 
 
-@router.get("/{entity}")
+@router.get(
+    "/{entity}",
+    response_model=admin_out.RegistryPage,
+    response_model_exclude_unset=True,
+)
 def records(
     entity: Literal["offices", "mappings"],
     db: Session = Depends(get_db),
@@ -168,7 +173,12 @@ def records(
     return result
 
 
-@router.post("/offices", status_code=201)
+@router.post(
+    "/offices",
+    status_code=201,
+    response_model=admin_out.Office,
+    response_model_exclude_unset=True,
+)
 def create_office(
     body: OfficeBody, db: Session = Depends(get_db), actor: User = Depends(admin_user)
 ):
@@ -180,7 +190,12 @@ def create_office(
     return serialize(item)
 
 
-@router.post("/mappings", status_code=201)
+@router.post(
+    "/mappings",
+    status_code=201,
+    response_model=admin_out.Mapping,
+    response_model_exclude_unset=True,
+)
 def create_mapping(
     body: MappingBody, db: Session = Depends(get_db), actor: User = Depends(admin_user)
 ):
@@ -218,7 +233,9 @@ def revise(db, item, body, actor):
     return serialize(item)
 
 
-@router.put("/offices/{key}")
+@router.put(
+    "/offices/{key}", response_model=admin_out.Office, response_model_exclude_unset=True
+)
 def edit_office(
     key: uuid.UUID,
     body: OfficeBody,
@@ -228,7 +245,11 @@ def edit_office(
     return revise(db, lock(db, ElectricityOffice, key, body.version), body, actor)
 
 
-@router.put("/mappings/{key}")
+@router.put(
+    "/mappings/{key}",
+    response_model=admin_out.Mapping,
+    response_model_exclude_unset=True,
+)
 def edit_mapping(
     key: uuid.UUID,
     body: MappingBody,
@@ -240,7 +261,11 @@ def edit_mapping(
     return revise(db, item, body, actor)
 
 
-@router.post("/{entity}/{key}/{action}")
+@router.post(
+    "/{entity}/{key}/{action}",
+    response_model=admin_out.Office | admin_out.Mapping,
+    response_model_exclude_unset=True,
+)
 def review(
     entity: Literal["offices", "mappings"],
     key: uuid.UUID,

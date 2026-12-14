@@ -199,17 +199,20 @@ class AreaStatus(EvidenceResponse):
     restoration_estimate: None
 
 
-class Episode(BaseModel):
+class EpisodeRecord(BaseModel):
     id: UUID
     started_at: datetime | None
     ended_at: datetime | None
     last_observed_at: datetime
     is_open: bool
-    duration_seconds: int | None
     created_at: datetime
     updated_at: datetime
     location_id: UUID
     user_id: UUID
+
+
+class Episode(EpisodeRecord):
+    duration_seconds: int | None
 
 
 class PersonalStatus(BaseModel):
@@ -377,7 +380,7 @@ class DirectoryItem(DirectoryEntry):
 
 
 class DirectoryDetail(DirectoryEntry):
-    source: dict[str, Any]
+    source: dict[str, Any] | None
     original: dict[str, Any]
 
 
@@ -451,3 +454,96 @@ class DatabaseHealth(BaseModel):
     status: Literal["ready"]
     database: Literal["connected"]
     schema_revision: str = Field(alias="schema")
+
+
+class DemoLocation(BaseModel):
+    id: UUID
+    name_bn: str
+    description: str
+    updated_at: datetime
+    power_status: Literal["unknown"]
+
+
+class DemoLocations(BaseModel):
+    data_mode: Literal["demonstration"]
+    items: list[DemoLocation]
+
+
+class DirectorySummary(BaseModel):
+    available: bool
+    counts: dict[str, int]
+    sources: list[dict[str, Any]]
+    review_queue: list[dict[str, Any]]
+    imported_at: datetime | None = None
+    checksum: str | None = None
+    reviewed_at: str | None = None
+    districts: int | None = None
+    pending: int | None = None
+    electricity_references: list[dict[str, Any]] | None = None
+    warning: str | None = None
+
+
+class HomeSummary(BaseModel):
+    verified_areas: int
+    verified_notices: int
+    scheduled_load_shedding_areas: int
+    scheduled_area_names: list[str]
+    quick_cities: list[str]
+    retrieved_at: datetime
+    notice_source_status: NoticeSourceStatus
+
+
+class CommunityPulse(BaseModel):
+    recent: CommunitySummary
+    without_power_by_interval: list[int] = Field(min_length=6, max_length=6)
+
+
+class FeedbackReceipt(BaseModel):
+    received: bool
+
+
+class TaskSlot(BaseModel):
+    title: str
+    slot: PlanWindow | None
+
+
+class AutoPlan(BaseModel):
+    items: list[TaskSlot]
+    reason: str | None
+
+
+class MeasuredEpisode(EpisodeRecord):
+    duration_seconds: float | None
+
+
+class HistoryEntry(EpisodeRecord):
+    reviewed_observations: int
+    accepted_observations: int
+    duration_minutes: float | None
+
+
+class DailyDuration(BaseModel):
+    date: date
+    known_minutes: float
+
+
+class HistorySummary(BaseModel):
+    recorded_episodes: int
+    starting_in_range: int
+    completed: int
+    open: int
+    incomplete: int
+    contradictory: int
+    overlapping_records: bool
+    known_minutes: float
+    average_completed_minutes: float | None
+    daily: list[DailyDuration]
+
+
+class History(Page[HistoryEntry]):
+    summary: HistorySummary
+    start: datetime
+    end: datetime
+    source: str
+    scope: str
+    checked_at: datetime
