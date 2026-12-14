@@ -119,6 +119,12 @@ test("map uses the shared ward without sending a private area to the provider", 
   await drawer.getByRole("button", { name: "এই এলাকা বেছে নিন" }).click();
   await expect(map.locator(".map-selection")).toContainText("১ নম্বর ওয়ার্ড");
   await expect(frame).toHaveAttribute("src", url!);
+  await map.getByLabel("মানচিত্রে দেখুন").selectOption("sylhet_div");
+  await expect(frame).not.toHaveAttribute("src", url!);
+  expect(
+    new URL((await frame.getAttribute("src"))!).searchParams.has("marker"),
+  ).toBe(false);
+  await expect(map.locator(".map-selection")).toContainText("১ নম্বর ওয়ার্ড");
   await expect(
     map.getByRole("link", { name: "এলাকার খবর দেখুন" }),
   ).toHaveAttribute("href", "#area-overview");

@@ -5,7 +5,7 @@ import AxeBuilder from "@axe-core/playwright";
 for (const width of [360, 390, 768, 1440]) {
   test(`QA rendered accessibility and keyboard walkthrough ${width}px`, async ({
     page,
-  }) => {
+  }, testInfo) => {
     test.setTimeout(180000);
     await page.setViewportSize({ width, height: 800 });
     const errors: string[] = [];
@@ -95,7 +95,7 @@ for (const width of [360, 390, 768, 1440]) {
       })),
     ).toEqual([]);
     await page.screenshot({
-      path: `/tmp/gridwatch-qa-dashboard-${width}.png`,
+      path: testInfo.outputPath(`gridwatch-qa-dashboard-${width}.png`),
       fullPage: true,
     });
     await page.setViewportSize({ width, height: 400 });
