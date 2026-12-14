@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from .api import loc_json
 from .db import get_db
+from .evidence_contracts import AreaSuggestions
 from .models import Location
 
 router = APIRouter(prefix="/api/areas", tags=["area suggestions"])
@@ -93,7 +94,7 @@ ANCESTORS = text("""
 """)
 
 
-@router.get("/suggest")
+@router.get("/suggest", response_model=AreaSuggestions)
 def suggest(
     q: str = Query("", max_length=100),
     limit: int = Query(8, ge=1, le=8),
