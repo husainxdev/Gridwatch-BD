@@ -13,7 +13,7 @@ import { useCallback, useEffect, useMemo, type ComponentProps } from "react";
 // Keep the existing component contracts while all navigation uses Next App Router.
 type LinkProps = Omit<ComponentProps<typeof NextLink>, "href"> & { to: string };
 export function Link({ to, ...props }: LinkProps) {
-  return <NextLink href={to} {...props} />;
+  return <NextLink href={to} prefetch={false} {...props} />;
 }
 export function NavLink({
   to,
