@@ -8,6 +8,8 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import String, cast, func, or_, select
 from sqlalchemy.orm import Session, joinedload
 
+from . import admin_contracts as admin_out
+from . import evidence_contracts as public_out
 from .api import aware, find, list_page
 from .data_mode import evidence_visibility
 from .db import get_db
@@ -43,7 +45,9 @@ MODELS = {
 }
 
 
-@router.get("/overview")
+@router.get(
+    "/overview", response_model=admin_out.Overview, response_model_exclude_unset=True
+)
 def overview(db: Session = Depends(get_db), actor: User = Depends(admin_user)):
     def count(model, *where):
         return db.scalar(select(func.count()).select_from(model).where(*where))
@@ -73,7 +77,11 @@ def overview(db: Session = Depends(get_db), actor: User = Depends(admin_user)):
     }
 
 
-@router.get("/list/{entity}")
+@router.get(
+    "/list/{entity}",
+    response_model=admin_out.AdminList,
+    response_model_exclude_unset=True,
+)
 def listing(
     entity: Literal["notices", "schedules", "reports", "locations", "events", "audit"],
     db: Session = Depends(get_db),
@@ -272,7 +280,11 @@ def listing(
     return result
 
 
-@router.get("/reports/{key}/context")
+@router.get(
+    "/reports/{key}/context",
+    response_model=admin_out.ReportContext,
+    response_model_exclude_unset=True,
+)
 def report_context(
     key: uuid.UUID, db: Session = Depends(get_db), actor: User = Depends(admin_user)
 ):
@@ -311,7 +323,9 @@ def report_context(
     }
 
 
-@router.get("/offices")
+@router.get(
+    "/offices", response_model=admin_out.Publishers, response_model_exclude_unset=True
+)
 def offices(
     db: Session = Depends(get_db),
     actor: User = Depends(admin_user),
@@ -344,7 +358,11 @@ def offices(
     }
 
 
-@router.get("/users")
+@router.get(
+    "/users",
+    response_model=public_out.Page[admin_out.AdminUser],
+    response_model_exclude_unset=True,
+)
 def list_users(
     db: Session = Depends(get_db),
     actor: User = Depends(admin_user),
@@ -384,7 +402,11 @@ def list_users(
     )
 
 
-@router.put("/users/{key}/admin-role")
+@router.put(
+    "/users/{key}/admin-role",
+    response_model=admin_out.RoleResult,
+    response_model_exclude_unset=True,
+)
 def grant_admin_role(
     key: uuid.UUID,
     db: Session = Depends(get_db),

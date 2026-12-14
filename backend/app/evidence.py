@@ -20,6 +20,8 @@ from sqlalchemy import String, func, literal, or_, select, true
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session, joinedload
 
+from . import admin_contracts as admin_out
+from . import evidence_contracts as public_out
 from .api import NoticeInput, ReportInput, ScheduleInput, aware, find, list_page
 from .config import get_settings
 from .data_mode import evidence_visibility
@@ -196,7 +198,11 @@ class VersionBody(BaseModel):
     version: int = Field(ge=1)
 
 
-@router.get("/home-summary")
+@router.get(
+    "/home-summary",
+    response_model=public_out.HomeSummary,
+    response_model_exclude_unset=True,
+)
 def home_summary(db: Session = Depends(get_db)):
     instant = now()
     dhaka = timezone(timedelta(hours=6))
@@ -443,7 +449,12 @@ class NoticeFeedback(BaseModel):
     note: str = Field("", max_length=300)
 
 
-@router.post("/notices/{key}/feedback", status_code=201)
+@router.post(
+    "/notices/{key}/feedback",
+    status_code=201,
+    response_model=public_out.FeedbackReceipt,
+    response_model_exclude_unset=True,
+)
 def notice_feedback(
     key: uuid.UUID,
     body: NoticeFeedback,
@@ -738,7 +749,12 @@ def schedule_values(db, body):
     return data | {"coverage": coverage, "is_demo": notice.is_demo}
 
 
-@router.post("/admin/schedules", status_code=201)
+@router.post(
+    "/admin/schedules",
+    status_code=201,
+    response_model=admin_out.ManagedSchedule,
+    response_model_exclude_unset=True,
+)
 def add_schedule(
     body: ScheduleBody, db: Session = Depends(get_db), actor: User = Depends(admin_user)
 ):
@@ -769,7 +785,11 @@ def add_schedule(
     }
 
 
-@router.put("/admin/schedules/{key}")
+@router.put(
+    "/admin/schedules/{key}",
+    response_model=admin_out.ManagedSchedule,
+    response_model_exclude_unset=True,
+)
 def edit_schedule(
     key: uuid.UUID,
     body: ScheduleBody,
@@ -789,7 +809,11 @@ def edit_schedule(
     return schedule_json(item)
 
 
-@router.post("/admin/schedules/{key}/{action}")
+@router.post(
+    "/admin/schedules/{key}/{action}",
+    response_model=admin_out.ManagedSchedule,
+    response_model_exclude_unset=True,
+)
 def schedule_action(
     key: uuid.UUID,
     action: Literal["publish", "cancel", "archive"],
@@ -846,7 +870,11 @@ def delete_schedule(
     db.commit()
 
 
-@router.get("/admin/evidence/{entity}/{key}/revisions")
+@router.get(
+    "/admin/evidence/{entity}/{key}/revisions",
+    response_model=admin_out.Revisions,
+    response_model_exclude_unset=True,
+)
 def revisions(
     entity: Literal["notices", "schedules", "reports"],
     key: uuid.UUID,
@@ -1203,7 +1231,11 @@ def own_reports(
     )
 
 
-@router.get("/me/episodes")
+@router.get(
+    "/me/episodes",
+    response_model=public_out.Page[public_out.MeasuredEpisode],
+    response_model_exclude_unset=True,
+)
 def own_episodes(
     db: Session = Depends(get_db),
     user: User = Depends(current_user),
@@ -1228,7 +1260,11 @@ def own_episodes(
     )
 
 
-@router.get("/reports/summary")
+@router.get(
+    "/reports/summary",
+    response_model=public_out.CommunitySummary,
+    response_model_exclude_unset=True,
+)
 def summary(location_id: uuid.UUID, db: Session = Depends(get_db)):
     return build_community_summary(db, location_id, now())
 
@@ -1258,7 +1294,11 @@ def _summarize_pulse_window(rows, end_t, window, config):
     return _community_result(counts, latest_time, earliest_time, end_t, window, config)
 
 
-@router.get("/reports/pulse")
+@router.get(
+    "/reports/pulse",
+    response_model=public_out.CommunityPulse,
+    response_model_exclude_unset=True,
+)
 def guest_report_summary(location_id: uuid.UUID, db: Session = Depends(get_db)):
     instant = now()
     config = get_settings()
@@ -1454,7 +1494,11 @@ def admin_notice_list(
     )
 
 
-@router.get("/admin/schedules")
+@router.get(
+    "/admin/schedules",
+    response_model=public_out.Page[admin_out.ManagedSchedule],
+    response_model_exclude_unset=True,
+)
 def admin_schedule_list(
     db: Session = Depends(get_db),
     actor: User = Depends(admin_user),

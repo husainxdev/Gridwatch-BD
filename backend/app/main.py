@@ -7,6 +7,7 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from . import auditing  # noqa: F401
+from . import evidence_contracts as public_out
 from .admin_workspace import router as admin_workspace_router
 from .api import router as api_router
 from .area_insights import router as area_insights_router
@@ -82,7 +83,11 @@ def ready(db: Session = Depends(get_db)):
     return {"status": "ready", "database": "connected", "schema": revision}
 
 
-@app.get("/api/demo/areas")
+@app.get(
+    "/api/demo/areas",
+    response_model=public_out.DemoLocations,
+    response_model_exclude_unset=True,
+)
 def demo_areas(db: Session = Depends(get_db)):
     if (
         not settings.demo_enabled

@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
+from . import evidence_contracts as public_out
 from .api import ActivityInput, aware, find, list_page
 from .config import get_settings
 from .data_mode import evidence_visibility
@@ -270,7 +271,11 @@ class AutoPlanRequest(BaseModel):
     tasks: list[AutoTask] = Field(min_length=1, max_length=8)
 
 
-@router.post("/activities/auto-plan")
+@router.post(
+    "/activities/auto-plan",
+    response_model=public_out.AutoPlan,
+    response_model_exclude_unset=True,
+)
 def recommend_plan(
     body: AutoPlanRequest,
     db: Session = Depends(get_db),
@@ -588,7 +593,9 @@ def history_snapshot(
     }
 
 
-@router.get("/history")
+@router.get(
+    "/history", response_model=public_out.History, response_model_exclude_unset=True
+)
 def history(
     location_id: uuid.UUID,
     start: datetime,

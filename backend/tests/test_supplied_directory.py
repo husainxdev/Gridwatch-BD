@@ -187,6 +187,15 @@ def test_directory_search_breadcrumbs_history_permissions_and_paging(directory_e
                 assert detail.status_code == 200
                 assert detail.json()["id"] == place["id"]
                 assert detail.json()["source"] and detail.json()["original"]
+                dataset = db.scalar(select(DirectoryDataset))
+                previous = dataset.sources
+                dataset.sources = []
+                db.flush()
+                missing = client.get(f"/api/directory/{place['id']}")
+                assert missing.status_code == 200
+                assert missing.json()["source"] is None
+                dataset.sources = previous
+                db.flush()
                 assert [a["kind"] for a in portal["items"][0]["ancestors"]] == [
                     "division",
                     "district",

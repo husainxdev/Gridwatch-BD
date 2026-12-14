@@ -34,3 +34,12 @@ def test_core_response_models_are_documented():
                     assert response["content"]["application/json"]["schema"].get(
                         "$ref"
                     ), path
+
+
+def test_every_json_success_has_a_schema():
+    for path, operations in app.openapi()["paths"].items():
+        for method, operation in operations.items():
+            for status, response in operation["responses"].items():
+                content = response.get("content", {})
+                if status.startswith("2") and "application/json" in content:
+                    assert content["application/json"]["schema"], (method, path, status)

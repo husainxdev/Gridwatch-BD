@@ -9,6 +9,7 @@ from pydantic import Field, HttpUrl, field_validator, model_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from . import admin_contracts as admin_out
 from .api import NoticeInput, aware, find
 from .config import get_settings
 from .db import get_db
@@ -164,7 +165,12 @@ def managed_result(item, schedule, area):
     }
 
 
-@router.post("", status_code=201)
+@router.post(
+    "",
+    status_code=201,
+    response_model=admin_out.ManagedNotice,
+    response_model_exclude_unset=True,
+)
 def create(
     body: ManagedNoticeBody,
     db: Session = Depends(get_db),
@@ -176,7 +182,9 @@ def create(
     return managed_result(*result)
 
 
-@router.put("/{key}")
+@router.put(
+    "/{key}", response_model=admin_out.ManagedNotice, response_model_exclude_unset=True
+)
 def edit(
     key: UUID,
     body: ManagedNoticeBody,
@@ -197,7 +205,11 @@ class PublishBody(VersionBody):
     schedule_version: int = Field(ge=1)
 
 
-@router.post("/{key}/publish")
+@router.post(
+    "/{key}/publish",
+    response_model=admin_out.ManagedNotice,
+    response_model_exclude_unset=True,
+)
 def publish(
     key: UUID,
     body: PublishBody,
@@ -225,7 +237,12 @@ def publish(
     return managed_result(item, schedule, area)
 
 
-@router.post("/{key}/duplicate", status_code=201)
+@router.post(
+    "/{key}/duplicate",
+    status_code=201,
+    response_model=admin_out.ManagedNotice,
+    response_model_exclude_unset=True,
+)
 def duplicate(
     key: UUID,
     body: VersionBody,
