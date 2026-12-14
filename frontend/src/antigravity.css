@@ -286,7 +286,7 @@ html body .app .civic-hero .home-area-search-form .btn:hover {
   color: #17392f;
 }
 .app .personal-grid .eyebrow {
-  grid-column: 1/-1;
+  grid-column: 1;
   margin: 0;
 }
 .app .personal-grid .saved-area-switcher-items {
