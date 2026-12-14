@@ -27,3 +27,18 @@ test("sitemap and public sharing metadata agree on the Vercel origin", async ({
     expect(html).toContain(origin + "/share-image");
   }
 });
+
+test("only the standard homepage preloads the original photograph", async ({
+  page,
+}) => {
+  const photo = 'link[rel="preload"][href="/gridwatch-neighborhood.webp"]';
+  await page.goto("/");
+  await expect(page.locator(photo)).toHaveAttribute("fetchpriority", "high");
+  await page.goto("/help");
+  await expect(page.locator(photo)).toHaveCount(0);
+  await page.evaluate(() => localStorage.setItem("gridwatch-low-data", "1"));
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-low-data", "true");
+  await expect(page.locator(photo)).toHaveCount(0);
+  await expect(page.locator(".civic-hero-photo")).toBeHidden();
+});

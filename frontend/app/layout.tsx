@@ -39,8 +39,21 @@ export default async function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html:
-              'try{const root=document.documentElement;const size=localStorage.getItem("gridwatch-font-size");if(size==="large"||size==="larger")root.dataset.fontSize=size;if(localStorage.getItem("gridwatch-low-data")==="1")root.dataset.lowData="true"}catch{}',
+            __html: `try {
+              const root = document.documentElement;
+              const size = localStorage.getItem("gridwatch-font-size");
+              if (size === "large" || size === "larger") root.dataset.fontSize = size;
+              if (localStorage.getItem("gridwatch-low-data") === "1") {
+                root.dataset.lowData = "true";
+              } else if (location.pathname === "/" && !navigator.connection?.saveData) {
+                const photo = document.createElement("link");
+                photo.rel = "preload";
+                photo.as = "image";
+                photo.fetchPriority = "high";
+                photo.href = "/gridwatch-neighborhood.webp";
+                document.head.appendChild(photo);
+              }
+            } catch {}`,
           }}
         />
       </head>
