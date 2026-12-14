@@ -491,3 +491,40 @@ html body .app.app .civic-footer:has(#emergency-contact) {
     padding-inline: 8px;
   }
 }
+.app .personal-day .dashboard-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-height: 0;
+  gap: 6px 12px;
+}
+.app .personal-day .dashboard-heading .dashboard-refresh {
+  grid-column: 2;
+  grid-row: 1/3;
+}
+.app .personal-day .dashboard-heading .dashboard-check-time {
+  grid-column: 1/-1;
+}
+.app .personal-day .shared-area,
+.app .personal-day .today-plan {
+  margin: 0;
+}
+.app .personal-day .today-plan {
+  padding: 16px 0 0;
+  border: 0;
+  border-top: 1px solid var(--civic-line);
+  border-radius: 0;
+  box-shadow: none;
+}
+.app .personal-day .plan-desktop:not(:has(.plan-entry)) {
+  display: none;
+}
+@media (max-width: 520px) {
+  .app .personal-day .dashboard-heading {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app .personal-day .dashboard-heading .dashboard-refresh {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: start;
+  }
+}
