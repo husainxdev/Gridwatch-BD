@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import String, case, cast, func, literal, or_, select, text
 from sqlalchemy.orm import Session
 
+from . import evidence_contracts as public_out
 from .db import get_db
 from .evidence_contracts import DirectoryDetail, DirectoryItem, Page
 from .models import DirectoryDataset, DirectoryPlace, Location
@@ -42,7 +43,11 @@ def dataset(db):
     )
 
 
-@router.get("/summary")
+@router.get(
+    "/summary",
+    response_model=public_out.DirectorySummary,
+    response_model_exclude_unset=True,
+)
 def summary(db: Session = Depends(get_db)):
     item = dataset(db)
     if not item:
