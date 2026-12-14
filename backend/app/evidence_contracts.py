@@ -1,6 +1,6 @@
 """Shared response contracts. Nullable evidence fields represent unavailable facts."""
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any, Literal
 from uuid import UUID
 
@@ -289,7 +289,7 @@ class TaskClashResult(EvidenceResponse):
     plan: DailyPlan | None = None
 
 
-class ActivityDetail(BaseModel):
+class ActivityRecord(BaseModel):
     id: UUID
     user_id: UUID
     location_id: UUID
@@ -300,5 +300,97 @@ class ActivityDetail(BaseModel):
     updated_at: datetime
     version: int
     reminder_enabled: bool
+
+
+class ActivitySummary(ActivityRecord):
     status_label: str
+
+
+class SavedActivity(ActivitySummary):
+    saved_count: int
+
+
+class DueReminders(BaseModel):
+    items: list[ActivityRecord]
+
+
+class ActivityDetail(ActivitySummary):
     check: TaskClashResult
+
+
+class AccountSummary(BaseModel):
+    id: UUID
+    email: str
+    display_name: str
+    role: str
+
+
+class AuthSession(BaseModel):
+    access_token: str
+    token_type: Literal["bearer"]
+    user: AccountSummary
+
+
+class AccountMessage(BaseModel):
+    message: str
+
+
+class AreaSuggestion(BaseModel):
+    area: AreaIdentity
+    ancestors: list[AreaIdentity]
+    match: Literal["exact", "prefix", "fuzzy"]
+
+
+class AreaSuggestions(BaseModel):
+    items: list[AreaSuggestion]
+
+
+class DirectoryAncestor(BaseModel):
+    id: UUID
+    name: str | None
+    kind: str
+
+
+class DirectoryEntry(BaseModel):
+    id: UUID
+    parent_id: UUID | None
+    branch: Literal["portal", "census2022"]
+    external_id: str
+    name_bn: str | None
+    name_en: str | None
+    kind: str
+    source_id: str
+    source_url: str
+    review_status: str
+    census_year: int | str | None
+    pdf_page_claimed: int | str | None
+    bbs_code_segments: list[Any] | dict[str, Any] | str | None
+    location_id: UUID | None
+    reportable: bool
+    current_verification_status: str | None
+    ancestors: list[DirectoryAncestor]
+    warning: str
+
+
+class DirectoryItem(DirectoryEntry):
+    children_count: int
+
+
+class DirectoryDetail(DirectoryEntry):
+    source: dict[str, Any]
+    original: dict[str, Any]
+
+
+class HourlyRecord(BaseModel):
+    date: date
+    minutes: list[float] = Field(min_length=24, max_length=24)
+
+
+class AreaInsights(BaseModel):
+    source: NoticeSourceStatus
+    next_today: PlanWindow | None
+    recorded_days: int
+    days: list[HourlyRecord]
+    current_month_minutes: float
+    previous_month_minutes: float
+    open_events: int

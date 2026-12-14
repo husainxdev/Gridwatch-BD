@@ -9,6 +9,7 @@ from sqlalchemy import String, case, cast, func, literal, or_, select, text
 from sqlalchemy.orm import Session
 
 from .db import get_db
+from .evidence_contracts import DirectoryDetail, DirectoryItem, Page
 from .models import DirectoryDataset, DirectoryPlace, Location
 
 router = APIRouter(prefix="/api/directory", tags=["source directory"])
@@ -130,7 +131,7 @@ def render(row, current_status, path):
     }
 
 
-@router.get("")
+@router.get("", response_model=Page[DirectoryItem])
 def places(
     db: Session = Depends(get_db),
     branch: Literal["portal", "census2022", "all"] = "portal",
@@ -281,7 +282,7 @@ def places(
     }
 
 
-@router.get("/{place_id}")
+@router.get("/{place_id}", response_model=DirectoryDetail)
 def detail(place_id: uuid.UUID, db: Session = Depends(get_db)):
     row = db.get(DirectoryPlace, place_id)
     if not row:
