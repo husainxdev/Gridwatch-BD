@@ -38,11 +38,11 @@ test("admin publication and personal outage restoration use real backend", async
     .getByRole("button", { name: "প্রকাশ", exact: true })
     .click();
   await expect(page.getByText("প্রকাশিত · সংস্করণ ৩")).toBeVisible();
-  await page.evaluate(async ({ notice, area }) => {
+  const schedule = await page.evaluate(async ({ notice, area }) => {
     const { api } = window.__gridwatchTest!;
     const start = new Date(Date.now() + 3600000).toISOString(),
       end = new Date(Date.now() + 7200000).toISOString();
-    await api("/api/admin/schedules", {
+    return api("/api/admin/schedules", {
       method: "POST",
       body: JSON.stringify({
         notice_id: notice,
@@ -53,8 +53,9 @@ test("admin publication and personal outage restoration use real backend", async
     });
   }, ids);
   await page.getByRole("button", { name: "সময়সূচি", exact: true }).click();
-  await page.getByRole("button", { name: "প্রকাশ", exact: true }).click();
-  await expect(page.getByText("প্রকাশিত · সংস্করণ ২")).toBeVisible();
+  const row = page.locator(`[data-schedule-id="${schedule.id}"]`);
+  await row.getByRole("button", { name: "প্রকাশ", exact: true }).click();
+  await expect(row.getByText("প্রকাশিত · সংস্করণ ২")).toBeVisible();
   await page.getByRole("button", { name: "লগআউট", exact: true }).click();
   // Full-document navigation must wait for confirmed server-side logout,
   // otherwise it can cancel the queued session request before it is sent.
