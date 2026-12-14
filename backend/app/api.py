@@ -11,6 +11,7 @@ from sqlalchemy import String, case, cast, func, or_, select, text, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
+from . import evidence_contracts as contracts
 from .db import get_db
 from .models import (
     Activity,
@@ -217,7 +218,7 @@ def event_json(r):
     }
 
 
-@router.get("/locations")
+@router.get("/locations", response_model=contracts.Page[contracts.LocatedArea])
 def locations(
     db: Session = Depends(get_db),
     parent_id: uuid.UUID | None = None,
@@ -301,7 +302,7 @@ def locations(
     return result
 
 
-@router.post("/admin/locations", status_code=201)
+@router.post("/admin/locations", status_code=201, response_model=contracts.AreaIdentity)
 def create_location(
     body: LocationInput,
     db: Session = Depends(get_db),
@@ -327,7 +328,7 @@ def create_location(
     return loc_json(item)
 
 
-@router.put("/admin/locations/{location_id}")
+@router.put("/admin/locations/{location_id}", response_model=contracts.AreaIdentity)
 def edit_location(
     location_id: uuid.UUID,
     body: LocationInput,
@@ -393,7 +394,9 @@ class VerifyInput(BaseModel):
         return v
 
 
-@router.post("/admin/locations/{location_id}/verify")
+@router.post(
+    "/admin/locations/{location_id}/verify", response_model=contracts.AreaIdentity
+)
 def verify_location(
     location_id: uuid.UUID,
     body: VerifyInput,
@@ -484,14 +487,14 @@ def area_preference(db: Session, user: User):
     return {"area": loc_json(default) if default else None, "unavailable": None}
 
 
-@router.get("/me/selected-area")
+@router.get("/me/selected-area", response_model=contracts.SelectedArea)
 def get_selected_area(
     db: Session = Depends(get_db), user: User = Depends(current_user)
 ):
     return area_preference(db, user)
 
 
-@router.put("/me/selected-area")
+@router.put("/me/selected-area", response_model=contracts.SelectedArea)
 def set_selected_area(
     body: SelectedAreaInput,
     db: Session = Depends(get_db),
@@ -518,7 +521,7 @@ class SavedAreaInput(BaseModel):
     is_default: bool = False
 
 
-@router.get("/saved-areas")
+@router.get("/saved-areas", response_model=contracts.Page[contracts.SavedAreaDetail])
 def saved_areas(
     db: Session = Depends(get_db),
     user: User = Depends(current_user),
@@ -552,7 +555,9 @@ def saved_areas(
     }
 
 
-@router.post("/saved-areas/{location_id}", status_code=201)
+@router.post(
+    "/saved-areas/{location_id}", status_code=201, response_model=contracts.SaveResult
+)
 def save_area(
     location_id: uuid.UUID,
     db: Session = Depends(get_db),
@@ -572,7 +577,7 @@ def save_area(
     return {"saved": True, "already_saved": inserted is None}
 
 
-@router.put("/saved-areas/{location_id}")
+@router.put("/saved-areas/{location_id}", response_model=contracts.SavedPreferences)
 def update_saved_area(
     location_id: uuid.UUID,
     body: SavedAreaInput,
@@ -611,7 +616,7 @@ def unsave_area(
     db.commit()
 
 
-@router.get("/events")
+@router.get("/events", response_model=contracts.Page[contracts.InterruptionEvent])
 def events(
     location_id: uuid.UUID,
     db: Session = Depends(get_db),
@@ -630,7 +635,9 @@ def events(
     )
 
 
-@router.post("/admin/events", status_code=201)
+@router.post(
+    "/admin/events", status_code=201, response_model=contracts.InterruptionEvent
+)
 def create_event(
     body: EventInput, db: Session = Depends(get_db), admin: User = Depends(admin_user)
 ):
@@ -648,7 +655,9 @@ def create_event(
     return event_json(item)
 
 
-@router.post("/admin/events/{event_id}/restore")
+@router.post(
+    "/admin/events/{event_id}/restore", response_model=contracts.InterruptionEvent
+)
 def restore(
     event_id: uuid.UUID,
     body: RestorationInput,
@@ -676,12 +685,12 @@ def restore(
     return event_json(item)
 
 
-@router.get("/locations/{location_id}")
+@router.get("/locations/{location_id}", response_model=contracts.AreaIdentity)
 def location_detail(location_id: uuid.UUID, db: Session = Depends(get_db)):
     return loc_json(find(db, Location, location_id))
 
 
-@router.get("/locations/{location_id}/ancestors")
+@router.get("/locations/{location_id}/ancestors", response_model=contracts.AncestorList)
 def location_ancestors(location_id: uuid.UUID, db: Session = Depends(get_db)):
     node = find(db, Location, location_id)
     items = []
@@ -695,7 +704,10 @@ def location_ancestors(location_id: uuid.UUID, db: Session = Depends(get_db)):
     return {"items": list(reversed(items))}
 
 
-@router.get("/locations/{location_id}/children")
+@router.get(
+    "/locations/{location_id}/children",
+    response_model=contracts.Page[contracts.AreaIdentity],
+)
 def location_children(
     location_id: uuid.UUID,
     db: Session = Depends(get_db),
@@ -720,7 +732,9 @@ class DeactivateLocation(BaseModel):
     reason: str = Field(min_length=5, max_length=500)
 
 
-@router.post("/admin/locations/{location_id}/deactivate")
+@router.post(
+    "/admin/locations/{location_id}/deactivate", response_model=contracts.AreaIdentity
+)
 def deactivate_location(
     location_id: uuid.UUID,
     body: DeactivateLocation,

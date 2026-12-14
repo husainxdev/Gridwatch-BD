@@ -17,6 +17,7 @@ from .dashboard import router as dashboard_router
 from .db import get_db
 from .directory import router as directory_router
 from .evidence import router as evidence_router
+from .evidence_contracts import DatabaseHealth, ServiceHealth
 from .managed_notices import router as managed_notices_router
 from .models import DemoArea
 from .notifications import router as notifications_router
@@ -41,7 +42,7 @@ app.add_middleware(
 )
 
 
-@app.get("/api/health/live")
+@app.get("/api/health/live", response_model=ServiceHealth)
 def live():
     return {
         "status": "ok",
@@ -57,7 +58,7 @@ def live():
     }
 
 
-@app.get("/api/health/ready")
+@app.get("/api/health/ready", response_model=DatabaseHealth)
 def ready(db: Session = Depends(get_db)):
     try:
         db.execute(text("SELECT 1"))

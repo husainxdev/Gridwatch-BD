@@ -50,7 +50,9 @@ export default async function RootLayout({
                 photo.rel = "preload";
                 photo.as = "image";
                 photo.fetchPriority = "high";
-                photo.href = "/gridwatch-neighborhood.webp";
+                photo.href = matchMedia("(max-width: 600px)").matches
+                  ? "/_next/image?url=%2Fgridwatch-neighborhood.webp&w=640&q=75"
+                  : "/gridwatch-neighborhood.webp";
                 document.head.appendChild(photo);
               }
             } catch {}`,
