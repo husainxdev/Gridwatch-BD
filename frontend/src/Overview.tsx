@@ -111,6 +111,8 @@ export function Overview() {
   const hasNotices = Boolean(
     snapshot?.schedules.items.length || notices.data?.items.length,
   );
+  const resolvingArea =
+    selection.loading || (Boolean(selected) && board.loading && !snapshot);
   const pending = selection.loading || summary.loading || target.loading;
   const noData =
     !pending &&
@@ -197,29 +199,31 @@ export function Overview() {
             </div>
           )}
         </div>
-        {(!selected || !snapshot || failed) &&
-          (failed || noData || target.error || (!pending && target.data)) && (
-            <NoticeSourcePanel
-              source={source}
-              empty={selected ? !snapshot?.schedules.items.length : noData}
-              compact
-              failed={failed || (noData && Boolean(summary.error))}
-              onRetry={() => void refresh()}
-              retrying={refreshing}
-            />
-          )}
-        {target.loading && !failed && (
-          <div role="status" className="civic-loading">
-            <span>{t("প্রকাশিত তথ্য লোড হচ্ছে…")}</span>
-            <div className="civic-skeleton" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-            </div>
-          </div>
-        )}
         <div className="local-overview">
+          {!selection.loading &&
+            (!selected || !snapshot || failed) &&
+            (failed || noData || target.error || (!pending && target.data)) && (
+              <NoticeSourcePanel
+                source={source}
+                empty={selected ? !snapshot?.schedules.items.length : noData}
+                compact
+                failed={failed || (noData && Boolean(summary.error))}
+                onRetry={() => void refresh()}
+                retrying={refreshing}
+              />
+            )}
+          {(resolvingArea || (target.loading && !failed)) && (
+            <div role="status" className="civic-loading">
+              <span>{t("প্রকাশিত তথ্য লোড হচ্ছে…")}</span>
+              <div className="civic-skeleton" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </div>
+            </div>
+          )}
           {selected &&
+            !resolvingArea &&
             (snapshot?.available ? (
               <AreaAtAGlance
                 snapshot={snapshot}
@@ -233,7 +237,7 @@ export function Overview() {
                 loading={board.loading}
               />
             ))}
-          <div className="resident-tools">
+          <div className="resident-tools" hidden={resolvingArea}>
             <div id="quick-report" tabIndex={-1}>
               <QuickReport
                 key={selected || "unselected"}
