@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from .config import get_settings
 from .db import get_db
+from .evidence_contracts import AccountMessage, AccountSummary, AuthSession
 from .limiting import limit_auth
 from .models import Location, PasswordReset, RefreshSession, User
 from .security import (
@@ -82,7 +83,7 @@ def signed_in(response, db, user, family=None, previous=None):
     }
 
 
-@router.post("/register", status_code=201)
+@router.post("/register", status_code=201, response_model=AuthSession)
 def register(body: Register, response: Response, db: Session = Depends(get_db)):
     email = body.email.lower().strip()
     try:
@@ -114,7 +115,7 @@ def register(body: Register, response: Response, db: Session = Depends(get_db)):
     return signed_in(response, db, user)
 
 
-@router.post("/login")
+@router.post("/login", response_model=AuthSession)
 def login(body: Credentials, response: Response, db: Session = Depends(get_db)):
     user = db.scalar(
         select(User).where(User.email == body.email.lower().strip()).with_for_update()
@@ -128,12 +129,12 @@ def login(body: Credentials, response: Response, db: Session = Depends(get_db)):
     return signed_in(response, db, user)
 
 
-@router.get("/me")
+@router.get("/me", response_model=AccountSummary)
 def me(user: User = Depends(current_user)):
     return user_dict(user)
 
 
-@router.post("/refresh")
+@router.post("/refresh", response_model=AuthSession)
 def refresh(request: Request, response: Response, db: Session = Depends(get_db)):
     require_cookie_origin(request)
     raw = request.cookies.get("gridwatch_refresh")
@@ -201,7 +202,7 @@ def logout(request: Request, response: Response, db: Session = Depends(get_db)):
     clear_auth_cookies(response)
 
 
-@router.post("/password-reset/request", status_code=202)
+@router.post("/password-reset/request", status_code=202, response_model=AccountMessage)
 def request_reset(body: ResetRequest, db: Session = Depends(get_db)):
     settings = get_settings()
     if not settings.smtp_host or (
@@ -257,7 +258,7 @@ def request_reset(body: ResetRequest, db: Session = Depends(get_db)):
     }
 
 
-@router.post("/password-reset/confirm")
+@router.post("/password-reset/confirm", response_model=AccountMessage)
 def confirm_reset(body: ResetConfirm, db: Session = Depends(get_db)):
     record = db.scalar(
         select(PasswordReset)

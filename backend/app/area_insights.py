@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from .api import find
 from .db import get_db
+from .evidence_contracts import AreaInsights
 from .evidence_service import (
     announced_schedules,
     area_coverage,
@@ -42,7 +43,7 @@ def hourly_days(first_day, known):
     return days
 
 
-@router.get("/area-insights")
+@router.get("/area-insights", response_model=AreaInsights)
 def area_insights(location_id: uuid.UUID, db: Session = Depends(get_db)):
     area = find(db, Location, location_id)
     instant = now().astimezone(DHAKA)

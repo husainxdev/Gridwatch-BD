@@ -15,7 +15,15 @@ from .api import ActivityInput, aware, find, list_page
 from .config import get_settings
 from .data_mode import evidence_visibility
 from .db import get_db
-from .evidence_contracts import ActivityDetail, TaskClashResult
+from .evidence_contracts import (
+    ActivityDetail,
+    ActivityRecord,
+    ActivitySummary,
+    DueReminders,
+    Page,
+    SavedActivity,
+    TaskClashResult,
+)
 from .evidence_service import (
     announced_schedules,
     area_coverage,
@@ -224,7 +232,7 @@ def activity_json(item):
     return serialize(item) | {"status_label": status}
 
 
-@router.get("/activities")
+@router.get("/activities", response_model=Page[ActivitySummary])
 def activities(
     db: Session = Depends(get_db),
     user: User = Depends(current_user),
@@ -310,7 +318,7 @@ def recommend_plan(
     return {"items": items, "reason": None}
 
 
-@router.post("/activities", status_code=201)
+@router.post("/activities", status_code=201, response_model=SavedActivity)
 def save_activity(
     body: ActivityBody,
     db: Session = Depends(get_db),
@@ -345,7 +353,7 @@ class ReminderBody(BaseModel):
     version: int = Field(ge=1)
 
 
-@router.get("/activities/reminders")
+@router.get("/activities/reminders", response_model=DueReminders)
 def due_reminders(
     location_id: uuid.UUID,
     db: Session = Depends(get_db),
@@ -367,7 +375,7 @@ def due_reminders(
     return {"items": [serialize(item) for item in reminders]}
 
 
-@router.put("/activities/{key}/reminder")
+@router.put("/activities/{key}/reminder", response_model=ActivityRecord)
 def set_reminder(
     key: uuid.UUID,
     body: ReminderBody,
@@ -400,7 +408,7 @@ def activity(
     }
 
 
-@router.put("/activities/{key}")
+@router.put("/activities/{key}", response_model=ActivityRecord)
 def edit_activity(
     key: uuid.UUID,
     body: ActivityBody,
