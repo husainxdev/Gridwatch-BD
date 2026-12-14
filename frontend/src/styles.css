@@ -1,4 +1,6 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
+@source "../app";
+@source "./**/*.{ts,tsx}";
 @plugin "daisyui" {
   themes: light --default;
 }
@@ -7257,13 +7259,21 @@ html[data-low-data="true"] .app .ui-page-banner {
   }
 }
 @media (max-width: 900px) {
+  .civic-header .site-header-inner {
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    gap: 6px;
+    padding: 6px 12px;
+  }
+  .civic-header .brand {
+    min-height: 48px;
+  }
   .civic-header .emergency-header-link {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    justify-self: end;
+    grid-column: 3;
+    grid-row: 1;
+    min-height: 48px;
   }
   .civic-header .civic-mobile-toggle {
-    grid-column: 3;
+    grid-column: 4;
     grid-row: 1;
   }
   .app {
@@ -7621,9 +7631,30 @@ html[data-low-data="true"] .app .ui-page-banner {
   font-family: system-ui, sans-serif;
 }
 @media (max-width: 900px) {
+  .civic-header .account-actions {
+    gap: 4px;
+  }
+  .civic-header .account-actions .reading-trigger {
+    min-height: 48px;
+    padding-inline: 4px;
+  }
+  .civic-header .notification-bell {
+    min-height: 48px;
+  }
   .civic-header .emergency-header-link {
-    inline-size: 10em;
-    max-inline-size: 100%;
+    width: 48px;
+    padding: 0;
+  }
+  .civic-header .emergency-header-link svg {
+    width: 21px;
+    height: 21px;
+  }
+  .emergency-header-link span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   .civic-mobile-bottom a span {
     inline-size: 100%;
@@ -7967,4 +7998,68 @@ html[data-low-data="true"] .app .ui-page-banner {
     grid-column: 2;
     grid-row: 2 / span 2;
   }
+}
+
+@media (max-width: 740px) {
+  .civic-header .site-header-inner .brand {
+    font-size: 15px;
+    gap: 5px;
+  }
+  .civic-header .account-name {
+    display: none;
+  }
+}
+@media (max-width: 395px) {
+  .civic-header .site-header-inner {
+    padding-inline: 8px;
+    gap: 4px;
+  }
+  .civic-header
+    .site-header-inner:has(.notification-bell)
+    .brand
+    > span:last-child {
+    white-space: normal;
+    line-height: 1.1;
+    font-size: 14px;
+  }
+  .civic-header .site-header-inner:has(.notification-bell) .brand-icon {
+    display: none;
+  }
+}
+@media (min-width: 480px) and (max-width: 640px) {
+  .civic-header .emergency-header-link {
+    width: auto;
+    padding-inline: 10px;
+  }
+  .emergency-header-link span {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+}
+.map-selection {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  padding: 12px;
+  background: var(--civic-surface-muted);
+  border-radius: var(--civic-radius);
+  overflow-wrap: anywhere;
+}
+.map-selection > div {
+  min-width: 0;
+}
+.map-selection strong {
+  display: block;
+}
+.map-selection a {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+}
+.city-map-frame iframe {
+  height: clamp(230px, 33vw, 340px);
 }

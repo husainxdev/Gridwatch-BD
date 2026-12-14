@@ -271,6 +271,7 @@ test("signed-in mobile header preserves the bell and exposes account actions in 
       ".brand",
       ".reading-trigger",
       ".notification-bell",
+      ".emergency-header-link",
       ".civic-mobile-toggle",
     ].map((selector) => page.locator(selector).boundingBox()),
   );

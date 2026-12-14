@@ -15,6 +15,13 @@ for (const width of [320, 390, 768, 1440]) {
     );
     await page.goto("/");
     await expect(page.locator(".emergency-header-link")).toBeVisible();
+    if (width <= 900) {
+      const header = page.locator(".civic-header");
+      await expect(
+        header.getByRole("link", { name: "জরুরি কল" }),
+      ).toBeVisible();
+      expect((await header.boundingBox())!.height).toBeLessThanOrEqual(76);
+    }
     await expect(page.locator("#quick-report")).toBeVisible();
     const mobile = page.locator(".civic-mobile-bottom");
     if (width <= 900) {
@@ -80,4 +87,36 @@ test("low-data visitors can still choose to open the map", async ({ page }) => {
   await expect(map.locator("iframe")).toHaveCount(0);
   await map.getByRole("button", { name: "মানচিত্র চালু করুন" }).click();
   await expect(map.locator("iframe")).toHaveCount(1);
+});
+
+test("map uses the shared ward without sending a private area to the provider", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  let embeds = 0;
+  await page.route(
+    "https://www.openstreetmap.org/export/embed.html?**",
+    (route) => {
+      embeds++;
+      return route.fulfill({ body: "Map test" });
+    },
+  );
+  await page.goto("/");
+  const map = page.locator(".civic-city-map");
+  expect(embeds).toBe(0);
+  await map.getByRole("button", { name: "মানচিত্র চালু করুন" }).click();
+  const frame = map.locator("iframe");
+  await frame.scrollIntoViewIfNeeded();
+  await expect.poll(() => embeds).toBe(1);
+  const url = await frame.getAttribute("src");
+  await map.getByRole("button", { name: "এলাকা বাছুন" }).click();
+  const drawer = page.getByRole("dialog", { name: "এলাকা বদলান" });
+  await drawer.getByLabel("এলাকার নাম খুঁজুন").fill("sylht WaDr 01");
+  await drawer.getByRole("option").first().click();
+  await drawer.getByRole("button", { name: "এই এলাকা বেছে নিন" }).click();
+  await expect(map.locator(".map-selection")).toContainText("১ নম্বর ওয়ার্ড");
+  await expect(frame).toHaveAttribute("src", url!);
+  await expect(
+    map.getByRole("link", { name: "এলাকার খবর দেখুন" }),
+  ).toHaveAttribute("href", "#area-overview");
 });
