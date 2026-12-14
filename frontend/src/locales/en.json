@@ -61,7 +61,7 @@
   "ছবি ও অ্যানিমেশন কমান": "Reduce images and animation",
   "এখনো তথ্য নেই": "No information yet",
   "শেষ দেখা হয়েছে:": "Last seen:",
-  "নমুনা · ": "Sample · ",
+  "নমুনা ·": "Sample ·",
   ":০০": ":00",
   "GridWatch BD — বিদ্যুতের খবর": "GridWatch BD — Local electricity information",
   "GridWatch BD — হোম": "GridWatch BD — Home",
@@ -1240,7 +1240,7 @@
   "সর্বশেষ খোঁজা হয়েছে": "Last searched",
   "সর্বশেষ খোঁজা হয়েছে:": "Last source check:",
   "সর্বশেষ খোঁজা:": "Last source check:",
-  "সর্বশেষ পরিবর্তন:": "Latest changes:",
+  "সর্বশেষ পরিবর্তন:": "Last updated:",
   "সর্বশেষ পর্যবেক্ষণ:": "Latest observations:",
   "সর্বশেষ প্রযোজ্য পর্যবেক্ষণ": "Last applicable observation",
   "সর্বশেষ প্রযোজ্য পর্যবেক্ষণ:": "Latest applicable observations:",
@@ -1395,7 +1395,5 @@
   "সিলেট সমিতি ১ ও ২": "Sylhet Samity 1 & 2",
   "বিদ্যুৎ বিভাগ": "Power Division",
   "কেন্দ্রীয় সেবা": "Central helpline",
-  "কল করুন": "Call",
-  "অফিসিয়াল পেজ": "Official pages",
-  "সর্বশেষ পরিবর্তন: ": "Last updated: "
+  "অফিসিয়াল পেজ": "Official pages"
 }

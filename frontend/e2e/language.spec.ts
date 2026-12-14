@@ -113,6 +113,29 @@ test("the public English homepage passes automated accessibility checks", async 
   await expect(
     page.getByRole("heading", { name: /Power updates for\s*your area/ }),
   ).toBeVisible();
+  const emergency = page.locator("#emergency-contact");
+  await expect(
+    emergency.getByRole("heading", { name: "Emergency contacts" }),
+  ).toBeVisible();
+  await expect(emergency.locator('a[href="tel:999"]')).toContainText(
+    "Call 999",
+  );
+  for (const name of ["BPDB", "Palli Bidyut", "Power Division"]) {
+    await expect(
+      emergency.getByRole("heading", { name, exact: true }),
+    ).toBeVisible();
+  }
+  for (const [mode, numbers] of [
+    ["১২৩", ["১৬২০০", "১৬৮৯৯", "১৬৯৯৯"]],
+    ["123", ["16200", "16899", "16999"]],
+  ] as const) {
+    await page.locator(".reading-trigger").click();
+    await page.getByRole("button", { name: mode, exact: true }).click();
+    await page.keyboard.press("Escape");
+    await expect(emergency.locator(".emergency-number")).toHaveText([
+      ...numbers,
+    ]);
+  }
   const report = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze();

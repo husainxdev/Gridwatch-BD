@@ -1,12 +1,18 @@
 import { PageMotion } from "./components/PageMotion";
-import { displayDigits } from "./bangla";
+import { displayDigits, subscribeNumerals, getNumeralStyle } from "./bangla";
 import { useLanguage } from "./language";
 import {
   DisplayPreferences,
   OfflineBanner,
 } from "./components/DisplayPreferences";
 import { Button, ButtonLink, SectionHeading } from "./components/ui";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import { Link, NavLink, useCurrentPath } from "./navigation";
 import {
   LuActivity,
@@ -34,6 +40,9 @@ export { Sources, Help as Roadmap } from "./SitePages";
 
 export default function App({ children }: { children: ReactNode }) {
   const { locale, t } = useLanguage();
+  const digits = useSyncExternalStore(subscribeNumerals, getNumeralStyle, () =>
+    locale === "en" ? ("latin" as const) : ("bangla" as const),
+  );
   const { user, checking, signOut } = useSession();
   const menuToggle = useRef<HTMLButtonElement>(null);
   const desktopToggle = useRef<HTMLButtonElement>(null);
@@ -346,7 +355,7 @@ export default function App({ children }: { children: ReactNode }) {
             </div>
             <span className="emergency-danger-call">
               <LuPhone aria-hidden="true" />
-              {t("কল করুন {0}", displayDigits("999"))}
+              {t("কল করুন {0}", displayDigits("999", digits))}
             </span>
           </a>
           <ul className="emergency-provider-grid">
@@ -361,7 +370,7 @@ export default function App({ children }: { children: ReactNode }) {
                     <h3>{t(name)}</h3>
                     <p>{t(note)}</p>
                     <strong className="emergency-number">
-                      {displayDigits(number)}
+                      {displayDigits(number, digits)}
                     </strong>
                   </div>
                   <span className="emergency-provider-call">
