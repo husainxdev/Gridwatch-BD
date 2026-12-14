@@ -1,3 +1,5 @@
+"use client";
+
 import { usePlaceLabel, useTranslations } from "./language";
 import { formatNumber, uiLabel } from "./bangla";
 import {

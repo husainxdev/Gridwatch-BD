@@ -1,3 +1,5 @@
+"use client";
+
 import { useTranslations } from "./language";
 import { useId, useState } from "react";
 import { AreaControl } from "./components/AreaControl";
