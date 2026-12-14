@@ -14,10 +14,11 @@ test("admin publication and personal outage restoration use real backend", async
   const ids = await page.evaluate(async () => {
     const { api } = window.__gridwatchTest!;
     const areas = await api("/api/locations?search=Browser%20test%20district");
+    const title = "Fictional browser notice " + crypto.randomUUID();
     const n = await api("/api/admin/notices", {
       method: "POST",
       body: JSON.stringify({
-        title: "Fictional browser notice",
+        title,
         body: "Fictional automated integration notice only",
         publisher: "Fictional office",
         source_url: "https://example.com/browser.pdf",
@@ -28,16 +29,13 @@ test("admin publication and personal outage restoration use real backend", async
       method: "POST",
       body: JSON.stringify({ version: 1 }),
     });
-    return { notice: n.id, area: areas.items[0].id };
+    return { title, notice: n.id, area: areas.items[0].id };
   });
   await page.goto("/admin");
   await page.getByRole("button", { name: "নোটিশ", exact: true }).click();
-  await page
-    .locator(".record")
-    .filter({ hasText: "Fictional browser notice" })
-    .getByRole("button", { name: "প্রকাশ", exact: true })
-    .click();
-  await expect(page.getByText("প্রকাশিত · সংস্করণ ৩")).toBeVisible();
+  const noticeRow = page.locator(".record").filter({ hasText: ids.title });
+  await noticeRow.getByRole("button", { name: "প্রকাশ", exact: true }).click();
+  await expect(noticeRow.getByText("প্রকাশিত · সংস্করণ ৩")).toBeVisible();
   const schedule = await page.evaluate(async ({ notice, area }) => {
     const { api } = window.__gridwatchTest!;
     const start = new Date(Date.now() + 3600000).toISOString(),
