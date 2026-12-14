@@ -78,6 +78,7 @@ export function AreaDirectory() {
   const requested = Number(params.get("page") || 1);
   const page =
     Number.isSafeInteger(requested) && requested >= 1 ? requested : 1;
+  const [ready, setReady] = useState(false);
   const [query, setQuery] = useState(search);
   const [composing, setComposing] = useState(false);
   const [data, setData] = useState<Page<DirectoryPlace> | null>(null);
@@ -100,6 +101,7 @@ export function AreaDirectory() {
   const browsing = !search && !parent && !kind;
   const typing = query.trim() !== search;
   const busy = loading || typing || composing || loadedKey !== requestKey;
+  useEffect(() => setReady(true), []);
   useEffect(() => setQuery(search), [search]);
   useEffect(() => {
     if (!typing || composing) return;
@@ -212,12 +214,18 @@ export function AreaDirectory() {
         className="explorer-search-panel"
         aria-label={t("এলাকা অনুসন্ধান")}
       >
-        <form className="explorer-search" role="search" onSubmit={submit}>
+        <form
+          className="explorer-search"
+          role="search"
+          aria-busy={!ready}
+          onSubmit={submit}
+        >
           <label htmlFor="directory-query">{t("কোন এলাকা খুঁজছেন?")}</label>
           <div className="explorer-input-row">
             <LuSearch aria-hidden="true" />
             <input
               id="directory-query"
+              disabled={!ready}
               ref={input}
               value={query}
               maxLength={100}
@@ -257,6 +265,7 @@ export function AreaDirectory() {
             <Button
               className="btn-primary"
               type="submit"
+              disabled={!ready}
               aria-label={t("খুঁজুন")}
             >
               <LuSearch aria-hidden="true" />
@@ -272,7 +281,12 @@ export function AreaDirectory() {
         <div className="explorer-quick">
           <span>{t("খুঁজে দেখুন")}</span>
           {["আম্বরখানা", "বালাগঞ্জ", "সিলেট সিটি", "মৌলভীবাজার"].map((term) => (
-            <button key={term} type="button" onClick={() => searchFor(term)}>
+            <button
+              disabled={!ready}
+              key={term}
+              type="button"
+              onClick={() => searchFor(term)}
+            >
               {t(term)}
               <LuArrowRight aria-hidden="true" />
             </button>
@@ -294,6 +308,7 @@ export function AreaDirectory() {
               ].map(([value, label]) => (
                 <button
                   key={value}
+                  disabled={!ready}
                   aria-pressed={branch === value}
                   onClick={() => {
                     setParams({
@@ -309,6 +324,7 @@ export function AreaDirectory() {
             <label className="explorer-kind">
               {t("ধরন")}
               <select
+                disabled={!ready}
                 aria-label={t("ধরন")}
                 value={kind}
                 onChange={(event) =>
