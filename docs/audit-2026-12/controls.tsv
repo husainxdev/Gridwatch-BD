@@ -1,0 +1,444 @@
+Source	Line	Element	Context
+frontend/app/error.tsx	11	Button	<Button onClick={reset}>{t("আবার চেষ্টা করুন")}</Button> </section> ); }
+frontend/app/not-found.tsx	11	Link	<Link href="/" className="btn"> {t("মূল পাতায় ফিরুন")} </Link> </section> ); }
+frontend/src/AdminNotices.tsx	69	Button	<Button ref={trigger} type="button" disabled={disabled} className="btn-outline" onClick={a
+frontend/src/AdminNotices.tsx	185	form	<form className="form-stack" id="admin-notice-form" onSubmit={submit}> <div className="field" role="group" aria-labelledby
+frontend/src/AdminNotices.tsx	197	Field	<Field label={t("শিরোনাম")}> <TextInput name="title" defaultValue={edit?.title} requ
+frontend/src/AdminNotices.tsx	198	TextInput	<TextInput name="title" defaultValue={edit?.title} required minLength={4}
+frontend/src/AdminNotices.tsx	206	Field	<Field label={t("বিবরণ (ঐচ্ছিক)")}> <TextArea name="body" defaultValue={edit?.body ?? ""}
+frontend/src/AdminNotices.tsx	232	Field	<Field label={t("উৎসের নাম")}> <TextInput name="publisher" required minLength={2}
+frontend/src/AdminNotices.tsx	233	TextInput	<TextInput name="publisher" required minLength={2} maxLength={160} def
+frontend/src/AdminNotices.tsx	241	Field	<Field label={t("উৎসের লিংক")}> <TextInput name="source_url" type="url" placeholder=
+frontend/src/AdminNotices.tsx	242	TextInput	<TextInput name="source_url" type="url" placeholder="https://…" value={source}
+frontend/src/AdminNotices.tsx	254	input	<input type="checkbox" checked={verified} disabled={!sourceEligible || saving} onC
+frontend/src/AdminNotices.tsx	265	Field	<Field label={t("প্রকাশ")}> <Select name="publication" key={verified ? "verified" : "draft"}
+frontend/src/AdminNotices.tsx	275	option	<option value="draft">{t("খসড়া")}</option> <option value="published" disabled={!verified}> {t("প্রকাশিত
+frontend/src/AdminNotices.tsx	276	option	<option value="published" disabled={!verified}> {t("প্রকাশিত")} </option> </Select> </
+frontend/src/AdminNotices.tsx	286	Button	<Button className="btn-primary" disabled={saving} type="submit"> {saving ? t("সংরক্ষণ হচ্ছে…") : t("সংরক্ষণ")} <
+frontend/src/AdminNotices.tsx	290	Button	<Button type="button" onClick={cancel} disabled={saving}> {t("বাতিল")} </Button> )} </form>
+frontend/src/AdminNotices.tsx	386	Button	<Button type="button" onClick={() => list.update("location_id", "")} > {t("স
+frontend/src/AdminNotices.tsx	430	Button	<Button type="button" onClick={() => { setEdit(item);
+frontend/src/AdminNotices.tsx	446	Button	<Button type="button" className="btn-outline" disabled={busy} onCl
+frontend/src/AdminNotices.tsx	456	Button	<Button type="button" className="btn-outline" disabled={busy}
+frontend/src/AdminNotices.tsx	466	Button	<Button type="button" className="btn-primary" disabled={busy}
+frontend/src/App.tsx	74	NavLink	<NavLink to="/" end> <LuLayoutGrid aria-hidden="true" /> {t(" এলাকার তথ্য")} </NavLink> <NavLink to="/
+frontend/src/App.tsx	78	NavLink	<NavLink to="/notices"> <LuBookOpen aria-hidden="true" /> {t(" নোটিশ")} </NavLink> <NavLink to="/activ
+frontend/src/App.tsx	82	NavLink	<NavLink to="/activities"> <LuCalendar aria-hidden="true" /> {t(" কাজের সময়")} </NavLink> <NavLink to
+frontend/src/App.tsx	86	NavLink	<NavLink to="/dashboard"> <LuActivity aria-hidden="true" /> {t(" ড্যাশবোর্ড")} </NavLink> </> ); con
+frontend/src/App.tsx	94	NavLink	<NavLink to="/areas"> <LuMapPin aria-hidden="true" /> {t(" এলাকা খুঁজুন")} </NavLink> <NavLink to="/hi
+frontend/src/App.tsx	98	NavLink	<NavLink to="/history"> <LuClock aria-hidden="true" /> {t(" আমার ইতিহাস")} </NavLink> <NavLink to="/so
+frontend/src/App.tsx	102	NavLink	<NavLink to="/sources"> <LuShield aria-hidden="true" /> {t(" উৎস ও তথ্যনীতি")} </NavLink> <NavLink to=
+frontend/src/App.tsx	106	NavLink	<NavLink to="/help"> <LuCircleHelp aria-hidden="true" /> {t(" ব্যবহার নির্দেশনা")} </NavLink> <NavLink
+frontend/src/App.tsx	110	NavLink	<NavLink to="/tools"> <LuZap aria-hidden="true" /> {t(" বিদ্যুৎ ও পরিকল্পনার সরঞ্জাম")} </NavLink> {us
+frontend/src/App.tsx	115	NavLink	<NavLink to="/admin"> <LuShield aria-hidden="true" /> {t(" অ্যাডমিন")} </NavLink> )} </> )
+frontend/src/App.tsx	125	a	<a className="skip-link" href="#main"> {t("মূল তথ্যে যান")} </a> <header className={`site-header civic
+frontend/src/App.tsx	132	Link	<Link to="/" className="brand" aria-label={t("GridWatch BD — হোম")}> <span className="brand-icon"> <LuZa
+frontend/src/App.tsx	155	Button	<Button ref={desktopToggle} className="btn-ghost" type="button" ar
+frontend/src/App.tsx	193	Button	<Button className="btn-sm btn-outline" disabled={signingOut} onClick={() =>
+frontend/src/App.tsx	203	Link	<Link className="account-login" to="/login"> {t("প্রবেশ")} </Link> <ButtonLink c
+frontend/src/App.tsx	206	ButtonLink	<ButtonLink className="btn-sm btn-primary" to="/register"> {t("অ্যাকাউন্ট খুলুন")} </ButtonLink>
+frontend/src/App.tsx	212	a	<a className="btn emergency-header-link" href="#emergency-contact"> <LuPhone aria-hidden="true" /> {t("জরু
+frontend/src/App.tsx	216	Button	<Button className="btn-ghost civic-mobile-toggle" type="button" ref={menuToggle} a
+frontend/src/App.tsx	249	Button	<Button className="btn-ghost" type="button" aria-label={t("মেনু বন্ধ করুন")}
+frontend/src/App.tsx	274	Button	<Button className="btn-outline" disabled={signingOut} onClick={() => {
+frontend/src/App.tsx	287	ButtonLink	<ButtonLink className="btn-primary" to="/register" onClick={() => draw
+frontend/src/App.tsx	294	ButtonLink	<ButtonLink className="btn-outline" to="/login" onClick={() => drawer.
+frontend/src/App.tsx	333	a	<a className="emergency-danger-link" href="tel:999"> <div className="emergency-danger-copy"> <LuCircleAl
+frontend/src/App.tsx	353	a	<a className="emergency-provider" href={`tel:${number}`}> <div className="emergency-provider-copy">
+frontend/src/App.tsx	371	a	<a href="https://powerdivision.gov.bd/pages/static-pages/694032a435ce18e1c055fd65"> বিদ্যুৎ বিভাগের হটলাইন
+frontend/src/App.tsx	376	a	<a href="https://pbs1.sylhet.gov.bd/pages/static-pages/696cb421c4774958d7ba377d"> সিলেট পল্লী বিদ্যুৎ ১ · গ্রাহক
+frontend/src/App.tsx	381	a	<a href="https://pbs2.sylhet.gov.bd/pages/static-pages/696ca21bc4774958d7b932b9"> সিলেট পল্লী বিদ্যুৎ ২ · স্থানী
+frontend/src/App.tsx	392	Link	<Link to="/help">{t("সাহায্য")}</Link> <Link to="/sources">{t("তথ্যের উৎস")}</Link> <Link to="/privacy">{t("গো
+frontend/src/App.tsx	393	Link	<Link to="/sources">{t("তথ্যের উৎস")}</Link> <Link to="/privacy">{t("গোপনীয়তা")}</Link> <a href="#emergency-c
+frontend/src/App.tsx	394	Link	<Link to="/privacy">{t("গোপনীয়তা")}</Link> <a href="#emergency-contact">{t("যোগাযোগ")}</a> <a className="back
+frontend/src/App.tsx	395	a	<a href="#emergency-contact">{t("যোগাযোগ")}</a> <a className="back-to-top" href="#main"> <LuChevronDown aria
+frontend/src/App.tsx	396	a	<a className="back-to-top" href="#main"> <LuChevronDown aria-hidden="true" /> {t("উপরে ফিরুন")}
+frontend/src/App.tsx	403	Link	<Link to="/#home-area-search"> <LuSearch aria-hidden="true" /> <span>{t("খুঁজুন")}</span> </Link>
+frontend/src/App.tsx	407	NavLink	<NavLink to="/notices"> <LuBookOpen aria-hidden="true" /> <span>{t("নোটিশ")}</span> </NavLink>
+frontend/src/App.tsx	411	Link	<Link to="/#quick-report"> <LuZap aria-hidden="true" /> <span>{t("রিপোর্ট")}</span> </Link> <a
+frontend/src/App.tsx	415	a	<a href="#emergency-contact"> <LuPhone aria-hidden="true" /> <span>{t("কল")}</span> </a> </nav>
+frontend/src/AreaDirectory.tsx	213	form	<form className="explorer-search" role="search" onSubmit={submit}> <label htmlFor="directory-query">{t("কোন এলাকা খুঁজছে
+frontend/src/AreaDirectory.tsx	217	input	<input id="directory-query" ref={input} value={query} maxLength={100}
+frontend/src/AreaDirectory.tsx	243	button	<button type="button" className="explorer-clear" aria-label={t("অনুসন্ধান মুছুন")}
+frontend/src/AreaDirectory.tsx	255	Button	<Button className="btn-primary" type="submit" aria-label={t("খুঁজুন")} >
+frontend/src/AreaDirectory.tsx	273	button	<button key={term} type="button" onClick={() => searchFor(term)}> {t(term)} <LuArrowRight aria-hidden=
+frontend/src/AreaDirectory.tsx	293	button	<button key={value} aria-pressed={branch === value} onClick={() => {
+frontend/src/AreaDirectory.tsx	309	select	<select aria-label={t("ধরন")} value={kind} onChange={(event) =>
+frontend/src/AreaDirectory.tsx	321	option	<option value="">{t("সব ধরন")}</option> {Object.entries(labels) .filter( ([v
+frontend/src/AreaDirectory.tsx	341	option	<option key={value} value={value}> {t(label)} </option> ))}
+frontend/src/AreaDirectory.tsx	353	button	<button onClick={() => searchFor("")}>{t("সব জেলা")}</button> {current.ancestors.map((node) => ( <sp
+frontend/src/AreaDirectory.tsx	357	button	<button onClick={() => browse(node.id, current.branch)}> {placeLabel(node.name)} </button>
+frontend/src/AreaDirectory.tsx	430	Button	<Button className="btn-primary" onClick={() => setAttempt((old) => old + 1)} >
+frontend/src/AreaDirectory.tsx	436	Link	<Link to="/help">{t("সহায়তা দেখুন")}</Link> {[404, 422].includes(error) && ( <details>
+frontend/src/AreaDirectory.tsx	439	summary	<summary>{t("নিজের কম্পিউটারে চালাচ্ছেন?")}</summary> <p> {t( "ও
+frontend/src/AreaDirectory.tsx	493	Button	<Button className="btn-sm btn-outline" onClick={() => browse(place.id, place.b
+frontend/src/AreaDirectory.tsx	503	Link	<Link className="explorer-power-link" to={`/?location_id=${place.location_id}`
+frontend/src/AreaDirectory.tsx	513	summary	<summary>{t("পরিচয় ও মূল উৎস")}</summary> <p> {place.branch === "census2022"
+frontend/src/AreaDirectory.tsx	528	a	<a href={place.source_url} target="_blank" rel="noopener n
+frontend/src/AreaDirectory.tsx	559	Button	<Button className="btn-outline" onClick={() => searchFor("")}> {t("সব জেলার তালিকা দেখুন")} </Bu
+frontend/src/AreaDirectory.tsx	566	Button	<Button className="btn-outline btn-sm" disabled={page <= 1} onClick={() => c
+frontend/src/AreaDirectory.tsx	577	Button	<Button className="btn-outline btn-sm" disabled={page * 12 >= data.total} on
+frontend/src/AreaDirectory.tsx	625	Link	<Link to="/help"> {t("ব্যবহার নির্দেশনা")} <LuArrowRight aria-hidden="true" /> </Link> <
+frontend/src/AreaDirectory.tsx	633	summary	<summary> <LuCircleCheck aria-hidden="true" /> {t(" তথ্যের উৎস ও যাচাইয়ের সীমা")}{" "} <span>
+frontend/src/AreaDirectory.tsx	652	a	<a href={source.url} target="_blank" rel="noopener noreferrer"> {source.title} <LuExternalLink
+frontend/src/AreaTools.tsx	95	Field	<Field key={name} label={t(name)}> <TextInput value={quantities[index]} inputMode="numeric
+frontend/src/AreaTools.tsx	96	TextInput	<TextInput value={quantities[index]} inputMode="numeric" maxLength={2} onC
+frontend/src/AreaTools.tsx	127	Field	<Field label={String(label)} key={String(label)}> <TextInput inputMode="decimal" maxLength
+frontend/src/AreaTools.tsx	128	TextInput	<TextInput inputMode="decimal" maxLength={7} value={String(value)} onChang
+frontend/src/AreaTools.tsx	308	Button	<Button className="btn-primary" type="button" onClick={() => void areaLink()}
+frontend/src/AreaTools.tsx	316	ButtonLink	<ButtonLink className="btn-outline" to="/notifications/settings"> {t("এলাকার বার্তার সেটিংস")} </ButtonLink>
+frontend/src/AreaTools.tsx	322	Field	<Field label={t("এলাকার লিংক")}> <TextInput value={shared} readOnly onFocus=
+frontend/src/AreaTools.tsx	323	TextInput	<TextInput value={shared} readOnly onFocus={(event) => event.currentTarget.select()}
+frontend/src/Dashboard.tsx	275	Button	<Button type="button" className="dashboard-refresh" aria-busy={refreshing} onClick={() =>
+frontend/src/Dashboard.tsx	312	Button	<Button className="btn-outline" onClick={(event) => selection.open(event.currentTarget)} > {
+frontend/src/Dashboard.tsx	318	a	<a href="#emergency-contact">{t("জরুরি কল")}</a> </div> {selected && ( <LiveAreaStatus summary={data
+frontend/src/Dashboard.tsx	328	ButtonLink	<ButtonLink className="btn-primary" to="/activities#task-form"> {t("নতুন কাজ যোগ করুন")} </ButtonLink> <
+frontend/src/Dashboard.tsx	331	ButtonLink	<ButtonLink className="btn-outline" to="/notices"> {t("নোটিশ দেখুন")} </ButtonLink> <ButtonLink
+frontend/src/Dashboard.tsx	334	ButtonLink	<ButtonLink className="btn-outline" to="/dashboard#dashboard-connection" > {t("রিপোর্ট করুন"
+frontend/src/Dashboard.tsx	486	Button	<Button type="button" className="btn-outline" aria-pressed={task.reminder_en
+frontend/src/Dashboard.tsx	511	ButtonLink	<ButtonLink className="btn-outline" to="/activities"> {t("সব কাজ দেখুন")} </ButtonLink>
+frontend/src/Dashboard.tsx	524	a	<a href={data ? "#dashboard-connection" : undefined} className="dashboard-shortcut area-connection"
+frontend/src/Dashboard.tsx	535	a	<a href={data ? "#dashboard-community" : undefined} className="dashboard-shortcut area-community"
+frontend/src/Dashboard.tsx	550	a	<a href={data ? "#dashboard-schedules" : undefined} className="dashboard-shortcut area-schedules"
+frontend/src/Dashboard.tsx	565	a	<a href={data ? "#dashboard-history" : undefined} className="dashboard-shortcut area-history"
+frontend/src/Dashboard.tsx	645	Field	<Field> {t("ব্যক্তিগত মন্তব্য (ঐচ্ছিক)")} <TextInput className="inpu
+frontend/src/Dashboard.tsx	647	TextInput	<TextInput className="input-bordered" maxLength={160} disabled={
+frontend/src/Dashboard.tsx	663	Button	<Button type="button" className={`dashboard-report-button ${kind}`}
+frontend/src/Dashboard.tsx	818	Button	<Button type="button" className="btn-sm" disabled={page === 1}
+frontend/src/Dashboard.tsx	832	Button	<Button type="button" className="btn-sm" disabled={page * 10 >= data.schedul
+frontend/src/Dashboard.tsx	840	Link	<Link to="/notices">{t("সব নোটিশ")}</Link> </div> </Surface> <div id="dashboard-history" tab
+frontend/src/Dashboard.tsx	891	summary	<summary> {t("আমার সংযোগের বিভ্রাট ইতিহাস ও কাজের সময় মিলিয়ে দেখা")} </summary> {ren
+frontend/src/Notifications.tsx	55	ButtonLink	<ButtonLink className="btn-ghost notification-bell" to="/notifications" aria-label={ count ? t
+frontend/src/Notifications.tsx	128	ButtonLink	<ButtonLink className="btn-outline" to="/notifications/settings"> {t("এলাকার নোটিফিকেশন সেটিংস")} </ButtonLink>
+frontend/src/Notifications.tsx	131	Button	<Button className="btn-primary" type="button" disabled={!!busy || !(inboxUnread ?? badgeUnread)}
+frontend/src/Notifications.tsx	172	Link	<Link to={`/notifications/${item.id}/notice`}> {item.notice_title} </Link> <
+frontend/src/Notifications.tsx	189	Button	<Button type="button" className="btn-outline" disabled={!!busy}
+frontend/src/Notifications.tsx	207	Button	<Button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)}
+frontend/src/Notifications.tsx	218	Button	<Button type="button" disabled={ page * (inbox.data?.page_size ?? 20) >= (inbox.data?.
+frontend/src/Notifications.tsx	276	Button	<Button key={kind} type="button" className="btn-outline notification-switch"
+frontend/src/Notifications.tsx	294	Button	<Button type="button" className="btn-primary" disabled={busy || draft === null} on
+frontend/src/Notifications.tsx	318	ButtonLink	<ButtonLink className="btn-outline" to="/notifications"> {t("নোটিফিকেশন দেখুন")} </ButtonLink> <AreaControl />
+frontend/src/Notifications.tsx	368	ButtonLink	<ButtonLink className="btn-outline" to="/notices"> {t("প্রকাশিত নোটিশগুলো দেখুন")} </ButtonLink> {notice.loadi
+frontend/src/Overview.tsx	184	Button	<Button className="btn-sm btn-primary" onClick={() => void refresh()} disabled={ta
+frontend/src/Overview.tsx	264	summary	<summary> {t("সরকারি নোটিশের বিস্তারিত")} <LuChevronDown aria-hidden="true" />
+frontend/src/Overview.tsx	303	Button	<Button className="btn-sm" disabled={page <= 1}
+frontend/src/Overview.tsx	320	Button	<Button className="btn-sm" disabled={page * 10 >= snapshot.schedules.total
+frontend/src/Overview.tsx	343	summary	<summary> {t("রিপোর্টের তালিকা ও ইতিহাস")} <LuChevronDown aria-hidden="true" />
+frontend/src/Overview.tsx	405	ButtonLink	<ButtonLink className="btn-primary civic-all-notices" to={ selected ? `/notices?loca
+frontend/src/Overview.tsx	416	Link	<Link className="civic-plan-link" to={activities}> <LuCalendar aria-hidden="true" /> {t("কাজের সময় মিলিয়ে নি
+frontend/src/Overview.tsx	422	a	<a href="#area-overview"> <LuBookOpen aria-hidden="true" /> <span>{t("সাম্প্রতিক নোটিশ")}</span> </a>
+frontend/src/Overview.tsx	426	Link	<Link to={activities}> <LuCalendar aria-hidden="true" /> <span>{t("কাজের পরিকল্পনা")}</span> </Link>
+frontend/src/Overview.tsx	430	a	<a href="#civic-how-title"> <LuLayoutGrid aria-hidden="true" /> <span>{t("কীভাবে কাজ করে")}</span> </a
+frontend/src/Overview.tsx	434	a	<a href="#civic-faq-title"> <LuCircleHelp aria-hidden="true" /> <span>{t("সাধারণ প্রশ্ন")}</span> </a>
+frontend/src/Planning.tsx	349	form	<form id="task-form" className="form-stack" onSubmit={submit}> <fieldset disabled={busy} className="form-stack">
+frontend/src/Planning.tsx	362	Field	<Field label={t("কাজের নাম")}> <TextInput value={title} onCh
+frontend/src/Planning.tsx	363	TextInput	<TextInput value={title} onChange={(e) => { setTitle(e.t
+frontend/src/Planning.tsx	375	Button	<Button type="button" className="btn-outline" key={n
+frontend/src/Planning.tsx	392	summary	<summary>{t("আরও কাজের ধরন")}</summary> <div className="inline-actions"> {[
+frontend/src/Planning.tsx	400	Button	<Button key={name} type="button" className="bt
+frontend/src/Planning.tsx	428	Button	<Button className="btn-outline" type="button" onClick={(event) =
+frontend/src/Planning.tsx	443	Button	<Button type="button" className="btn-outline" onClick={()
+frontend/src/Planning.tsx	450	Button	<Button type="button" className="btn-outline" onClick={()
+frontend/src/Planning.tsx	457	Button	<Button type="button" className="btn-outline" onClick={()
+frontend/src/Planning.tsx	464	Button	<Button type="button" className="btn-outline" onClick={()
+frontend/src/Planning.tsx	489	Button	<Button type="button" className="btn-outline" key={h
+frontend/src/Planning.tsx	521	Field	<Field label={t("পুনরাবৃত্তি")}> <Select value={repeat}
+frontend/src/Planning.tsx	526	option	<option value="none">{t("একবার")}</option> <option value="daily">{t("প্রতিদিন")}</option>
+frontend/src/Planning.tsx	527	option	<option value="daily">{t("প্রতিদিন")}</option> <option value="weekdays"> {t(
+frontend/src/Planning.tsx	528	option	<option value="weekdays"> {t("সপ্তাহে ৫ দিন (রবি–বৃহস্পতি)")} </option>
+frontend/src/Planning.tsx	538	Button	<Button className="btn-outline" type="button" onClick={() => cha
+frontend/src/Planning.tsx	546	Button	<Button className="btn-primary"> {busy ? t("অপেক্ষা করুন…") : step
+frontend/src/Planning.tsx	556	Button	<Button type="button" onClick={() => { setEdit(null);
+frontend/src/Planning.tsx	605	Field	<Field label={t("কাজ খুঁজুন")}> <TextInput value={params.get("search") || ""} onChan
+frontend/src/Planning.tsx	606	TextInput	<TextInput value={params.get("search") || ""} onChange={(e) => list.update("search", e.target.valu
+frontend/src/Planning.tsx	640	Button	<Button type="button" className="btn-outline" aria-pressed={x.re
+frontend/src/Planning.tsx	652	Button	<Button disabled={busy} onClick={() => view(x)}> {t("সম্পাদনা ও নতুন করে পরীক্ষা")} </Bu
+frontend/src/Planning.tsx	655	Button	<Button className="btn-outline" disabled={busy} onClick={async (
+frontend/src/Planning.tsx	715	Button	<Button disabled={list.page <= 1} onClick={() => list.update("page", String(list.page - 1))}
+frontend/src/Planning.tsx	725	Button	<Button disabled={!list.data || list.page * 10 >= list.data.total} onClick={() => list.update(
+frontend/src/Planning.tsx	862	Button	<Button className="btn-outline" type="button" aria-expanded={custom} onCli
+frontend/src/Planning.tsx	891	Field	<Field label={t("অবস্থা")}> <Select value={status} onChange={(event) => update
+frontend/src/Planning.tsx	896	option	<option value="all">{t("সব")}</option> <option value="accepted">{t("গৃহীত")}</option> <option
+frontend/src/Planning.tsx	897	option	<option value="accepted">{t("গৃহীত")}</option> <option value="pending">{t("পর্যালোচনাধীন")}</option>
+frontend/src/Planning.tsx	898	option	<option value="pending">{t("পর্যালোচনাধীন")}</option> <option value="rejected">{t("প্রত্যাখ্যাত")}</option>
+frontend/src/Planning.tsx	899	option	<option value="rejected">{t("প্রত্যাখ্যাত")}</option> <option value="completed" hidden> {t("
+frontend/src/Planning.tsx	900	option	<option value="completed" hidden> {t("সম্পূর্ণ বিভ্রাট")} </option> <optio
+frontend/src/Planning.tsx	903	option	<option value="open" hidden> {t("চলমান বিভ্রাট")} </option> <option value=
+frontend/src/Planning.tsx	906	option	<option value="incomplete" hidden> {t("অসম্পূর্ণ বিভ্রাট")} </option> </Sele
+frontend/src/Planning.tsx	911	Field	<Field label={t("ক্রম")}> <Select value={sort} onChange={(event) => update({ s
+frontend/src/Planning.tsx	916	option	<option value="newest">{t("নতুন আগে")}</option> <option value="oldest">{t("পুরোনো আগে")}</option>
+frontend/src/Planning.tsx	917	option	<option value="oldest">{t("পুরোনো আগে")}</option> </Select> </Field> </div> </
+frontend/src/Planning.tsx	1060	Button	<Button disabled={page <= 1} onClick={() => move(page - 1)}> {t("পূর্ববর্তী")} </Button>
+frontend/src/Planning.tsx	1066	Button	<Button disabled={page * 10 >= count} onClick={() => move(page + 1)} >
+frontend/src/Planning.tsx	1168	Button	<Button disabled={page <= 1} onClick={() => move(page - 1)}> {t("পূর্ববর্তী")} </Button>
+frontend/src/Planning.tsx	1176	Button	<Button disabled={page * 10 >= result.data.total} onClick={() => move(page + 1)}
+frontend/src/Registry.tsx	150	form	<form className="form-stack" onSubmit={submit} key={edit?.id || "new"} >
+frontend/src/Registry.tsx	160	TextInput	<TextInput name="name_bn" defaultValue={edit?.name_bn} minLength
+frontend/src/Registry.tsx	170	TextInput	<TextInput name="name_en" defaultValue={edit?.name_en} minLength
+frontend/src/Registry.tsx	184	TextInput	<TextInput name="feeder_name" defaultValue={edit?.feeder_name} m
+frontend/src/Registry.tsx	207	TextInput	<TextInput name="source_url" type="url" pattern="https://.*"
+frontend/src/Registry.tsx	220	Button	<Button className="btn-primary" disabled={busy}> {busy ? t("অপেক্ষা করুন…") : t("খসড়া সংরক্ষণ")} </
+frontend/src/Registry.tsx	224	Button	<Button type="button" onClick={() => setEdit(null)} > {t("স
+frontend/src/Registry.tsx	255	option	<option value="">{t("সব")}</option> <option value="true">{t("সক্রিয়")}</option> <option value="fa
+frontend/src/Registry.tsx	256	option	<option value="true">{t("সক্রিয়")}</option> <option value="false">{t("স্থগিত")}</option> </Select>
+frontend/src/Registry.tsx	257	option	<option value="false">{t("স্থগিত")}</option> </Select> </label> {entity === "mappings" && (
+frontend/src/Registry.tsx	264	TextInput	<TextInput value={list.params.get("office_id") || ""} onChange={(e) => list.update("office
+frontend/src/Registry.tsx	271	TextInput	<TextInput value={list.params.get("location_id") || ""} onChange={(e) => list.update("loca
+frontend/src/Registry.tsx	306	a	<a href={r.source_url} target="_blank" rel="noreferrer"> {t("মূল উৎস ")} <ExternalLinkIcon />
+frontend/src/Registry.tsx	315	Button	<Button className="btn-sm" disabled={busy} onClick={() => {
+frontend/src/Registry.tsx	327	Button	<Button className="btn-sm" disabled={busy} onClick={() => action(r, "v
+frontend/src/Registry.tsx	335	Button	<Button className="btn-sm" disabled={busy} onClick={() =>
+frontend/src/Registry.tsx	344	Button	<Button className="btn-sm" disabled={busy} onClick={() => action(r, "delete"
+frontend/src/Registry.tsx	393	TextInput	<TextInput value={search} onChange={(e) => { setSearch(e.target.value); setPage(1);
+frontend/src/Registry.tsx	409	option	<option value="">{t("বাছুন")}</option> {value && !result.data?.items.some((x) => x.id === value) && ( <optio
+frontend/src/Registry.tsx	411	option	<option value={value}> {t("বর্তমান নির্বাচন · ")} {value} </option> )}
+frontend/src/Registry.tsx	417	option	<option key={x.id} value={x.id}> {placeLabel(x.name_bn)} </option> ))} </Select>
+frontend/src/Registry.tsx	425	Button	<Button type="button" className="btn-sm" disabled={page === 1} onClick={() => setPage((p)
+frontend/src/Registry.tsx	433	Button	<Button type="button" className="btn-sm" disabled={!result.data || page * 10 >= result.data.total}
+frontend/src/SitePages.tsx	65	Button	<Button type="button" className="btn-ghost" aria-expanded={expanded} aria-controls={id} on
+frontend/src/SitePages.tsx	97	Button	<Button className="btn-outline" type="button" onClick={(event) => open(event.currentTarget)}
+frontend/src/SitePages.tsx	114	ButtonLink	<ButtonLink to="/dashboard" className="btn-outline"> {t("আমার ড্যাশবোর্ড ")} <LuArrowRight aria-hidden="tr
+frontend/src/SitePages.tsx	123	ButtonLink	<ButtonLink to="/activities" className="btn-outline"> {t("কাজের সময় ")} <LuArrowRight aria-hidden="true"
+frontend/src/SitePages.tsx	141	Button	<Button className="btn-primary" type="button" onClick={(event) => open(event.currentTarget)}
+frontend/src/SitePages.tsx	226	ButtonLink	<ButtonLink to="/areas" className="btn-outline"> {t("এলাকার তালিকা দেখুন ")} <LuArrowRight aria-hidden="true"
+frontend/src/SitePages.tsx	278	ButtonLink	<ButtonLink to="/notices" className="btn-outline"> {t("নোটিশ দেখুন ")} <LuArrowRight aria-hidden="true" />
+frontend/src/SitePages.tsx	290	a	<a href={source.url} target="_blank" rel="noopener noreferrer"> {banglaDigits(source.title)} </a
+frontend/src/components/AreaAtAGlance.tsx	34	a	<a href={notice.source_url}>{t("মূল নোটিশ দেখুন")}</a> </> ) : ( t("এই এলাকার পরের কোনো ঘো
+frontend/src/components/AreaCascade.tsx	110	Field	<Field key={label}> {label} <span className="civic-select"> <Select aria-label={labe
+frontend/src/components/AreaCascade.tsx	120	option	<option value="">{placeholder}</option> {options.map((node) => ( <option value={node.id} key={node.i
+frontend/src/components/AreaCascade.tsx	122	option	<option value={node.id} key={node.id}> {placeLabel(node.name_bn, node.name_en)} </option>
+frontend/src/components/AreaCascade.tsx	136	Button	<Button type="button" className="btn-outline" onClick={() => void Promise.all(fa
+frontend/src/components/AreaControl.tsx	31	Button	<Button type="button" className="btn-outline" onClick={refresh}> {t("আবার চেষ্টা করুন")} </Button> )}
+frontend/src/components/AreaControl.tsx	35	Button	<Button type="button" className="btn-outline" aria-haspopup="dialog" disabled={loading} on
+frontend/src/components/AreaDrawer.tsx	207	Button	<Button type="button" className="btn-ghost" aria-label={t("এলাকা নির্বাচন বন্ধ করুন")}
+frontend/src/components/AreaDrawer.tsx	258	Button	<Button type="button" onClick={() => void saved.refresh()}
+frontend/src/components/AreaDrawer.tsx	268	Button	<Button key={item.id} type="button" clas
+frontend/src/components/AreaDrawer.tsx	306	Button	<Button type="button" className="btn-outline" disabled={
+frontend/src/components/AreaDrawer.tsx	359	Button	<Button type="button" className="btn-outline" disabled={busy || draft.
+frontend/src/components/AreaDrawer.tsx	398	Button	<Button type="button" className="btn-primary" disabled={ !draft || draft.verific
+frontend/src/components/AreaDrawer.tsx	429	summary	<summary>{t("সংরক্ষিত এলাকার সেটিংস")}</summary> <form className="form-stack" onSubmit={(event) => {
+frontend/src/components/AreaDrawer.tsx	430	form	<form className="form-stack" onSubmit={(event) => { event.preventDefault(); setLabel(label);
+frontend/src/components/AreaDrawer.tsx	437	Field	<Field label={t("এলাকার সংক্ষিপ্ত নাম")}> <TextInput value={label} onChange={(event) => change(e
+frontend/src/components/AreaDrawer.tsx	438	TextInput	<TextInput value={label} onChange={(event) => change(event.target.value)} maxLength={60}
+frontend/src/components/AreaDrawer.tsx	446	Button	<Button type="submit" disabled={busy}> {t("লেবেল সংরক্ষণ")} </Button> <Button type="button" disabl
+frontend/src/components/AreaDrawer.tsx	449	Button	<Button type="button" disabled={busy} onClick={remove}> {t("সরান")} </Button> </div> </form>
+frontend/src/components/AutoPlan.tsx	70	form	<form className="form-stack" onSubmit={submit}> <fieldset className="form-stack" disabled={busy}> <BanglaDatePic
+frontend/src/components/AutoPlan.tsx	98	Field	<Field label={t("কাজ {0}", formatNumber(index + 1))}> <TextInput required maxL
+frontend/src/components/AutoPlan.tsx	99	TextInput	<TextInput required maxLength={160} value={task.title} onC
+frontend/src/components/AutoPlan.tsx	108	Field	<Field label={t("সময়কাল")}> <Select value={task.minutes} onChange={(event) =>
+frontend/src/components/AutoPlan.tsx	119	option	<option key={minutes} value={minutes}> {formatNumber(minutes)} {t(" মিনিট")}
+frontend/src/components/AutoPlan.tsx	128	Button	<Button className="btn-outline" type="button" disabled={index === 0}
+frontend/src/components/AutoPlan.tsx	136	Button	<Button className="btn-outline" type="button" disabled={index === task
+frontend/src/components/AutoPlan.tsx	144	Button	<Button className="btn-outline" type="button" aria-label={t("কাজ {0} স
+frontend/src/components/AutoPlan.tsx	161	Button	<Button type="button" className="btn-outline" onClick={() => { s
+frontend/src/components/AutoPlan.tsx	173	Button	<Button className="btn-primary"> {busy ? t("সময় খোঁজা হচ্ছে…") : t("সময়ের প্রস্তাব দেখুন")} </Button>
+frontend/src/components/AutoPlan.tsx	196	Button	<Button className="btn-outline" type="button" onClick={() => apply(title, sl
+frontend/src/components/BanglaDatePicker.tsx	92	TextInput	<TextInput id={id} value={displayDigits(current.replace("T", " "))} placeholder={ dateOn
+frontend/src/components/BanglaDatePicker.tsx	117	Button	<Button type="button" className="btn-outline" aria-label={label + t(" ক্যালেন্ডার খুলুন")}
+frontend/src/components/BanglaDatePicker.tsx	136	input	<input type="hidden" name={name} value={current} />} <small id={id + "-help"} className={error ? "field-error" : "hint"}>
+frontend/src/components/BanglaDatePicker.tsx	156	Button	<Button type="button" aria-label={t("আগের মাস")} onClick={() => shift(-1)} >
+frontend/src/components/BanglaDatePicker.tsx	166	Button	<Button type="button" aria-label={t("পরের মাস")} onClick={() => shift(1)} >
+frontend/src/components/BanglaDatePicker.tsx	196	Button	<Button key={iso} type="button" className={ iso === current.slic
+frontend/src/components/BanglaDatePicker.tsx	240	Button	<Button type="button" className="btn-outline" key={label} onClick={() => onChange(dhakaDay
+frontend/src/components/CivicHomeSections.tsx	45	Link	<Link to="/sources"> <LuShield aria-hidden="true" /> {t(" নোটিশের উৎস ও যাচাই")} </Link> </Surfa
+frontend/src/components/CivicHomeSections.tsx	119	ButtonLink	<ButtonLink className="btn-outline" to="/notices"> {t("সময়সূচি দেখুন ")} <LuArrowRight aria-hidden="t
+frontend/src/components/CivicHomeSections.tsx	228	summary	<summary> {t(question)} <LuChevronDown aria-hidden="true" /> </summary> <p>{t(
+frontend/src/components/CommunityReports.tsx	119	Button	<Button type="button" onClick={() => void older.refresh()}> {t("আবার চেষ্টা করুন")} </Button> </p>
+frontend/src/components/CommunityReports.tsx	135	Button	<Button type="button" disabled={page === 1 || older.loading} onClick={() => setPage(page - 1)}
+frontend/src/components/CommunityReports.tsx	146	Button	<Button type="button" disabled={page * 5 >= total || older.loading} onClick={() => setPage(pag
+frontend/src/components/DailyPlan.tsx	103	a	<a href={upcoming.source_url} target="_blank" rel="noopener noreferrer" >
+frontend/src/components/DailyPlan.tsx	201	button	<button type="button" className={entryClass(entry)} aria-pressed={selected === ent
+frontend/src/components/DailyPlan.tsx	254	ButtonLink	<ButtonLink to="/activities#task-form" className="btn-primary"> <LuPlus aria-hidden="true" /> {t(" কাজ যোগ
+frontend/src/components/DailyPlan.tsx	313	a	<a href={detail.source_url} target="_blank" rel="noopener noreferrer"
+frontend/src/components/DailyPlan.tsx	342	ButtonLink	<ButtonLink to="/notices" className="btn-outline"> {t("নোটিশ দেখুন")} </ButtonLink>
+frontend/src/components/DirectoryMatches.tsx	59	Link	<Link to={`/areas?branch=census2022&search=${encodeURIComponent(place.name_en || place.name_bn || term)}`}
+frontend/src/components/DirectoryMatches.tsx	77	Link	<Link className="directory-discovery" to={`/areas?search=${encodeURIComponent(term)}`} > <sp
+frontend/src/components/DisplayPreferences.tsx	100	Button	<Button ref={trigger} type="button" className="reading-trigger btn-outline" disabled={!ready}
+frontend/src/components/DisplayPreferences.tsx	158	Button	<Button type="button" aria-label={t("সেটিংস বন্ধ করুন")} onClick={() => dialog.current?.close(
+frontend/src/components/DisplayPreferences.tsx	173	Button	<Button type="button" lang="bn" aria-pressed={locale === "bn"} onClick={()
+frontend/src/components/DisplayPreferences.tsx	181	Button	<Button type="button" lang="en" aria-pressed={locale === "en"} onClick={()
+frontend/src/components/DisplayPreferences.tsx	205	Button	<Button type="button" aria-label={t("অ− লেখা ছোট করুন")} disabled={size === "normal"}
+frontend/src/components/DisplayPreferences.tsx	214	Button	<Button type="button" aria-label={t("অ+ লেখা বড় করুন")} disabled={size === "larger"}
+frontend/src/components/DisplayPreferences.tsx	230	Button	<Button type="button" className="reading-switch" role="switch" aria-checked={lowDa
+frontend/src/components/DisplayPreferences.tsx	246	Button	<Button type="button" className="reading-switch" role="switch" aria-checked={pause
+frontend/src/components/DisplayPreferences.tsx	266	Button	<Button type="button" aria-pressed={!latin} onClick={() => chooseNumerals(false)}
+frontend/src/components/DisplayPreferences.tsx	273	Button	<Button type="button" aria-pressed={latin} onClick={() => chooseNumerals(true)}
+frontend/src/components/DrawerAreaPicker.tsx	252	TextInput	<TextInput ref={input} id={searchId} value={query} placeholder={t("যেমন: সিলেট, ওয
+frontend/src/components/DrawerAreaPicker.tsx	277	Button	<Button className="btn-ghost" type="button" aria-label={t("অনুসন্ধান মুছুন")}
+frontend/src/components/DrawerAreaPicker.tsx	310	Button	<Button className="btn-outline" type="button" onClick={() => {
+frontend/src/components/DrawerAreaPicker.tsx	328	a	<a className="btn btn-outline" href={`#${searchId}-cascade`} onClick={(event
+frontend/src/components/DrawerAreaPicker.tsx	408	Button	<Button className="btn-outline" type="button" key={item.id}
+frontend/src/components/DrawerAreaPicker.tsx	425	Button	<Button className="btn-outline" type="button" onClick={() => setChainAttempt((previous) => pre
+frontend/src/components/ElectricityFacts.tsx	67	summary	<summary>{t("বছরভিত্তিক তথ্য ও উৎস")}</summary> <table> <thead> <tr> <th>{t("বছর")}</t
+frontend/src/components/ElectricityFacts.tsx	87	a	<a href="https://data.worldbank.org/indicator/EG.ELC.ACCS.ZS?locations=BD"> {t("বিদ্যুৎ সুবিধা")} </a> <
+frontend/src/components/ElectricityFacts.tsx	90	a	<a href="https://data.worldbank.org/indicator/EG.USE.ELEC.KH.PC?locations=BD"> {t("মাথাপিছু ব্যবহার")} </a>
+frontend/src/components/ElectricityFacts.tsx	148	Button	<Button type="button" className="btn-outline" key={item.id} disabled={busy || selection.lo
+frontend/src/components/ElectricityFacts.tsx	171	Button	<Button type="button" className="btn-primary" onClick={(e) => selection.open(e.currentTarget, "সিলেট")}
+frontend/src/components/EvidenceCard.tsx	46	a	<a href={source} target="_blank" rel="noreferrer"> {publisher} {t(" · মূল উৎস ")} <ExternalLin
+frontend/src/components/EvidenceCard.tsx	62	summary	<summary>{t("উৎস, সময় ও সীমাবদ্ধতা দেখুন")}</summary> <dl className="evidence-facts"> <div> <dt>{t(
+frontend/src/components/EvidenceCard.tsx	68	a	<a href={source} target="_blank" rel="noreferrer"> {publisher} {t(" · মূল উৎস ")}
+frontend/src/components/GlassCityMap.tsx	48	Button	<Button className="btn-outline city-map-toggle" aria-expanded={loaded} aria-controls="city-map-conte
+frontend/src/components/GlassCityMap.tsx	91	a	<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer"
+frontend/src/components/GlassCityMap.tsx	100	a	<a href={fullMap} target="_blank" rel="noopener noreferrer"> {en ? "Open full map" : "সম্পূর্ণ মানচিত্র দেখুন"}
+frontend/src/components/HomeAreaSearch.tsx	124	form	<form className="home-area-search-form" role="search" aria-busy={!ready} onSubmit={(event) => {
+frontend/src/components/HomeAreaSearch.tsx	134	TextInput	<TextInput ref={input} id="home-area-search" disabled={!ready} aria-label={t("এলাকার নাম")
+frontend/src/components/HomeAreaSearch.tsx	146	Button	<Button className="btn-outline" type="button" disabled={!ready || listening} aria-label={t
+frontend/src/components/HomeAreaSearch.tsx	155	Button	<Button className="btn-primary" disabled={!ready}> <LuSearch aria-hidden="true" /> {t("খুঁজুন")} </But
+frontend/src/components/HomeAreaSearch.tsx	169	Button	<Button type="button" className="btn-outline" key={city} disabled={!ready}
+frontend/src/components/LocationPicker.tsx	185	Field	<Field className="location-search-label"> {t("এলাকার নাম খুঁজুন")} <span className="location-search-input"> <L
+frontend/src/components/LocationPicker.tsx	189	TextInput	<TextInput ref={input} className="input-bordered" value={query} onChange={(event) => editQ
+frontend/src/components/LocationPicker.tsx	209	Button	<Button type="button" className="btn-ghost" aria-label={t("অনুসন্ধান মুছুন")} tabI
+frontend/src/components/LocationPicker.tsx	279	button	<button type="button" className="location-result" disabled={choosing}
+frontend/src/components/LocationPicker.tsx	324	Button	<Button type="button" className="btn-sm" onClick={() => { setAttempt((old) => ol
+frontend/src/components/LocationPicker.tsx	342	Button	<Button key={node.id} type="button" className="btn-outline" disabled={choo
+frontend/src/components/LocationPicker.tsx	361	Button	<Button type="button" className="btn-sm" onClick={() => emit(null, [])} >
+frontend/src/components/LocationPicker.tsx	369	Button	<Button key={node.id} type="button" className="btn-sm" aria-current={node.
+frontend/src/components/LocationPicker.tsx	387	Field	<Field> {parent ? t("পরের প্রশাসনিক স্তর") : t("বিভাগ")} <Select aria-label={parent ? t("পরের প্রশ
+frontend/src/components/LocationPicker.tsx	401	option	<option value=""> {loading ? t("লোড হচ্ছে…") : t("এলাকা বাছুন")} </option> {children.map((no
+frontend/src/components/LocationPicker.tsx	405	option	<option key={node.id} value={node.id}> {placeLabel(node.name_bn, node.name_en)} ·{" "} {t(location
+frontend/src/components/LocationPicker.tsx	424	Button	<Button type="button" className="btn-outline" key={node.id} aria-p
+frontend/src/components/LocationPicker.tsx	453	a	<a href={selected.source_url} target="_blank" rel="noopener noreferrer"
+frontend/src/components/LocationPicker.tsx	481	Link	<Link className="directory-discovery" to={ term ? `/areas?branch=census2022&search=${encodeU
+frontend/src/components/LocationPicker.tsx	494	Button	<Button type="button" className="btn-sm" disabled={page <= 1 || loading} onClick={
+frontend/src/components/LocationPicker.tsx	502	Button	<Button type="button" className="btn-sm" disabled={page * 100 >= total || loading}
+frontend/src/components/NoticeCard.tsx	59	summary	<summary>{t("পরিবর্তনের ইতিহাস")}</summary> <ul> {schedule.history.map((change, index) => (
+frontend/src/components/NoticeCard.tsx	132	Button	<Button className="btn-outline" type="button" aria-expanded={show} onClick={() => setShow(!show)}
+frontend/src/components/NoticeCard.tsx	142	form	<form className="form-stack" onSubmit={submit}> <Field label={t("সমস্যার ধরন")}> <Select name="reason" r
+frontend/src/components/NoticeCard.tsx	143	Field	<Field label={t("সমস্যার ধরন")}> <Select name="reason" required defaultValue=""> <option value="" di
+frontend/src/components/NoticeCard.tsx	145	option	<option value="" disabled> {t("ধরন বেছে নিন")} </option> <option value="time">{t
+frontend/src/components/NoticeCard.tsx	148	option	<option value="time">{t("সময় ভুল")}</option> <option value="area">{t("এলাকা ভুল")}</option> <opti
+frontend/src/components/NoticeCard.tsx	149	option	<option value="area">{t("এলাকা ভুল")}</option> <option value="source">{t("উৎস ভুল")}</option> <opt
+frontend/src/components/NoticeCard.tsx	150	option	<option value="source">{t("উৎস ভুল")}</option> <option value="other">{t("অন্য কিছু")}</option> </Sel
+frontend/src/components/NoticeCard.tsx	151	option	<option value="other">{t("অন্য কিছু")}</option> </Select> </Field> <Field label={t("বিবরণ (ঐ
+frontend/src/components/NoticeCard.tsx	154	Field	<Field label={t("বিবরণ (ঐচ্ছিক)")}> <TextArea name="note" maxLength={300} /> </Field> <p cla
+frontend/src/components/NoticeCard.tsx	165	Button	<Button className="btn-primary" disabled={busy}> {t("পাঠান")} </Button> </form> ) : (
+frontend/src/components/NoticeCard.tsx	172	ButtonLink	<ButtonLink className="btn-primary" to="/login?next=%2Fnotices"> {t("প্রবেশ করুন")} </ButtonLink>
+frontend/src/components/NoticeEvidence.tsx	100	button	<button className="btn btn-outline" disabled={retrying} onClick={onRetry} >
+frontend/src/components/NoticeEvidence.tsx	141	a	<a href={notice.source_url} target="_blank" rel="noopener noreferrer"> {t(linkLabel)} <ExternalLinkIcon />
+frontend/src/components/QuickReport.tsx	153	Button	<Button type="button" className="btn-primary" disabled={busy !== null}
+frontend/src/components/QuickReport.tsx	169	Button	<Button type="button" className="btn-outline quick-report-off" disabled={busy !==
+frontend/src/components/QuickReport.tsx	186	a	<a className="area-report-office-link" href="#emergency-contact"> {t("বিদ্যুৎ অফিসে যোগাযোগ")} </a>
+frontend/src/components/QuickReport.tsx	220	summary	<summary>{t("গত এক ঘণ্টার রিপোর্ট দেখুন")}</summary> {pulse.loading ? ( <SkeletonLine /> ) :
+frontend/src/components/SavedAreaSwitcher.tsx	60	Button	<Button type="button" className="btn-outline btn-sm" aria-haspopup="dialog" disabled={busy
+frontend/src/components/SavedAreaSwitcher.tsx	73	Button	<Button type="button" onClick={() => void saved.refresh()}> {t("আবার চেষ্টা করুন")} </Button> </p>
+frontend/src/components/SavedAreaSwitcher.tsx	89	Button	<Button key={item.id} type="button" className={selected ? "btn-primary
+frontend/src/components/SavedAreaSwitcher.tsx	126	Button	<Button type="button" className="btn-outline saved-area-add" disabled={busy || loa
+frontend/src/components/SavedPager.tsx	24	Button	<Button type="button" className="btn-sm" disabled={page <= 1 || loading} onClick={() => onChange(p
+frontend/src/components/SavedPager.tsx	36	Button	<Button type="button" className="btn-sm" disabled={page * 100 >= total || loading} onClick={() =>
+frontend/src/components/TaskExports.tsx	56	Button	<Button type="button" className="btn-outline" onClick={() => download(task, t("কাজ.ics"))} >
+frontend/src/components/TaskExports.tsx	64	a	<a className="btn btn-outline" target="_blank" rel="noopener noreferrer" href={`https://calendar.g
+frontend/src/components/TaskExports.tsx	73	a	<a className="btn btn-outline" target="_blank" rel="noopener noreferrer" href={`https://wa.me/?tex
+frontend/src/components/ui.tsx	71	button	<button {...props} className={`btn ${className}`} />; } export function ButtonLink({ className = "", ...props }: ComponentPro
+frontend/src/components/ui.tsx	78	Link	<Link {...props} className={`btn ${className}`} />; } export function TextInput({ className = "", ...props }: ComponentProps<
+frontend/src/components/ui.tsx	85	input	<input {...props} className={`input ${className}`} />; } export function Select({ className = "", ...props }: ComponentProps<"sel
+frontend/src/components/ui.tsx	89	select	<select {...props} className={`select ${className}`} />; } export function TextArea({ className = "", ...props }: ComponentPr
+frontend/src/components/ui.tsx	96	textarea	<textarea {...props} className={`textarea ${className}`} />; } export function Field({ label, children, className = "", .
+frontend/src/components/ui.tsx	133	ButtonLink	<ButtonLink className="btn-primary" to={action.to}> {action.label} </ButtonLink> ) : ( <Bu
+frontend/src/components/ui.tsx	137	Button	<Button type="button" className="btn-primary" onClick={action.onClick} >
+frontend/src/evidence-ui.tsx	37	Button	<Button type="button" className="btn-sm" disabled={busy} key={action}
+frontend/src/evidence-ui.tsx	140	Button	<Button className="btn-sm" onClick={() => setVersion(version + 1)}> {t("রিপোর্ট ও ইতিহাস রিফ্রেশ")} </Button>
+frontend/src/evidence-ui.tsx	205	summary	<summary> {t("ব্যক্তিগত রিপোর্ট পর্যালোচনা · প্রাথমিক শ্রেণিবিন্যাস")} </summary> {error && <p role="alert">{t
+frontend/src/evidence-ui.tsx	210	form	<form key={r.id} className="record" onSubmit={async (e) => { e.preventDefault();
+frontend/src/evidence-ui.tsx	244	option	<option value="accepted"> {t("গৃহীত ব্যক্তিগত পর্যবেক্ষণ")} </option> <option value="p
+frontend/src/evidence-ui.tsx	247	option	<option value="pending">{t("পর্যালোচনাধীন")}</option> <option value="rejected">{t("সারাংশ থেকে বাদ")}</option>
+frontend/src/evidence-ui.tsx	248	option	<option value="rejected">{t("সারাংশ থেকে বাদ")}</option> </Select> </label> <label> {t
+frontend/src/evidence-ui.tsx	253	TextInput	<TextInput name="reason" minLength={5} maxLength={500} required /> </label> <label> {t("সংশ্লিষ্ট
+frontend/src/evidence-ui.tsx	257	TextInput	<TextInput name="event" /> </label> <Button className="btn-sm" disabled={busy}> {t("পর্যালোচনা সংর
+frontend/src/evidence-ui.tsx	259	Button	<Button className="btn-sm" disabled={busy}> {t("পর্যালোচনা সংরক্ষণ")} </Button> </form> ))}
+frontend/src/evidence-ui.tsx	264	Button	<Button className="btn-sm" disabled={page === 1} onClick={() => setPage(page - 1)} > {t("পূর
+frontend/src/evidence-ui.tsx	271	Button	<Button className="btn-sm" disabled={page * 20 >= total} onClick={() => setPage(page + 1)} >
+frontend/src/management.tsx	125	TextInput	<TextInput value={search} onChange={(e) => { setSearch(e.target.value); if (ti
+frontend/src/management.tsx	145	option	<option value="">{t("সব")}</option> {statuses.map((s) => ( <option key={s} value={s}>
+frontend/src/management.tsx	147	option	<option key={s} value={s}> {uiLabel(s, t)} </option> ))} </Select>
+frontend/src/management.tsx	161	option	<option value="newest">{t("নতুন আগে")}</option> <option value="oldest">{t("পুরোনো আগে")}</option> <opt
+frontend/src/management.tsx	162	option	<option value="oldest">{t("পুরোনো আগে")}</option> <option value="name">{t("নাম")}</option> <option val
+frontend/src/management.tsx	163	option	<option value="name">{t("নাম")}</option> <option value="time">{t("পর্যবেক্ষণ / শুরুর সময়")}</option> </
+frontend/src/management.tsx	164	option	<option value="time">{t("পর্যবেক্ষণ / শুরুর সময়")}</option> </Select> </label> )} </div>
+frontend/src/management.tsx	170	summary	<summary>{t("আরও ফিল্টার")}</summary> <div className="toolbar"> {!!kinds.length && ( <label>
+frontend/src/management.tsx	179	option	<option value="">{t("সব")}</option> {kinds.map((k) => ( <option key={k} value={k}>
+frontend/src/management.tsx	181	option	<option key={k} value={k}> {uiLabel(k, t)} </option> ))} </Sel
+frontend/src/management.tsx	191	TextInput	<TextInput value={list.params.get("location_id") || ""} onChange={(e) => list.update("location_id"
+frontend/src/management.tsx	200	TextInput	<TextInput value={list.params.get("office") || ""} onChange={(e) => list.update("office", e.target
+frontend/src/management.tsx	209	TextInput	<TextInput value={list.params.get("category") || ""} onChange={(e) => list.update("category", e.ta
+frontend/src/management.tsx	237	Button	<Button className="btn-sm" onClick={list.clear}> {t("ফিল্টার মুছুন")} </Button> {list.loading && <p role="stat
+frontend/src/management.tsx	249	Button	<Button className="btn-sm" disabled={list.page <= 1} onClick={() => list.update("page", String
+frontend/src/management.tsx	256	Button	<Button className="btn-sm" disabled={list.page * 10 >= list.data.total} onClick={() => list.up
+frontend/src/management.tsx	311	ButtonLink	<ButtonLink to={`/admin?tab=${tab}&status=${status}${key === "upcoming_schedules" ? `&start=${encodeURIComponent(new
+frontend/src/management.tsx	327	summary	<summary> {entity === "schedules" ? t("সময়সূচির পরিবর্তনের ইতিহাস") : t("পরিবর্তনের ইতিহাস")} <
+frontend/src/management.tsx	366	Link	<Link to={`/admin?tab=audit&search=${id}`}> {t("সমস্ত পরিবর্তনের পৃষ্ঠাভিত্তিক তালিকা")} </Link> )} </
+frontend/src/management.tsx	409	summary	<summary>{t("বিস্তারিত")}</summary> <pre className="audit-json"> {JSON.stringify(x.snaps
+frontend/src/management.tsx	443	Link	<Link to={`/admin?tab=notices&office=${encodeURIComponent(x.publisher)}`} > {t("উৎসসহ নোটিশ দেখু
+frontend/src/management.tsx	506	form	<form className="record form-stack" onSubmit={async (e) => { e.preventDefault(); if (busy) return;
+frontend/src/management.tsx	556	option	<option value="accepted">{t("গৃহীত ব্যক্তিগত পর্যবেক্ষণ")}</option> <option value="pending">{t("আরও পর্যালোচনা")}</optio
+frontend/src/management.tsx	557	option	<option value="pending">{t("আরও পর্যালোচনা")}</option> <option value="rejected">{t("সারাংশ থেকে বাদ")}</option>
+frontend/src/management.tsx	558	option	<option value="rejected">{t("সারাংশ থেকে বাদ")}</option> </Select> </label> <label> {t("কারণ")}
+frontend/src/management.tsx	563	TextInput	<TextInput name="reason" minLength={5} maxLength={500} required /> </label> <label> {t("সংশ্লিষ্ট ঘটনার পরিচয়
+frontend/src/management.tsx	567	TextInput	<TextInput name="event" defaultValue={r.candidate_event_id || ""} /> </label> <Button disabled={busy}>{t("পর্যালোচনা স
+frontend/src/management.tsx	569	Button	<Button disabled={busy}>{t("পর্যালোচনা সংরক্ষণ")}</Button> {error && <p role="alert">{t(error)}</p>} <AuditTrail entit
+frontend/src/management.tsx	580	summary	<summary>{t("সংশ্লিষ্ট বিভ্রাট ও ঘোষণা")}</summary> {open && <ReportContextContent id={id} />} </details> ); } functio
+frontend/src/management.tsx	619	a	<a href={s.source_url} target="_blank" rel="noreferrer"> {s.title} </a>{" "} · {uiLabel(s.status,
+frontend/src/management.tsx	659	TextInput	<TextInput type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
+frontend/src/management.tsx	674	option	<option value="">{t("বাছুন")}</option> {value && !result.data?.items.some((x) => x.id === value) && ( <optio
+frontend/src/management.tsx	676	option	<option value={value}> {t("বর্তমান নির্বাচন · ")} {value} </option> )}
+frontend/src/management.tsx	682	option	<option key={x.id} value={x.id}> {x.title} </option> ))} </Select> </label>
+frontend/src/management.tsx	690	Button	<Button type="button" className="btn-sm" disabled={page === 1} onClick={() => setPage((p)
+frontend/src/management.tsx	702	Button	<Button type="button" className="btn-sm" disabled={!result.data || page * 10 >= result.data.total}
+frontend/src/navigation.tsx	29	Link	<Link to={to} aria-current={active ? "page" : undefined} className={`${className}${active ? " active" : ""}`}
+frontend/src/pages.tsx	86	Button	<Button className="btn-primary" disabled={busy}> {busy ? t("অপেক্ষা করুন…") : children} </Button> ); } function useDat
+frontend/src/pages.tsx	181	Button	<Button className="btn-sm" disabled={disabled || page <= 1} onClick={() => onChange(page - 1)} >
+frontend/src/pages.tsx	192	Button	<Button className="btn-sm" disabled={disabled || page * size >= total} onClick={() => onChange(page + 1)}
+frontend/src/pages.tsx	313	form	<form onSubmit={submit} className="form-stack"> {mode === "register" && ( <Field label={t("নাম")}>
+frontend/src/pages.tsx	315	Field	<Field label={t("নাম")}> <TextInput className="input-bordered" name="name"
+frontend/src/pages.tsx	316	TextInput	<TextInput className="input-bordered" name="name" autoComplete="name"
+frontend/src/pages.tsx	327	Field	<Field label={t("ইমেইল")}> <TextInput className="input-bordered" type="email"
+frontend/src/pages.tsx	328	TextInput	<TextInput className="input-bordered" type="email" name="email" au
+frontend/src/pages.tsx	344	TextInput	<TextInput id="account-password" className="input-bordered" type={showPasswo
+frontend/src/pages.tsx	360	Button	<Button type="button" className="btn-outline" aria-label={
+frontend/src/pages.tsx	400	Link	<Link to={`/login${authSuffix}`}>{t("প্রবেশ")}</Link> <Link to={`/register${authSuffix}`}>{t("নিবন্ধন")}</Link>
+frontend/src/pages.tsx	401	Link	<Link to={`/register${authSuffix}`}>{t("নিবন্ধন")}</Link> <Link to="/forgot">{t("পাসওয়ার্ড ভুলে গেছেন?")}</Link>
+frontend/src/pages.tsx	402	Link	<Link to="/forgot">{t("পাসওয়ার্ড ভুলে গেছেন?")}</Link> </div> </Card> </div> ); } export function RequireUser
+frontend/src/pages.tsx	474	ButtonLink	<ButtonLink to="/activities"> {t("কাজের সময় মিলিয়ে দেখুন")} </ButtonLink> <ButtonLink to={`/history?lo
+frontend/src/pages.tsx	477	ButtonLink	<ButtonLink to={`/history?location_id=${areaId}`}> {t("সম্পূর্ণ ব্যক্তিগত ইতিহাস")} </ButtonLink> </div>
+frontend/src/pages.tsx	533	form	<form className="filter-row" onSubmit={(event) => { event.preventDefault(); setQuery(search);
+frontend/src/pages.tsx	541	Field	<Field label={t("নোটিশ খুঁজুন")}> <TextInput value={search} onChange={(event) => setSearch(event
+frontend/src/pages.tsx	542	TextInput	<TextInput value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("
+frontend/src/pages.tsx	548	Button	<Button className="btn-primary">{t("খুঁজুন")}</Button> <Field label={t("ক্রম")}> <Select value={sort
+frontend/src/pages.tsx	549	Field	<Field label={t("ক্রম")}> <Select value={sort} onChange={(event) => { setSort(even
+frontend/src/pages.tsx	557	option	<option value="newest">{t("নতুন আগে")}</option> <option value="oldest">{t("পুরোনো আগে")}</option> </Select>
+frontend/src/pages.tsx	558	option	<option value="oldest">{t("পুরোনো আগে")}</option> </Select> </Field> </form> {pending && <SkeletonMe
+frontend/src/pages.tsx	577	Button	<Button onClick={() => void notices.refresh()}> {t("নোটিশ আবার লোড করুন")} </Button> )} {pen
+frontend/src/pages.tsx	676	Button	<Button key={key} className={`${tab === key ? "btn-primary" : ""}`} onClick={() => setTab(key)
+frontend/src/pages.tsx	749	form	<form className="form-stack" onSubmit={submit} key={edit?.id || "new"}> <Field label={t("বাংলা নাম")}> <Text
+frontend/src/pages.tsx	750	Field	<Field label={t("বাংলা নাম")}> <TextInput name="name_bn" className="input-bordered"
+frontend/src/pages.tsx	751	TextInput	<TextInput name="name_bn" className="input-bordered" defaultValue={edit?.name_bn}
+frontend/src/pages.tsx	759	Field	<Field label={t("ইংরেজি নাম (ঐচ্ছিক)")}> <TextInput name="name_en" className="input-border
+frontend/src/pages.tsx	760	TextInput	<TextInput name="name_en" className="input-bordered" defaultValue={edit?.name_en || ""}
+frontend/src/pages.tsx	767	Field	<Field label={t("বিকল্প নাম (কমা দিয়ে আলাদা করুন)")}> <TextInput name="aliases" className
+frontend/src/pages.tsx	768	TextInput	<TextInput name="aliases" className="input-bordered" defaultValue={edit?.aliases?.join("
+frontend/src/pages.tsx	774	Field	<Field label={t("লিংকের সংক্ষিপ্ত নাম")}> <TextInput name="slug" className="input-bordered
+frontend/src/pages.tsx	775	TextInput	<TextInput name="slug" className="input-bordered" defaultValue={edit?.slug}
+frontend/src/pages.tsx	783	Field	<Field label={t("স্তর")}> <Select name="kind" className="select-bordered" de
+frontend/src/pages.tsx	799	option	<option key={x} value={x}> {uiLabel(x, t)} </option> ))} </Select>
+frontend/src/pages.tsx	805	Field	<Field label={t("মূল এলাকা")}> <Select name="parent_id" className="select-bordered"
+frontend/src/pages.tsx	811	option	<option value="">{t("কোনোটি নয়")}</option> {list.data?.items .filter((x) => x.id !== edit?.id)
+frontend/src/pages.tsx	815	option	<option key={x.id} value={x.id}> {placeLabel(x.name_bn)} · {uiLabel(x.kind, t)} </option>
+frontend/src/pages.tsx	824	Button	<Button type="button" onClick={() => setEdit(null)}> {t("বাতিল")} </Button> )} </form>
+frontend/src/pages.tsx	857	Button	<Button className="btn-sm" disabled={action.busy} onClick={() => setEdit(x)}
+frontend/src/pages.tsx	865	Button	<Button disabled={action.busy} className="btn-sm" onClick={() => {
+frontend/src/pages.tsx	893	Button	<Button className="btn-sm" onClick={() => { const url = window.prompt(
+frontend/src/pages.tsx	914	Button	<Button className="btn-sm btn-error btn-outline" onClick={() => { if (
+frontend/src/pages.tsx	988	form	<form className="form-stack" onSubmit={submit} key={edit?.id || "new"}> <NoticeSelector value={noticeId} onChange={setNo
+frontend/src/pages.tsx	1004	input	<input type="hidden" name="location_id" value={coverage[0]?.id || edit?.location_id || ""}
+frontend/src/pages.tsx	1010	Button	<Button key={x.id} type="button" className="btn-sm" onClick={() => setCove
+frontend/src/pages.tsx	1019	Field	<Field label={t("কারণ / বিভাগ")}> <TextInput name="category" defaultValue={edit?.category
+frontend/src/pages.tsx	1020	TextInput	<TextInput name="category" defaultValue={edit?.category || "maintenance"} required
+frontend/src/pages.tsx	1027	Field	<Field label={t("ঘোষিত আওতা")}> <Select name="coverage_scope" defaultValue={edit?.coverag
+frontend/src/pages.tsx	1033	option	<option value="named_locations"> {t("শুধু নামযুক্ত এলাকাসমূহ")} </option> <option valu
+frontend/src/pages.tsx	1036	option	<option value="entire_administrative_area"> {t("সমগ্র নির্বাচিত প্রশাসনিক এলাকা (মূল উৎস অনুসারে)")}
+frontend/src/pages.tsx	1056	Button	<Button type="button" onClick={() => setEdit(null)}> {t("বাতিল")} </Button> )} </form>
+frontend/src/pages.tsx	1088	Button	<Button className="btn-sm" onClick={() => { setEdit(x); setNot
+frontend/src/pages.tsx	1099	Button	<Button className="btn-sm btn-outline btn-error" onClick={() => { if (
+frontend/src/pages.tsx	1167	form	<form className="form-stack" onSubmit={submit}> <AreaChooser items={areas.data?.items || []} val
+frontend/src/pages.tsx	1173	input	<input type="hidden" name="location_id" value={area} /> <BanglaDatePicker label={t("শুরু · বাংলাদেশ")}
+frontend/src/pages.tsx	1179	Field	<Field label={t("শুরুর প্রমাণ")}> <TextArea name="start_evidence" className="textarea-bord
+frontend/src/pages.tsx	1212	Button	<Button className="btn-sm" onClick={() => { const evidence = window.prompt

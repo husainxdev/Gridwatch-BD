@@ -1,0 +1,323 @@
+# Source checklist fbc5c1c
+## Configuration keys only
+db_pool_size, db_max_overflow, db_pool_timeout, db_pool_recycle, release_revision, demo_instance, notice_cache_seconds, notice_feed_url, notice_feed_area_slug, notice_source_stale_hours, community_min_reporters, community_window_minutes, report_backdate_hours, report_future_seconds, report_rate_limit, report_cooldown_seconds, auth_rate_limit, auth_rate_window_seconds, database_url, jwt_secret, smtp_host, smtp_port, smtp_starttls, smtp_username, smtp_password, mail_from, frontend_url, app_env, demo_enabled, cors_origins
+## Additional runtime and script keys (static references)
+os.environ.get("GRIDWATCH_BROWSER_MODE"), os.environ.get("LIVE_BACKEND_ORIGIN"), os.environ.get("LIVE_FRONTEND_ORIGIN"), os.environ.get("LOCALAPPDATA", os.environ.get("MIGRATION_BACKUP_REFERENCE", os.environ.get("NETLIFY_AUTH_TOKEN"), os.environ.get("NEXT_PUBLIC_E2E_TEST"), os.environ.get("PORT", os.environ.get("Progr, os.environ.get("RELEASE_REVISION"), os.environ.get("RENDER_API_KEY"), os.environ.get("RENDER_GIT_COMMIT"), os.environ.get("RENDER_SERVICE_ID"), os.environ.get("TRUSTED_PROXY_IPS", process.env.
+
+## Tracked files, symbols and tests
+- .env.example
+- .github/workflows/checks.yml
+- .github/workflows/sylhet-notice-review.yml
+- .gitignore
+- README.md
+- RELEASING.md
+- START-DEMO.cmd
+- START-WEBSITE.cmd
+- backend/.env.example
+- backend/.python-version
+- backend/alembic.ini
+- backend/alembic/env.py run
+- backend/alembic/script.py.mako
+- backend/alembic/versions/0001_initial_domain_and_isolated_demo_schema.py upgrade, downgrade
+- backend/alembic/versions/0002_strengthen_identity_and_location_.py upgrade, downgrade
+- backend/alembic/versions/0003_notice_lifecycle_revisions_and_personal_.py upgrade, downgrade
+- backend/alembic/versions/0004_saved_area_preferences_and_evidence_.py upgrade, downgrade
+- backend/alembic/versions/0005_admin_planning_history.py upgrade, downgrade
+- backend/alembic/versions/0006_sourced_electricity_registry.py common, upgrade, downgrade
+- backend/alembic/versions/0007_source_directory.py common, upgrade, downgrade
+- backend/alembic/versions/0008_notice_validity.py upgrade, downgrade
+- backend/alembic/versions/0009_selected_area.py upgrade, downgrade
+- backend/alembic/versions/0010_notice_source_checks.py upgrade, downgrade
+- backend/alembic/versions/0011_report_device_cooldown.py upgrade, downgrade
+- backend/alembic/versions/0012_site_notifications.py upgrade, downgrade
+- backend/alembic/versions/0013_notice_feed_cache.py upgrade, downgrade
+- backend/alembic/versions/0014_activity_reminders.py upgrade, downgrade
+- backend/alembic/versions/0015_guest_reports.py upgrade, downgrade
+- backend/alembic/versions/0016_area_suggestions.py upgrade, downgrade
+- backend/app/__init__.py
+- backend/app/admin_workspace.py overview, listing, report_context, offices, grant_admin_role
+- backend/app/api.py aware, Page, LocationInput, NoticeInput, ScheduleInput, ReportInput, EventInput, RestorationInput, ActivityInput, find, list_page, loc_json, event_json, locations, create_location, edit_location, VerifyInput, verify_location, delete_location, SelectedAreaInput, area_preference, get_selected_area, set_selected_area, SavedAreaInput, saved_areas, save_area, update_saved_area, unsave_area, events, create_event, restore, location_detail, location_ancestors, location_children, DeactivateLocation, deactivate_location
+- backend/app/area_insights.py area_insights
+- backend/app/area_suggest.py suggest
+- backend/app/auditing.py capture_changes
+- backend/app/auth.py Credentials, Register, ResetRequest, ResetConfirm, user_dict, signed_in, register, login, me, refresh, logout, request_reset, confirm_reset
+- backend/app/config.py deployment_tag, canonical_web_origin, Settings, get_settings
+- backend/app/daily_plan.py next_free_window, position_entries, build_daily_plan
+- backend/app/dashboard.py build_area_overview, build_dashboard, dashboard, area_overview
+- backend/app/data_mode.py is_demo_mode, evidence_visibility
+- backend/app/db.py Base, get_db
+- backend/app/demo_operator.py require_demo_database, provision_demo
+- backend/app/demo_seed.py key, seed_content, main
+- backend/app/directory.py search_term, normalized_sql, escape_like, dataset, summary, breadcrumbs, render, places, detail
+- backend/app/evidence.py audit, locked, NoticeBody, checked_time, NoticeSourceCheckBody, record_notice_source_check, ScheduleBody, VersionBody, home_summary, notice_list, notice_detail, NoticeFeedback, notice_feedback, add_notice, edit_notice, notice_action, delete_notice, schedule_query, schedule_list, schedule_detail, schedule_values, add_schedule, edit_schedule, schedule_action, delete_schedule, revisions, Observation, report_actor_filter, report_retry, submit_report, submit_guest_report, save_observation, community_cutoff, public_report_filter, area_report_timeline, recent_reports, own_reports, own_episodes, summary, guest_report_summary, build_community_summary, ModerationBody, moderate, admin_notice_list, admin_schedule_list, rebuild_episodes, admin_reports
+- backend/app/evidence_contracts.py EvidenceResponse, Page, ScheduleChange, SchedulePreview, Notice, NoticeSourceStatus, NoticePage, Report, Schedule, SchedulePage, CommunitySummary, AreaIdentity, BreadcrumbItem, NextAreaNotice, AreaStatus, Episode, PersonalStatus, PlanWindow, AnnouncedPlanWindow, DailyPlanEntry, DailyPlan, DashboardStatus, TaskMatch, TaskClashResult, ActivityDetail
+- backend/app/evidence_service.py serialize, public_notice, notice_status, started_notices, require_notice_source, require_verified_notice, apply_notice_action, notice_json, source_check_state, notice_source_status, public_schedules, load_shedding_schedule, category_label, effective_window, intersect_windows, announced_schedules, schedule_state, schedule_json, AreaCoverage, area_coverage, coverage_result, report_json
+- backend/app/limiting.py limit_auth
+- backend/app/location_catalog.py load_catalog, import_catalog
+- backend/app/main.py live, ready, demo_areas, validation_error, database_error, integrity_error, private_api_cache
+- backend/app/managed_notices.py ManagedNoticeBody, schedules_for_edit, verified_area, set_managed_notice, managed_schedule_json, managed_result, create, edit, PublishBody, publish, duplicate
+- backend/app/models.py Record, Location, User, SavedArea, RefreshSession, PasswordReset, Notice, NoticeSourceCheck, Schedule, Report, OutageEvent, DemoArea, PersonalEpisode, EvidenceAudit, Activity, ElectricityOffice, FeederMapping, DirectoryDataset, DirectoryPlace, NotificationPreference, NotificationNoticeState, Notification, NoticeFeedCache
+- backend/app/notice_cache.py cached_public_notice, track_notice_write, clear_after_notice_write, forget_notice_write
+- backend/app/notice_feed.py NoRedirects, FeedItem, FeedPayload, download, apply_feed, run_once, main
+- backend/app/notification_service.py lock_notification_changes, selected_location, enabled, snapshot, visible, notice_state, remember_published_schedule, old_scope_matches, recipient_rows, write_notification, notification_values, record_window_change, record_schedule_cancellation, notify_publication, notify_task
+- backend/app/notifications.py Preferences, NotificationItem, Inbox, UnreadCount, unread_count, unread, inbox, mark_all_read, notification_notice, mark_read, verified_location, settings, save_settings
+- backend/app/planning.py interval, union_intervals, minutes, check_activity, ActivityBody, ActivityPreview, checked_plan, check, owned, activity_json, activities, AutoTask, AutoPlanRequest, recommend_plan, save_activity, ReminderBody, due_reminders, set_reminder, activity, edit_activity, delete_activity, history_calculations, history_snapshot, history
+- backend/app/registry.py SourceBody, OfficeBody, MappingBody, ReviewBody, validate_mapping, lock, payload, records, create_office, create_mapping, invalidate_mappings, revise, edit_office, edit_mapping, review, remove, invalidate_location_mappings
+- backend/app/schema_version.py
+- backend/app/security.py now, digest, secret_key, hash_password, check_password, access_token, new_refresh, revoke_family, current_user, owned_saved_area, admin_user, require_cookie_origin, put_auth_cookies, clear_auth_cookies
+- backend/app/seed.py main
+- backend/app/supplied_directory.py normalized, valid_url, topological, read_source, import_supplied_directory
+- backend/pyproject.toml
+- backend/tests/conftest.py isolated_auth_rate_buckets
+- backend/tests/test_admin_access_matrix.py register, test_admin_routes_reject_anonymous_and_normal_accounts, test_admin_grant_is_audited_once
+- backend/tests/test_area_suggest.py test_normalization, catalog, test_drawer_browse_routes_work_for_guest, test_exact_ward_and_ancestors, test_first_character_and_rank_tiers, test_no_suggestions, test_limit_is_bounded, test_selected_city_wins_between_exact_ward_matches, test_reordered_or_misspelled_ward_keeps_exact_number
+- backend/tests/test_civic_pages.py test_guest_report_is_idempotent_and_outside_personal_history, test_revised_notice_exposes_previous_window_and_accepts_private_feedback, test_task_series_and_auto_plan_use_stored_schedules
+- backend/tests/test_community_report_rules.py send, test_expired_report_moves_to_history_and_drops_from_summary, test_same_type_cooldown_applies_across_intervening_types_and_browser_accounts, test_device_cooldown_serializes_different_accounts, test_hourly_limit_applies_to_each_account_and_device, test_summary_counts_latest_account_and_browser_once, test_guest_idempotency_and_account_device_rate_limit, test_summary_expiry_uses_earliest_counted_observation
+- backend/tests/test_daily_plan.py add_schedule, test_today_plan_returns_only_selected_ward_and_account_with_safe_alternative, test_today_plan_clips_midnight_and_never_suggests_from_stale_sources
+- backend/tests/test_dashboard.py accounts, test_saved_default_concurrency_persistence_and_ownership, test_dashboard_midnight_coverage_cancellation_and_privacy, test_summary_latest_per_person_stale_rejected_and_demo, test_dashboard_still_off_preserves_episode_and_personal_times, test_partial_coverage_snapshot_survives_location_move_and_queries_are_bounded
+- backend/tests/test_evidence.py setup, test_lifecycle_visibility_versions_and_revision, test_personal_transitions_idempotency_privacy_and_review, test_concurrent_identical_retry_and_changed_payload, test_report_limits_clock_validation_and_independent_users, test_demo_private_and_concurrent_admin_edits
+- backend/tests/test_evidence_contracts.py test_notice_publication_permissions_and_expiry, test_clash_and_public_coverage_use_the_same_verified_notice
+- backend/tests/test_foundation.py db, client, records, test_live_and_ready, test_readiness_failure_is_safe, test_seed_repeatability_and_isolation, test_demo_unavailable_in_production, test_demo_can_be_disabled, test_seed_refuses_production, test_schedule_requires_positive_interval, test_restoration_requires_evidence, test_report_idempotency_constraint, test_location_verification_requires_source, test_expired_schedule_does_not_create_restoration
+- backend/tests/test_hardening.py test_privileged_signup_fields_rejected_without_secret_echo, test_rate_limit_controlled_clock, test_cors_preflight_auth_headers, test_location_hierarchy_aliases_and_duplicates, test_bcrypt_utf8_boundary, test_concurrent_refresh_fails_closed, test_tampered_and_expired_tokens, test_expired_refresh_and_reset_and_disabled_user, test_production_cookie_flags, test_saved_area_ownership_and_normalized_email, test_reset_transport_failure_is_generic, test_csrf_required_and_cookie_clearing, test_location_pagination_and_filters, test_concurrent_reset_is_single_use
+- backend/tests/test_location_catalog.py catalog_engine, test_reviewed_catalog_contains_only_corroborated_administrative_facts, test_catalog_is_idempotent_and_never_creates_electricity_facts, test_auto_import_preserves_nonempty_user_directory, test_catalog_conflict_rolls_back_the_whole_import, test_real_catalog_search_alias_numbers_context_paging_and_literal_wildcards, test_concurrent_first_starts_create_one_catalog, test_explicit_merge_reuses_short_existing_names_without_overwriting
+- backend/tests/test_managed_notices.py form, grant_admin, test_admin_form_validates_and_publishes_atomically, test_public_cache_hits_and_invalidates_on_unpublish, test_failed_feed_keeps_last_success_draft_and_marks_failed
+- backend/tests/test_notice_source_status.py ward, record, area_status, notice_list, add_notice, test_unchecked_ward_does_not_invent_timestamps, test_successful_source_check_without_notice, test_successful_source_check_is_stale_at_configured_threshold, test_failed_source_check_preserves_old_notice_and_last_success, test_verified_notice_keeps_source_times_and_state_is_not_search_dependent, test_source_check_recording_requires_admin_and_rejects_future_time
+- backend/tests/test_notifications.py setup, prepare_schedule, publish, inbox, test_new_verified_notice_only_after_scoped_publication_and_dedupes, test_time_change_writes_distinct_event_and_honors_area_preferences, test_task_clash_is_merged_and_task_saved_after_publication_alerts, test_notified_user_can_read_notice_of_future_valid_window
+- backend/tests/test_planning_admin.py phase, announcement, test_checker_union_boundaries_midnight_and_fresh_saved_activity, test_partial_parent_and_whole_area_coverage, test_history_math_clipping_daily_union_unknown_and_contradiction, test_history_privacy_repeated_reports_and_moderation_audit, test_admin_lists_counts_permissions_concurrency_audit, test_location_reference_deactivation_versions_and_event_independence, test_repeated_restorations_keep_first_end_and_one_episode, test_office_and_feeder_registry_review_permissions_references_and_audit, test_history_snapshot_does_not_mix_concurrent_versions, test_exact_expiry_boundaries_and_malformed_password_hash, test_future_observation_is_pending_and_never_restores_early, test_normalized_length_validation_and_whitespace_review_reasons, test_concurrent_saved_area_is_not_cascade_deleted
+- backend/tests/test_public_overview.py test_home_summary_counts_published_unique_areas_and_enriches_notices, test_public_overview_privacy_visibility_latest_counts_and_bounds, test_local_demo_mailpit_uses_loopback_and_discards_inherited_credentials, test_authenticated_snapshots_work_with_one_connection
+- backend/tests/test_qa.py test_exact_numeric_oracles_and_persisted_private_history, test_source_protocol_credentials_and_sql_input, test_bounded_schedule_listing_benchmark, test_legacy_collection_endpoints_are_bounded_owned_and_stable
+- backend/tests/test_release.py test_production_config_normalization_tls_origin_revision_and_demo_isolation, release_databases, script, test_backup_restore_populated_upgrade_and_target_guards, test_private_demo_accounts_and_real_process_restart, test_release_entrypoint_port_revision_and_untrusted_forwarding, test_populated_demo_walkthrough_and_normal_instance_exclusion, test_browser_origin_normalization, test_deployment_tag_is_stable_and_service_specific, test_crossed_render_origins
+- backend/tests/test_selected_area.py test_selected_area_is_private_persistent_and_independent_of_default
+- backend/tests/test_supplied_directory.py directory_engine, test_read_only_source_counts_links_and_no_supplied_instructions_executed, test_untrusted_source_is_bounded_and_views_are_not_queried, test_import_is_idempotent_preserves_current_ids_and_no_outage_facts, test_directory_search_breadcrumbs_history_permissions_and_paging, test_missing_english_names_preserve_uniqueness_and_safe_downgrade, test_historical_reference_cannot_be_used_as_saved_or_report_location, test_unified_search_names_ancestor_context_ranking_and_source_separation
+- backend/tests/test_website.py configuration, test_normal_launcher_preserves_port_secrets_and_disables_inherited_demo, test_normal_launcher_refuses_demo_test_remote_or_weak_configuration, test_launcher_checks_real_directory_not_only_a_healthy_server
+- backend/tests/test_workflows.py now, register, headers, csrf_headers, test_complete_workflow, test_session_rotation_replay_logout_and_password_reset
+- backend/uv.lock
+- compose.yaml
+- data/sylhet-city-locations.v1.json
+- data/sylhet-locations.review.json
+- data/sylhet-locations.source.sqlite
+- deploy/Caddyfile.example
+- deploy/gridwatch-api.service.example
+- deploy/gridwatch-web.service.example
+- deploy/provider-settings.json
+- docs/AREA-AUTOCOMPLETE.md
+- docs/AREA-SEARCH-REVIEW.md
+- docs/AUTH-LOCATIONS.md
+- docs/CIVIC-INTERFACE.md
+- docs/DASHBOARD_SETUP.md
+- docs/DATABASE.md
+- docs/DATA_SOURCES.md
+- docs/DEMO_SCRIPT.md
+- docs/DEPLOYMENT.md
+- docs/FINAL-RELEASE-REVIEW.md
+- docs/FULL-REVIEW-2026-11-04.md
+- docs/LAUNCH-JOURNEYS.md
+- docs/LOCAL-DEMO.md
+- docs/NETLIFY.md
+- docs/NEXTJS.md
+- docs/PROGRESS.md
+- docs/PROVIDER_CHECKS.md
+- docs/PUBLIC-WEBSITE-REVIEW.md
+- docs/QA-SECTIONS-11-12.md
+- docs/RELEASE-STATUS.md
+- docs/RELIABILITY-AUDIT.md
+- docs/REVIEW-2026-10-29.md
+- docs/SCOPE.md
+- docs/SECTIONS-5-6.md
+- docs/SECTIONS-7-8.md
+- docs/SECTIONS-9-10.md
+- docs/SMS-PILOT.md
+- docs/SUBMISSION.md
+- docs/SUPPLIED-DIRECTORY.md
+- docs/WEBSITE.md
+- docs/dashboard-feature-checklist.md
+- docs/screenshots/README.md
+- docs/screenshots/admin-mobile.png
+- docs/screenshots/area-finder-1440.png
+- docs/screenshots/area-finder-390.png
+- docs/screenshots/dashboard-mobile.png
+- docs/screenshots/dashboard-tablet.png
+- docs/screenshots/directory-census-1440.png
+- docs/screenshots/directory-census-390.png
+- docs/screenshots/directory-portal-1440.png
+- docs/screenshots/directory-portal-390.png
+- docs/screenshots/explorer-1440.png
+- docs/screenshots/explorer-390.png
+- docs/screenshots/explorer-search-1440.png
+- docs/screenshots/explorer-search-390.png
+- docs/screenshots/history-desktop.png
+- docs/screenshots/home-public-desktop.png
+- docs/screenshots/home-public-mobile.png
+- docs/screenshots/ward-overview-1440.png
+- docs/screenshots/ward-overview-390.png
+- docs/screenshots/website-home-1440.png
+- docs/screenshots/website-home-390.png
+- frontend/.env.example
+- frontend/AGENTS.md
+- frontend/app/activities/page.tsx Page
+- frontend/app/admin/page.tsx Page
+- frontend/app/areas/page.tsx Page
+- frontend/app/dashboard/page.tsx Page
+- frontend/app/error.tsx ErrorPage
+- frontend/app/forgot/page.tsx Page
+- frontend/app/help/page.tsx Page
+- frontend/app/history/page.tsx Page
+- frontend/app/icon.svg
+- frontend/app/layout.tsx generateMetadata, RootLayout
+- frontend/app/login/page.tsx Page
+- frontend/app/manifest.ts manifest
+- frontend/app/national-electricity/route.ts dynamic, revalidate, indicator, GET
+- frontend/app/not-found.tsx NotFound
+- frontend/app/notices/layout.tsx generateMetadata, Layout
+- frontend/app/notices/page.tsx Page
+- frontend/app/notifications/[id]/notice/page.tsx Page
+- frontend/app/notifications/page.tsx Page
+- frontend/app/notifications/settings/page.tsx Page
+- frontend/app/page.tsx Page
+- frontend/app/privacy/page.tsx Page
+- frontend/app/progress/page.tsx Page
+- frontend/app/providers.tsx Providers
+- frontend/app/register/page.tsx Page
+- frontend/app/release-info/route.ts dynamic, GET
+- frontend/app/reset/page.tsx Page
+- frontend/app/robots.ts robots
+- frontend/app/share-image/route.tsx dynamic, GET
+- frontend/app/site-metadata.ts siteOrigin, getSiteLocale, shareMetadata
+- frontend/app/sitemap.ts sitemap
+- frontend/app/sources/layout.tsx generateMetadata, Layout
+- frontend/app/sources/page.tsx Page
+- frontend/app/tools/page.tsx Page
+- frontend/e2e/area-autocomplete.spec.ts
+- frontend/e2e/area-drawer.ts openArea, chooseArea
+- frontend/e2e/auth-locations.spec.ts
+- frontend/e2e/cancellation.spec.ts
+- frontend/e2e/civic-pages.spec.ts routes
+- frontend/e2e/daily-plan.spec.ts
+- frontend/e2e/dashboard.spec.ts signup, select
+- frontend/e2e/demo-mail.spec.ts
+- frontend/e2e/design-motion.spec.ts
+- frontend/e2e/emergency-contact.spec.ts
+- frontend/e2e/evidence.spec.ts
+- frontend/e2e/first-visit.spec.ts
+- frontend/e2e/home-notice-error.spec.ts
+- frontend/e2e/interface-performance.spec.ts
+- frontend/e2e/language.spec.ts
+- frontend/e2e/launch-journeys.spec.ts expect, modes, publishedAt, originalSource, checkedSource, taskTitle, dhakaInput, Controls, apiSetup, recordSource, postNotice, revise, configure, chooseWard, verifyWard, verifyNoticeState, startJourney
+- frontend/e2e/location-catalog.spec.ts
+- frontend/e2e/managed-notices.spec.ts
+- frontend/e2e/next-routing.spec.ts
+- frontend/e2e/notifications.spec.ts
+- frontend/e2e/planning.spec.ts
+- frontend/e2e/populated-demo.spec.ts
+- frontend/e2e/public-home.spec.ts
+- frontend/e2e/public-website.spec.ts
+- frontend/e2e/qa-accessibility.spec.ts
+- frontend/e2e/qa-failures.spec.ts
+- frontend/e2e/qa-pagination.spec.ts
+- frontend/e2e/qa-reset.spec.ts
+- frontend/e2e/reading-settings.spec.ts
+- frontend/e2e/registry.spec.ts
+- frontend/e2e/release-preparation.spec.ts
+- frontend/e2e/session-origin.spec.ts
+- frontend/e2e/session-storage.ts expectNoStoredSession
+- frontend/e2e/session-tabs.spec.ts
+- frontend/e2e/shared-area.spec.ts
+- frontend/e2e/source-directory.spec.ts
+- frontend/e2e/step1-civic-design.spec.ts
+- frontend/e2e/step2-report.spec.ts selectReportArea
+- frontend/e2e/step3-live-status.spec.ts
+- frontend/e2e/step4-saved-areas.spec.ts
+- frontend/next.config.ts netlify, hosted, apiTarget, url, config
+- frontend/package-lock.json
+- frontend/package.json
+- frontend/playwright.config.ts
+- frontend/postcss.config.mjs
+- frontend/public/app-icon-192.png
+- frontend/public/app-icon-512.png
+- frontend/public/gridwatch-neighborhood.webp
+- frontend/public/gridwatch-rainy-street.webp
+- frontend/public/gridwatch-sw.js cacheName, publicPage, publicApi, navigate, asset, publicData, eventCache
+- frontend/public/offline.html
+- frontend/scripts/check-release-config.mjs source, keys, original, config
+- frontend/src/AdminNotices.tsx managePath, WardPicker, NoticeForm, AdminNotices
+- frontend/src/App.tsx App
+- frontend/src/AreaDirectory.tsx labels, number, AreaDirectory
+- frontend/src/AreaTools.tsx devices, duration, numeric, BackupCalculator, AreaTools
+- frontend/src/Dashboard.tsx kinds, reportIcons, communityLabels, elapsed, DashboardView, DashboardSkeleton
+- frontend/src/Notifications.tsx reasons, useUnread, NotificationBell, NotificationSkeleton, NotificationsPage, AreaNotificationSettings, NotificationSettingsPage, NotificationNoticePage, NotificationNoticeDetail
+- frontend/src/Overview.tsx labels, Overview
+- frontend/src/Planning.tsx taskTemplates, CheckResult, ActivitiesPage, FreshActivity, HistoryPage, validDay, HistoryResults
+- frontend/src/Registry.tsx RegistryWorkspace, OfficeSelector
+- frontend/src/SitePages.tsx questions, Accordion, Help, Sources, Privacy
+- frontend/src/api.ts fetchAreas, formatTime
+- frontend/src/bangla.ts digits, banglaNumber, latinNumber, numeralListeners, getNumeralStyle, subscribeNumerals, setNumeralStyle, formatNumber, banglaDigits, displayDigits, placeLabel, labels, uiLabel, requestErrors, apiErrorLabel
+- frontend/src/client.ts base, sessionChannel, withSessionLock, acceptSession, announceSignOut, freshAccess, peerSession, renewToken, setAccessToken, csrf, ApiError, api, shortTime, localInputTime, bdToIso
+- frontend/src/components/AreaAtAGlance.tsx AreaAtAGlance
+- frontend/src/components/AreaCascade.tsx childPath, AreaCascade
+- frontend/src/components/AreaControl.tsx AreaControl
+- frontend/src/components/AreaDrawer.tsx recentKey, recentIds, rememberArea, AreaDrawer, SavedAreaDetails
+- frontend/src/components/AutoPlan.tsx blank, AutoPlan
+- frontend/src/components/BanglaDatePicker.tsx dhakaDay, ascii, months, BanglaDatePicker, DateRangePresets
+- frontend/src/components/CivicHomeSections.tsx number, CivicTrust, CivicNoticeCard, faq, CivicHowAndFaq
+- frontend/src/components/CommunityReports.tsx CommunityReportBadge, ReportTimeAndArea, CommunityConfidence, ReportList, CommunityReportHistory, reportBrowserId
+- frontend/src/components/DailyPlan.tsx bangladeshClock, clashLabels, dayMinutes, ticks, ClockRange, TodayStatus, EntryLabel, entryClass, PlanLane, TodayPlan
+- frontend/src/components/DirectoryMatches.tsx DirectoryMatches
+- frontend/src/components/DisplayPreferences.tsx DisplayPreferences, OfflineBanner
+- frontend/src/components/DrawerAreaPicker.tsx selectableKinds, displayMatch, DrawerAreaPicker
+- frontend/src/components/ElectricityFacts.tsx ElectricityFacts, WardShortcuts
+- frontend/src/components/EvidenceCard.tsx EvidenceCard
+- frontend/src/components/GlassCityMap.tsx mapUrl, fullMap, GlassCityMap
+- frontend/src/components/HomeAreaSearch.tsx HomeAreaSearch
+- frontend/src/components/LiveAreaStatus.tsx useCommunityFreshness, LiveAreaStatus
+- frontend/src/components/LocationPicker.tsx LocationPicker, locationKind
+- frontend/src/components/NoticeCard.tsx NoticeCard, NoticeFeedback
+- frontend/src/components/NoticeEvidence.tsx statusText, SourceCheckTime, NoticeSourcePanel, NoticeProvenance
+- frontend/src/components/PageMotion.tsx PageMotion
+- frontend/src/components/QuickReport.tsx QuickReport, ReportPanel
+- frontend/src/components/SavedAreaSwitcher.tsx SavedAreaSwitcher
+- frontend/src/components/SavedPager.tsx SavedPager
+- frontend/src/components/Skeleton.tsx SkeletonLine, SkeletonMessage, ResultRegion
+- frontend/src/components/TaskExports.tsx icsTime, icsText, download, TaskExports
+- frontend/src/components/ui.tsx PageHeading, SectionHeading, PageBanner, Surface, Card, RecordCard, Button, ButtonLink, TextInput, Select, TextArea, Field, EmptyState, Badge, EvidenceBadge, ExternalLinkIcon
+- frontend/src/dashboard-refinement.css
+- frontend/src/design-tokens.css
+- frontend/src/electricity-snapshot.json
+- frontend/src/evidence-types.ts
+- frontend/src/evidence-ui.tsx PublicationActions, ObservationPanel, ReportReview
+- frontend/src/icons.tsx line, LuActivity, LuArrowDown, LuArrowLeft, LuArrowRight, LuBell, LuBookOpen, LuCalendar, LuCheck, LuChevronDown, LuChevronLeft, LuChevronRight, LuCircleAlert, LuCircleCheck, LuCircleHelp, LuClipboard, LuClock, LuCopy, LuExternalLink, LuEye, LuEyeOff, LuInfo, LuLayers, LuLayoutGrid, LuLoaderCircle, LuLock, LuMapPin, LuMenu, LuMic, LuPhone, LuPlus, LuRefreshCw, LuSearch, LuShield, LuSlash, LuUsers, LuX, LuZap, LuPause, LuPlay
+- frontend/src/language.tsx LanguageContext, LanguageProvider, useLanguage, useTranslations, usePlaceLabel
+- frontend/src/locale.ts languagePreference, defaultLocale, supportedLocale, messages, translate, documentLocale
+- frontend/src/locales/bn.json
+- frontend/src/locales/en.json
+- frontend/src/management.tsx useRequest, useList, ListControls, AdminOverview, AuditTrail, AuditRows, AdminAudit, OfficeDirectory, ModerationWorkspace, ReviewForm, ReportContext, ReportContextContent, PrivatePanel, NoticeSelector
+- frontend/src/navigation.tsx Link, NavLink, useNavigate, Navigate, useSearchParams, returnRoutes, safeReturnPath, useCurrentPath
+- frontend/src/pages.tsx ErrorBox, Submit, useData, useAsyncAction, Pager, AuthPage, RequireUser, AreaChooser, Dashboard, Activity, NoticeBoard, NoticeResults, Admin, AdminAreas, AdminSchedules, AdminEvents
+- frontend/src/polling.ts configured, pollInterval, entries, empty, initial, Entry, usePolling
+- frontend/src/selected-area.tsx empty, Context, guestKey, accountPath, uuid, selectedRoutes, guestArea, verifiedArea, SelectedAreaProvider, AreaStore, useSelectedArea
+- frontend/src/session.tsx Context, SessionProvider, useSession
+- frontend/src/styles.css
+- frontend/tsconfig.json
+- frontend/vercel.json
+- netlify.toml
+- scripts/browser-test.py run, wait_ready
+- scripts/create-admin.py main
+- scripts/create-local-demo.py main
+- scripts/db-archive.py command, main
+- scripts/discover-sylhet-notices.py NoticeTable, PdfLinks, NoRedirects, read_url, inspect_notice, scan, main
+- scripts/import-location-catalog.py main
+- scripts/import-supplied-directory.py main
+- scripts/init-local.py
+- scripts/live-smoke.py origin, check
+- scripts/prepare-local-schema.py main
+- scripts/provision-demo.py main
+- scripts/qa_mailbox.py Mailbox
+- scripts/release-migrate.py main
+- scripts/release-preflight.py main
+- scripts/release-receipt.py
+- scripts/release_common.py load_settings, revision, expected_database, operator_path, private_output
+- scripts/serve.py main
+- scripts/setup.sh
+- scripts/start-local-demo.py SetupError, run, local_mail_settings, docker_ready, start_docker, check_ports, wait_ready, stop, main
+- scripts/start-website.py StartupError, run, normal_configuration, environment, engine_ready, start_engine, stop, wait_ready, verify_directory, main
+- scripts/test.py run
+- scripts/validate-release-config.py
