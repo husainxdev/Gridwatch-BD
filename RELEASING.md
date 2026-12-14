@@ -2,6 +2,10 @@
 
 Open separate pull requests and schedule separate releases for UI changes, database or data changes, and notification changes. Keep SMS off. Keep notifications off in a new environment until the staging notification checks pass and the release owner explicitly enables them.
 
+## Target verification
+
+Check the Vercel project serving https://gridwatch-bd.vercel.app (root `frontend`) and its server-only API target against the Render service. Confirm the Neon project, branch, TLS and backup policy in the provider consoles before any migration. Neon is owner-reported. The Netlify configuration is retained for legacy builds. Run `python scripts/validate-release-config.py` for local consistency. Verify automatic deployments and preview isolation separately before pushing. Never supply production secrets to previews.
+
 ## Before approving a pull request
 
 - [ ] Identify the release owner, staging target, release category and previous deployed commit.

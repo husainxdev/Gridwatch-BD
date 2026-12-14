@@ -9,7 +9,9 @@ provider = json.loads((root / "deploy/provider-settings.json").read_text())
 web = tomllib.loads((root / "netlify.toml").read_text())
 package = json.loads((root / "frontend/package.json").read_text())
 assert (
-    provider["frontend"]["provider"] == "Netlify"
+    provider["frontend"]["provider"] == "Vercel"
+    and provider["legacy_frontend"]["provider"] == "Netlify"
+    and provider["database"]["provider"] == "Neon"
     and provider["backend"]["provider"] == "Render"
 )
 assert (
@@ -19,10 +21,21 @@ assert (
 )
 assert provider["backend"]["workers"] == provider["backend"]["instances"] == 1
 assert provider["backend"]["auto_deploy"] is False
+frontend = provider["frontend"]
+assert frontend["config_file"] == "frontend/vercel.json"
+vercel = json.loads((root / frontend["config_file"]).read_text())
+assert frontend["root_directory"] == "frontend"
+assert vercel["framework"] == frontend["framework"] == "nextjs"
+assert vercel["installCommand"] == frontend["install_command"] == "npm ci"
+assert vercel["buildCommand"] == frontend["build_command"] == "npm run build"
+origin = frontend["public_origin"]
+assert origin == "https://gridwatch-bd.vercel.app"
 assert (
-    provider["frontend"]["public_origin"] is None
-    and provider["backend"]["public_origin"] is None
+    f'export const siteOrigin = "{origin}"'
+    in (root / "frontend/app/site-metadata.ts").read_text()
 )
+assert f'VERCEL_SITE = "{origin}"' in (root / "backend/app/config.py").read_text()
+assert provider["backend"]["public_origin"] is None
 assert "reload" not in provider["backend"]["start_command"]
 assert package["dependencies"]["next"] == "16.4.5"
 lock = json.loads((root / "frontend/package-lock.json").read_text())
