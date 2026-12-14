@@ -3,16 +3,16 @@
   "status": "prepared_not_deployed",
   "source_revision": "derive_from_git_HEAD_before_release",
   "frontend": {
-    "provider": "Netlify",
+    "provider": "Vercel",
     "root_directory": "frontend",
     "framework": "nextjs",
     "install_command": "npm ci",
     "build_command": "npm run build",
-    "output": "frontend/.next via the automatic OpenNext adapter; not static export",
-    "public_origin": null,
+    "output": "Next.js managed output",
+    "public_origin": "https://gridwatch-bd.vercel.app",
     "api_proxy": "same-origin /api using server-only GRIDWATCH_API_TARGET",
-    "automatic_production_deployment": "disabled_until_owner_configures_and_verifies",
-    "config_file": "netlify.toml",
+    "automatic_production_deployment": "verify_in_provider_console_before_push",
+    "config_file": "frontend/vercel.json",
     "production_branch": "main"
   },
   "backend": {
@@ -29,12 +29,17 @@
     "auto_deploy": false
   },
   "database": {
-    "provider": "Render",
-    "engine": "PostgreSQL 17",
+    "provider": "Neon",
+    "engine": "PostgreSQL",
     "storage": "persistent managed database, selected by owner",
     "connection": "provider secret DATABASE_URL with explicit TLS sslmode",
-    "plan": null
+    "plan": null,
+    "verification": "owner-reported provider, verify version and project before release"
   },
   "pricing_quotas_sleep_timeouts": "account-specific; unverified, no free-tier or uptime promise",
-  "account_validation": "blocked_missing_authorized_accounts"
+  "account_validation": "blocked_missing_authorized_accounts",
+  "legacy_frontend": {
+    "provider": "Netlify",
+    "config_file": "netlify.toml"
+  }
 }
