@@ -99,7 +99,9 @@ export function LiveAreaStatus({
           {!compact && (
             <p className="live-area-kicker">{t("এলাকার সাম্প্রতিক অবস্থা")}</p>
           )}
-          <h3 role="status">{t(labels[state])}</h3>
+          <h3>
+            <span role="status">{t(labels[state])}</span>
+          </h3>
         </div>
       </div>
       <p className="live-area-disclaimer">
