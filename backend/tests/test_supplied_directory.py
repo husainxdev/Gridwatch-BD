@@ -182,6 +182,11 @@ def test_directory_search_breadcrumbs_history_permissions_and_paging(directory_e
                     "/api/directory", params={"search": "বালাগঞ্জ", "kind": "upazila"}
                 ).json()
                 assert portal["total"] == 1 and portal["items"][0]["reportable"]
+                place = portal["items"][0]
+                detail = client.get(f"/api/directory/{place['id']}")
+                assert detail.status_code == 200
+                assert detail.json()["id"] == place["id"]
+                assert detail.json()["source"] and detail.json()["original"]
                 assert [a["kind"] for a in portal["items"][0]["ancestors"]] == [
                     "division",
                     "district",

@@ -187,3 +187,70 @@ def test_task_series_and_auto_plan_use_stored_schedules(accounts):
     assert insight.status_code == 200, insight.text
     assert insight.json()["recorded_days"] == 0
     assert len(insight.json()["days"]) == 30
+
+
+def test_hourly_days_clip_split_and_sum():
+    from datetime import UTC
+
+    from app.area_insights import hourly_days
+
+    day = datetime(2026, 1, 1, tzinfo=DHAKA)
+    stop = day + timedelta(days=30)
+    days = hourly_days(
+        day,
+        [
+            (day - timedelta(days=5), day + timedelta(minutes=2)),
+            (day + timedelta(minutes=4), day + timedelta(minutes=5)),
+            (
+                (day + timedelta(hours=23, minutes=45)).astimezone(UTC),
+                day + timedelta(days=1, seconds=30),
+            ),
+            (stop - timedelta(minutes=7), stop + timedelta(days=2)),
+        ],
+    )
+    assert len(days) == 30
+    assert days[0]["minutes"][0] == 3
+    assert days[0]["minutes"][23] == 15
+    assert days[1]["minutes"][0] == 0.5
+    assert days[-1]["minutes"][23] == 7
+    assert sum(sum(d["minutes"]) for d in days) == 25.5
+
+
+def test_reminder_window_ownership_versions_and_unread(accounts):
+    client, areas, _, headers = accounts
+    owner, other = headers[:2]
+    assert client.get("/api/notifications/unread", headers=owner).json() == {
+        "unread": 0
+    }
+    start = now() + timedelta(minutes=10)
+    task = client.post(
+        "/api/activities",
+        headers=owner,
+        json={
+            "title": "ক্লাস",
+            "starts_at": start.isoformat(),
+            "ends_at": (start + timedelta(minutes=30)).isoformat(),
+            "location_id": areas[0],
+        },
+    )
+    assert task.status_code == 201
+    item = task.json()
+    url = f"/api/activities/{item['id']}/reminder"
+    body = {"version": item["version"], "enabled": True}
+
+    def due(auth):
+        response = client.get(
+            "/api/activities/reminders", params={"location_id": areas[0]}, headers=auth
+        )
+        assert response.status_code == 200
+        return [row["id"] for row in response.json()["items"]]
+
+    assert due(owner) == []
+    changed = client.put(url, headers=owner, json=body)
+    assert changed.status_code == 200
+    assert due(owner) == [item["id"]]
+    assert due(other) == []
+    assert client.put(url, headers=owner, json=body).status_code == 409
+    body.update(version=changed.json()["version"], enabled=False)
+    assert client.put(url, headers=owner, json=body).status_code == 200
+    assert due(owner) == []
