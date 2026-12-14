@@ -23,6 +23,25 @@ from .security import now
 router = APIRouter(prefix="/api", tags=["area insights"])
 
 
+def hourly_days(first_day, known):
+    """Bucket merged intervals into 30 Dhaka days, clipping to the display window."""
+    days = [
+        {"date": (first_day + timedelta(days=i)).date(), "minutes": [0.0] * 24}
+        for i in range(30)
+    ]
+    stop = first_day + timedelta(days=30)
+    hour = timedelta(hours=1)
+    for start, end in known:
+        cursor, last = max(first_day, start), min(stop, end)
+        while cursor < last:
+            index = (cursor - first_day) // hour
+            day, slot = divmod(index, 24)
+            boundary = min(last, first_day + (index + 1) * hour)
+            days[day]["minutes"][slot] += (boundary - cursor).total_seconds() / 60
+            cursor = boundary
+    return days
+
+
 @router.get("/area-insights")
 def area_insights(location_id: uuid.UUID, db: Session = Depends(get_db)):
     area = find(db, Location, location_id)
@@ -44,19 +63,7 @@ def area_insights(location_id: uuid.UUID, db: Session = Depends(get_db)):
         .order_by(OutageEvent.started_at)
     ).all()
     known = union_intervals((start, min(end, instant)) for start, end in events if end)
-    days = []
-    for offset in range(30):
-        day = first_day + timedelta(days=offset)
-        hours = [0.0] * 24
-        for hour in range(24):
-            start = day + timedelta(hours=hour)
-            end = start + timedelta(hours=1)
-            hours[hour] = sum(
-                max(0, (min(end, last) - max(start, first)).total_seconds()) / 60
-                for first, last in known
-                if first < end and last > start
-            )
-        days.append({"date": day.date(), "minutes": hours})
+    days = hourly_days(first_day, known)
     coverage = area_coverage(db, area)
     source = notice_source_status(db, instant, coverage)
     statement, starts, ends = announced_schedules()
