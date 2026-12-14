@@ -112,7 +112,10 @@ test("map uses the shared ward without sending a private area to the provider", 
   await map.getByRole("button", { name: "এলাকা বাছুন" }).click();
   const drawer = page.getByRole("dialog", { name: "এলাকা বদলান" });
   await drawer.getByLabel("এলাকার নাম খুঁজুন").fill("sylht WaDr 01");
-  await drawer.getByRole("option").first().click();
+  await drawer
+    .getByRole("listbox")
+    .getByRole("option", { name: /১ নম্বর ওয়ার্ড.*সিলেট সিটি/ })
+    .click();
   await drawer.getByRole("button", { name: "এই এলাকা বেছে নিন" }).click();
   await expect(map.locator(".map-selection")).toContainText("১ নম্বর ওয়ার্ড");
   await expect(frame).toHaveAttribute("src", url!);
