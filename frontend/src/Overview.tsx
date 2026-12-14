@@ -149,7 +149,11 @@ export function Overview() {
             aria-label={t("আপনার এলাকার বিদ্যুতের খবর")}
           >
             <span>{t("আপনার এলাকার বিদ্যুতের খবর")}</span>{" "}
-            <span>{t("ও ঘোষিত সময়সূচি")}</span>
+            <span className="hero-title-cycle" aria-hidden="true">
+              <span>{t("ও ঘোষিত সময়সূচি")}</span>
+              <span>{t("ও মানুষের রিপোর্ট")}</span>
+              <span>{t("ও জরুরি নম্বর")}</span>
+            </span>
           </PageHeading>
           <p className="civic-tagline">
             {t(
