@@ -438,7 +438,7 @@ export function Overview() {
           <span>{t("সাধারণ প্রশ্ন")}</span>
         </a>
       </nav>
-      <GlassCityMap />
+      <GlassCityMap snapshot={snapshot} fresh={communityFresh} />
       {selection.area && !fictional && <ElectricityFacts />}
       <CivicTrust
         data={hasStatistics ? statistics : null}

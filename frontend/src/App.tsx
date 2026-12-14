@@ -209,9 +209,13 @@ export default function App({ children }: { children: ReactNode }) {
               </>
             )}
           </div>
-          <a className="btn emergency-header-link" href="#emergency-contact">
+          <a
+            className="btn emergency-header-link"
+            title={t("জরুরি কল")}
+            href="#emergency-contact"
+          >
             <LuPhone aria-hidden="true" />
-            {t("জরুরি কল")}
+            <span>{t("জরুরি কল")}</span>
           </a>
           <Button
             className="btn-ghost civic-mobile-toggle"
