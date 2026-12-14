@@ -39,8 +39,8 @@ export function banglaDigits(value: string) {
   return value.replace(/[0-9]/g, (digit) => digits[Number(digit)]);
 }
 
-export function displayDigits(value: string) {
-  return numeralStyle === "latin"
+export function displayDigits(value: string, style: Numerals = numeralStyle) {
+  return style === "latin"
     ? value.replace(/[০-৯]/g, (digit) => String(digit.charCodeAt(0) - 0x09e6))
     : banglaDigits(value);
 }

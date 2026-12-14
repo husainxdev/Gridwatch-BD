@@ -4,7 +4,21 @@ import json
 import tomllib
 from pathlib import Path
 
+
+def unique_messages(pairs):
+    messages = {}
+    for key, value in pairs:
+        key = " ".join(key.split())
+        if key in messages:
+            raise ValueError(f"Duplicate translation key: {key}")
+        messages[key] = value
+    return messages
+
+
 root = Path(__file__).resolve().parents[1]
+for locale in (root / "frontend/src/locales").glob("*.json"):
+    json.loads(locale.read_text(encoding="utf-8"), object_pairs_hook=unique_messages)
+
 provider = json.loads((root / "deploy/provider-settings.json").read_text())
 web = tomllib.loads((root / "netlify.toml").read_text())
 package = json.loads((root / "frontend/package.json").read_text())
