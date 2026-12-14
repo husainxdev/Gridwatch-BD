@@ -4,6 +4,16 @@ from app.main import app
 def test_core_response_models_are_documented():
     paths = app.openapi()["paths"]
     for path in (
+        "/api/health/live",
+        "/api/health/ready",
+        "/api/locations",
+        "/api/locations/{location_id}",
+        "/api/locations/{location_id}/children",
+        "/api/locations/{location_id}/ancestors",
+        "/api/me/selected-area",
+        "/api/saved-areas",
+        "/api/saved-areas/{location_id}",
+        "/api/events",
         "/api/auth/me",
         "/api/auth/register",
         "/api/auth/login",

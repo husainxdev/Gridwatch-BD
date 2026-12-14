@@ -394,3 +394,60 @@ class AreaInsights(BaseModel):
     current_month_minutes: float
     previous_month_minutes: float
     open_events: int
+
+
+class LocatedArea(AreaIdentity):
+    ancestor_names: list[str]
+
+
+class AncestorList(BaseModel):
+    items: list[AreaIdentity]
+
+
+class SelectedArea(BaseModel):
+    area: AreaIdentity | None
+    unavailable: Literal["default", "selected"] | None
+
+
+class SavedAreaDetail(AreaIdentity):
+    label: str
+    is_default: bool
+    available: bool
+
+
+class SaveResult(BaseModel):
+    saved: bool
+    already_saved: bool
+
+
+class SavedPreferences(BaseModel):
+    saved: bool
+    label: str
+    is_default: bool
+
+
+class InterruptionEvent(BaseModel):
+    version: int
+    id: UUID
+    location_id: UUID
+    started_at: datetime
+    restored_at: datetime | None
+    start_evidence: str
+    restoration_evidence: str | None
+    verified_at: datetime
+    updated_at: datetime
+
+
+class ServiceHealth(BaseModel):
+    status: Literal["ok"]
+    service: Literal["gridwatch-bd"]
+    deployment: str | None
+    frontend: Literal["vercel", "netlify", "other"]
+    revision: str
+    instance_mode: Literal["demo", "pilot"]
+
+
+class DatabaseHealth(BaseModel):
+    status: Literal["ready"]
+    database: Literal["connected"]
+    schema_revision: str = Field(alias="schema")
