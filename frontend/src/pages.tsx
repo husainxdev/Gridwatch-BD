@@ -1074,7 +1074,7 @@ function AdminSchedules({
           category
         />
         {list.data?.items.map((x) => (
-          <RecordCard key={x.id}>
+          <RecordCard key={x.id} data-schedule-id={x.id}>
             <strong>
               {shortTime(x.starts_at)} → {shortTime(x.ends_at)}
             </strong>
