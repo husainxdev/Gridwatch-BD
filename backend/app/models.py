@@ -191,6 +191,13 @@ class Notice(Record, Base):
             "verification_status != 'verified' OR (verified_by IS NOT NULL AND verified_at IS NOT NULL)",
             name="notice_evidence",
         ),
+        Index(
+            "ix_notices_public_created",
+            "lifecycle",
+            "verification_status",
+            "is_demo",
+            "created_at",
+        ),
     )
 
 
@@ -237,6 +244,13 @@ class Schedule(Record, Base):
     status: Mapped[str] = mapped_column(String(20), default="announced")
     __table_args__ = (
         Index("ix_schedule_coverage", "coverage", postgresql_using="gin"),
+        Index(
+            "ix_schedules_public_lookup",
+            "notice_id",
+            "lifecycle",
+            "status",
+            "starts_at",
+        ),
         CheckConstraint("ends_at > starts_at", name="schedule_interval"),
         CheckConstraint(
             "status IN ('announced','cancelled','superseded')", name="schedule_status"
@@ -290,6 +304,13 @@ class Report(Record, Base):
             "idempotency_key",
             unique=True,
             postgresql_where=text("user_id IS NULL"),
+        ),
+        Index(
+            "ix_reports_public_area_observed",
+            "location_id",
+            "observed_at",
+            "created_at",
+            postgresql_where=text("moderation = 'accepted' AND is_demo = false"),
         ),
     )
 
@@ -347,7 +368,9 @@ class PersonalEpisode(Record, Base):
         ),
     )
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), index=True)
-    location_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("locations.id"))
+    location_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("locations.id"), index=True
+    )
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     last_observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
@@ -361,6 +384,15 @@ class EvidenceAudit(Record, Base):
     entity_type: Mapped[str] = mapped_column(String(30))
     action: Mapped[str] = mapped_column(String(40))
     snapshot: Mapped[dict] = mapped_column(JSONB)
+    __table_args__ = (
+        Index(
+            "ix_evidence_audit_entity_action",
+            "entity_type",
+            "entity_id",
+            "action",
+            "created_at",
+        ),
+    )
 
 
 class Activity(Record, Base):
@@ -379,6 +411,7 @@ class Activity(Record, Base):
     __table_args__ = (
         CheckConstraint("ends_at > starts_at", name="activity_interval"),
         Index("ix_activity_owner_start", "user_id", "starts_at"),
+        Index("ix_activities_location_id", "location_id"),
     )
 
 
@@ -548,6 +581,8 @@ class Notification(Base):
             "user_id",
             postgresql_where=text("read_at IS NULL"),
         ),
+        Index("ix_notifications_notice_id", "notice_id"),
+        Index("ix_notifications_location_id", "location_id"),
     )
 
 

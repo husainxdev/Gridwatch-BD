@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 from .config import get_settings
 from .db import get_db
 from .evidence_contracts import AccountMessage, AccountSummary, AuthSession
-from .limiting import limit_auth
+from .limiting import allow_request, limit_auth
 from .models import Location, PasswordReset, RefreshSession, User
 from .security import (
     access_token,
@@ -214,11 +214,13 @@ def request_reset(body: ResetRequest, db: Session = Depends(get_db)):
         )
     ):
         raise HTTPException(503, "Password reset mail is not configured securely")
-    user = db.scalar(
-        select(User).where(
-            User.email == body.email.lower().strip(), User.is_active.is_(True)
-        )
-    )
+    email = body.email.lower().strip()
+    generic_reply = {
+        "message": "If the account is eligible, reset instructions are sent when mail delivery is available."
+    }
+    if not allow_request("password-reset-email", email, 5, 900):
+        return generic_reply
+    user = db.scalar(select(User).where(User.email == email, User.is_active.is_(True)))
     if user:
         raw = secrets.token_urlsafe(48)
         db.add(
@@ -249,13 +251,9 @@ def request_reset(body: ResetRequest, db: Session = Depends(get_db)):
                 smtp.send_message(message)
         except (OSError, smtplib.SMTPException):
             db.rollback()
-            return {
-                "message": "If the account is eligible, reset instructions are sent when mail delivery is available."
-            }
+            return generic_reply
         db.commit()
-    return {
-        "message": "If the account is eligible, reset instructions are sent when mail delivery is available."
-    }
+    return generic_reply
 
 
 @router.post("/password-reset/confirm", response_model=AccountMessage)

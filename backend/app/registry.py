@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from .api import find, list_page
 from .db import get_db
 from .evidence import audit, serialize
+from .evidence_service import escape_like
 from .models import ElectricityOffice, EvidenceAudit, FeederMapping, Location, User
 from .security import admin_user, now
 
@@ -108,9 +109,10 @@ def records(
     name = model.name_bn if entity == "offices" else model.feeder_name
     stmt = select(model)
     if search:
-        predicates = [name.ilike("%" + search + "%"), model.id.cast(String) == search]
+        pattern = f"%{escape_like(search)}%"
+        predicates = [name.ilike(pattern, escape="\\"), model.id.cast(String) == search]
         if entity == "offices":
-            predicates.append(model.name_en.ilike("%" + search + "%"))
+            predicates.append(model.name_en.ilike(pattern, escape="\\"))
         stmt = stmt.where(or_(*predicates))
     if status:
         stmt = stmt.where(model.verification_status == status)

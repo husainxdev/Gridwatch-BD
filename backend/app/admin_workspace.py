@@ -12,6 +12,7 @@ from .api import aware, find, list_page
 from .data_mode import evidence_visibility
 from .db import get_db
 from .evidence_service import (
+    escape_like,
     notice_json,
     public_notice,
     report_json,
@@ -107,18 +108,19 @@ def listing(
         "events": OutageEvent.started_at,
     }.get(entity, m.created_at)
     if search:
-        cond = [names[entity].ilike("%" + search + "%"), cast(m.id, String) == search]
+        pattern = f"%{escape_like(search)}%"
+        cond = [names[entity].ilike(pattern, escape="\\"), cast(m.id, String) == search]
         if entity == "locations":
             cond += [
-                Location.name_en.ilike("%" + search + "%"),
-                cast(Location.aliases, String).ilike("%" + search + "%"),
+                Location.name_en.ilike(pattern, escape="\\"),
+                cast(Location.aliases, String).ilike(pattern, escape="\\"),
             ]
         if entity == "audit":
             cond += [cast(EvidenceAudit.entity_id, String) == search]
         if entity == "schedules":
             cond += [
                 Schedule.notice_id.in_(
-                    select(Notice.id).where(Notice.title.ilike("%" + search + "%"))
+                    select(Notice.id).where(Notice.title.ilike(pattern, escape="\\"))
                 )
             ]
         stmt = stmt.where(or_(*cond))
@@ -319,7 +321,10 @@ def offices(
 ):
     stmt = (
         select(Notice.publisher, func.count().label("notices"))
-        .where(evidence_visibility(Notice), Notice.publisher.ilike("%" + search + "%"))
+        .where(
+            evidence_visibility(Notice),
+            Notice.publisher.ilike(f"%{escape_like(search)}%", escape="\\"),
+        )
         .group_by(Notice.publisher)
     )
     total = db.scalar(select(func.count()).select_from(stmt.subquery()))
@@ -337,6 +342,46 @@ def offices(
         "page_size": page_size,
         "registry_status": "Notice publisher metadata only; source-reviewed offices and mappings are managed separately under /admin/registry",
     }
+
+
+@router.get("/users")
+def list_users(
+    db: Session = Depends(get_db),
+    actor: User = Depends(admin_user),
+    search: str = Query("", max_length=160),
+    role: Literal["admin", "user"] | None = None,
+    active: bool | None = None,
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
+):
+    stmt = select(User)
+    if search:
+        pattern = f"%{escape_like(search)}%"
+        stmt = stmt.where(
+            or_(
+                User.email.ilike(pattern, escape="\\"),
+                User.display_name.ilike(pattern, escape="\\"),
+                cast(User.id, String) == search,
+            )
+        )
+    if role:
+        stmt = stmt.where(User.role == role)
+    if active is not None:
+        stmt = stmt.where(User.is_active == active)
+    return list_page(
+        db,
+        stmt.order_by(User.created_at.desc(), User.id),
+        page,
+        page_size,
+        lambda u: {
+            "id": u.id,
+            "email": u.email,
+            "display_name": u.display_name,
+            "role": u.role,
+            "is_active": u.is_active,
+            "created_at": u.created_at,
+        },
+    )
 
 
 @router.put("/users/{key}/admin-role")

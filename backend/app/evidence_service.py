@@ -9,8 +9,54 @@ from sqlalchemy import and_, func, or_, select, text, true
 
 from .config import get_settings
 from .data_mode import evidence_visibility
-from .models import Notice, NoticeSourceCheck, Schedule
+from .models import Location, Notice, NoticeSourceCheck, Schedule
 from .security import now
+
+
+def escape_like(value: str) -> str:
+    """Escape SQL LIKE wildcard characters for literal substring matching."""
+    return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
+def build_location_coverage(db, location_ids: list[UUID]) -> list[dict]:
+    """Build schedule coverage entries with verified lineage ancestor_ids."""
+    ids = list(dict.fromkeys(location_ids))
+    if not ids:
+        return []
+    ancestor_rows = db.execute(
+        text("""
+        WITH RECURSIVE chain AS (
+          SELECT id AS root,id,parent_id,ARRAY[id] AS path FROM locations WHERE id=ANY(:keys)
+          UNION ALL
+          SELECT c.root,p.id,p.parent_id,c.path || p.id FROM chain c
+          JOIN locations p ON p.id=c.parent_id WHERE NOT p.id=ANY(c.path)
+        ) SELECT root,id FROM chain WHERE root!=id
+    """),
+        {"keys": ids},
+    ).all()
+    ancestors: dict[UUID, list[str]] = {key: [] for key in ids}
+    for root, ancestor in ancestor_rows:
+        ancestors[root].append(str(ancestor))
+    nodes = {
+        loc.id: loc
+        for loc in db.scalars(select(Location).where(Location.id.in_(ids))).all()
+    }
+    coverage = []
+    for key in ids:
+        loc = nodes.get(key)
+        if not loc:
+            raise HTTPException(404, "Record not found")
+        if loc.verification_status != "verified":
+            raise HTTPException(422, "Verified locations required")
+        coverage.append(
+            {
+                "id": str(loc.id),
+                "name_bn": loc.name_bn,
+                "kind": loc.kind,
+                "ancestor_ids": ancestors[key],
+            }
+        )
+    return coverage
 
 
 def serialize(item):

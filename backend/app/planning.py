@@ -28,6 +28,7 @@ from .evidence_service import (
     announced_schedules,
     area_coverage,
     effective_window,
+    escape_like,
     intersect_windows,
     notice_json,
     notice_source_status,
@@ -243,7 +244,8 @@ def activities(
     sort: Literal["newest", "oldest", "start"] = "newest",
 ):
     stmt = select(Activity).where(
-        Activity.user_id == user.id, Activity.title.ilike("%" + search + "%")
+        Activity.user_id == user.id,
+        Activity.title.ilike(f"%{escape_like(search)}%", escape="\\"),
     )
     if location_id:
         stmt = stmt.where(Activity.location_id == location_id)
