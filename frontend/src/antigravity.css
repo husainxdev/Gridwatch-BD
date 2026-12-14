@@ -1,0 +1,493 @@
+/* Shared civic canvas */
+body:has(.app) {
+  background: #e8efe9;
+}
+html body .app.app {
+  --page-width: 1536px;
+  --page-gutter: clamp(14px, 3vw, 48px);
+  --civic-green: #1b4d3e;
+  --civic-line: #d6e4da;
+  --civic-ink: #192f27;
+  --civic-muted: #455e52;
+  --sheet-radius: clamp(16px, 1.6vw, 24px);
+  --sheet-shadow: 0 2px 4px #173c3006, 0 12px 30px #173c300a;
+  --sheet-pad: clamp(16px, 1.7vw, 26px);
+  --sheet-gap: clamp(16px, 1.45vw, 24px);
+  max-width: 1600px;
+  margin: auto;
+  background: #f9faf5;
+  color: var(--civic-ink);
+  box-shadow: 0 12px 60px #12392f14;
+}
+.app .site-header.civic-header {
+  background: #fafbf6f7;
+  border-bottom: 1px solid var(--civic-line);
+}
+.app .site-header .brand-icon {
+  border-radius: 12px;
+  box-shadow: 0 4px 12px #15382e24;
+}
+.app .civic-header .emergency-header-link {
+  background: #fff3f2;
+  color: #a41d1d;
+  border: 1px solid #ffc6c1;
+  border-radius: 999px;
+}
+.app .civic-header .account-login {
+  border: 1px solid var(--civic-line);
+  border-radius: 12px;
+  padding-inline: 12px;
+}
+.app .civic-main-nav a[aria-current="page"] {
+  background: #e4f1e9;
+  color: #134837;
+  border-radius: 12px;
+}
+.app .civic-home {
+  --civic-section-gap: var(--sheet-gap);
+}
+.app .civic-home .civic-hero.home-intro {
+  background: #15392f;
+  border: 0;
+  border-radius: var(--sheet-radius);
+  padding: clamp(18px, 2.75vw, 40px);
+  min-height: 0;
+  box-shadow: var(--sheet-shadow);
+  color: white;
+}
+.app .civic-hero.home-intro::after {
+  background: linear-gradient(
+    92deg,
+    #15392f 2%,
+    #15392ff7 25%,
+    #15392fd6 46%,
+    #15392f44 72%,
+    transparent
+  );
+}
+.app .civic-hero .civic-hero-photo {
+  background-position: 80% 54%;
+  width: 80%;
+  left: auto;
+}
+.app .civic-hero-content {
+  width: min(100%, 52rem);
+  gap: 16px;
+  min-width: 0;
+}
+.civic-identity {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #ffffff52;
+  border-radius: 24px;
+  padding: 5px 13px;
+  background: #ffffff12;
+  font-weight: 600;
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+.civic-identity svg {
+  flex: none;
+  width: 18px;
+}
+.app .civic-hero.home-intro #home-title {
+  margin: 0;
+  font-size: clamp(1.85rem, 3.15vw, 3.05rem);
+  line-height: 1.2;
+  letter-spacing: normal;
+  max-width: none;
+  text-wrap: balance;
+}
+.app .civic-hero.home-intro #home-title span,
+.app .civic-hero .civic-tagline,
+.app .civic-hero .home-area-search p,
+.app .civic-hero .civic-city-chips > span {
+  color: white;
+}
+.app .civic-hero .civic-tagline {
+  max-width: 38em;
+  line-height: 1.6;
+}
+.app .civic-hero .home-area-search {
+  max-width: 48rem;
+  min-width: 0;
+}
+html body .app .civic-hero .home-area-search-form {
+  background: #fff;
+  padding: 6px;
+  border-radius: 16px;
+  border: 0;
+  box-shadow: 0 5px 20px #09272720;
+  width: 100%;
+  gap: 5px;
+}
+html body .app .civic-hero .home-area-search-form :is(.btn, .input) {
+  min-height: 50px;
+  height: auto;
+  border-radius: 11px;
+  border: none;
+  box-shadow: none;
+}
+html body .app .civic-hero .home-area-search-form .input {
+  background: white;
+  color: #18392d;
+  padding-inline: 12px;
+}
+.app .civic-hero .home-area-search-form .input::placeholder {
+  color: #586961;
+  font-weight: 400;
+}
+html body .app .civic-hero .home-area-search-form .btn-outline {
+  background: #edf4ee;
+  color: #164936;
+}
+html body .app .civic-hero .home-area-search-form .btn-primary {
+  background: #1b4d3e;
+  color: white;
+}
+html body .app .civic-hero .home-area-search-form .btn:hover {
+  background: #10382c;
+  color: white;
+}
+.app .civic-hero .ward-shortcuts {
+  display: flex;
+  width: 100%;
+  flex-wrap: nowrap;
+  overflow: auto;
+  margin: 0;
+  scrollbar-width: thin;
+  min-width: 0;
+  padding: 3px;
+}
+.app .civic-hero .ward-shortcuts strong {
+  position: absolute;
+  clip-path: inset(50%);
+  height: 1px;
+  width: 1px;
+  overflow: hidden;
+}
+.app .civic-hero :is(.ward-shortcuts, .civic-city-chips) .btn {
+  flex: none;
+  min-height: 48px;
+  padding-inline: 13px;
+  color: white;
+  background: #23493edb;
+  border: 1px solid #ffffff70;
+  border-radius: 999px;
+  box-shadow: none;
+}
+.app
+  .civic-hero
+  :is(.ward-shortcuts, .civic-city-chips)
+  .btn:is(:hover, [aria-pressed="true"]) {
+  background: #d9edb8;
+  color: #143d32;
+}
+.app .civic-hero .ward-placeholder {
+  flex: none;
+  width: 7rem;
+}
+.app .civic-home .home-board {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  margin: 0;
+}
+.app .local-overview,
+.resident-tools,
+.personal-grid,
+.personal-day {
+  display: grid;
+  gap: var(--sheet-gap);
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.app .local-overview .area-at-a-glance {
+  background: none;
+  padding: 0;
+  gap: 10px;
+}
+.app .area-at-a-glance > .area-pair {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sheet-gap);
+}
+.app .area-at-a-glance > .area-pair > dl,
+.app .resident-tools :is(.quick-report, .civic-city-map),
+.app .national-facts,
+.app .personal-day,
+.app .personal-grid > .saved-area-switcher,
+.app .auth-wrap > .panel,
+.app .account-directory,
+.app .overview-grid > .panel {
+  background: white;
+  color: var(--civic-ink);
+  border: 1px solid var(--civic-line);
+  border-radius: var(--sheet-radius);
+  box-shadow: var(--sheet-shadow);
+  margin: 0;
+  padding: var(--sheet-pad);
+  min-width: 0;
+}
+.app .resident-tools #quick-report {
+  min-width: 0;
+}
+.app .resident-tools .quick-report {
+  height: 100%;
+}
+.app .area-at-a-glance dt {
+  font-size: 1rem;
+  color: var(--civic-muted);
+}
+.app .area-at-a-glance .live-area-compact h3,
+.app .office-summary dd:first-of-type {
+  font-size: 1.34rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.app .office-summary dt + dd + dt {
+  margin-top: 16px;
+}
+.observation-counts {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 16px;
+}
+.observation-counts span {
+  padding: 12px;
+  border: 1px solid var(--civic-line);
+  border-radius: 12px;
+}
+.observation-counts strong {
+  display: block;
+  font-size: 1.4rem;
+  color: #17543e;
+}
+.observation-counts span + span strong {
+  color: #a51c1c;
+}
+.app .resident-tools .quick-report-off {
+  background: #fff2f2;
+  color: #a32020;
+  border-color: #efb6b6;
+}
+.app .personal-grid {
+  align-items: start;
+  margin-block-end: 20px;
+}
+.app .personal-grid .dashboard-heading.ui-page-banner {
+  background: none;
+  padding: 0;
+  box-shadow: none;
+  margin: 0;
+  border: 0;
+  color: #17392f;
+}
+.app .personal-grid .eyebrow {
+  grid-column: 1/-1;
+  margin: 0;
+}
+.app .personal-grid .saved-area-switcher-items {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+.app .personal-grid .saved-area-switcher-items .btn {
+  width: 100%;
+}
+.app .personal-grid .saved-area-switcher-items [aria-pressed="true"] {
+  background: #1b4d3e;
+  color: #fff;
+}
+.app .auth-wrap {
+  max-width: 540px;
+  width: 100%;
+  margin: clamp(8px, 3vw, 48px) auto;
+}
+.app .auth-wrap form .btn-primary {
+  width: 100%;
+}
+.app .account-directory {
+  margin-top: 22px;
+}
+.directory-scroll {
+  overflow: auto;
+}
+.directory-scroll table {
+  text-align: left;
+  width: 100%;
+  min-width: 620px;
+  border-collapse: collapse;
+}
+.directory-scroll :is(th, td) {
+  padding: 14px;
+  border-bottom: 1px solid var(--civic-line);
+  overflow-wrap: anywhere;
+}
+.role-label {
+  padding: 4px 12px;
+  background: #e6f3ec;
+  color: #174d3d;
+  border-radius: 24px;
+}
+html body .app.app .civic-footer:has(#emergency-contact) {
+  background: #fff;
+  border-top: 1px solid var(--civic-line);
+}
+@media (min-width: 920px) {
+  .app .area-at-a-glance > .area-pair {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+  .resident-tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .personal-grid {
+    grid-template-columns: minmax(0, 2fr) minmax(315px, 1fr);
+  }
+}
+@media (min-width: 1100px) {
+  .app #emergency-contact.emergency-redesign {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+  #emergency-contact .emergency-heading {
+    grid-column: 1/3;
+  }
+  #emergency-contact .emergency-disclaimer {
+    grid-column: 3/5;
+    grid-row: 1;
+    align-self: center;
+    justify-self: end;
+    border-radius: 18px;
+  }
+  #emergency-contact .emergency-provider-grid {
+    grid-column: 2/5;
+    grid-row: 2;
+    gap: 16px;
+  }
+  #emergency-contact .emergency-danger-link {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  #emergency-contact .emergency-official {
+    grid-column: 1/-1;
+  }
+  #emergency-contact :is(.emergency-danger-link, .emergency-provider) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 18px;
+    height: 100%;
+    border-radius: 16px;
+  }
+  #emergency-contact .emergency-provider {
+    background: #f9faf5;
+  }
+}
+@media (max-width: 1000px) {
+  .app .civic-hero.home-intro::after {
+    background: linear-gradient(95deg, #12372eee, #12372eb8 65%, #12372e55);
+  }
+}
+@media (max-width: 640px) {
+  .app .civic-hero .civic-hero-photo {
+    width: 100%;
+    background-position: 75% center;
+  }
+  .app .civic-hero-content {
+    gap: 12px;
+  }
+  .app .civic-identity {
+    font-size: 0.875rem;
+    padding: 4px 9px;
+  }
+  .app .civic-hero .home-area-search-form .btn-primary svg {
+    display: none;
+  }
+  html body .app .civic-hero .home-area-search-form {
+    gap: 2px;
+    padding: 4px;
+    grid-template-columns: minmax(0, 1fr) 48px auto;
+  }
+  html body .app .civic-hero .home-area-search-form :is(.btn, .input) {
+    padding-inline: 7px;
+  }
+  .app .civic-hero .civic-tagline {
+    font-size: 1rem;
+  }
+}
+.app .area-at-a-glance .area-pair {
+  display: grid;
+  gap: var(--sheet-gap);
+}
+.app .area-at-a-glance dl {
+  display: block;
+}
+.app .quick-places {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 4px;
+  min-width: 0;
+}
+.app .quick-places:empty {
+  display: none;
+}
+.app .civic-hero .quick-places :is(.ward-shortcuts, .civic-city-chips) {
+  width: auto;
+  overflow: visible;
+  flex: none;
+  padding: 0;
+  margin: 0;
+  gap: 7px;
+}
+.app .civic-hero .quick-places .btn {
+  padding-inline: 10px;
+}
+.app .civic-hero .quick-places:has(.ward-shortcuts) .civic-city-chips > span {
+  position: absolute;
+  clip-path: inset(50%);
+}
+.app .resident-tools .ui-section-title {
+  font-size: clamp(1.25rem, 1.8vw, 1.55rem);
+}
+.app #emergency-contact .emergency-danger-link {
+  background: #fff2f2;
+  border: 1px solid #ffc2c2;
+  color: #a51b18;
+}
+.app #emergency-contact .emergency-danger-link :is(h3, p, span, svg) {
+  color: inherit;
+}
+.app #emergency-contact .emergency-danger-call {
+  border-color: #ffbebe;
+  background: #fff;
+}
+.app #emergency-contact .emergency-disclaimer {
+  background: #f2f6fa;
+  color: #284662;
+  border: 1px solid #cedde9;
+  padding: 8px 14px;
+}
+@media (max-width: 480px) {
+  .app .civic-home .home-board-heading {
+    flex-direction: row;
+    gap: 8px;
+    align-items: center;
+  }
+  .app .home-board-heading h2 {
+    font-size: 1.25rem;
+  }
+  .app .civic-home .home-board-actions {
+    width: auto;
+    flex: none;
+  }
+  .app .civic-home .home-board-actions .btn {
+    padding-inline: 8px;
+  }
+}

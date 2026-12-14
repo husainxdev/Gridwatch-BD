@@ -316,7 +316,83 @@ export function AdminOverview() {
           </Card>
         ))}
       </div>
+      <AccountDirectory />
     </>
+  );
+}
+
+type AccountRow = {
+  id: string;
+  display_name: string;
+  email: string;
+  role: "admin" | "user";
+  is_active: boolean;
+};
+function AccountDirectory() {
+  const t = useTranslations();
+  const [page, setPage] = useState(1);
+  const { data, loading, error } = useRequest<Page<AccountRow>>(
+    "/api/admin/users?page_size=10&page=" + page,
+  );
+  return (
+    <Card className="account-directory" title={t("ব্যবহারকারীর তালিকা")}>
+      {loading && <p role="status">{t("তালিকা আসছে…")}</p>}
+      {error && <p role="alert">{t("তালিকা আনা যায়নি। আবার চেষ্টা করুন।")}</p>}
+      {data && (
+        <>
+          {data.items.length ? (
+            <div
+              className="directory-scroll"
+              tabIndex={0}
+              role="region"
+              aria-label={t("ব্যবহারকারীর তালিকা")}
+            >
+              <table>
+                <thead>
+                  <tr>
+                    {["নাম", "ইমেইল", "ভূমিকা", "অবস্থা"].map((label) => (
+                      <th scope="col" key={label}>
+                        {t(label)}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.items.map((row) => (
+                    <tr key={row.id}>
+                      <th scope="row">{row.display_name}</th>
+                      <td>{row.email}</td>
+                      <td>
+                        <span className="role-label">
+                          {t(row.role === "admin" ? "অ্যাডমিন" : "ব্যবহারকারী")}
+                        </span>
+                      </td>
+                      <td>{t(row.is_active ? "সক্রিয়" : "নিষ্ক্রিয়")}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p>{t("এখনো তথ্য নেই")}</p>
+          )}
+          {data.total > 10 && (
+            <div className="pager">
+              <Button disabled={page === 1} onClick={() => setPage(page - 1)}>
+                {t("পূর্ববর্তী")}
+              </Button>
+              <span>{formatNumber(page)}</span>
+              <Button
+                disabled={page * 10 >= data.total}
+                onClick={() => setPage(page + 1)}
+              >
+                {t("পরবর্তী")}
+              </Button>
+            </div>
+          )}
+        </>
+      )}
+    </Card>
   );
 }
 export function AuditTrail({ entity, id }: { entity: string; id: string }) {

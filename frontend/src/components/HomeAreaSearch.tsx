@@ -20,7 +20,13 @@ type Recognition = {
   abort: () => void;
 };
 
-export function HomeAreaSearch({ cities }: { cities: string[] }) {
+export function HomeAreaSearch({
+  cities,
+  children,
+}: {
+  cities: string[];
+  children: React.ReactNode;
+}) {
   const { locale, t } = useLanguage();
   const [ready, setReady] = useState(false);
   const [query, setQuery] = useState("");
@@ -136,7 +142,7 @@ export function HomeAreaSearch({ cities }: { cities: string[] }) {
           id="home-area-search"
           disabled={!ready}
           aria-label={t("এলাকার নাম")}
-          placeholder={t("এলাকার নাম")}
+          placeholder={t("এলাকা বা ওয়ার্ড")}
           value={query}
           onChange={(event) => {
             cancelListening();
@@ -158,26 +164,29 @@ export function HomeAreaSearch({ cities }: { cities: string[] }) {
         </Button>
       </form>
       {message && <p role="status">{t(message)}</p>}
-      {!!cities.length && (
-        <div
-          className="civic-city-chips"
-          role="group"
-          aria-label={t("দ্রুত বাছুন")}
-        >
-          <span>{t("দ্রুত বাছুন")}</span>
-          {cities.map((city) => (
-            <Button
-              type="button"
-              className="btn-outline"
-              key={city}
-              disabled={!ready}
-              onClick={(event) => open(event.currentTarget, city)}
-            >
-              {t(city)}
-            </Button>
-          ))}
-        </div>
-      )}
+      <div className="quick-places">
+        {children}
+        {!!cities.length && (
+          <div
+            className="civic-city-chips"
+            role="group"
+            aria-label={t("দ্রুত বাছুন")}
+          >
+            <span>{t("দ্রুত বাছুন")}</span>
+            {cities.map((city) => (
+              <Button
+                type="button"
+                className="btn-outline"
+                key={city}
+                disabled={!ready}
+                onClick={(event) => open(event.currentTarget, city)}
+              >
+                {t(city)}
+              </Button>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
