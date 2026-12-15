@@ -84,8 +84,13 @@ test("source-reviewed Sylhet wards can be found, selected and saved through the 
     .getByRole("button", { name: "এই এলাকা বেছে নিন" })
     .click();
   await expect(page.locator(".selected-area")).toContainText("২ নম্বর ওয়ার্ড");
+  const secondWardUrl = page.url();
   await page.goBack();
   await expect(page.locator(".selected-area")).toContainText("১ নম্বর ওয়ার্ড");
+  expect(new URL(page.url()).searchParams.get("location_id")).toBe(id);
+  await page.goForward();
+  await expect(page).toHaveURL(secondWardUrl);
+  await expect(page.locator(".selected-area")).toContainText("২ নম্বর ওয়ার্ড");
   await page.getByRole("button", { name: "মেনু খুলুন" }).click();
   await page.getByRole("button", { name: "লগআউট", exact: true }).click();
   await expect(page.getByRole("heading", { name: "লগইন করুন" })).toBeVisible();
