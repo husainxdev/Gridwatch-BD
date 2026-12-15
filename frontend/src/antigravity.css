@@ -67,8 +67,9 @@ html body .app.app {
 }
 .app .civic-hero .civic-hero-photo {
   background-position: 80% 54%;
-  width: 80%;
+  width: 58%;
   left: auto;
+  mask-image: linear-gradient(to right, transparent, #000 80%);
 }
 .app .civic-hero-content {
   width: min(100%, 52rem);
@@ -110,7 +111,7 @@ html body .app.app {
   line-height: 1.6;
 }
 .app .civic-hero .home-area-search {
-  max-width: 48rem;
+  max-width: 51.5rem;
   min-width: 0;
 }
 html body .app .civic-hero .home-area-search-form {
@@ -172,7 +173,7 @@ html body .app .civic-hero .home-area-search-form .btn:hover {
   min-height: 48px;
   padding-inline: 13px;
   color: white;
-  background: #23493edb;
+  background: #ffffff20;
   border: 1px solid #ffffff70;
   border-radius: 999px;
   box-shadow: none;
@@ -217,7 +218,7 @@ html body .app .civic-hero .home-area-search-form .btn:hover {
 .app .resident-tools :is(.quick-report, .civic-city-map),
 .app .national-facts,
 .app .personal-day,
-.app .personal-side > .saved-area-switcher,
+.app .personal-grid > .saved-area-switcher,
 .app .auth-wrap > .panel,
 .app .account-directory,
 .app .overview-grid > .panel {
@@ -274,7 +275,7 @@ html body .app .civic-hero .home-area-search-form .btn:hover {
   border-color: #efb6b6;
 }
 .app .personal-grid {
-  align-items: start;
+  align-items: stretch;
 }
 .app .personal-side {
   display: grid;
@@ -300,7 +301,7 @@ html body .app .civic-hero .home-area-search-form .btn:hover {
   text-decoration: underline;
   text-underline-offset: 5px;
 }
-.app .personal-side .saved-area-add {
+.app .personal-grid .saved-area-add {
   width: 100%;
 }
 .app .personal-grid .dashboard-heading.ui-page-banner {
@@ -421,6 +422,7 @@ html body .app.app .civic-footer:has(#emergency-contact) {
 @media (max-width: 640px) {
   .app .civic-hero .civic-hero-photo {
     width: 100%;
+    mask-image: none;
     background-position: 75% center;
   }
   .app .civic-hero-content {
@@ -745,6 +747,8 @@ html body .app.app .civic-footer:has(#emergency-contact) {
 }
 
 /* Application frame and location shortcut */
+.service-bar,
+.location-note,
 .area-ribbon {
   display: none;
 }
@@ -768,26 +772,26 @@ html body .app.app .civic-footer:has(#emergency-contact) {
 @media (min-width: 901px) {
   html body .app.app {
     width: calc(100% - clamp(32px, 5vw, 96px));
-    margin: 24px auto 48px;
+    margin: 28px auto 60px;
     border: 1px solid #d4e0d7;
     border-radius: 26px;
     box-shadow: 0 24px 54px #193c3021;
     --page-width: 1600px;
     --page-top: 24px;
   }
-  .app .area-ribbon {
+  .app .location-note {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    min-height: 48px;
+    min-height: 42px;
     border-radius: 26px 26px 0 0;
     background: #edf5e9;
     color: #284e40;
     border-bottom: 1px solid #d3e2d5;
     padding-inline: 24px;
   }
-  .area-ribbon > span,
+  .app .area-ribbon,
   .app .area-ribbon .header-area {
     display: inline-flex;
     align-items: center;
@@ -800,16 +804,23 @@ html body .app.app .civic-footer:has(#emergency-contact) {
     height: 18px;
   }
   .app .area-ribbon .header-area {
-    border: none;
-    background: transparent;
-    color: var(--civic-green);
+    border: 1px solid #d0e0d4;
+    background: white;
+    color: #18382d;
     box-shadow: none;
-    max-width: 50%;
-    padding: 0 8px;
+    border-radius: 28px;
+    max-width: clamp(124px, 12vw, 210px);
+    padding: 0 14px;
     height: auto;
     min-height: 48px;
     white-space: normal;
     overflow-wrap: anywhere;
+  }
+  .app .area-ribbon .header-area span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .app .area-ribbon .header-area:hover {
     background: #ddeee1;
@@ -821,7 +832,7 @@ html body .app.app .civic-footer:has(#emergency-contact) {
     box-shadow: 0 5px 18px #183c3112;
   }
   .app .civic-header .site-header-inner {
-    padding: 10px 24px;
+    padding: 11px 24px;
     gap: 10px;
   }
   .app .civic-header .civic-main-nav > a,
@@ -1320,5 +1331,713 @@ html body .app.app .civic-footer:has(#emergency-contact) {
   }
   .app #main .account-directory tbody :is(th, td:first-of-type) {
     grid-column: 1/-1;
+  }
+}
+
+/* The desktop service strip keeps secondary tools out of the main navigation. */
+html:has(.app),
+body:has(.app) {
+  background: #e8efe9;
+}
+.service-bar {
+  background: #102d25;
+  box-shadow: 0 8px 30px #122c2228;
+}
+.service-bar nav,
+.service-bar nav > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.service-bar nav {
+  width: min(calc(100% - 5vw), 1600px);
+  margin: auto;
+  min-height: 62px;
+  gap: 12px;
+}
+.service-bar nav > div {
+  background: #ffffff14;
+  border-radius: 13px;
+  padding: 3px;
+}
+.service-bar nav > div:nth-child(2) {
+  margin-inline-start: auto;
+}
+.service-bar :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  border: 0;
+  border-radius: 10px;
+  color: white;
+  text-decoration: none;
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 4px 15px;
+  background: none;
+  cursor: pointer;
+}
+.service-bar :is(button, a):hover {
+  background: #ffffff18;
+}
+.service-bar :is([aria-current="page"], [aria-pressed="true"]) {
+  background: #fafaf5;
+  color: #102d25;
+}
+.service-bar :is(button, a):focus-visible {
+  outline: 3px solid #cbea99;
+  outline-offset: 2px;
+}
+.app .location-note strong {
+  color: #183d31;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+@media (min-width: 901px) {
+  .service-bar {
+    display: block;
+  }
+  .app .account-actions > a[href="/register"] {
+    display: none;
+  }
+  .app .site-header .brand {
+    font-size: 1.35rem;
+    gap: 12px;
+  }
+  .app .site-header .brand b {
+    font-weight: 500;
+  }
+  .app .site-header .brand-icon {
+    width: 43px;
+    height: 43px;
+  }
+  .app .account-actions .account-login,
+  .app .civic-header .emergency-header-link {
+    background: white;
+    font-weight: 600;
+    font-size: 1.125rem;
+    padding-inline: 15px;
+  }
+  .app .civic-header .emergency-header-link {
+    background: #fff2f2;
+  }
+  .app .civic-header .emergency-header-link svg {
+    display: none;
+  }
+  .app .civic-header .account-actions {
+    gap: 10px;
+  }
+  .app .civic-header .reading-trigger {
+    box-shadow: none;
+    background: transparent;
+    border: 1px solid var(--civic-line);
+  }
+  .app .site-header .civic-main-nav > a,
+  .app .site-header .civic-more > .btn {
+    font-size: clamp(1rem, 1.1vw, 1.22rem);
+    font-weight: 600;
+  }
+  .app .site-header .civic-main-nav > a {
+    padding-inline: clamp(7px, 0.7vw, 16px);
+  }
+  .app .site-header .civic-main-nav > a[aria-current="page"] {
+    box-shadow: none;
+  }
+}
+@media (min-width: 901px) and (max-width: 1300px) {
+  .service-bar nav {
+    gap: 6px;
+  }
+  .service-bar :is(button, a) {
+    padding-inline: 9px;
+    font-size: 0.94rem;
+  }
+  .app .site-header .brand {
+    font-size: 1.13rem;
+    gap: 7px;
+  }
+  .app .site-header .brand-icon {
+    width: 36px;
+    height: 36px;
+  }
+  .app .account-actions .account-login,
+  .app .civic-header .emergency-header-link {
+    padding-inline: 9px;
+    font-size: 1rem;
+  }
+  .app .civic-header .account-actions {
+    gap: 4px;
+  }
+  .app .area-ribbon .header-area {
+    max-width: 130px;
+    padding-inline: 9px;
+  }
+}
+@media (min-width: 1400px) {
+  .app .site-header .civic-main-nav {
+    gap: 8px;
+  }
+  .app .site-header .civic-main-nav > a {
+    padding-inline: 14px;
+  }
+  .app #main {
+    --civic-text-page: 2.15rem;
+    --civic-text-section: 1.62rem;
+  }
+  .app #main .field > label,
+  .app #main .btn,
+  .app #main .field .input {
+    font-size: 1.125rem;
+  }
+  .app #main .auth-wrap .form-stack .btn-primary {
+    font-size: 1.25rem;
+  }
+}
+.app #main .auth-wrap .password-control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+.app #main .auth-wrap .password-control > * {
+  grid-area: 1/1;
+}
+.app #main .auth-wrap .password-control .input {
+  padding-inline-end: 56px;
+}
+.app #main .auth-wrap .password-control button {
+  justify-self: end;
+  width: 52px;
+  border: 0;
+  background: transparent;
+  position: relative;
+  box-shadow: none;
+}
+.app #main .auth-wrap .password-control button:hover {
+  background: #e4eee6;
+}
+.app #main .auth-wrap .auth-links {
+  justify-content: center;
+  padding-top: 0;
+  border: 0;
+}
+.app #main .auth-wrap .account-security {
+  margin-bottom: -12px;
+}
+.app #main .auth-wrap .field .input {
+  border-color: #a3baac;
+}
+.app #main .auth-wrap .field .input:focus {
+  border-color: #1b4d3e;
+}
+.app #main .auth-wrap .form-stack > .btn-primary {
+  font-size: 1.2rem;
+}
+.app #main .auth-wrap .form-stack {
+  gap: 18px;
+}
+.app #main .auth-wrap > .panel {
+  padding: clamp(18px, 2vw, 25px);
+}
+.app #main .auth-wrap {
+  margin-block: clamp(15px, 1.35vw, 24px);
+}
+.app #main .day-tools,
+.app #main .first-look {
+  display: grid;
+  gap: var(--sheet-gap);
+  grid-template-columns: minmax(0, 1fr);
+}
+.app #main .personal-day,
+.app #main .personal-grid > .saved-area-switcher {
+  align-content: start;
+}
+.app #main .personal-day {
+  gap: 16px;
+}
+.app #main .personal-day .day-caption {
+  margin: 0;
+  line-height: 1.7;
+  color: var(--civic-muted);
+  font-size: 1.125rem;
+}
+.app #main .personal-day .dashboard-check-time {
+  font-size: 0.95rem;
+}
+.app #main .personal-day .dashboard-heading {
+  grid-template-columns: 1fr;
+}
+
+.app #main .personal-day .day-context {
+  justify-content: space-between;
+}
+.app #main .personal-day .shared-area {
+  background: none;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+}
+.day-agenda {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.day-agenda li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  min-height: 64px;
+  border-radius: 12px;
+  border: 1px solid #d3e1d7;
+  padding: 9px 16px;
+}
+.day-agenda li strong {
+  font-size: 1.08rem;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.day-agenda [data-tone] {
+  background: #e6f3ea;
+  color: #174837;
+  border: 1px solid #afdcbc;
+  font-weight: 600;
+  border-radius: 20px;
+  padding: 4px 12px;
+}
+.day-agenda [data-tone="amber"],
+.scheduled-label {
+  background: #fff7e4;
+  color: #884d03;
+  border: 1px solid #f4cb80;
+}
+.app #main .first-look > section {
+  border: 1px solid var(--civic-line);
+  border-radius: var(--sheet-radius);
+  box-shadow: var(--sheet-shadow);
+  background: white;
+  padding: var(--sheet-pad);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+}
+.app #main .first-look :is(h2, p) {
+  margin: 0;
+}
+.app #main .first-look h2 {
+  font-size: var(--civic-text-section);
+}
+.app #main .first-look p {
+  color: #455e52;
+  line-height: 1.7;
+}
+.app #main .first-look .summary-tag {
+  color: #455e52;
+  font-weight: 600;
+}
+.app #main .first-look .btn {
+  margin-top: auto;
+}
+.app #main .latest-headline {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: #1b4d3e;
+  min-height: 48px;
+  font-weight: 600;
+}
+.app #main .area-pair .summary-place {
+  color: #182e25;
+  font-size: var(--civic-text-section);
+  font-weight: 700;
+  margin: 4px 0 12px;
+}
+.app #main .office-summary > dl > dt {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.scheduled-label {
+  border-radius: 22px;
+  padding: 3px 12px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.app #main .area-at-a-glance > h3 {
+  margin: 0;
+}
+.app #main .local-overview .area-at-a-glance > h3,
+.app
+  #main
+  .home-board:has(.first-look, .area-at-a-glance)
+  > .home-board-heading
+  h2 {
+  position: absolute;
+  clip-path: inset(50%);
+  height: 1px;
+  width: 1px;
+  overflow: hidden;
+}
+.app
+  #main
+  .home-board:has(.first-look, .area-at-a-glance)
+  > .home-board-heading {
+  order: 3;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.app #main .home-board:has(.first-look, .area-at-a-glance) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 20px;
+  align-items: center;
+}
+.app #main .home-board .local-overview,
+.app #main .home-board .home-notices,
+.app #main .home-board .local-overview ~ div {
+  width: 100%;
+  min-width: 0;
+}
+.app #main .home-board .local-overview {
+  gap: var(--sheet-gap);
+}
+.app #main .home-board:has(.first-look, .area-at-a-glance) .home-board-heading {
+  margin-inline-start: auto;
+  width: auto;
+}
+.app #main .civic-home .home-board {
+  margin-top: var(--sheet-gap);
+}
+.app #main .first-look .civic-notice-unchecked {
+  padding: 0;
+  border: 0;
+}
+.app #main .home-board .civic-all-notices,
+.app #main .home-board .civic-plan-link {
+  margin: 0;
+}
+.app #main .personal-grid .saved-area-switcher-items .btn {
+  font-size: 1.125rem;
+}
+.app #main .admin-console {
+  display: grid;
+  gap: 16px;
+}
+.app #main .admin-console .admin-tabs {
+  margin: 0;
+}
+.app #main .management-summary .overview-grid > .panel {
+  padding: 14px 16px;
+  box-shadow: none;
+  border-radius: 12px;
+}
+.app #main .management-summary .overview-grid > .panel p {
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+.app #main .management-summary .overview-grid > .panel .btn {
+  background: none;
+  box-shadow: none;
+  border: none;
+  padding: 0;
+  color: #1b4d3e;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (min-width: 920px) {
+  .app #main .day-tools:has(.today-plan) {
+    grid-template-columns: minmax(0, 2fr) minmax(315px, 1fr);
+    align-items: start;
+  }
+  .app #main .first-look {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+
+  .app #main .personal-day > * {
+    grid-column: 1/-1;
+  }
+
+  .app #main .personal-day .shared-area .dashboard-area-icon {
+    display: none;
+  }
+  .app #main .personal-grid .saved-area-switcher {
+    gap: 14px;
+  }
+  .app #main .personal-grid .saved-area-switcher-heading h2 {
+    font-size: 1.625rem;
+  }
+  .app #main .quick-report .area-report-actions .btn {
+    font-size: 1.25rem;
+    min-height: 54px;
+  }
+  .app #main .home-area-search-form .btn-primary {
+    min-width: 90px;
+  }
+  .app #main .home-area-search-form .btn-primary svg {
+    display: none;
+  }
+  .app #main .civic-hero .quick-places {
+    margin-top: 12px;
+  }
+  .app #main .civic-hero .ward-shortcuts {
+    gap: 10px;
+    padding: 0;
+  }
+  .app #main .civic-hero .ward-shortcuts .btn {
+    font-size: 1rem;
+    padding-inline: 15px;
+  }
+  .app #main .civic-hero .civic-hero-content {
+    gap: 17px;
+  }
+  .app #main .civic-hero .civic-tagline {
+    font-size: 1.2rem;
+    max-width: none;
+  }
+  .app #main .civic-hero .home-area-search-form {
+    padding: 8px;
+  }
+  .app #main .civic-hero .home-area-search-form :is(.input, .btn) {
+    min-height: 54px;
+    font-size: 1.19rem;
+  }
+  .app #main .civic-hero .home-area-search-form .btn-outline {
+    background: transparent;
+    color: #245140;
+  }
+}
+@media (min-width: 1100px) {
+  .app #emergency-contact .emergency-danger-link {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    color: #a5201d;
+  }
+  .app #emergency-contact .emergency-danger-copy,
+  .app #emergency-contact .emergency-danger-copy > div {
+    display: contents;
+  }
+  .app #emergency-contact .emergency-danger-copy svg {
+    display: none;
+  }
+  .app #emergency-contact .emergency-danger-copy p {
+    grid-row: 3;
+  }
+  .app #emergency-contact .emergency-danger-call.emergency-number {
+    grid-row: 2;
+    display: block;
+    font-size: 28px;
+    font-weight: 700;
+    margin: 0;
+    line-height: 1.35;
+  }
+  .app #emergency-contact .emergency-provider-call {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+  }
+  .app #emergency-contact .emergency-provider-call svg {
+    width: 17px;
+  }
+  .app #emergency-contact .emergency-provider-copy h3 {
+    font-weight: 400;
+  }
+  .app #emergency-contact .emergency-heading h2 {
+    font-size: 1.65rem;
+  }
+  .app #emergency-contact .emergency-disclaimer {
+    font-size: 0.94rem;
+    line-height: 1.45;
+    padding: 7px 14px;
+    font-weight: 600;
+  }
+}
+@media (max-width: 1099px) {
+  .app #emergency-contact .emergency-danger-call.emergency-number {
+    font-size: 28px;
+  }
+}
+.app #main .admin-intro .management-summary {
+  border: none;
+  box-shadow: none;
+  margin: 16px 0 0;
+  padding: 0;
+}
+.app #main .admin-intro .management-summary > .ui-section-title {
+  font-size: 1.125rem;
+  margin: 0 0 8px;
+}
+.app #main .management-summary .overview-grid > .panel {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2px 10px;
+  padding: 12px 16px;
+}
+.app #main .management-summary .overview-grid > .panel h2 {
+  grid-column: 1/-1;
+  margin: 0;
+  font-size: 1rem;
+}
+.app #main .management-summary .overview-grid > .panel .btn {
+  font-size: 0.94rem;
+  justify-self: end;
+}
+.metric-notes summary {
+  cursor: pointer;
+  line-height: 48px;
+  color: #234b3c;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.app #main .personal-day .day-context {
+  justify-content: space-between;
+  grid-column: 1/-1;
+}
+.app #main .personal-day .day-context .shared-area {
+  gap: 8px;
+  font-size: 1rem;
+  margin: 0;
+  flex: 0 1 auto;
+  max-width: 100%;
+  width: auto;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.app #main .personal-day .day-context .dashboard-area-copy {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  flex: 1 1 auto;
+}
+.app #main .personal-day .day-context .dashboard-area-icon {
+  display: none;
+}
+.app #main .personal-day .day-context strong {
+  display: block;
+  border-radius: 22px;
+  padding: 4px 12px;
+  background: #e5f1e9;
+  border: 1px solid #b9ddc4;
+  color: #1b4d3e;
+}
+.app #main .personal-day .day-context .btn {
+  font-size: 0.96rem;
+  border: none;
+  box-shadow: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  background: white;
+  color: #1b4d3e;
+  padding: 0 5px;
+}
+.app #main .personal-day .day-context .btn:hover {
+  background: #e5f1e9;
+}
+.app #main .personal-day .dashboard-heading {
+  grid-template-columns: minmax(0, 1fr);
+}
+.app #main .report-refresh {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  border-bottom: 1px solid #d1e0d4;
+  padding-bottom: 12px;
+}
+.app #main .report-refresh .dashboard-check-time {
+  margin: 0;
+  font-size: 0.94rem;
+}
+.app #main .report-refresh .dashboard-refresh {
+  background: white;
+  color: #1b4d3e;
+}
+.app #main .personal-grid > .saved-area-switcher {
+  gap: 14px;
+}
+.app
+  #main
+  .personal-grid
+  > .saved-area-switcher
+  > .saved-area-switcher-items
+  > .btn {
+  justify-content: center;
+}
+.app #main .personal-grid > .saved-area-switcher .saved-area-switcher-heading {
+  gap: 12px;
+}
+.app
+  #main
+  .personal-grid
+  > .saved-area-switcher
+  .saved-area-switcher-heading
+  .btn {
+  font-size: 1rem;
+}
+.app #main .personal-day .day-agenda:empty {
+  display: none;
+}
+.app #main .home-board {
+  margin-bottom: var(--sheet-gap);
+}
+.app #main .latest-headline {
+  margin-top: auto;
+}
+.app #main .office-summary > dl > dd {
+  font-size: var(--civic-text-section);
+}
+.app #main .resident-tools .quick-report {
+  border: 1px solid var(--civic-line);
+}
+.app #emergency-contact .emergency-danger-link .emergency-danger-call {
+  justify-self: start;
+  text-align: start;
+}
+@media (max-width: 640px) {
+  .app #main .personal-day .day-context .dashboard-area-copy {
+    flex: 1 1 105px;
+  }
+  .app #main .personal-day .day-context strong {
+    font-size: 0.94rem;
+  }
+  .app #main .personal-day .day-context .shared-area {
+    width: 100%;
+  }
+  .app #main .personal-day .day-caption {
+    font-size: 1rem;
+  }
+  .app #main .civic-hero .quick-places {
+    display: flex;
+    gap: 9px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    flex-wrap: nowrap;
+    min-width: 0;
+    max-width: 100%;
+    margin-top: 12px;
+  }
+  .app #main .civic-hero .quick-places :is(.ward-shortcuts, .civic-city-chips) {
+    flex: none;
+    display: flex;
+    flex-wrap: nowrap;
+    width: auto;
+    overflow: visible;
+    gap: 8px;
+    margin: 0;
+    padding: 3px;
+  }
+  .app #main .civic-hero .ward-shortcuts .btn {
+    flex: none;
+    min-width: 0;
+    padding-inline: 14px;
   }
 }

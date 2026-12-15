@@ -1,7 +1,7 @@
 import { formatNumber } from "../bangla";
 import { shortTime } from "../client";
 import type { AreaStatus } from "../evidence-types";
-import { useTranslations } from "../language";
+import { usePlaceLabel, useTranslations } from "../language";
 import { LiveAreaStatus } from "./LiveAreaStatus";
 
 export function AreaAtAGlance({
@@ -16,6 +16,7 @@ export function AreaAtAGlance({
   communityFresh: boolean;
 }) {
   const t = useTranslations();
+  const place = usePlaceLabel();
   const notice = snapshot.next_notice;
   const checked = snapshot.notice_source_status.last_successful_check_at;
   const sourceState = snapshot.notice_source_status.state;
@@ -26,6 +27,9 @@ export function AreaAtAGlance({
       <div className="area-pair">
         <dl className="resident-summary">
           <dt>{t("এলাকার মানুষের শেষ রিপোর্ট")}</dt>
+          <dd className="summary-place">
+            {place(snapshot.area.name_bn, snapshot.area.name_en)}
+          </dd>
           <dd>
             <LiveAreaStatus
               summary={snapshot.community}
@@ -50,7 +54,10 @@ export function AreaAtAGlance({
         </dl>
         <div className="office-summary">
           <dl>
-            <dt>{t("পরের বিদ্যুৎ বন্ধের ঘোষণা")}</dt>
+            <dt>
+              {t("পরের বিদ্যুৎ বন্ধের ঘোষণা")}
+              <span className="scheduled-label">{t("ঘোষিত সূচি")}</span>
+            </dt>
             <dd>
               {notice ? (
                 <>

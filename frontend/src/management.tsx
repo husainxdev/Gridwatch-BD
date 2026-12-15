@@ -305,14 +305,14 @@ export function AdminOverview() {
         <SectionHeading>{t("কাজের সারাংশ")}</SectionHeading>
         {result.error && <p role="alert">{t(result.error)}</p>}
         <div className="overview-grid">
-          {cards.map(([key, title, tab, status, description]) => (
+          {cards.map(([key, title, tab, status]) => (
             <Card key={key} title={title}>
               <strong>
                 {result.data?.[key] != null
                   ? formatNumber(result.data[key])
                   : t("এখনো তথ্য নেই")}
               </strong>
-              <p>{description}</p>
+
               <ButtonLink
                 to={`/admin?tab=${tab}&status=${status}${key === "upcoming_schedules" ? `&start=${encodeURIComponent(new Date().toISOString())}` : ""}`}
               >
@@ -321,8 +321,15 @@ export function AdminOverview() {
             </Card>
           ))}
         </div>
+        <details className="metric-notes">
+          <summary>{t("হিসাবের ব্যাখ্যা")}</summary>
+          {cards.map(([key, title, , , description]) => (
+            <p key={key}>
+              <strong>{title}</strong> · {description}
+            </p>
+          ))}
+        </details>
       </section>
-      <AccountDirectory />
     </>
   );
 }
@@ -334,7 +341,7 @@ type AccountRow = {
   role: "admin" | "user";
   is_active: boolean;
 };
-function AccountDirectory() {
+export function AccountDirectory() {
   const t = useTranslations();
   const [page, setPage] = useState(1);
   const { data, loading, error } = useRequest<Page<AccountRow>>(

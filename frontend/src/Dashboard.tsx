@@ -2,7 +2,7 @@ import "./dashboard-refinement.css";
 import { usePlaceLabel, useTranslations } from "./language";
 import type { Activity, NoticePage } from "./evidence-types";
 import { SavedAreaSwitcher } from "./components/SavedAreaSwitcher";
-import { TodayPlan, TodayStatus } from "./components/DailyPlan";
+import { Agenda, TodayPlan, TodayStatus } from "./components/DailyPlan";
 import {
   CommunityConfidence,
   CommunityReportBadge,
@@ -274,53 +274,61 @@ export function DashboardView({
           >
             <div className="day-context">
               <p className="eyebrow">{t("ব্যক্তিগত ড্যাশবোর্ড")}</p>
-              {selection.area && (
-                <span className="current-place">
-                  {placeLabel(selection.area.name_bn, selection.area.name_en)}
-                </span>
-              )}
+              <AreaControl showSaved={false} />
             </div>
             <PageHeading id="dashboard-title">
               {t(greeting)}, {firstName}
             </PageHeading>
-            <Button
-              type="button"
-              className="dashboard-refresh"
-              aria-busy={refreshing}
-              onClick={() => void refreshDashboard()}
-            >
-              {refreshing ? (
-                <LuLoaderCircle
-                  className="dashboard-spinner"
-                  aria-hidden="true"
-                />
-              ) : (
-                <LuRefreshCw aria-hidden="true" />
-              )}
-              {t("হালনাগাদ করুন")}
-            </Button>
-            {data && (
-              <p className="dashboard-check-time">
-                {t("সর্বশেষ খোঁজা:")}{" "}
-                <SourceCheckTime value={data.notice_source_status.checked_at} />
-              </p>
-            )}
           </PageBanner>
           <span className="sr-only" role="status">
             {refreshing ? t("রিপোর্ট ও ইতিহাস হালনাগাদ হচ্ছে…") : ""}
           </span>
-          <AreaControl showSaved={false} />
-          {(selected || loading) && (
-            <TodayPlan
-              plan={data?.today_plan}
-              loading={loading}
-              failed={!!dashboard.error}
-            />
-          )}
+          <p className="day-caption">
+            {t(
+              "সংরক্ষিত এলাকার মধ্যে এক ক্লিকেই বদল করুন এবং আজকের পরিকল্পনা দেখুন।",
+            )}
+          </p>
+          {selected && data?.today_plan && <Agenda plan={data.today_plan} />}
         </div>
+        <SavedAreaSwitcher expanded key={uid} account={uid} />
+      </div>
+      <div className="day-tools">
+        {(selected || loading) && (
+          <TodayPlan
+            plan={data?.today_plan}
+            loading={loading}
+            failed={!!dashboard.error}
+          />
+        )}
         <div className="personal-side">
-          <SavedAreaSwitcher expanded key={uid} account={uid} />
           <div className="dashboard-empty-strip">
+            <div className="report-refresh">
+              {" "}
+              <Button
+                type="button"
+                className="dashboard-refresh"
+                aria-busy={refreshing}
+                onClick={() => void refreshDashboard()}
+              >
+                {refreshing ? (
+                  <LuLoaderCircle
+                    className="dashboard-spinner"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <LuRefreshCw aria-hidden="true" />
+                )}
+                {t("হালনাগাদ করুন")}
+              </Button>
+              {data && (
+                <p className="dashboard-check-time">
+                  {t("সর্বশেষ খোঁজা:")}{" "}
+                  <SourceCheckTime
+                    value={data.notice_source_status.checked_at}
+                  />
+                </p>
+              )}
+            </div>
             <strong>
               <LuUsers aria-hidden="true" />
               {t("সাম্প্রতিক রিপোর্ট")}

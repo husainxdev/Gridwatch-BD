@@ -155,11 +155,11 @@ export function Overview() {
             id="home-title"
             aria-label={t("আপনার এলাকার বিদ্যুতের খবর")}
           >
-            <span>{t("আপনার এলাকার বিদ্যুতের খবর")}</span>{" "}
+            <span>{t("আপনার এলাকার বিদ্যুতের খবর ও")}</span>{" "}
             <span className="hero-title-cycle" aria-hidden="true">
-              <span>{t("ও ঘোষিত সময়সূচি")}</span>
-              <span>{t("ও মানুষের রিপোর্ট")}</span>
-              <span>{t("ও জরুরি নম্বর")}</span>
+              <span>{t("ঘোষিত সময়সূচি")}</span>
+              <span>{t("মানুষের রিপোর্ট")}</span>
+              <span>{t("জরুরি নম্বর")}</span>
             </span>
           </PageHeading>
           <p className="civic-tagline">
@@ -205,7 +205,53 @@ export function Overview() {
           )}
         </div>
         <div className="local-overview">
+          {!selected &&
+            !selection.loading &&
+            !failed &&
+            !noData &&
+            !pending && (
+              <div className="first-look">
+                <section>
+                  <span className="summary-tag">
+                    {t("ব্যবহারকারীর রিপোর্ট, সরকারি নয়")}
+                  </span>
+                  <h2>{t("আপনার এলাকায় বিদ্যুৎ আছে?")}</h2>
+                  <p>
+                    {t(
+                      "এলাকা বেছে নিলে এখানে মানুষের সাম্প্রতিক রিপোর্ট দেখবেন।",
+                    )}
+                  </p>
+                  <Button
+                    className="btn-outline"
+                    aria-haspopup="dialog"
+                    onClick={(e) => selection.open(e.currentTarget)}
+                  >
+                    {t("আমার এলাকা খুঁজি")} <LuArrowRight aria-hidden="true" />
+                  </Button>
+                </section>
+                <section>
+                  <span className="summary-tag">
+                    {t("বিদ্যুৎ অফিসের নোটিশ")}
+                  </span>
+                  <h2>{t("প্রকাশিত সাম্প্রতিক নোটিশ")}</h2>
+                  <NoticeSourcePanel
+                    source={source}
+                    empty={!hasNotices}
+                    compact
+                    failed={false}
+                    onRetry={() => void refresh()}
+                    retrying={refreshing}
+                  />
+                  <Link className="latest-headline" to="/notices">
+                    {notices.data?.items[0]?.title ||
+                      t("এলাকা অনুযায়ী নোটিশ দেখুন")}
+                    <LuArrowRight aria-hidden="true" />
+                  </Link>
+                </section>
+              </div>
+            )}
           {!selection.loading &&
+            (selected || failed || noData || target.error) &&
             (!selected || !snapshot || failed) &&
             (failed || noData || target.error || (!pending && target.data)) && (
               <NoticeSourcePanel

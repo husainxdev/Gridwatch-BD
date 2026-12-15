@@ -18,6 +18,7 @@ import { RegistryWorkspace } from "./Registry";
 import {
   NoticeSelector,
   AdminOverview,
+  AccountDirectory,
   AdminAudit,
   AuditTrail,
   ListControls,
@@ -295,7 +296,7 @@ export function AuthPage({
         headingLevel={1}
         title={
           {
-            login: t("অ্যাকাউন্টে প্রবেশ"),
+            login: t("লগইন করুন / নিবন্ধন"),
             register: t("নতুন অ্যাকাউন্ট"),
             forgot: t("পাসওয়ার্ড পুনরুদ্ধার"),
             reset: t("নতুন পাসওয়ার্ড"),
@@ -304,7 +305,7 @@ export function AuthPage({
       >
         <div className="account-security">
           <LuLock aria-hidden="true" />
-          {t("নিরাপদ অ্যাকাউন্ট সেবা")}
+          {t("নিরাপদ প্রবেশ · ব্যক্তিগত অ্যাকাউন্ট")}
         </div>
         <form onSubmit={submit} className="form-stack">
           {mode === "register" && (
@@ -325,7 +326,7 @@ export function AuthPage({
                 className="input-bordered"
                 type="email"
                 name="email"
-                placeholder="name@example.com"
+                placeholder="citizen@example.com"
                 autoComplete="email"
                 inputMode="email"
                 autoCapitalize="none"
@@ -342,6 +343,7 @@ export function AuthPage({
                   id="account-password"
                   className="input-bordered"
                   type={showPassword ? "text" : "password"}
+                  placeholder="••••••••"
                   name="password"
                   required
                   autoComplete={
@@ -661,42 +663,45 @@ export function Admin() {
   const reload = () => setVersion((x) => x + 1);
   return (
     <>
-      <PageBanner className="admin-intro">
-        <p className="eyebrow">{t("সীমিত প্রশাসনিক প্রবেশাধিকার")}</p>
-        <PageHeading>{t("অ্যাডমিন ড্যাশবোর্ড")}</PageHeading>
+      <div className="admin-console">
+        <PageBanner className="admin-intro">
+          <p className="eyebrow">{t("সীমিত প্রশাসনিক প্রবেশাধিকার")}</p>
+          <PageHeading>{t("অ্যাডমিন ড্যাশবোর্ড")}</PageHeading>
 
-        <p className="hint">
-          {t(
-            "প্রকাশের আগে মূল উৎস ও এলাকার সীমানা হাতে যাচাই করুন। প্রশাসনিক যাচাই নিজে সরকারি অনুমোদন নয়।",
-          )}
-        </p>
-      </PageBanner>
-      <div className="toolbar admin-tabs">
-        {(
-          [
-            ["overview", t("সারাংশ")],
-            ["areas", t("এলাকা")],
-            ["reports", t("রিপোর্ট")],
-            ["offices", t("বিদ্যুৎ অফিস")],
-            ["mappings", t("বিদ্যুৎ বিতরণ লাইনের আওতা")],
-            ["publishers", t("নোটিশ প্রকাশক")],
-            ["audit", t("পরিবর্তনের ইতিহাস")],
-            ["notices", t("নোটিশ")],
-            ["schedules", t("সময়সূচি")],
-            ["events", t("ঘটনা")],
-          ] as const
-        ).map(([key, label]) => (
-          <Button
-            key={key}
-            className={`${tab === key ? "btn-primary" : ""}`}
-            aria-pressed={tab === key}
-            onClick={() => setTab(key)}
-          >
-            {label}
-          </Button>
-        ))}
+          <p className="hint">
+            {t(
+              "প্রকাশের আগে মূল উৎস ও এলাকার সীমানা হাতে যাচাই করুন। প্রশাসনিক যাচাই নিজে সরকারি অনুমোদন নয়।",
+            )}
+          </p>
+          {tab === "overview" && <AdminOverview />}
+        </PageBanner>
+        <div className="toolbar admin-tabs">
+          {(
+            [
+              ["overview", t("সারাংশ")],
+              ["areas", t("এলাকা")],
+              ["reports", t("রিপোর্ট")],
+              ["offices", t("বিদ্যুৎ অফিস")],
+              ["mappings", t("বিদ্যুৎ বিতরণ লাইনের আওতা")],
+              ["publishers", t("নোটিশ প্রকাশক")],
+              ["audit", t("পরিবর্তনের ইতিহাস")],
+              ["notices", t("নোটিশ")],
+              ["schedules", t("সময়সূচি")],
+              ["events", t("ঘটনা")],
+            ] as const
+          ).map(([key, label]) => (
+            <Button
+              key={key}
+              className={`${tab === key ? "btn-primary" : ""}`}
+              aria-pressed={tab === key}
+              onClick={() => setTab(key)}
+            >
+              {label}
+            </Button>
+          ))}
+        </div>
       </div>
-      {tab === "overview" && <AdminOverview />}
+      {tab === "overview" && <AccountDirectory />}
       {tab === "reports" && <ModerationWorkspace />}
       {tab === "offices" && (
         <RegistryWorkspace key="offices" entity="offices" />

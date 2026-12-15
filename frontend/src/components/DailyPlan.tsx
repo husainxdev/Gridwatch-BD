@@ -215,6 +215,47 @@ function PlanLane({
   );
 }
 
+export function Agenda({ plan }: { plan: DailyPlan }) {
+  const t = useTranslations();
+  return (
+    <ul className="day-agenda" aria-label={t("আজকের কাজ ও নোটিশ")}>
+      {plan.entries.slice(0, 3).map((entry) => (
+        <li key={entry.id}>
+          <strong>
+            <ClockRange window={entry} dayEnd={plan.day_end} /> · {entry.title}{" "}
+            {entry.is_demo && t("নমুনা")}
+          </strong>
+          <span
+            data-tone={
+              entry.clash_status === "conflict" || entry.kind === "outage"
+                ? "amber"
+                : "green"
+            }
+          >
+            {entry.alternative && plan.suggestions_available ? (
+              <>
+                {t("বিকল্প সময়")} ·{" "}
+                <ClockRange window={entry.alternative} dayEnd={plan.day_end} />
+              </>
+            ) : entry.clash_status ? (
+              t(clashLabels[entry.clash_status])
+            ) : (
+              t("ঘোষিত বিরতি")
+            )}
+          </span>
+        </li>
+      ))}
+      {!plan.entries.length && (
+        <li>
+          <strong>{t("আজকের কাজের তালিকা খালি")}</strong>
+          <ButtonLink className="btn-outline" to="/activities#task-form">
+            {t("কাজ যোগ করুন")}
+          </ButtonLink>
+        </li>
+      )}
+    </ul>
+  );
+}
 export function TodayPlan({
   plan,
   loading,
