@@ -326,6 +326,13 @@ function AreaStore({
       window.location.pathname === previousPath &&
       selectedRoutes.has(previousPath)
     ) {
+      // Restored selections can have a bare URL. Save that selection in the
+      // current entry before pushing the next one, so Back can restore it.
+      const previous = new URLSearchParams(window.location.search);
+      if (areaId && areaId !== id && !previous.get("location_id")) {
+        previous.set("location_id", areaId);
+        setParams(previous, { replace: true });
+      }
       setHandled(`${previousPath}:${id}`);
       resolveLink(`${previousPath}:${id}`);
       setParams((old) => {

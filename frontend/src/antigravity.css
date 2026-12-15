@@ -904,7 +904,7 @@ html body .app.app .civic-footer:has(#emergency-contact) {
 .app
   #main:not([data-page="/"])
   > :not(.sr-only, .loading-state)
-  + :not(.sr-only, [hidden], dialog) {
+  ~ :not(.sr-only, [hidden], dialog) {
   margin-block-start: var(--sheet-gap);
 }
 .app #main .ui-page-banner {
@@ -1102,9 +1102,9 @@ html body .app.app .civic-footer:has(#emergency-contact) {
 .app #main .notice-filters .notice-explainer {
   margin: 0 0 14px;
 }
-.app #main .notice-result-region:has(.empty-state):not(:has(.record)) {
-  height: auto;
-  min-height: 0;
+/* Keep source details and the empty state in the same viewport as the skeleton. */
+.app #main .notice-result-region {
+  block-size: 27rem;
 }
 .app #main .notice-result-region .empty-state {
   background: #fff;
@@ -2015,31 +2015,6 @@ body:has(.app) {
   .app #main .personal-day .day-caption {
     font-size: 1rem;
   }
-  .app #main .civic-hero .quick-places {
-    display: flex;
-    gap: 9px;
-    overflow-x: auto;
-    scrollbar-width: thin;
-    flex-wrap: nowrap;
-    min-width: 0;
-    max-width: 100%;
-    margin-top: 12px;
-  }
-  .app #main .civic-hero .quick-places :is(.ward-shortcuts, .civic-city-chips) {
-    flex: none;
-    display: flex;
-    flex-wrap: nowrap;
-    width: auto;
-    overflow: visible;
-    gap: 8px;
-    margin: 0;
-    padding: 3px;
-  }
-  .app #main .civic-hero .ward-shortcuts .btn {
-    flex: none;
-    min-width: 0;
-    padding-inline: 14px;
-  }
 }
 .app #main .day-tools .today-plan {
   align-self: start;
@@ -2074,9 +2049,25 @@ body:has(.app) {
 }
 @media (max-width: 640px) {
   .app #main .civic-hero .quick-places {
-    scroll-snap-type: x proximity;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
+    gap: 8px;
+    margin-top: 12px;
   }
-  .app #main .civic-hero .quick-places .btn {
-    scroll-snap-align: start;
+  .app #main .civic-hero .quick-places:empty {
+    display: none;
+  }
+  .app #main .civic-hero .quick-places :is(.btn, .ward-placeholder) {
+    width: 100%;
+    min-width: 0;
+    padding-inline: 5px;
+    white-space: normal;
+  }
+  .app
+    #main
+    .civic-hero
+    .quick-places
+    :is(.civic-city-chips > span, [role="alert"]) {
+    grid-column: 1 / -1;
   }
 }
