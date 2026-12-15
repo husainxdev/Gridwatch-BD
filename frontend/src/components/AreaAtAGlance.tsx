@@ -55,11 +55,16 @@ export function AreaAtAGlance({
               {notice ? (
                 <>
                   <strong>{notice.title}</strong>
+                  <a
+                    className="btn btn-outline notice-origin"
+                    href={notice.source_url}
+                  >
+                    {t("মূল নোটিশ দেখুন")}
+                  </a>
                   <p>
                     {shortTime(notice.starts_at)} → {shortTime(notice.ends_at)}
                   </p>
                   <p>{t(notice.coverage_label)}</p>
-                  <a href={notice.source_url}>{t("মূল নোটিশ দেখুন")}</a>
                 </>
               ) : (
                 t("এই এলাকার পরের কোনো ঘোষণা পাওয়া যায়নি।")

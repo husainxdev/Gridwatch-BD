@@ -710,3 +710,10 @@ html body .app.app .civic-footer:has(#emergency-contact) {
     margin-top: 8px;
   }
 }
+.app .office-summary dd .notice-origin {
+  display: flex;
+  min-height: 52px;
+  margin-block: 12px;
+  font-size: 1rem;
+  scroll-margin-block: 100px;
+}
