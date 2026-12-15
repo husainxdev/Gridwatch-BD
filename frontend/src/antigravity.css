@@ -994,8 +994,10 @@ html body .app.app .civic-footer:has(#emergency-contact) {
   display: grid;
   gap: 4px;
 }
-.app #main .area-explorer > .explorer-search-panel {
-  margin: var(--sheet-gap) 0;
+.app #main .area-explorer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sheet-gap);
 }
 .app #main .explorer-hero h1 {
   margin: 0;
