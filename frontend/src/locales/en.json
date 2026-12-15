@@ -1407,5 +1407,12 @@
   "তালিকা আসছে…": "Loading accounts…",
   "তালিকা আনা যায়নি। আবার চেষ্টা করুন।": "Could not load accounts. Please try again.",
   "ভূমিকা": "Role",
-  "নিষ্ক্রিয়": "Inactive"
+  "নিষ্ক্রিয়": "Inactive",
+  "সারা দেশ · বিশ্বব্যাংক": "National figures · World Bank",
+  "সাইটে যাচাই করা এলাকা": "Verified areas on GridWatch",
+  "গত এক ঘণ্টায় ‘বিদ্যুৎ নেই’ রিপোর্ট": "Power-off reports in the last hour",
+  "প্রতি ১০ মিনিটে কতজন জানিয়েছেন · শেষ সময় {0}": "People reporting per 10 minutes · ending {0}",
+  "কত মিনিট আগে": "Minutes ago",
+  "এই সময়ে কেউ বিদ্যুৎ নেই বলে জানাননি।": "No power-off reports in this period.",
+  "গত ১০ মিনিটের হিসাব": "Last 10 minutes"
 }

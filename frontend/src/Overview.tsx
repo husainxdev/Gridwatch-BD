@@ -23,7 +23,11 @@ import {
   LuRefreshCw,
 } from "./icons";
 import { shortTime } from "./client";
-import { ElectricityFacts, WardShortcuts } from "./components/ElectricityFacts";
+import {
+  ElectricityFacts,
+  WardShortcuts,
+  useVerifiedWards,
+} from "./components/ElectricityFacts";
 import { HomeAreaSearch } from "./components/HomeAreaSearch";
 import { GlassCityMap } from "./components/GlassCityMap";
 import { AreaAtAGlance } from "./components/AreaAtAGlance";
@@ -62,6 +66,7 @@ export function Overview() {
   const t = useTranslations();
   const [params, setParams] = useSearchParams();
   const selection = useSelectedArea();
+  const wards = useVerifiedWards();
   const selected = selection.loading ? "" : (selection.area?.id ?? "");
   const requestedPage = Number(params.get("page") || 1);
   const page =
@@ -163,7 +168,7 @@ export function Overview() {
             )}
           </p>
           <HomeAreaSearch cities={summary.data?.quick_cities ?? []}>
-            {!fictional && <WardShortcuts />}
+            {!fictional && <WardShortcuts wards={wards} />}
           </HomeAreaSearch>
         </div>
       </section>
@@ -226,6 +231,9 @@ export function Overview() {
             !resolvingArea &&
             (snapshot?.available ? (
               <AreaAtAGlance
+                verifiedAreas={
+                  summary.stale ? null : summary.data?.verified_areas
+                }
                 snapshot={snapshot}
                 stale={board.stale || Boolean(board.error)}
                 communityFresh={communityFresh}
@@ -245,7 +253,13 @@ export function Overview() {
                 compact={Boolean(selected)}
               />
             </div>
-            <GlassCityMap snapshot={snapshot} fresh={communityFresh} />
+            <GlassCityMap snapshot={snapshot} fresh={communityFresh}>
+              {!fictional && wards?.length ? (
+                <div className="map-wards">
+                  <WardShortcuts wards={wards} />
+                </div>
+              ) : null}
+            </GlassCityMap>
           </div>
         </div>
         {!selected && target.stale && target.data && !failed && (

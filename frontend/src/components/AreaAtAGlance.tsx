@@ -5,10 +5,12 @@ import { useTranslations } from "../language";
 import { LiveAreaStatus } from "./LiveAreaStatus";
 
 export function AreaAtAGlance({
+  verifiedAreas,
   snapshot,
   stale,
   communityFresh,
 }: {
+  verifiedAreas?: number | null;
   snapshot: AreaStatus;
   stale: boolean;
   communityFresh: boolean;
@@ -46,41 +48,53 @@ export function AreaAtAGlance({
             )}
           </dd>
         </dl>
-        <dl className="office-summary">
-          <dt>{t("পরের বিদ্যুৎ বন্ধের ঘোষণা")}</dt>
-          <dd>
-            {notice ? (
-              <>
-                <strong>{notice.title}</strong>
-                <p>
-                  {shortTime(notice.starts_at)} → {shortTime(notice.ends_at)}
-                </p>
-                <p>{t(notice.coverage_label)}</p>
-                <a href={notice.source_url}>{t("মূল নোটিশ দেখুন")}</a>
-              </>
-            ) : (
-              t("এই এলাকার পরের কোনো ঘোষণা পাওয়া যায়নি।")
-            )}
-          </dd>
-
-          <dt>{t("বিদ্যুৎ অফিসের নোটিশ শেষ দেখা")}</dt>
-          <dd>
-            {checked ? (
-              <time dateTime={checked}>{shortTime(checked)}</time>
-            ) : (
-              t("এখনো যাচাই করা হয়নি।")
-            )}
-            {(sourceState === "fetch_failed" || sourceState === "stale") && (
-              <p>
-                {t(
-                  sourceState === "fetch_failed"
-                    ? "নতুন তথ্য আনতে সমস্যা হয়েছে।"
-                    : "শেষ দেখা তথ্য পুরোনো।",
+        <div className="office-summary">
+          <dl>
+            <dt>{t("পরের বিদ্যুৎ বন্ধের ঘোষণা")}</dt>
+            <dd>
+              {notice ? (
+                <>
+                  <strong>{notice.title}</strong>
+                  <p>
+                    {shortTime(notice.starts_at)} → {shortTime(notice.ends_at)}
+                  </p>
+                  <p>{t(notice.coverage_label)}</p>
+                  <a href={notice.source_url}>{t("মূল নোটিশ দেখুন")}</a>
+                </>
+              ) : (
+                t("এই এলাকার পরের কোনো ঘোষণা পাওয়া যায়নি।")
+              )}
+            </dd>
+          </dl>
+          <div className="office-details">
+            <dl>
+              <dt>{t("বিদ্যুৎ অফিসের নোটিশ শেষ দেখা")}</dt>
+              <dd>
+                {checked ? (
+                  <time dateTime={checked}>{shortTime(checked)}</time>
+                ) : (
+                  t("এখনো যাচাই করা হয়নি।")
                 )}
-              </p>
+                {(sourceState === "fetch_failed" ||
+                  sourceState === "stale") && (
+                  <p>
+                    {t(
+                      sourceState === "fetch_failed"
+                        ? "নতুন তথ্য আনতে সমস্যা হয়েছে।"
+                        : "শেষ দেখা তথ্য পুরোনো।",
+                    )}
+                  </p>
+                )}
+              </dd>
+            </dl>
+            {verifiedAreas != null && verifiedAreas > 0 && (
+              <dl>
+                <dt>{t("সাইটে যাচাই করা এলাকা")}</dt>
+                <dd>{t("{0}টি", formatNumber(verifiedAreas))}</dd>
+              </dl>
             )}
-          </dd>
-        </dl>
+          </div>
+        </div>
       </div>
     </section>
   );

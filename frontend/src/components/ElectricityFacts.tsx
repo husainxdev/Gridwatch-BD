@@ -39,6 +39,7 @@ export function ElectricityFacts() {
   return (
     <section className="national-facts" aria-labelledby="national-title">
       <div>
+        <strong className="facts-source">{t("সারা দেশ · বিশ্বব্যাংক")}</strong>
         <h2 id="national-title">
           {t(
             "বাংলাদেশের বিদ্যুৎ চিত্র · {0}",
@@ -95,13 +96,8 @@ export function ElectricityFacts() {
   );
 }
 
-export function WardShortcuts() {
-  const t = useTranslations(),
-    label = usePlaceLabel();
-  const selection = useSelectedArea();
+export function useVerifiedWards() {
   const [wards, setWards] = useState<Location[] | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
     api<Page<Location>>(
@@ -124,6 +120,15 @@ export function WardShortcuts() {
       });
     return () => controller.abort();
   }, []);
+  return wards;
+}
+
+export function WardShortcuts({ wards }: { wards: Location[] | null }) {
+  const t = useTranslations(),
+    label = usePlaceLabel();
+  const selection = useSelectedArea();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
   if (wards === null)
     return (
       <div className="ward-shortcuts" aria-hidden="true">

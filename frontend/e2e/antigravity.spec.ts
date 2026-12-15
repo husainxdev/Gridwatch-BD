@@ -60,3 +60,43 @@ test("admin account table loads protected, paginated data only for an admin", as
     ),
   ).toBe(true);
 });
+
+test("earlier intervals remain visible without a recent report and map choices follow the hero", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 850 });
+  await page.route("**/api/reports/pulse?**", async (route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+    await route.fulfill({
+      response,
+      json: {
+        ...body,
+        recent: { ...body.recent, unique_reporters: 0 },
+        without_power_by_interval: [2, 0, 1, 0, 0, 0],
+      },
+    });
+  });
+  await page.goto("/");
+  const choices = page.locator(".map-wards .ward-shortcuts button");
+  await choices.nth(1).click();
+  await expect(
+    page.locator(".civic-hero .ward-shortcuts button").nth(1),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".pulse-columns strong")).toHaveText([
+    "২",
+    "০",
+    "১",
+    "০",
+    "০",
+    "০",
+  ]);
+  await expect(page.locator(".pulse-columns i").first()).toHaveCSS(
+    "height",
+    "48px",
+  );
+  await expect(page.locator(".pulse-columns i").last()).toHaveCSS(
+    "height",
+    "0px",
+  );
+});
