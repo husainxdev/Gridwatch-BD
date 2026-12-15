@@ -24,7 +24,7 @@ from .models import DemoArea
 from .notifications import router as notifications_router
 from .planning import router as planning_router
 from .registry import router as registry_router
-from .schema_version import SCHEMA_HEAD
+from .schema_version import SCHEMA_HEAD, can_serve
 from .security import secret_key
 
 settings = get_settings()
@@ -76,8 +76,18 @@ def ready(db: Session = Depends(get_db)):
         revision = db.execute(
             text("SELECT version_num FROM alembic_version")
         ).scalar_one()
-        if revision != SCHEMA_HEAD:
+        if not can_serve(revision):
             raise HTTPException(503, "Database migration required")
+        if revision != SCHEMA_HEAD:
+            # Verify the last required search migration, not just its stamp.
+            # No user data or table scans are needed for this probe.
+            db.execute(
+                text(
+                    """SELECT word_similarity(
+                           area_suggest_document('সিলেট', 'Sylhet', '[]'::jsonb),
+                           area_suggest_normalize('Sylhet'))"""
+                )
+            ).scalar_one()
     except SQLAlchemyError:
         raise HTTPException(503, "Database unavailable or migration required") from None
     return {"status": "ready", "database": "connected", "schema": revision}
