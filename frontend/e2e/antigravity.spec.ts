@@ -100,3 +100,43 @@ test("earlier intervals remain visible without a recent report and map choices f
     "0px",
   );
 });
+
+test("the shared desktop location control opens from each page and returns keyboard focus", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const path of ["/areas", "/notices", "/help", "/login", "/tools"]) {
+    await page.goto(path);
+    const picker = page.locator(".area-ribbon .header-area");
+    await expect(picker).toBeEnabled();
+    await picker.focus();
+    await picker.press("Enter");
+    const dialog = page.getByRole("dialog", { name: "এলাকা বদলান" });
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(picker).toBeFocused();
+    await expect(
+      page.locator("#emergency-contact a[href^='tel:']"),
+    ).toHaveCount(4);
+  }
+});
+
+test("area directory panels stay separate and account forms stay centered", async ({
+  page,
+}) => {
+  for (const width of [320, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/areas");
+    const heading = await page.locator(".explorer-hero").boundingBox();
+    const search = await page.locator(".explorer-search-panel").boundingBox();
+    expect(search!.y - heading!.y - heading!.height).toBeGreaterThanOrEqual(15);
+    await page.goto("/login");
+    const card = await page.locator(".auth-wrap > .panel").boundingBox();
+    const main = await page.locator("#main").boundingBox();
+    expect(card!.width).toBeLessThanOrEqual(550);
+    expect(
+      Math.abs(card!.x + card!.width / 2 - main!.x - main!.width / 2),
+    ).toBeLessThan(2);
+  }
+});

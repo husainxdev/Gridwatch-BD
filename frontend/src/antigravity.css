@@ -217,7 +217,7 @@ html body .app .civic-hero .home-area-search-form .btn:hover {
 .app .resident-tools :is(.quick-report, .civic-city-map),
 .app .national-facts,
 .app .personal-day,
-.app .personal-grid > .saved-area-switcher,
+.app .personal-side > .saved-area-switcher,
 .app .auth-wrap > .panel,
 .app .account-directory,
 .app .overview-grid > .panel {
@@ -275,7 +275,33 @@ html body .app .civic-hero .home-area-search-form .btn:hover {
 }
 .app .personal-grid {
   align-items: start;
-  margin-block-end: 20px;
+}
+.app .personal-side {
+  display: grid;
+  gap: var(--sheet-gap);
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.app .personal-side .dashboard-empty-strip {
+  display: grid;
+  gap: 10px;
+  padding: var(--sheet-pad);
+  border-radius: var(--sheet-radius);
+}
+.app .personal-side .dashboard-empty-strip :is(strong, a) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.app .personal-side .dashboard-empty-strip a {
+  min-height: 48px;
+  color: var(--civic-green);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.app .personal-side .saved-area-add {
+  width: 100%;
 }
 .app .personal-grid .dashboard-heading.ui-page-banner {
   background: none;
@@ -919,7 +945,39 @@ html body .app.app .civic-footer:has(#emergency-contact) {
   padding: 8px 12px;
 }
 .app #main .area-page-banner .shared-area:has(.saved-area-switcher) {
-  flex-basis: 100%;
+  flex: 1 1 28rem;
+}
+.app #main .area-page-banner .saved-area-switcher {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding-block: 8px 0;
+}
+.app #main .area-page-banner .saved-area-switcher-heading {
+  width: 100%;
+}
+.app #main .area-page-banner .saved-area-switcher .hint {
+  margin: 0;
+}
+.app #main .area-page-banner .saved-area-switcher-items {
+  width: 100%;
+}
+.app #main .area-page-banner .saved-area-switcher-items .btn {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+.app #main .area-page-banner .saved-area-switcher .saved-area-add {
+  flex: 1 1 auto;
+}
+@media (max-width: 480px) {
+  .app #main .area-page-banner .shared-area > .btn,
+  .app #main .area-page-banner .saved-area-switcher-heading .btn {
+    width: 100%;
+  }
+  .app #main .area-page-banner .saved-area-switcher-heading {
+    gap: 4px;
+  }
 }
 .app .area-page-banner .dashboard-area-copy {
   flex: 1 1 auto;
@@ -936,7 +994,7 @@ html body .app.app .civic-footer:has(#emergency-contact) {
   display: grid;
   gap: 4px;
 }
-.app #main .explorer-search-panel {
+.app #main .area-explorer > .explorer-search-panel {
   margin: var(--sheet-gap) 0;
 }
 .app #main .explorer-hero h1 {
