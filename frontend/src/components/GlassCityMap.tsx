@@ -34,9 +34,11 @@ function buildEmbedUrl(view: GeoView): string {
 }
 
 export function GlassCityMap({
+  children,
   snapshot,
   fresh,
 }: {
+  children: React.ReactNode;
   snapshot: AreaStatus | null;
   fresh: boolean;
 }) {
@@ -122,6 +124,7 @@ export function GlassCityMap({
           ? "Geographic reference only. This map does not show verified outages, feeder coverage or ward boundaries."
           : "এটি সিলেটের সাধারণ মানচিত্র। এখানে ওয়ার্ডের সীমানা বা কোথায় বিদ্যুৎ নেই তা দেখানো হয় না।"}
       </p>
+      {children}
       <div id="city-map-content" hidden={!loaded}>
         {loaded && (
           <div className="city-map-frame">

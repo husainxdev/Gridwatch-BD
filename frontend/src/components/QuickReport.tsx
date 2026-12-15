@@ -2,7 +2,7 @@
 
 import { usePlaceLabel, useTranslations } from "../language";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ApiError, api, shortTime } from "../client";
 import { formatNumber } from "../bangla";
 import type { CommunitySummary, Report } from "../evidence-types";
@@ -51,13 +51,27 @@ function ReportPanel({
   const [receipt, setReceipt] = useState<Report | null>(null);
   const [error, setError] = useState("");
   const [showPulse, setShowPulse] = useState(false);
+  const [autoPulse, setAutoPulse] = useState(false);
+  useEffect(() => {
+    const root = document.documentElement;
+    const update = () => setAutoPulse(root.dataset.lowData !== "true");
+    update();
+    const observer = new MutationObserver(update);
+    observer.observe(root, {
+      attributes: true,
+      attributeFilter: ["data-low-data"],
+    });
+    return () => observer.disconnect();
+  }, []);
   const pending = useRef<{ key: string; area: string; kind: string } | null>(
     null,
   );
   const activeArea = useRef(area?.id);
   activeArea.current = area?.id;
   const pulse = usePolling<Pulse>(
-    area && showPulse ? `/api/reports/pulse?location_id=${area.id}` : null,
+    area && (autoPulse || showPulse)
+      ? `/api/reports/pulse?location_id=${area.id}`
+      : null,
     "public",
   );
   async function send(kind: "power_off" | "power_back") {
@@ -213,53 +227,86 @@ function ReportPanel({
               </p>
             )}
           </div>
+          {(autoPulse || showPulse) && (
+            <section className="hourly-reports">
+              <h3>{t("গত এক ঘণ্টায় ‘বিদ্যুৎ নেই’ রিপোর্ট")}</h3>
+              {pulse.loading ? (
+                <SkeletonLine />
+              ) : pulse.error && !recent ? (
+                <p role="alert">
+                  {t("সাম্প্রতিক রিপোর্টের হিসাব পাওয়া যায়নি।")}{" "}
+                  <Button type="button" onClick={() => void pulse.refresh()}>
+                    {t("আবার চেষ্টা করুন")}
+                  </Button>
+                </p>
+              ) : (
+                recent && (
+                  <>
+                    {!pulseFresh && (
+                      <p className="hint">
+                        {t("আগের সংগৃহীত রিপোর্টের হিসাব")}
+                      </p>
+                    )}
+                    {buckets.some((count) => count > 0) ? (
+                      <figure>
+                        <figcaption>
+                          {t(
+                            "প্রতি ১০ মিনিটে কতজন জানিয়েছেন · শেষ সময় {0}",
+                            shortTime(recent.window_end),
+                          )}
+                        </figcaption>
+                        <ol className="pulse-columns">
+                          {buckets.map((count, index) => (
+                            <li key={index}>
+                              <strong>{formatNumber(count)}</strong>
+                              <div aria-hidden="true">
+                                <i
+                                  style={{
+                                    height:
+                                      (count / Math.max(...buckets)) * 100 +
+                                      "%",
+                                  }}
+                                />
+                              </div>
+                              <span>
+                                {formatNumber((buckets.length - index) * 10)}–
+                                {formatNumber(
+                                  (buckets.length - index - 1) * 10,
+                                )}
+                              </span>
+                            </li>
+                          ))}
+                        </ol>
+                        <p>{t("কত মিনিট আগে")}</p>
+                      </figure>
+                    ) : (
+                      <p>{t("এই সময়ে কেউ বিদ্যুৎ নেই বলে জানাননি।")}</p>
+                    )}
+                  </>
+                )
+              )}
+            </section>
+          )}
           <details
             className="area-pulse-details"
             onToggle={(event) => setShowPulse(event.currentTarget.open)}
           >
-            <summary>{t("গত এক ঘণ্টার রিপোর্ট দেখুন")}</summary>
-            {pulse.loading ? (
-              <SkeletonLine />
-            ) : pulse.error ? (
-              <p className="hint">
-                {t("সাম্প্রতিক রিপোর্টের হিসাব পাওয়া যায়নি।")}
+            <summary>
+              {t(
+                autoPulse
+                  ? "গত ১০ মিনিটের হিসাব"
+                  : "গত এক ঘণ্টার রিপোর্ট দেখুন",
+              )}
+            </summary>
+            {recent && (
+              <p>
+                {t(
+                  "বিদ্যুৎ আছে: {0} · বিদ্যুৎ নেই: {1}",
+                  formatNumber(recent.with_power),
+                  formatNumber(recent.without_power),
+                )}
               </p>
-            ) : recent && recent.unique_reporters > 0 ? (
-              <>
-                {!pulseFresh && (
-                  <p className="hint">{t("আগের সংগৃহীত রিপোর্টের হিসাব")}</p>
-                )}
-                <p>
-                  {t(
-                    "বিদ্যুৎ আছে: {0} · বিদ্যুৎ নেই: {1}",
-                    formatNumber(recent.with_power),
-                    formatNumber(recent.without_power),
-                  )}
-                </p>
-                {buckets.length > 0 && (
-                  <div
-                    className="report-pulse-bars"
-                    role="img"
-                    aria-label={t(
-                      "গত এক ঘণ্টায় প্রতি ১০ মিনিটে বিদ্যুৎ নেই রিপোর্ট: {0}",
-                      buckets.map((count) => formatNumber(count)).join(", "),
-                    )}
-                  >
-                    {buckets.map((count, index) => (
-                      <meter
-                        key={index}
-                        min={0}
-                        max={Math.max(1, ...buckets)}
-                        value={count}
-                        aria-hidden="true"
-                      />
-                    ))}
-                  </div>
-                )}
-              </>
-            ) : recent ? (
-              <p>{t("সাম্প্রতিক রিপোর্ট পাওয়া যায়নি।")}</p>
-            ) : null}
+            )}
           </details>
         </>
       )}

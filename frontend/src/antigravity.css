@@ -538,3 +538,175 @@ html body .app.app .civic-footer:has(#emergency-contact) {
   min-block-size: 460px;
   align-items: start;
 }
+.app .area-at-a-glance .office-summary {
+  border: 1px solid var(--civic-line);
+  padding: var(--sheet-pad);
+  border-radius: var(--sheet-radius);
+  box-shadow: var(--sheet-shadow);
+  background: white;
+}
+.office-details {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  margin-top: 16px;
+}
+.app .office-details dl {
+  border: 1px solid var(--civic-line);
+  padding: 12px 15px;
+  border-radius: 12px;
+}
+.app .office-details dt {
+  font-weight: 400;
+}
+.app .office-details dl dd:first-of-type {
+  font-size: 1.12rem;
+  color: var(--civic-green);
+}
+.app .resident-tools .quick-report {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+.app .resident-tools .quick-report :is(h2, h3, p, figure) {
+  margin: 0;
+}
+.app .resident-tools .area-report-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+.app .resident-tools .one-tap-report-buttons {
+  width: min(100%, 22rem);
+}
+.app .resident-tools .one-tap-report-buttons .btn {
+  font-size: 1.12rem;
+}
+.app .resident-tools .hourly-reports h3 {
+  font-size: 1.03rem;
+  line-height: 1.6;
+  margin-bottom: 8px;
+}
+.hourly-reports figure {
+  border: 1px solid var(--civic-line);
+  border-radius: 14px;
+  padding: 12px;
+  color: var(--civic-muted);
+}
+.hourly-reports figure p {
+  text-align: center;
+}
+.pulse-columns {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(3px, 0.6vw, 10px);
+  padding: 0;
+  margin: 10px 0 4px;
+  text-align: center;
+  font-size: 0.875rem;
+}
+.pulse-columns li > div {
+  height: 48px;
+  display: flex;
+  align-items: flex-end;
+  background: #edf4ef;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-block: 4px;
+}
+.pulse-columns i {
+  width: 100%;
+  background: #1b5946;
+  border-radius: 6px 6px 0 0;
+}
+.app .map-wards {
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid #d4e4da;
+  background-color: #eef5ee;
+  background-image:
+    linear-gradient(#20482f09 1px, transparent 1px),
+    linear-gradient(90deg, #20482f09 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.app .map-wards .ward-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  gap: 9px;
+}
+.app .map-wards .ward-shortcuts strong {
+  width: 100%;
+}
+.app .map-wards .ward-shortcuts .btn {
+  flex: 1 1 8rem;
+  background: white;
+  color: #173c30;
+  border: 1px solid #c5d8cd;
+  border-radius: 24px;
+  box-shadow: 0 4px 10px #17392f0e;
+}
+.app .map-wards .ward-shortcuts .btn:is(:hover, [aria-pressed="true"]) {
+  background: #1b4d3e;
+  color: white;
+}
+.app .map-wards [aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.app .national-facts h2 {
+  font-size: 1.45rem;
+}
+.facts-source {
+  color: var(--civic-muted);
+}
+.app .national-facts dl div {
+  border: 0;
+  padding: 0;
+}
+.app .national-facts dd {
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+}
+@media (min-width: 920px) {
+  .app .national-facts {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px 24px;
+  }
+  .app .national-facts dl {
+    display: flex;
+    gap: 30px;
+  }
+}
+@media (min-width: 1100px) {
+  .app #emergency-contact .emergency-provider-call,
+  .app #emergency-contact .emergency-danger-call {
+    background: none;
+    color: inherit;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    min-height: 0;
+  }
+  .app #emergency-contact :is(.emergency-provider, .emergency-danger-link) {
+    gap: 10px;
+    padding: 16px;
+    min-height: 0;
+  }
+  .app #emergency-contact .emergency-provider-copy {
+    display: block;
+  }
+  .app #emergency-contact .emergency-provider-copy :is(h3, p) {
+    display: inline;
+    font-size: 1rem;
+  }
+  .emergency-provider-copy p:before {
+    content: " · ";
+  }
+  .app #emergency-contact .emergency-number {
+    display: block;
+    margin-top: 8px;
+  }
+}
