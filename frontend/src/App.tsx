@@ -1,6 +1,7 @@
 import { PageMotion } from "./components/PageMotion";
 import { displayDigits, subscribeNumerals, getNumeralStyle } from "./bangla";
-import { useLanguage } from "./language";
+import { useSelectedArea } from "./selected-area";
+import { useLanguage, usePlaceLabel } from "./language";
 import {
   DisplayPreferences,
   OfflineBanner,
@@ -37,6 +38,33 @@ import { NotificationBell } from "./Notifications";
 
 export { Overview } from "./Overview";
 export { Sources, Help as Roadmap } from "./SitePages";
+
+function AreaRibbon() {
+  const { area, open, loading } = useSelectedArea();
+  const place = usePlaceLabel();
+  const { t } = useLanguage();
+  return (
+    <div className="area-ribbon">
+      <span>
+        <LuShield aria-hidden="true" />
+        {t("নাগরিক বিদ্যুৎ তথ্যসেবা · বাংলাদেশ")}
+      </span>
+      <Button
+        type="button"
+        aria-haspopup="dialog"
+        disabled={loading}
+        className="header-area"
+        onClick={(e) => open(e.currentTarget)}
+      >
+        <LuMapPin aria-hidden="true" />
+        <span>
+          {area ? place(area.name_bn, area.name_en) : t("আপনার এলাকা বাছুন")}
+        </span>
+        <LuChevronDown aria-hidden="true" />
+      </Button>
+    </div>
+  );
+}
 
 export default function App({ children }: { children: ReactNode }) {
   const { locale, t } = useLanguage();
@@ -135,6 +163,7 @@ export default function App({ children }: { children: ReactNode }) {
       <a className="skip-link" href="#main">
         {t("মূল তথ্যে যান")}
       </a>
+      <AreaRibbon />
       <header
         className={`site-header civic-header${scrolled ? " is-scrolled" : ""}`}
       >
@@ -326,7 +355,7 @@ export default function App({ children }: { children: ReactNode }) {
           )}
         </p>
       )}
-      <main id="main" tabIndex={-1}>
+      <main id="main" data-page={currentPath.split("?")[0]} tabIndex={-1}>
         {children}
       </main>
       <footer className="site-footer civic-footer">

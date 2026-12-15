@@ -272,7 +272,14 @@ export function DashboardView({
             className="dashboard-heading"
             aria-labelledby="dashboard-title"
           >
-            <p className="eyebrow">{t("ব্যক্তিগত ড্যাশবোর্ড")}</p>
+            <div className="day-context">
+              <p className="eyebrow">{t("ব্যক্তিগত ড্যাশবোর্ড")}</p>
+              {selection.area && (
+                <span className="current-place">
+                  {placeLabel(selection.area.name_bn, selection.area.name_en)}
+                </span>
+              )}
+            </div>
             <PageHeading id="dashboard-title">
               {t(greeting)}, {firstName}
             </PageHeading>
@@ -311,7 +318,7 @@ export function DashboardView({
             />
           )}
         </div>
-        <SavedAreaSwitcher key={uid} account={uid} />
+        <SavedAreaSwitcher expanded key={uid} account={uid} />
       </div>
       <div className="dashboard-empty-strip" aria-live="polite">
         <strong>

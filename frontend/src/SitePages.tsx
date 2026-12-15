@@ -2,7 +2,7 @@
 
 import { useTranslations } from "./language";
 import { useId, useState } from "react";
-import { AreaControl } from "./components/AreaControl";
+import { AreaPageBanner } from "./components/AreaControl";
 import { SkeletonLine } from "./components/Skeleton";
 import { formatNumber, banglaDigits } from "./bangla";
 import { shortTime } from "./client";
@@ -86,11 +86,10 @@ export function Help() {
   const { open } = useSelectedArea();
   return (
     <>
-      <PageBanner>
+      <AreaPageBanner section={t("সহায়তা")}>
         <PageHeading>{t("ব্যবহার নির্দেশনা")}</PageHeading>
         <p>{t("শুরু করুন তিনটি সহজ ধাপে।")}</p>
-      </PageBanner>
-      <AreaControl />
+      </AreaPageBanner>
       <div className="help-steps">
         <Surface className="panel help-step">
           <LuMapPin aria-hidden="true" />
@@ -173,13 +172,12 @@ export function Sources() {
   const data = directory.data?.available ? directory.data : null;
   return (
     <>
-      <PageBanner>
+      <AreaPageBanner section={t("তথ্য ও যাচাই")}>
         <PageHeading>{t("তথ্যের উৎস ও সীমাবদ্ধতা")}</PageHeading>
         <p>
           {t("মূল নোটিশ, এলাকার তালিকা ও ব্যক্তিগত রিপোর্ট কীভাবে পড়বেন।")}
         </p>
-      </PageBanner>
-      <AreaControl />
+      </AreaPageBanner>
       <section
         className="source-stat-grid"
         aria-label={t("এলাকার তালিকার হিসাব")}
@@ -314,13 +312,15 @@ export function Privacy() {
   const t = useTranslations();
   return (
     <>
-      <p className="eyebrow">{t("আপনার তথ্য")}</p>
-      <PageHeading>{t("গোপনীয়তা ও নিরাপদ ব্যবহার")}</PageHeading>
-      <p className="page-intro">
-        {t(
-          "কী প্রকাশ্যে দেখা যায় আর কী আপনার অ্যাকাউন্টের মধ্যে থাকে, তা পরিষ্কারভাবে জানুন।",
-        )}
-      </p>
+      <PageBanner>
+        <p className="eyebrow">{t("আপনার তথ্য")}</p>
+        <PageHeading>{t("গোপনীয়তা ও নিরাপদ ব্যবহার")}</PageHeading>
+        <p className="page-intro">
+          {t(
+            "কী প্রকাশ্যে দেখা যায় আর কী আপনার অ্যাকাউন্টের মধ্যে থাকে, তা পরিষ্কারভাবে জানুন।",
+          )}
+        </p>
+      </PageBanner>
       <div className="reading">
         <Card title={t("কোন তথ্য রাখা হয়?")}>
           <p>
