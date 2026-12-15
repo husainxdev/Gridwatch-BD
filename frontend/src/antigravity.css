@@ -546,7 +546,7 @@ html body .app.app .civic-footer:has(#emergency-contact) {
   border-radius: 0;
   box-shadow: none;
 }
-.app .personal-day .plan-desktop:not(:has(.plan-entry)) {
+.app .day-tools .plan-desktop:not(:has(.plan-entry)) {
   display: none;
 }
 @media (max-width: 520px) {
@@ -1830,7 +1830,7 @@ body:has(.app) {
   .app #emergency-contact .emergency-danger-copy p {
     grid-row: 3;
   }
-  .app #emergency-contact .emergency-danger-call.emergency-number {
+  .app #emergency-contact .emergency-danger-call.hotline-number {
     grid-row: 2;
     display: block;
     font-size: 28px;
@@ -1861,11 +1861,11 @@ body:has(.app) {
   }
 }
 @media (max-width: 1099px) {
-  .app #emergency-contact .emergency-danger-call.emergency-number {
+  .app #emergency-contact .emergency-danger-call.hotline-number {
     font-size: 28px;
   }
 }
-.app #main .admin-intro .management-summary {
+.app #main .admin-console .admin-intro .management-summary {
   border: none;
   box-shadow: none;
   margin: 16px 0 0;
@@ -2039,5 +2039,44 @@ body:has(.app) {
     flex: none;
     min-width: 0;
     padding-inline: 14px;
+  }
+}
+.app #main .day-tools .today-plan {
+  align-self: start;
+  min-width: 0;
+}
+.app #main .day-tools .plan-chart {
+  min-inline-size: 0;
+}
+.app #main .day-tools .plan-entry {
+  padding-inline: 4px;
+}
+.app #main .day-agenda [data-tone="neutral"] {
+  background: #f2f5f4;
+  border-color: #d5dfda;
+  color: #384c42;
+}
+.app #main .admin-console .admin-tabs .btn {
+  font-size: 1rem;
+  padding-inline: 12px;
+}
+.app #main .day-tools .personal-side {
+  align-content: start;
+}
+@media (min-width: 1100px) {
+  #emergency-contact:lang(bn) .hotline-number .call-prefix {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (max-width: 640px) {
+  .app #main .civic-hero .quick-places {
+    scroll-snap-type: x proximity;
+  }
+  .app #main .civic-hero .quick-places .btn {
+    scroll-snap-align: start;
   }
 }

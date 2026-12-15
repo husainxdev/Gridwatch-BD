@@ -28,6 +28,7 @@ export function HomeAreaSearch({
   children: React.ReactNode;
 }) {
   const { locale, t } = useLanguage();
+  const [narrow, setNarrow] = useState(true);
   const [ready, setReady] = useState(false);
   const [query, setQuery] = useState("");
   const [listening, setListening] = useState(false);
@@ -38,8 +39,13 @@ export function HomeAreaSearch({
   const activeRecognition = useRef<Recognition | null>(null);
 
   useEffect(() => {
+    const media = window.matchMedia("(max-width: 640px)");
+    const update = () => setNarrow(media.matches);
+    update();
+    media.addEventListener("change", update);
     setReady(true);
     return () => {
+      media.removeEventListener("change", update);
       const recognition = activeRecognition.current;
       activeRecognition.current = null;
       recognition?.abort();
@@ -142,7 +148,11 @@ export function HomeAreaSearch({
           id="home-area-search"
           disabled={!ready}
           aria-label={t("এলাকার নাম")}
-          placeholder={t("এলাকা বা ওয়ার্ড লিখুন (যেমন: আম্বরখানা, ওয়ার্ড ২)")}
+          placeholder={
+            narrow
+              ? t("এলাকা বা ওয়ার্ড")
+              : t("এলাকা বা ওয়ার্ড লিখুন (যেমন: আম্বরখানা, ওয়ার্ড ২)")
+          }
           value={query}
           onChange={(event) => {
             cancelListening();
