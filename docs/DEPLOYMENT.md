@@ -176,3 +176,25 @@ the two proxies or transferring either domain. Custom domains are unaffected.
 No cookie migration or database change is needed. To roll back the mapping,
 first confirm the stored values match the proxies, then revert the correction
 commit and rerun both session preflights.
+
+### Render rollout from 0016 to 0017
+
+Keep the HTTP health path at `/api/health/ready` and let Render provide `PORT`
+and `RENDER_GIT_COMMIT`. A listening socket alone does not establish database
+readiness. The migration command now validates the provider commit before
+loading production settings, just as the web entry point does.
+
+Migration 0017 adds eight non-unique indexes only. The API targeting 0017 can
+serve 0016 during this rollout after checking the required PostgreSQL search
+functions. Readiness always reports the actual revision. Unknown revisions,
+missing search functions on 0016 and database failures still return 503.
+The compatibility window does not extend to the next schema target.
+
+Deploy this compatible API first. Check the public API revision and database
+health before scheduling the index build. Record and verify a backup, confirm
+the database identity, then run the controlled migration above once in a
+maintenance window. Creating indexes can block writes. Keep the backup and
+target guards enabled. The final release smoke check still requires 0017.
+Do not route 0017 traffic back to a build that requires exactly 0016.
+For an index rollback use the compatible build, follow the rollback procedure
+and verify the actual revision, area search and saved records again.

@@ -5,7 +5,7 @@ from alembic.util import CommandError
 import argparse
 import os
 
-from release_common import BACKEND, expected_database, load_settings
+from release_common import BACKEND, expected_database, load_settings, revision
 from sqlalchemy.exc import SQLAlchemyError
 
 
@@ -16,6 +16,9 @@ def main():
         "--backup-reference", default=os.environ.get("MIGRATION_BACKUP_REFERENCE", "")
     )
     args = parser.parse_args()
+    # Render supplies RENDER_GIT_COMMIT before the web process starts.
+    if os.environ.get("RENDER_GIT_COMMIT") or os.environ.get("APP_ENV") == "production":
+        os.environ["RELEASE_REVISION"] = revision()
     settings = load_settings()
     expected_database(settings, args.expected_database)
     from alembic import command

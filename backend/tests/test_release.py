@@ -796,3 +796,85 @@ def test_crossed_render_origins(monkeypatch, tag, old, expected):
     assert Settings(**(values | {"app_env": "test"})).frontend_url == old
     monkeypatch.setattr("app.config.deployment_tag", lambda: None)
     assert Settings(**values).frontend_url == old
+
+
+def test_index_only_rollout_keeps_search_ready_and_reports_real_version(
+    release_databases,
+):
+    from fastapi.testclient import TestClient
+    from sqlalchemy.orm import Session
+
+    from app.db import get_db
+    from app.main import app
+
+    source, _, _ = release_databases
+    engine = create_engine(source["DATABASE_URL"])
+
+    def isolated_session():
+        with Session(engine) as session:
+            yield session
+
+    def migrate(direction, version):
+        subprocess.run(
+            [PYTHON, "-m", "alembic", direction, version],
+            cwd=ROOT / "backend",
+            env=source,
+            check=True,
+            capture_output=True,
+        )
+
+    previous = app.dependency_overrides.copy()
+    app.dependency_overrides[get_db] = isolated_session
+    try:
+        with TestClient(app) as client:
+            migrate("upgrade", "0015")
+            assert client.get("/api/health/ready").status_code == 503
+            migrate("upgrade", "0016")
+            # A missing required function must still fail on a stamped database.
+            with engine.begin() as db:
+                db.execute(
+                    text(
+                        "ALTER FUNCTION area_suggest_normalize(text) RENAME TO missing_normalizer"
+                    )
+                )
+            assert client.get("/api/health/ready").status_code == 503
+            with engine.begin() as db:
+                db.execute(
+                    text(
+                        "ALTER FUNCTION missing_normalizer(text) RENAME TO area_suggest_normalize"
+                    )
+                )
+                db.execute(
+                    text(
+                        "INSERT INTO locations(id,name_bn,name_en,kind,slug,verification_status) VALUES(:id,'সিলেট','Sylhet','district','qa-rollout','unverified')"
+                    ),
+                    {"id": uuid.uuid4()},
+                )
+            for direction, version in [
+                ("upgrade", "0016"),
+                ("upgrade", "0017"),
+                ("downgrade", "0016"),
+            ]:
+                migrate(direction, version)
+                response = client.get("/api/health/ready")
+                assert response.status_code == 200
+                assert response.json()["schema"] == version
+                assert client.get("/api/areas/suggest?q=Sylhet").status_code == 200
+                with engine.connect() as db:
+                    assert (
+                        db.scalar(
+                            text(
+                                "SELECT count(*) FROM locations WHERE slug='qa-rollout'"
+                            )
+                        )
+                        == 1
+                    )
+                    assert bool(
+                        db.scalar(
+                            text("SELECT to_regclass('ix_notices_public_created')")
+                        )
+                    ) == (version == "0017")
+    finally:
+        app.dependency_overrides.clear()
+        app.dependency_overrides.update(previous)
+        engine.dispose()
