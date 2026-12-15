@@ -65,7 +65,7 @@ function ServiceBar() {
         <div>
           <button
             lang="bn"
-            aria-label={t("বাংলায় দেখুন")}
+            aria-label="বাংলায় দেখুন"
             aria-pressed={locale === "bn"}
             onClick={() => choose("bn")}
           >
@@ -435,15 +435,7 @@ export default function App({ children }: { children: ReactNode }) {
                 )}
               </p>
             </div>
-            <a
-              className="emergency-danger-link"
-              href="tel:999"
-              aria-label={
-                t("তাৎক্ষণিক বিপদ") +
-                " · " +
-                t("কল করুন {0}", displayDigits("999", digits))
-              }
-            >
+            <a className="emergency-danger-link" href="tel:999">
               <div className="emergency-danger-copy">
                 <LuCircleAlert aria-hidden="true" />
                 <div>
@@ -451,7 +443,8 @@ export default function App({ children }: { children: ReactNode }) {
                   <p>{t("ছেঁড়া তার বা আগুন থেকে দূরে থাকুন।")}</p>
                 </div>
               </div>
-              <strong className="emergency-danger-call emergency-number">
+              <strong className="emergency-danger-call hotline-number">
+                <span className="call-prefix">{t("কল করুন")} </span>
                 {displayDigits("999", digits)}
               </strong>
             </a>

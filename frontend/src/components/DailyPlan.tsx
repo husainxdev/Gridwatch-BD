@@ -229,7 +229,9 @@ export function Agenda({ plan }: { plan: DailyPlan }) {
             data-tone={
               entry.clash_status === "conflict" || entry.kind === "outage"
                 ? "amber"
-                : "green"
+                : entry.clash_status === "clear"
+                  ? "green"
+                  : "neutral"
             }
           >
             {entry.alternative && plan.suggestions_available ? (
