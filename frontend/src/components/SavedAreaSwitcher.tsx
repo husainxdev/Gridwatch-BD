@@ -15,7 +15,13 @@ type Saved = Location & {
   available: boolean;
 };
 
-export function SavedAreaSwitcher({ account }: { account: string }) {
+export function SavedAreaSwitcher({
+  account,
+  expanded = false,
+}: {
+  account: string;
+  expanded?: boolean;
+}) {
   const t = useTranslations();
   const placeLabel = usePlaceLabel();
   const { area, choose, loading, open } = useSelectedArea();
@@ -56,7 +62,10 @@ export function SavedAreaSwitcher({ account }: { account: string }) {
       aria-label={t("দ্রুত সংরক্ষিত এলাকা বদল")}
     >
       <div className="saved-area-switcher-heading">
-        <strong>{t("আমার সংরক্ষিত এলাকা")}</strong>
+        <div>
+          <strong>{t("আমার সংরক্ষিত এলাকা")}</strong>
+          {expanded && <h2>{t("দ্রুত বাছাই")}</h2>}
+        </div>
         <Button
           type="button"
           className="btn-outline btn-sm"

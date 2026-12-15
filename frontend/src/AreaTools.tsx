@@ -3,13 +3,12 @@
 import { useTranslations } from "./language";
 
 import { useState } from "react";
-import { AreaControl } from "./components/AreaControl";
+import { AreaPageBanner } from "./components/AreaControl";
 import {
   EmptyState,
   Button,
   ButtonLink,
   Card,
-  PageBanner,
   PageHeading,
   Field,
   TextInput,
@@ -193,10 +192,9 @@ export function AreaTools() {
   }
   return (
     <>
-      <PageBanner>
+      <AreaPageBanner section={t("হিসাব ও সহায়তা")}>
         <PageHeading>{t("বিদ্যুৎ ও পরিকল্পনার সহায়ক সরঞ্জাম")}</PageHeading>
-      </PageBanner>
-      <AreaControl />
+      </AreaPageBanner>
       <BackupCalculator data={insights.data} />
       {area ? (
         <Card title={t("এলাকার নথিভুক্ত বিভ্রাট")}>

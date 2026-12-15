@@ -17,7 +17,7 @@ import {
   SkeletonLine,
   SkeletonMessage,
 } from "./components/Skeleton";
-import { AreaControl } from "./components/AreaControl";
+import { AreaPageBanner } from "./components/AreaControl";
 import { useSelectedArea } from "./selected-area";
 import { formatNumber, displayDigits } from "./bangla";
 import {
@@ -46,7 +46,6 @@ import {
   Select,
   Button,
   Field,
-  PageBanner,
 } from "./components/ui";
 import { useList, useRequest } from "./management";
 
@@ -314,11 +313,10 @@ export function ActivitiesPage() {
   const [selected, setSelected] = useState("");
   return (
     <>
-      <PageBanner>
+      <AreaPageBanner section={t("আমার পরিকল্পনা")}>
         <PageHeading>{t("কাজের সময় ও ঘোষণার মিল")}</PageHeading>
         <p>{t("আপনার কাজের সময় ঘোষিত সময়সূচির সাথে মেলে কি না দেখুন।")}</p>
-      </PageBanner>
-      <AreaControl />
+      </AreaPageBanner>
       {!area ? (
         selection.loading ? (
           <SkeletonLine />
@@ -827,10 +825,9 @@ export function HistoryPage() {
   }
   return (
     <>
-      <PageBanner>
+      <AreaPageBanner section={t("আমার সংযোগ")}>
         <PageHeading>{t("আমার ইতিহাস")}</PageHeading>
-      </PageBanner>
-      <AreaControl />
+      </AreaPageBanner>
       <p className="hint">
         {t(
           "এখানে আপনার নিজের রিপোর্ট দেখানো হয়। রিপোর্টবিহীন দিন বিদ্যুৎ থাকার প্রমাণ নয়।",

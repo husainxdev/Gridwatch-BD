@@ -1,9 +1,10 @@
+import type { ReactNode } from "react";
 import { usePlaceLabel, useTranslations } from "../language";
 import { LuMapPin } from "../icons";
 import { useSelectedArea } from "../selected-area";
 import { useSession } from "../session";
 import { SavedAreaSwitcher } from "./SavedAreaSwitcher";
-import { Button } from "./ui";
+import { PageBanner, Button } from "./ui";
 import { SkeletonLine } from "./Skeleton";
 
 export function AreaControl({
@@ -48,5 +49,25 @@ export function AreaControl({
         <SavedAreaSwitcher key={user.id} account={user.id} />
       )}
     </div>
+  );
+}
+
+export function AreaPageBanner({
+  section,
+  children,
+  className = "",
+}: {
+  section: string;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <PageBanner className={`area-page-banner ${className}`}>
+      <div className="page-lead">
+        <p className="eyebrow">{section}</p>
+        {children}
+      </div>
+      <AreaControl />
+    </PageBanner>
   );
 }
