@@ -10,7 +10,7 @@ import {
   SkeletonLine,
   SkeletonMessage,
 } from "./components/Skeleton";
-import { AreaControl } from "./components/AreaControl";
+import { AreaPageBanner } from "./components/AreaControl";
 import { useSelectedArea } from "./selected-area";
 import { formatNumber, uiLabel } from "./bangla";
 import { LuEye, LuEyeOff, LuLock } from "./icons";
@@ -302,14 +302,10 @@ export function AuthPage({
           }[mode]
         }
       >
-        <div className="auth-mark">
+        <div className="account-security">
           <LuLock aria-hidden="true" />
+          {t("নিরাপদ অ্যাকাউন্ট সেবা")}
         </div>
-        <p className="hint">
-          {t(
-            "শুধু যাচাইকৃত এলাকা বেছে রিপোর্ট দিন। আপনার রিপোর্ট আপনার সংযোগের অভিজ্ঞতা বোঝায়।",
-          )}
-        </p>
         <form onSubmit={submit} className="form-stack">
           {mode === "register" && (
             <Field label={t("নাম")}>
@@ -329,6 +325,7 @@ export function AuthPage({
                 className="input-bordered"
                 type="email"
                 name="email"
+                placeholder="name@example.com"
                 autoComplete="email"
                 inputMode="email"
                 autoCapitalize="none"
@@ -397,8 +394,18 @@ export function AuthPage({
           </Submit>
         </form>
         <div className="auth-links">
-          <Link to={`/login${authSuffix}`}>{t("প্রবেশ")}</Link>
-          <Link to={`/register${authSuffix}`}>{t("নিবন্ধন")}</Link>
+          <Link
+            aria-current={mode === "login" ? "page" : undefined}
+            to={`/login${authSuffix}`}
+          >
+            {t("প্রবেশ")}
+          </Link>
+          <Link
+            aria-current={mode === "register" ? "page" : undefined}
+            to={`/register${authSuffix}`}
+          >
+            {t("নিবন্ধন")}
+          </Link>
           <Link to="/forgot">{t("পাসওয়ার্ড ভুলে গেছেন?")}</Link>
         </div>
       </Card>
@@ -488,10 +495,12 @@ export function NoticeBoard() {
   const area = selection.area?.id || "";
   return (
     <>
-      <PageBanner className="notice-banner">
+      <AreaPageBanner
+        section={t("বিদ্যুৎ অফিসের তথ্য")}
+        className="notice-banner"
+      >
         <PageHeading>{t("নোটিশ ও ঘোষণা")}</PageHeading>
-      </PageBanner>
-      <AreaControl />
+      </AreaPageBanner>
       {selection.loading || area ? (
         <NoticeResults key={area} area={area} waiting={selection.loading} />
       ) : (
@@ -527,38 +536,40 @@ function NoticeResults({ area, waiting }: { area: string; waiting: boolean }) {
     notices.data.source_status.state === "unchecked";
   return (
     <>
-      <p className="hint notice-explainer">
-        {t("ঘোষিত সময়সূচি বাস্তব বিদ্যুৎ বন্ধ বা ফেরার প্রমাণ নয়।")}
-      </p>
-      <form
-        className="filter-row"
-        onSubmit={(event) => {
-          event.preventDefault();
-          setQuery(search);
-          setPage(1);
-        }}
-      >
-        <Field label={t("নোটিশ খুঁজুন")}>
-          <TextInput
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder={t("শিরোনাম খুঁজুন")}
-          />
-        </Field>
-        <Button className="btn-primary">{t("খুঁজুন")}</Button>
-        <Field label={t("ক্রম")}>
-          <Select
-            value={sort}
-            onChange={(event) => {
-              setSort(event.target.value as "newest" | "oldest");
-              setPage(1);
-            }}
-          >
-            <option value="newest">{t("নতুন আগে")}</option>
-            <option value="oldest">{t("পুরোনো আগে")}</option>
-          </Select>
-        </Field>
-      </form>
+      <section className="notice-filters">
+        <p className="hint notice-explainer">
+          {t("ঘোষিত সময়সূচি বাস্তব বিদ্যুৎ বন্ধ বা ফেরার প্রমাণ নয়।")}
+        </p>
+        <form
+          className="filter-row"
+          onSubmit={(event) => {
+            event.preventDefault();
+            setQuery(search);
+            setPage(1);
+          }}
+        >
+          <Field label={t("নোটিশ খুঁজুন")}>
+            <TextInput
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder={t("শিরোনাম খুঁজুন")}
+            />
+          </Field>
+          <Button className="btn-primary">{t("খুঁজুন")}</Button>
+          <Field label={t("ক্রম")}>
+            <Select
+              value={sort}
+              onChange={(event) => {
+                setSort(event.target.value as "newest" | "oldest");
+                setPage(1);
+              }}
+            >
+              <option value="newest">{t("নতুন আগে")}</option>
+              <option value="oldest">{t("পুরোনো আগে")}</option>
+            </Select>
+          </Field>
+        </form>
+      </section>
       {pending && <SkeletonMessage>{t("নোটিশ লোড হচ্ছে…")}</SkeletonMessage>}
       <ResultRegion
         busy={pending}
@@ -650,14 +661,16 @@ export function Admin() {
   const reload = () => setVersion((x) => x + 1);
   return (
     <>
-      <p className="eyebrow">{t("সীমিত প্রশাসনিক প্রবেশাধিকার")}</p>
-      <PageHeading>{t("অ্যাডমিন ড্যাশবোর্ড")}</PageHeading>
+      <PageBanner className="admin-intro">
+        <p className="eyebrow">{t("সীমিত প্রশাসনিক প্রবেশাধিকার")}</p>
+        <PageHeading>{t("অ্যাডমিন ড্যাশবোর্ড")}</PageHeading>
 
-      <p className="hint">
-        {t(
-          "প্রকাশের আগে মূল উৎস ও এলাকার সীমানা হাতে যাচাই করুন। প্রশাসনিক যাচাই নিজে সরকারি অনুমোদন নয়।",
-        )}
-      </p>
+        <p className="hint">
+          {t(
+            "প্রকাশের আগে মূল উৎস ও এলাকার সীমানা হাতে যাচাই করুন। প্রশাসনিক যাচাই নিজে সরকারি অনুমোদন নয়।",
+          )}
+        </p>
+      </PageBanner>
       <div className="toolbar admin-tabs">
         {(
           [
@@ -676,6 +689,7 @@ export function Admin() {
           <Button
             key={key}
             className={`${tab === key ? "btn-primary" : ""}`}
+            aria-pressed={tab === key}
             onClick={() => setTab(key)}
           >
             {label}

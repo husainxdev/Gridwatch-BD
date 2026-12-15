@@ -1414,5 +1414,14 @@
   "প্রতি ১০ মিনিটে কতজন জানিয়েছেন · শেষ সময় {0}": "People reporting per 10 minutes · ending {0}",
   "কত মিনিট আগে": "Minutes ago",
   "এই সময়ে কেউ বিদ্যুৎ নেই বলে জানাননি।": "No power-off reports in this period.",
-  "গত ১০ মিনিটের হিসাব": "Last 10 minutes"
+  "গত ১০ মিনিটের হিসাব": "Last 10 minutes",
+  "আপনার এলাকা বাছুন": "Select your area",
+  "বিদ্যুৎ অফিসের তথ্য": "Provider information",
+  "আমার পরিকল্পনা": "My plan",
+  "হিসাব ও সহায়তা": "Calculators and resources",
+  "সহায়তা": "Help",
+  "তথ্য ও যাচাই": "Sources and verification",
+  "আমার বার্তা": "My messages",
+  "নিরাপদ অ্যাকাউন্ট সেবা": "Secure account access",
+  "দ্রুত বাছাই": "Quick selection"
 }

@@ -12,7 +12,7 @@ import { usePolling } from "./polling";
 import { useSelectedArea } from "./selected-area";
 import { useSession } from "./session";
 import { RequireUser } from "./pages";
-import { AreaControl } from "./components/AreaControl";
+import { AreaPageBanner } from "./components/AreaControl";
 import { NoticeProvenance } from "./components/NoticeEvidence";
 import { SkeletonLine, SkeletonMessage } from "./components/Skeleton";
 import {
@@ -122,6 +122,7 @@ export function NotificationsPage() {
   return (
     <>
       <PageBanner>
+        <p className="eyebrow">{t("আমার বার্তা")}</p>
         <PageHeading>{t("নোটিফিকেশন")}</PageHeading>
       </PageBanner>
       <div className="notification-toolbar">
@@ -312,13 +313,13 @@ export function NotificationSettingsPage() {
   const selection = useSelectedArea();
   return (
     <>
-      <PageBanner>
+      <AreaPageBanner section={t("আমার বার্তা")}>
         <PageHeading>{t("নোটিফিকেশন সেটিংস")}</PageHeading>
-      </PageBanner>
+      </AreaPageBanner>
       <ButtonLink className="btn-outline" to="/notifications">
         {t("নোটিফিকেশন দেখুন")}
       </ButtonLink>
-      <AreaControl />
+
       {selection.loading ? (
         <NotificationSkeleton />
       ) : selection.area ? (

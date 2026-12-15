@@ -301,21 +301,27 @@ export function AdminOverview() {
   ];
   return (
     <>
-      <SectionHeading>{t("কাজের সারাংশ")}</SectionHeading>
-      {result.error && <p role="alert">{t(result.error)}</p>}
-      <div className="overview-grid">
-        {cards.map(([key, title, tab, status, description]) => (
-          <Card key={key} title={title}>
-            <strong>{formatNumber(result.data?.[key])}</strong>
-            <p>{description}</p>
-            <ButtonLink
-              to={`/admin?tab=${tab}&status=${status}${key === "upcoming_schedules" ? `&start=${encodeURIComponent(new Date().toISOString())}` : ""}`}
-            >
-              {t("তালিকা দেখুন")}
-            </ButtonLink>
-          </Card>
-        ))}
-      </div>
+      <section className="management-summary">
+        <SectionHeading>{t("কাজের সারাংশ")}</SectionHeading>
+        {result.error && <p role="alert">{t(result.error)}</p>}
+        <div className="overview-grid">
+          {cards.map(([key, title, tab, status, description]) => (
+            <Card key={key} title={title}>
+              <strong>
+                {result.data?.[key] != null
+                  ? formatNumber(result.data[key])
+                  : t("এখনো তথ্য নেই")}
+              </strong>
+              <p>{description}</p>
+              <ButtonLink
+                to={`/admin?tab=${tab}&status=${status}${key === "upcoming_schedules" ? `&start=${encodeURIComponent(new Date().toISOString())}` : ""}`}
+              >
+                {t("তালিকা দেখুন")}
+              </ButtonLink>
+            </Card>
+          ))}
+        </div>
+      </section>
       <AccountDirectory />
     </>
   );
@@ -363,11 +369,18 @@ function AccountDirectory() {
                       <th scope="row">{row.display_name}</th>
                       <td>{row.email}</td>
                       <td>
-                        <span className="role-label">
+                        <span className="role-label" data-role={row.role}>
                           {t(row.role === "admin" ? "অ্যাডমিন" : "ব্যবহারকারী")}
                         </span>
                       </td>
-                      <td>{t(row.is_active ? "সক্রিয়" : "নিষ্ক্রিয়")}</td>
+                      <td>
+                        <span
+                          className="account-state"
+                          data-active={row.is_active}
+                        >
+                          {t(row.is_active ? "সক্রিয়" : "নিষ্ক্রিয়")}
+                        </span>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
