@@ -142,7 +142,7 @@ export function HomeAreaSearch({
           id="home-area-search"
           disabled={!ready}
           aria-label={t("এলাকার নাম")}
-          placeholder={t("এলাকা বা ওয়ার্ড")}
+          placeholder={t("এলাকা বা ওয়ার্ড লিখুন (যেমন: আম্বরখানা, ওয়ার্ড ২)")}
           value={query}
           onChange={(event) => {
             cancelListening();
