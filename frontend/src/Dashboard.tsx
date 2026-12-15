@@ -318,28 +318,40 @@ export function DashboardView({
             />
           )}
         </div>
-        <SavedAreaSwitcher expanded key={uid} account={uid} />
-      </div>
-      <div className="dashboard-empty-strip" aria-live="polite">
-        <strong>
-          {t("স্বতন্ত্র সাম্প্রতিক রিপোর্টকারী:")}{" "}
-          {data && communityFresh
-            ? formatNumber(data.community.unique_reporters)
-            : t("এখনো তথ্য নেই")}
-        </strong>
-        <span>
-          {t("সর্বশেষ প্রযোজ্য পর্যবেক্ষণ:")}{" "}
-          {data?.community.latest_observed_at
-            ? shortTime(data.community.latest_observed_at)
-            : t("এখনো তথ্য নেই")}
-        </span>
-        <Button
-          className="btn-outline"
-          onClick={(event) => selection.open(event.currentTarget)}
-        >
-          {t("সংরক্ষিত এলাকা")}
-        </Button>
-        <a href="#emergency-contact">{t("জরুরি কল")}</a>
+        <div className="personal-side">
+          <SavedAreaSwitcher expanded key={uid} account={uid} />
+          <div className="dashboard-empty-strip">
+            <strong>
+              <LuUsers aria-hidden="true" />
+              {t("সাম্প্রতিক রিপোর্ট")}
+            </strong>
+            <span aria-live="polite">
+              {dashboard.loading && !data ? (
+                <SkeletonLine />
+              ) : data &&
+                communityFresh &&
+                data.community.unique_reporters > 0 &&
+                data.community.latest_observed_at ? (
+                t(
+                  "{0} জন খবর দিয়েছেন · শেষ রিপোর্ট {1}",
+                  formatNumber(data.community.unique_reporters),
+                  shortTime(data.community.latest_observed_at),
+                )
+              ) : (
+                t("এখনো তথ্য নেই")
+              )}
+            </span>
+            <div className="inline-actions">
+              <Button
+                className="btn-outline"
+                onClick={(event) => selection.open(event.currentTarget)}
+              >
+                {t("সংরক্ষিত এলাকা")}
+              </Button>
+              <a href="#emergency-contact">{t("জরুরি কল")}</a>
+            </div>
+          </div>
+        </div>
       </div>
       {selected && (
         <LiveAreaStatus
