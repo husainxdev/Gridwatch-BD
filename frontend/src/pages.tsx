@@ -13,7 +13,17 @@ import {
 import { AreaPageBanner } from "./components/AreaControl";
 import { useSelectedArea } from "./selected-area";
 import { formatNumber, uiLabel } from "./bangla";
-import { LuEye, LuEyeOff, LuLock } from "./icons";
+import {
+  LuBell,
+  LuCalendar,
+  LuEye,
+  LuEyeOff,
+  LuLock,
+  LuMapPin,
+  LuShield,
+  LuZap,
+} from "./icons";
+import { useTilt } from "./tilt";
 import { RegistryWorkspace } from "./Registry";
 import {
   NoticeSelector,
@@ -225,6 +235,7 @@ export function AuthPage({
       window.history.replaceState(null, "", window.location.pathname);
     }
   }, [mode]);
+  const showcaseTilt = useTilt<HTMLElement>(4);
   const submitting = useRef(false);
   const [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
@@ -291,7 +302,67 @@ export function AuthPage({
   if (user && (mode === "login" || mode === "register"))
     return <Navigate to={returnPath} replace />;
   return (
-    <div className="auth-wrap">
+    <div className="auth-wrap auth-portal">
+      <aside
+        ref={showcaseTilt}
+        className="auth-showcase"
+        aria-label={t("অ্যাকাউন্টের সুবিধা")}
+      >
+        <span className="glass-pod-glare" aria-hidden="true" />
+        <span className="auth-showcase-pill">
+          <LuZap aria-hidden="true" />
+          GridWatch BD
+        </span>
+        <h2>{t("আপনার এলাকার বিদ্যুতের সব তথ্য এক জায়গায়")}</h2>
+        <p>
+          {t(
+            "অ্যাকাউন্ট থাকলে একাধিক এলাকা সংরক্ষণ, কাজের সময়ের সংঘাত যাচাই এবং ব্যক্তিগত রিপোর্টের ইতিহাস সহজেই দেখতে পারবেন।",
+          )}
+        </p>
+        <ul className="auth-feature-list">
+          <li>
+            <span className="auth-feature-icon" aria-hidden="true">
+              <LuMapPin />
+            </span>
+            <div>
+              <strong>{t("একাধিক সংরক্ষিত এলাকা")}</strong>
+              <span>
+                {t("বাসা, অফিস বা পরিবারের এলাকা এক ক্লিকে বদলে দেখুন।")}
+              </span>
+            </div>
+          </li>
+          <li>
+            <span className="auth-feature-icon" aria-hidden="true">
+              <LuCalendar />
+            </span>
+            <div>
+              <strong>{t("কাজের সময় ও নোটিশ মেলানো")}</strong>
+              <span>
+                {t("ঘোষিত লোডশেডিংয়ের সঙ্গে আপনার কাজের সংঘাত আগেই জানুন।")}
+              </span>
+            </div>
+          </li>
+          <li>
+            <span className="auth-feature-icon" aria-hidden="true">
+              <LuBell />
+            </span>
+            <div>
+              <strong>{t("ব্যক্তিগত ইতিহাস ও বার্তা")}</strong>
+              <span>
+                {t("আপনার সংযোগের রিপোর্ট ও এলাকার নতুন নোটিশের খবর পান।")}
+              </span>
+            </div>
+          </li>
+        </ul>
+        <p className="auth-showcase-note">
+          <LuShield aria-hidden="true" />
+          <span>
+            {t(
+              "পাসওয়ার্ড সুরক্ষিত হ্যাশে রাখা হয় · যেকোনো সময় লগআউট সুবিধা",
+            )}
+          </span>
+        </p>
+      </aside>
       <Card
         headingLevel={1}
         title={
