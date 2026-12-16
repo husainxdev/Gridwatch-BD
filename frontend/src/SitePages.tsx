@@ -3,6 +3,7 @@
 import { useTranslations } from "./language";
 import { useId, useState } from "react";
 import { AreaPageBanner } from "./components/AreaControl";
+import { ElectricityFacts } from "./components/ElectricityFacts";
 import { SkeletonLine } from "./components/Skeleton";
 import { formatNumber, banglaDigits } from "./bangla";
 import { shortTime } from "./client";
@@ -305,6 +306,7 @@ export function Sources() {
           )
         )}
       </Card>
+      <ElectricityFacts />
     </>
   );
 }

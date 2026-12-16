@@ -48,7 +48,9 @@ function HeaderLanguage() {
       type="button"
       className="header-language-toggle"
       lang={next}
-      aria-label={next === "en" ? "View in English" : "বাংলায় দেখুন"}
+      aria-label={
+        next === "en" ? "EN — View in English" : "বাং — বাংলায় দেখুন"
+      }
       onClick={() => choose(next)}
     >
       {next === "en" ? "EN" : "বাং"}
@@ -59,9 +61,7 @@ function AreaRibbon() {
   const { area, open, loading } = useSelectedArea();
   const place = usePlaceLabel();
   const { t } = useLanguage();
-  const label = area
-    ? place(area.name_bn, area.name_en)
-    : t("আপনার এলাকা বাছুন");
+  const label = area ? place(area.name_bn, area.name_en) : t("এলাকা বাছুন");
   return (
     <div className="area-ribbon">
       <Button
@@ -75,8 +75,8 @@ function AreaRibbon() {
         onClick={(e) => open(e.currentTarget)}
       >
         <LuMapPin aria-hidden="true" />
-        {area && <span>{label}</span>}
-        {area && <LuChevronDown aria-hidden="true" />}
+        <span>{area ? label : t("এলাকা বাছুন")}</span>
+        <LuChevronDown aria-hidden="true" />
       </Button>
     </div>
   );
