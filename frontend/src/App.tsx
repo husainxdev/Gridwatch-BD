@@ -40,64 +40,28 @@ import { NotificationBell } from "./Notifications";
 export { Overview } from "./Overview";
 export { Sources, Help as Roadmap } from "./SitePages";
 
-function ServiceBar() {
+function HeaderLanguage() {
   const { locale, choose, t } = useLanguage();
-  const { user } = useSession();
   return (
-    <div className="service-bar">
-      <nav aria-label={t("সহায়ক লিংক")}>
-        <div>
-          <NavLink to="/areas">{t("এলাকা খুঁজুন")}</NavLink>
-          <NavLink to="/tools">{t("বিদ্যুৎ ও পরিকল্পনার সরঞ্জাম")}</NavLink>
-          <NavLink to="/help">{t("ব্যবহার নির্দেশনা")}</NavLink>
-          <NavLink to="/sources">{t("তথ্যের উৎস")}</NavLink>
-        </div>
-        <div>
-          {user?.role === "admin" && (
-            <NavLink to="/admin">{t("অ্যাডমিন")}</NavLink>
-          )}
-          {user ? (
-            <NavLink to="/history">{t("আমার ইতিহাস")}</NavLink>
-          ) : (
-            <NavLink to="/register">{t("অ্যাকাউন্ট খুলুন")}</NavLink>
-          )}
-        </div>
-        <div>
-          <button
-            lang="bn"
-            aria-label="বাংলায় দেখুন"
-            aria-pressed={locale === "bn"}
-            onClick={() => choose("bn")}
-          >
-            বাংলা
-          </button>
-          <button
-            lang="en"
-            aria-label="View in English"
-            aria-pressed={locale === "en"}
-            onClick={() => choose("en")}
-          >
-            English
-          </button>
-        </div>
-      </nav>
-    </div>
-  );
-}
-function LocationNote() {
-  const { area } = useSelectedArea();
-  const place = usePlaceLabel();
-  const { t } = useLanguage();
-  return (
-    <div className="location-note">
-      <span>
-        {t("বিদ্যুৎ অফিসের নোটিশ ও এলাকার মানুষের রিপোর্ট আলাদা করে দেখুন।")}
-      </span>
-      <strong>
-        {area
-          ? t("নির্বাচিত: {0}", place(area.name_bn, area.name_en))
-          : t("এলাকা বাছলে এখানেই তার নাম দেখবেন।")}
-      </strong>
+    <div className="header-language" role="group" aria-label={t("ভাষা")}>
+      <button
+        type="button"
+        lang="bn"
+        aria-label="বাংলায় দেখুন"
+        aria-pressed={locale === "bn"}
+        onClick={() => choose("bn")}
+      >
+        বাং
+      </button>
+      <button
+        type="button"
+        lang="en"
+        aria-label="View in English"
+        aria-pressed={locale === "en"}
+        onClick={() => choose("en")}
+      >
+        EN
+      </button>
     </div>
   );
 }
@@ -221,9 +185,7 @@ export default function App({ children }: { children: ReactNode }) {
       <a className="skip-link" href="#main">
         {t("মূল তথ্যে যান")}
       </a>
-      <ServiceBar />
       <div className="app">
-        <LocationNote />
         <header
           className={`site-header civic-header${scrolled ? " is-scrolled" : ""}`}
         >
@@ -282,6 +244,7 @@ export default function App({ children }: { children: ReactNode }) {
               className="account-actions"
               data-checking={checking || undefined}
             >
+              <HeaderLanguage />
               <DisplayPreferences />
               <AreaRibbon />
               {user ? (

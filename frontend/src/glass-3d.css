@@ -1,0 +1,938 @@
+/* 3D Glass Redesign — layered depth, frosted civic surfaces, pointer-reactive hero pulse */
+
+:root {
+  --glass3d-bg: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(246, 250, 245, 0.82) 100%
+  );
+  --glass3d-border: rgba(27, 77, 62, 0.14);
+  --glass3d-border-strong: rgba(27, 77, 62, 0.24);
+  --glass3d-rim: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --glass3d-shadow:
+    0 1px 2px rgba(15, 45, 36, 0.05), 0 12px 28px -10px rgba(15, 45, 36, 0.12),
+    0 2px 6px rgba(15, 45, 36, 0.04);
+  --glass3d-shadow-lift:
+    0 2px 4px rgba(15, 45, 36, 0.06), 0 20px 38px -12px rgba(15, 45, 36, 0.18),
+    0 6px 14px -4px rgba(15, 45, 36, 0.08);
+  --glass3d-hero-bg: linear-gradient(
+    132deg,
+    #0b261f 0%,
+    #133a2f 48%,
+    #1a4d3e 100%
+  );
+  --glass3d-card-dark: linear-gradient(
+    158deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(255, 255, 255, 0.06) 54%,
+    rgba(7, 26, 20, 0.44) 100%
+  );
+}
+
+/* Layered atmospheric canvas behind the framed application shell */
+html:not([data-low-data="true"]):has(.app),
+html:not([data-low-data="true"]) body:has(.app) {
+  background:
+    radial-gradient(
+      900px 540px at 8% -6%,
+      rgba(167, 224, 184, 0.34),
+      transparent 60%
+    ),
+    radial-gradient(
+      760px 520px at 94% 4%,
+      rgba(217, 239, 180, 0.36),
+      transparent 58%
+    ),
+    radial-gradient(
+      820px 560px at 50% 100%,
+      rgba(181, 217, 198, 0.25),
+      transparent 62%
+    ),
+    #e5eee7;
+  background-attachment: fixed;
+}
+
+@media (min-width: 901px) {
+  html:not([data-low-data="true"]) body .app.app {
+    background: linear-gradient(
+      180deg,
+      rgba(250, 252, 247, 0.92) 0%,
+      rgba(246, 249, 243, 0.94) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.85) inset,
+      0 26px 64px -18px rgba(13, 45, 36, 0.18),
+      0 6px 20px rgba(13, 45, 36, 0.06);
+    border-radius: 28px;
+  }
+}
+
+/* Header & compact desktop language switcher */
+.header-language {
+  display: none;
+}
+
+.app .site-header.civic-header {
+  border-radius: 0;
+  border-bottom: 1px solid var(--glass3d-border);
+}
+
+@media (min-width: 901px) {
+  .app .site-header.civic-header {
+    border-radius: 28px 28px 0 0;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  }
+  .app .site-header.civic-header.is-scrolled {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      0 12px 30px -12px rgba(13, 45, 36, 0.16);
+  }
+  .app .site-header .brand {
+    font-size: 1.2rem;
+    gap: 9px;
+    white-space: nowrap;
+  }
+  .app .site-header .brand-icon {
+    width: 38px;
+    height: 38px;
+    background: linear-gradient(145deg, #22614e 0%, #123a2e 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.3),
+      0 6px 14px -4px rgba(15, 45, 36, 0.34);
+  }
+  .app .civic-main-nav a[aria-current="page"] {
+    background: linear-gradient(160deg, #e7f4ec 0%, #d8ecdf 100%);
+    color: #113f30;
+    border: 1px solid rgba(27, 77, 62, 0.16);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.8),
+      0 4px 10px -4px rgba(17, 63, 48, 0.14);
+  }
+  .header-language {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    gap: 2px;
+    border-radius: 999px;
+    background: rgba(232, 242, 235, 0.9);
+    border: 1px solid var(--glass3d-border);
+    box-shadow: inset 0 1px 2px rgba(15, 45, 36, 0.08);
+    flex: none;
+  }
+  .header-language button {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: #163d30;
+    font: inherit;
+    font-size: 0.86rem;
+    font-weight: 700;
+    min-height: 38px;
+    min-width: 38px;
+    padding: 0 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition:
+      background-color 180ms ease,
+      color 180ms ease,
+      box-shadow 180ms ease;
+  }
+  .header-language button:hover {
+    background: rgba(255, 255, 255, 0.72);
+  }
+  .header-language button[aria-pressed="true"],
+  .header-language button[aria-pressed="true"]:hover {
+    background: linear-gradient(155deg, #1f5a48 0%, #143f32 100%);
+    color: #ffffff;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.25),
+      0 3px 8px -2px rgba(15, 45, 36, 0.28);
+  }
+  .header-language button:focus-visible {
+    outline: 3px solid var(--civic-focus);
+    outline-offset: 2px;
+  }
+  /* Restore register action on desktop now that ServiceBar is removed */
+  .app .account-actions > a[href="/register"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding-inline: 12px;
+    border-radius: 12px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    white-space: nowrap;
+    background: linear-gradient(155deg, #1f5a48 0%, #143f32 100%);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      0 6px 14px -6px rgba(15, 45, 36, 0.36);
+  }
+  .app .account-actions > a[href="/register"]:hover {
+    background: linear-gradient(155deg, #164839 0%, #0e3026 100%);
+    color: #ffffff;
+  }
+  .app .area-ribbon .header-area {
+    background: rgba(255, 255, 255, 0.86);
+    border: 1px solid var(--glass3d-border-strong);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      0 4px 12px -6px rgba(15, 45, 36, 0.14);
+    max-width: clamp(115px, 10.5vw, 165px);
+    padding-inline: 10px;
+    font-size: 0.92rem;
+    min-height: 44px;
+  }
+  .app .civic-header .account-login {
+    background: rgba(255, 255, 255, 0.86);
+    border: 1px solid var(--glass3d-border-strong);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    font-size: 0.94rem;
+    padding-inline: 11px;
+    min-height: 44px;
+    white-space: nowrap;
+  }
+  .app .civic-header .emergency-header-link {
+    font-size: 0.94rem;
+    padding-inline: 12px;
+    min-height: 44px;
+    white-space: nowrap;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.85),
+      0 4px 12px -6px rgba(164, 29, 29, 0.22);
+  }
+  /* Keep nav on row 2 until there is comfortable room for single-row desktop bar */
+  .app .civic-header .site-header-inner {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .app .civic-header .civic-main-nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: flex-start;
+  }
+  .app .civic-header .account-actions {
+    grid-column: 2;
+    grid-row: 1;
+    gap: 6px;
+  }
+  .app .civic-header .emergency-header-link {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
+
+@media (min-width: 1400px) {
+  .app .civic-header .site-header-inner {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    gap: 10px;
+  }
+  .app .civic-header .civic-main-nav {
+    grid-column: 2;
+    grid-row: 1;
+    justify-content: center;
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  .app .site-header .civic-main-nav > a,
+  .app .site-header .civic-more {
+    flex: none;
+  }
+  .app .site-header .civic-main-nav > a,
+  .app .site-header .civic-more > .btn {
+    font-size: 0.94rem;
+    padding-inline: 10px;
+    white-space: nowrap;
+  }
+  html[lang="en"] .app .site-header .civic-main-nav > a,
+  html[lang="en"] .app .site-header .civic-more > .btn {
+    font-size: 0.89rem;
+    padding-inline: 8px;
+  }
+  html[lang="en"] .app .civic-header .account-actions {
+    gap: 5px;
+  }
+  html[lang="en"] .app .area-ribbon .header-area {
+    max-width: 132px;
+    padding-inline: 8px;
+    font-size: 0.88rem;
+  }
+  html[lang="en"] .app .account-actions > a[href="/register"],
+  html[lang="en"] .app .civic-header .account-login,
+  html[lang="en"] .app .civic-header .emergency-header-link {
+    font-size: 0.88rem;
+    padding-inline: 10px;
+  }
+  .app .civic-header .account-actions {
+    grid-column: 3;
+  }
+  .app .civic-header .emergency-header-link {
+    grid-column: 4;
+  }
+}
+
+@supports (
+  (backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))
+) {
+  html:not([data-low-data="true"]) .app .site-header.civic-header {
+    background: rgba(249, 251, 246, 0.8);
+    -webkit-backdrop-filter: blur(22px) saturate(165%);
+    backdrop-filter: blur(22px) saturate(165%);
+  }
+}
+
+/* 3D Glass Split Hero */
+.app .civic-home .civic-hero.home-intro {
+  background: var(--glass3d-hero-bg);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 24px 54px -20px rgba(8, 30, 24, 0.45),
+    0 6px 18px -6px rgba(8, 30, 24, 0.24);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(20px, 2.6vw, 36px);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.app .civic-hero.home-intro::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      520px 360px at 14% 12%,
+      rgba(134, 239, 172, 0.14),
+      transparent 65%
+    ),
+    radial-gradient(
+      460px 360px at 88% 82%,
+      rgba(217, 239, 180, 0.12),
+      transparent 65%
+    );
+}
+
+.app .civic-hero.home-intro::after {
+  background: linear-gradient(
+    96deg,
+    rgba(11, 38, 31, 0.96) 0%,
+    rgba(16, 52, 42, 0.9) 38%,
+    rgba(19, 58, 47, 0.72) 64%,
+    rgba(19, 58, 47, 0.48) 100%
+  );
+}
+
+.app .civic-hero-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 48rem;
+}
+
+.app .civic-hero .civic-identity {
+  width: fit-content;
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  color: #f4fbf5;
+}
+
+html body .app .civic-hero .home-area-search-form {
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 14px 32px -12px rgba(4, 22, 17, 0.42);
+}
+
+.app .civic-hero :is(.ward-shortcuts, .civic-city-chips) .btn {
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.app
+  .civic-hero
+  :is(.ward-shortcuts, .civic-city-chips)
+  .btn:is(:hover, [aria-pressed="true"]) {
+  background: #d9efb4;
+  color: #0f3328;
+  border-color: #d9efb4;
+  box-shadow: 0 6px 16px -6px rgba(4, 22, 17, 0.36);
+}
+
+@media (min-width: 1040px) {
+  .app .civic-home .civic-hero.home-intro {
+    grid-template-columns: minmax(0, 1.18fr) minmax(320px, 415px);
+  }
+}
+
+/* 3D Tilt Glass Hero Pulse Card */
+.hero-pulse-card {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 16px;
+  padding: clamp(18px, 2vw, 24px);
+  border-radius: 22px;
+  background: var(--glass3d-card-dark);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    0 24px 48px -18px rgba(4, 18, 14, 0.56);
+  color: #ffffff;
+  overflow: hidden;
+  min-width: 0;
+  transform: perspective(1100px) rotateX(var(--tilt-x, 0deg))
+    rotateY(var(--tilt-y, 0deg)) translateZ(0);
+  transform-style: preserve-3d;
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 300ms ease,
+    border-color 240ms ease;
+}
+
+.hero-pulse-card[data-tilting="true"] {
+  transition:
+    transform 80ms linear,
+    box-shadow 200ms ease,
+    border-color 200ms ease;
+  border-color: rgba(255, 255, 255, 0.36);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.44),
+    0 30px 58px -18px rgba(4, 18, 14, 0.66);
+}
+
+@supports (
+  (backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))
+) {
+  html:not([data-low-data="true"]) .hero-pulse-card {
+    -webkit-backdrop-filter: blur(22px) saturate(165%);
+    backdrop-filter: blur(22px) saturate(165%);
+  }
+}
+
+.hero-pulse-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    360px circle at var(--glare-x, 50%) var(--glare-y, 0%),
+    rgba(255, 255, 255, 0.2),
+    transparent 60%
+  );
+  opacity: 0.45;
+  transition: opacity 260ms ease;
+}
+
+.hero-pulse-card[data-tilting="true"] .hero-pulse-glare {
+  opacity: 0.9;
+}
+
+.hero-pulse-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hero-pulse-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(8, 28, 22, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #eafaf0;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.hero-pulse-live i {
+  position: relative;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: #a7f3d0;
+  flex: none;
+}
+
+.hero-pulse-card[data-state="on"] .hero-pulse-live i {
+  background: #6ee7b7;
+}
+
+.hero-pulse-card[data-state="off"] .hero-pulse-live i {
+  background: #fca5a5;
+}
+
+.hero-pulse-card[data-state="mixed"] .hero-pulse-live i {
+  background: #fcd34d;
+}
+
+.hero-pulse-scope {
+  color: #d6ecde;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.hero-pulse-area {
+  position: relative;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #ffffff;
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.hero-pulse-area svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: #d9efb4;
+}
+
+.hero-pulse-area span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.hero-pulse-body {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+
+.hero-pulse-ring {
+  position: relative;
+  margin: 0;
+  width: 108px;
+  height: 108px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.hero-pulse-ring svg {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.hero-pulse-ring circle {
+  fill: none;
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+
+.hero-pulse-ring .ring-track {
+  stroke: rgba(255, 255, 255, 0.16);
+}
+
+.hero-pulse-ring .ring-without {
+  stroke: #f87171;
+}
+
+.hero-pulse-ring .ring-with {
+  stroke: #86efac;
+  transition: stroke-dasharray 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-pulse-ring span {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 1px;
+  padding-inline: 8px;
+}
+
+.hero-pulse-ring span svg {
+  width: 15px;
+  height: 15px;
+  transform: none;
+  color: #d9efb4;
+}
+
+.hero-pulse-ring span strong {
+  font-size: 1.35rem;
+  line-height: 1.15;
+  color: #ffffff;
+}
+
+.hero-pulse-ring span small {
+  font-size: 0.75rem;
+  line-height: 1.25;
+  color: #d6ecde;
+}
+
+.hero-pulse-copy {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.hero-pulse-state {
+  font-size: 1.05rem;
+  line-height: 1.35;
+  color: #ffffff;
+}
+
+.hero-pulse-copy p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: #ddf2e4;
+}
+
+.hero-pulse-legend {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 2px 0 0;
+  padding: 0;
+  font-size: 0.85rem;
+  color: #d6ecde;
+}
+
+.hero-pulse-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hero-pulse-legend li::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  flex: none;
+}
+
+.hero-pulse-legend li[data-kind="with"]::before {
+  background: #86efac;
+}
+
+.hero-pulse-legend li[data-kind="without"]::before {
+  background: #f87171;
+}
+
+.hero-pulse-stats {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.hero-pulse-stats > div {
+  display: grid;
+  align-content: space-between;
+  gap: 4px;
+  padding: 10px;
+  border-radius: 14px;
+  background: rgba(7, 25, 20, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  min-width: 0;
+}
+
+.hero-pulse-stats dt {
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: #d0ead9;
+  font-weight: 500;
+}
+
+.hero-pulse-stats dd {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #ffffff;
+}
+
+.hero-pulse-actions {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.hero-pulse-primary,
+.hero-pulse-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  font: inherit;
+  font-size: 0.94rem;
+  font-weight: 700;
+  line-height: 1.35;
+  text-decoration: none;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    transform 180ms ease,
+    background-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.hero-pulse-primary {
+  background: #d9efb4;
+  color: #0f3328;
+  border: 1px solid #e6f6ca;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 8px 18px -8px rgba(4, 18, 14, 0.5);
+}
+
+.hero-pulse-primary:hover:not(:disabled) {
+  background: #e5f6c7;
+  color: #0b261e;
+}
+
+.hero-pulse-primary:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.hero-pulse-secondary {
+  background: rgba(9, 32, 25, 0.62);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.hero-pulse-secondary:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.hero-pulse-primary svg,
+.hero-pulse-secondary svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+}
+
+@media (max-width: 520px) {
+  .hero-pulse-body {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+  .hero-pulse-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero-pulse-stats > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .hero-pulse-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Elevated 3D Frosted Glass Cards Across Civic Surfaces */
+html:not([data-low-data="true"])
+  .app
+  :is(
+    .area-at-a-glance > .area-pair > dl,
+    .area-at-a-glance .office-summary,
+    .resident-tools :is(.quick-report, .civic-city-map),
+    .first-look > section,
+    .national-facts,
+    .personal-day,
+    .personal-grid > .saved-area-switcher,
+    .auth-wrap > .panel,
+    .account-directory,
+    .civic-trust-stats,
+    .civic-daily,
+    .civic-source-strip,
+    .civic-notice,
+    .civic-how li,
+    .civic-faq details,
+    .home-section-nav,
+    #main .panel,
+    #main .ui-page-banner,
+    #main .explorer-search-panel,
+    #main .notice-filters,
+    #main .notification-toolbar,
+    #main .civic-wide-faq
+  ):not(
+    .dashboard-heading,
+    .evidence-card .record,
+    .personal-day .today-plan,
+    .management-summary .overview-grid > .panel
+  ) {
+  background: var(--glass3d-bg);
+  border-color: var(--glass3d-border);
+  box-shadow: var(--glass3d-rim), var(--glass3d-shadow);
+}
+
+@supports (
+  (backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))
+) {
+  html:not([data-low-data="true"])
+    .app
+    :is(
+      .area-at-a-glance > .area-pair > dl,
+      .area-at-a-glance .office-summary,
+      .resident-tools :is(.quick-report, .civic-city-map),
+      .first-look > section,
+      .national-facts,
+      .civic-notice,
+      .civic-how li,
+      .civic-faq details,
+      .civic-daily,
+      .civic-trust-stats,
+      .civic-dropdown:not([hidden]),
+      .home-section-nav
+    ) {
+    -webkit-backdrop-filter: blur(16px) saturate(145%);
+    backdrop-filter: blur(16px) saturate(145%);
+  }
+}
+
+.app .civic-how .civic-step-number {
+  background: linear-gradient(155deg, #22604d 0%, #143d31 100%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 8px 18px -6px rgba(17, 61, 49, 0.42);
+}
+
+.pulse-columns i {
+  background: linear-gradient(180deg, #27735b 0%, #164939 100%);
+}
+
+html:not([data-low-data="true"]) .app #emergency-contact .emergency-provider {
+  background: var(--glass3d-bg);
+  border-color: var(--glass3d-border);
+  box-shadow: var(--glass3d-rim), var(--glass3d-shadow);
+}
+
+/* Tactile hover depth for fine-pointer devices with motion enabled */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not([data-low-data="true"])
+    .app
+    :is(
+      .civic-notice,
+      .civic-how li,
+      #emergency-contact .emergency-provider,
+      #emergency-contact .emergency-danger-link
+    ) {
+    transition:
+      transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 240ms ease,
+      border-color 240ms ease;
+  }
+
+  html:not([data-low-data="true"])
+    .app
+    :is(
+      .civic-notice,
+      .civic-how li,
+      #emergency-contact .emergency-provider,
+      #emergency-contact .emergency-danger-link
+    ):hover {
+    transform: translateY(-3px);
+    box-shadow: var(--glass3d-rim), var(--glass3d-shadow-lift);
+    border-color: var(--glass3d-border-strong);
+  }
+
+  html:not([data-low-data="true"])
+    .hero-pulse-card
+    :is(.hero-pulse-primary, .hero-pulse-secondary):hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+}
+
+/* Reduced motion & low-data safeguards */
+@media (prefers-reduced-motion: reduce) {
+  .hero-pulse-card,
+  .hero-pulse-card[data-tilting="true"] {
+    transform: none !important;
+    transition: none !important;
+  }
+  .hero-pulse-glare {
+    display: none;
+  }
+  .hero-pulse-ring .ring-with {
+    transition: none !important;
+  }
+}
+
+html[data-low-data="true"] .hero-pulse-card {
+  background: #103027;
+  transform: none !important;
+  transition: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none;
+}
+
+html[data-low-data="true"] .hero-pulse-glare {
+  display: none;
+}
+
+/* Reduced transparency safeguard */
+@media (prefers-reduced-transparency: reduce) {
+  .app .civic-home .civic-hero.home-intro {
+    background: #13392e !important;
+  }
+  .hero-pulse-card {
+    background: #0e2c24 !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    border-color: rgba(255, 255, 255, 0.3) !important;
+  }
+  .hero-pulse-glare {
+    display: none !important;
+  }
+  .app
+    :is(
+      .area-at-a-glance > .area-pair > dl,
+      .area-at-a-glance .office-summary,
+      .resident-tools :is(.quick-report, .civic-city-map),
+      .first-look > section,
+      .national-facts,
+      .civic-notice,
+      .civic-how li,
+      .civic-faq details,
+      .civic-daily,
+      .civic-trust-stats,
+      .home-section-nav,
+      #emergency-contact .emergency-provider
+    ) {
+    background: var(--civic-surface) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    border-color: var(--civic-line) !important;
+  }
+}
