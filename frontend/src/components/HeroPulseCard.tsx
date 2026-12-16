@@ -77,11 +77,13 @@ export function HeroPulseCard({
     off: t("বেশিরভাগ রিপোর্টে বিদ্যুৎ নেই"),
     mixed: t("মিশ্র রিপোর্ট"),
   };
-  const stats: [string, number | null | undefined][] = [
-    [t("যাচাইকৃত এলাকা"), verifiedAreas],
-    [t("প্রকাশিত নোটিশ"), verifiedNotices],
-    [t("আজ ঘোষিত লোডশেডিং"), scheduledAreas],
-  ];
+  const stats = (
+    [
+      [t("যাচাইকৃত এলাকা"), verifiedAreas],
+      [t("প্রকাশিত নোটিশ"), verifiedNotices],
+      [t("আজ ঘোষিত লোডশেডিং"), scheduledAreas],
+    ] as [string, number | null | undefined][]
+  ).filter(([, value]) => value != null);
   return (
     <aside
       ref={tilt}
@@ -152,14 +154,16 @@ export function HeroPulseCard({
           </ul>
         </div>
       </div>
-      <dl className="hero-pulse-stats">
-        {stats.map(([label, value]) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>{value == null ? "—" : formatNumber(value)}</dd>
-          </div>
-        ))}
-      </dl>
+      {stats.length > 0 && (
+        <dl className="hero-pulse-stats">
+          {stats.map(([label, value]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{formatNumber(value!)}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
       <div className="hero-pulse-actions">
         {area ? (
           <a className="hero-pulse-primary" href="#quick-report">

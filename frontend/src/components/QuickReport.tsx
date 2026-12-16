@@ -166,7 +166,7 @@ function ReportPanel({
             >
               <Button
                 type="button"
-                className="btn-primary"
+                className="btn-primary quick-report-on"
                 disabled={busy !== null}
                 onClick={() => void send("power_back")}
               >

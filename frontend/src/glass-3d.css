@@ -15,18 +15,189 @@
   --ed-gold: #ffd23f;
   --ed-gold-soft: #ffe9a3;
   --ed-green: #17603c;
+  --ed-green-hover: #124b2f;
   --ed-rule: #9c8a70;
   --ed-line: #d8cebe;
-  --ed-radius: 6px;
+  --ed-radius: 4px;
+  --ed-content-width: 1120px;
+  --ed-block-gap: 24px;
+  font-family: "Hind Siliguri", "Nirmala UI", system-ui, sans-serif;
+  --color-primary: #1f1a17;
+  --color-primary-content: #ffffff;
+  --color-error: #7a1f2b;
+  --color-error-content: #ffffff;
 }
 
 /* ==========================================================================
-   FLAT WARM PAPER CANVAS (NO GLASS, NO 3D, NO BLUR)
+   FLAT WARM PAPER CANVAS & HIND SILIGURI TYPOGRAPHY
    ========================================================================== */
+html:has(.app),
+body:has(.app),
+.app,
+.app button,
+.app input,
+.app select,
+.app textarea {
+  font-family: "Hind Siliguri", "Nirmala UI", system-ui, sans-serif;
+}
+
 html:has(.app),
 body:has(.app) {
   background: var(--ed-paper) !important;
   color: var(--ed-ink);
+  overflow-x: clip;
+}
+
+.app {
+  --page-width: var(--ed-content-width);
+  --page-gutter: clamp(16px, 3vw, 24px);
+  overflow-x: clip;
+}
+
+.app #main {
+  max-width: var(--ed-content-width);
+  width: 100%;
+  margin-inline: auto;
+  padding: 24px clamp(16px, 3vw, 24px);
+}
+
+.app #main .civic-home {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ed-block-gap);
+  width: 100%;
+  color: var(--ed-ink);
+}
+
+.app #main .civic-home > *,
+.app #main .civic-home .civic-section {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 !important;
+  min-width: 0;
+}
+
+/* Eliminate legacy teal/green text leaks across all headings & body */
+.app #main :is(h1, h2, h3, h4, .ui-section-title, .ui-page-title) {
+  color: var(--ed-ink);
+}
+
+.app #main a:not(.btn):not(.hero-pulse-primary):not(.hero-pulse-secondary) {
+  color: var(--ed-maroon);
+}
+
+.app
+  #main
+  a:not(.btn):not(.hero-pulse-primary):not(.hero-pulse-secondary):hover {
+  color: var(--ed-maroon-hover);
+}
+
+.app #main .national-facts dd,
+.app #main .national-facts h2,
+.app #main .national-facts :is(summary, a) {
+  color: var(--ed-ink);
+}
+
+.app #main .national-facts a {
+  color: var(--ed-maroon);
+}
+
+/* ==========================================================================
+   ONE UNIFIED BUTTON STYLE EVERYWHERE (4px radius, 2px ink border, >=48px)
+   ========================================================================== */
+html
+  body
+  .app.app
+  :is(
+    button.btn,
+    a.btn,
+    .btn,
+    .header-language-toggle,
+    .account-login,
+    .emergency-header-link,
+    .civic-mobile-toggle,
+    .area-ribbon .header-area,
+    .reading-trigger,
+    .faq-source-link
+  ):not(.civic-main-nav > a):not(.civic-more > .btn) {
+  min-height: 48px;
+  border-radius: 4px;
+  border: 2px solid var(--ed-ink);
+  box-shadow: none;
+  font-weight: 700;
+  line-height: 1.3;
+  box-sizing: border-box;
+}
+
+/* Green #17603C reserved STRICTLY for "বিদ্যুৎ আছে" controls & states */
+html body .app.app #main .quick-report .quick-report-on,
+html body .app.app #main .dashboard-report-button.power_back {
+  background: var(--ed-green);
+  border: 2px solid var(--ed-green);
+  color: #ffffff;
+  border-radius: 4px;
+  min-height: 48px;
+  font-weight: 700;
+}
+
+html body .app.app #main .quick-report .quick-report-on:hover:not(:disabled),
+html
+  body
+  .app.app
+  #main
+  .dashboard-report-button.power_back:hover:not(:disabled) {
+  background: var(--ed-green-hover);
+  border-color: var(--ed-green-hover);
+  color: #ffffff;
+}
+
+/* Maroon #7A1F2B for "বিদ্যুৎ নেই" outage actions */
+html body .app.app #main .quick-report .quick-report-off,
+html body .app.app #main .dashboard-report-button.power_off {
+  background: var(--ed-maroon);
+  border: 2px solid var(--ed-maroon);
+  color: #ffffff;
+  border-radius: 4px;
+  min-height: 48px;
+  font-weight: 700;
+}
+
+html body .app.app #main .quick-report .quick-report-off:hover:not(:disabled),
+html
+  body
+  .app.app
+  #main
+  .dashboard-report-button.power_off:hover:not(:disabled) {
+  background: var(--ed-maroon-hover);
+  border-color: var(--ed-maroon-hover);
+  color: #ffffff;
+}
+
+/* Green #17603C status accent ONLY for "বিদ্যুৎ আছে" live state */
+.app #main .live-area-status[data-state="on"] {
+  border-left: 5px solid var(--ed-green);
+}
+
+.app #main .live-area-status[data-state="on"] .live-area-icon,
+.app #main .live-area-status[data-state="on"] h3 span {
+  color: var(--ed-green);
+}
+
+.app #main .live-area-status[data-state="off"] {
+  border-left: 5px solid var(--ed-maroon);
+}
+
+.app #main .live-area-status[data-state="off"] .live-area-icon,
+.app #main .live-area-status[data-state="off"] h3 span {
+  color: var(--ed-maroon);
+}
+
+.app #main .area-at-a-glance .observation-counts > span:first-child strong {
+  color: var(--ed-green);
+}
+
+.app #main .area-at-a-glance .observation-counts > span:last-child strong {
+  color: var(--ed-maroon);
 }
 
 @media (min-width: 901px) {
@@ -84,16 +255,83 @@ body:has(.app) {
    CRISP SINGLE-ROW EDITORIAL HEADER & UNDERLINE NAVIGATION
    ========================================================================== */
 .header-language-toggle {
-  display: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  min-width: 48px;
+  padding: 0 12px;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ed-ink);
+  border: 2px solid var(--ed-ink);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex: none;
+}
+
+.header-language-toggle:hover {
+  background: var(--ed-paper-alt);
 }
 
 .app .site-header.civic-header {
+  width: 100%;
+  max-width: none;
   border-radius: 0 !important;
   background: var(--ed-paper) !important;
   border-bottom: 2px solid var(--ed-ink) !important;
   box-shadow: none !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
+}
+
+.app .civic-dropdown,
+.app .civic-drawer nav {
+  background: var(--ed-surface);
+  border-color: var(--ed-ink);
+  border-radius: 4px;
+}
+
+.app .civic-dropdown a,
+.app .civic-drawer nav a {
+  color: var(--ed-ink) !important;
+}
+
+.app .civic-dropdown a:hover,
+.app .civic-drawer nav a:hover,
+.app .civic-dropdown a[aria-current="page"],
+.app .civic-drawer nav a[aria-current="page"] {
+  background: var(--ed-paper-alt);
+  color: var(--ed-maroon) !important;
+}
+
+.app #main .city-map-icon {
+  background: var(--ed-paper) !important;
+  color: var(--ed-maroon) !important;
+  border: 2px solid var(--ed-ink);
+  border-radius: 4px;
+}
+
+.app #main .quick-report .selected-area.shared-area {
+  border-radius: 4px;
+  background: var(--ed-paper);
+  border: 1.5px dashed var(--ed-rule);
+}
+
+.app #main .quick-report .selected-area.shared-area .dashboard-area-icon {
+  background: var(--ed-surface) !important;
+  color: var(--ed-maroon) !important;
+  border: 1.5px solid var(--ed-maroon);
+  border-radius: 4px;
+}
+
+.app .civic-header .site-header-inner {
+  max-width: var(--ed-content-width);
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 3vw, 24px);
 }
 
 .app .site-header .brand {
@@ -208,8 +446,8 @@ body:has(.app) {
     grid-column: 4;
     grid-row: 1;
     font-size: 0.94rem;
-    padding-inline: 18px;
-    min-height: 44px;
+    padding-inline: 16px;
+    min-height: 48px;
     white-space: nowrap;
   }
   .app .civic-header .emergency-header-link svg {
@@ -220,61 +458,42 @@ body:has(.app) {
     display: none;
   }
   .header-language-toggle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
+    min-height: 48px;
     min-width: 48px;
     padding: 0 14px;
-    border-radius: 4px;
-    background: transparent;
-    color: var(--ed-ink);
-    border: 2px solid var(--ed-ink);
-    font: inherit;
-    font-size: 0.92rem;
-    font-weight: 700;
-    cursor: pointer;
-    flex: none;
-  }
-  .header-language-toggle:hover {
-    background: var(--ed-paper-alt);
   }
   .app .civic-header .reading-trigger {
     background: transparent;
-    border: 1.5px solid var(--ed-line);
+    border: 2px solid var(--ed-ink);
     border-radius: 4px;
-    color: var(--ed-muted);
-    min-height: 44px;
-    min-width: 40px;
+    color: var(--ed-ink);
+    min-height: 48px;
+    min-width: 48px;
     padding-inline: 8px;
   }
   .app .civic-header .reading-trigger:hover {
-    border-color: var(--ed-ink);
-    color: var(--ed-ink);
+    border-color: var(--ed-maroon);
+    color: var(--ed-maroon);
     background: var(--ed-paper-alt);
   }
   .app .area-ribbon .header-area {
-    background: transparent;
-    border: 1.5px solid var(--ed-line);
+    background: var(--ed-surface);
+    border: 2px solid var(--ed-ink);
     border-radius: 4px;
     color: var(--ed-ink);
     box-shadow: none;
-    max-width: 148px;
-    padding-inline: 10px;
-    font-size: 0.88rem;
-    min-height: 44px;
-    min-width: 44px;
-    font-weight: 600;
-  }
-  .app .area-ribbon .header-area[data-empty="true"] {
-    padding-inline: 0;
-    width: 44px;
-    justify-content: center;
+    max-width: 168px;
+    padding-inline: 12px;
+    font-size: 0.9rem;
+    min-height: 48px;
+    min-width: 48px;
+    font-weight: 700;
+    gap: 6px;
   }
   .app .area-ribbon .header-area:hover:not(:disabled) {
-    border-color: var(--ed-ink);
+    border-color: var(--ed-maroon);
     background: var(--ed-paper-alt);
-    color: var(--ed-ink);
+    color: var(--ed-maroon);
   }
   .app .civic-header .account-login {
     background: transparent;
@@ -284,8 +503,8 @@ body:has(.app) {
     box-shadow: none;
     font-size: 0.94rem;
     font-weight: 700;
-    padding-inline: 16px;
-    min-height: 44px;
+    padding-inline: 14px;
+    min-height: 48px;
     white-space: nowrap;
   }
   .app .civic-header .account-login:hover {
@@ -298,18 +517,104 @@ body:has(.app) {
     padding-inline: 6px;
   }
   html[lang="en"] .app .area-ribbon .header-area {
-    max-width: 96px;
+    max-width: 144px;
   }
 }
 
-@media (min-width: 901px) and (max-width: 1099px) {
+@media (min-width: 901px) and (max-width: 1120px) {
   .app .area-ribbon .header-area span,
   .app .area-ribbon .header-area svg:last-child {
     display: none;
   }
   .app .area-ribbon .header-area {
-    min-width: 44px;
+    min-width: 48px;
+    width: 48px;
+    padding-inline: 0;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 900px) {
+  .app .civic-header .site-header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 10px 12px;
+    min-height: 68px;
+  }
+  .app .site-header .brand {
+    font-size: 1.08rem;
+    gap: 4px;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  .app .site-header .brand-icon {
+    width: 20px;
+    height: 20px;
+  }
+  .app .site-header .brand-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+  .app .civic-header .account-actions {
+    display: flex !important;
+    align-items: center;
+    gap: 6px;
+    margin-inline-start: auto;
+  }
+  .app .civic-header .reading-trigger,
+  .app .civic-header .account-login,
+  .app .civic-header .account-actions > a[href="/register"],
+  .app .civic-header .emergency-header-link span {
+    display: none;
+  }
+  .app .area-ribbon .header-area {
+    background: var(--ed-surface);
+    border: 2px solid var(--ed-ink);
+    border-radius: 4px;
+    color: var(--ed-ink);
+    width: 48px;
+    min-width: 48px;
+    min-height: 48px;
+    padding: 0;
+    justify-content: center;
+  }
+  .app .area-ribbon .header-area span,
+  .app .area-ribbon .header-area svg:last-child {
+    display: none;
+  }
+  .app .civic-header .emergency-header-link {
+    width: 48px;
+    min-width: 48px;
+    min-height: 48px;
+    padding: 0;
+    justify-content: center;
+    flex: none;
+  }
+  .app .civic-header .civic-mobile-toggle {
+    background: var(--ed-surface);
+    color: var(--ed-ink);
+    border: 2px solid var(--ed-ink);
+    border-radius: 4px;
+    width: 48px;
+    min-width: 48px;
+    min-height: 48px;
+    padding: 0;
+    flex: none;
+  }
+}
+
+@media (max-width: 400px) {
+  .app .civic-header .site-header-inner {
+    gap: 5px;
     padding-inline: 10px;
+  }
+  .app .site-header .brand {
+    font-size: 0.98rem;
+  }
+  .app .civic-header .emergency-header-link {
+    display: none;
   }
 }
 
@@ -761,11 +1066,12 @@ html
 .hero-pulse-ring {
   position: relative;
   margin: 0;
-  width: 104px;
-  height: 104px;
+  width: 128px;
+  height: 128px;
   display: grid;
   place-items: center;
   flex: none;
+  overflow: visible;
 }
 
 .hero-pulse-ring > svg {
@@ -777,7 +1083,7 @@ html
 
 .hero-pulse-ring circle {
   fill: none;
-  stroke-width: 8;
+  stroke-width: 7;
   stroke-linecap: round;
 }
 
@@ -801,8 +1107,9 @@ html
   align-items: center;
   justify-content: center;
   text-align: center;
-  gap: 1px;
-  padding-inline: 8px;
+  gap: 2px;
+  padding-inline: 12px;
+  max-width: 104px;
 }
 
 /* Living Animated Lightbulb SVG (Hero, PulseCard, Skyline) */
@@ -920,15 +1227,18 @@ html
 }
 
 .hero-pulse-ring span strong {
-  font-size: 1.3rem;
-  line-height: 1.15;
+  font-size: 1.25rem;
+  line-height: 1.1;
   color: var(--ed-ink);
 }
 
 .hero-pulse-ring span small {
   font-size: 0.74rem;
-  line-height: 1.25;
+  line-height: 1.2;
   color: var(--ed-muted);
+  white-space: normal;
+  overflow-wrap: break-word;
+  max-width: 92px;
 }
 
 .hero-pulse-copy {
@@ -1465,14 +1775,196 @@ html
 }
 
 /* ==========================================================================
-   FLAT EDITORIAL CARDS & SURFACES ACROSS ALL PAGES
+   FLAT EDITORIAL CARDS, HOMEPAGE BLOCKS, LOADING / EMPTY / ERROR STATES
    ========================================================================== */
+.app #main .home-report-section .quick-report,
+.app #main .home-area-status-section,
+.app #main .home-board,
+.app #main .civic-city-map,
+.app #main .civic-how,
+.app #main .civic-faq {
+  width: 100%;
+  min-width: 0;
+}
+
+.app #main .home-area-status-section,
+.app #main .home-board {
+  display: grid;
+  gap: 16px;
+}
+
+.app #main .area-status-body {
+  display: grid;
+  gap: 20px;
+}
+
+.app #main .area-status-empty {
+  padding: 20px 22px;
+  background: var(--ed-surface);
+  border: 2px dashed var(--ed-rule);
+  border-radius: 4px;
+  display: grid;
+  gap: 6px;
+}
+
+.app #main .area-status-empty strong {
+  font-size: 1.06rem;
+  color: var(--ed-ink);
+}
+
+.app #main .area-status-empty p {
+  margin: 0;
+  color: var(--ed-muted);
+  line-height: 1.6;
+}
+
+.app #main .civic-loading {
+  padding: 20px 22px;
+  background: var(--ed-surface);
+  border: 2px solid var(--ed-ink);
+  border-radius: 4px;
+  color: var(--ed-ink);
+  display: grid;
+  gap: 12px;
+}
+
+.app #main .civic-loading span {
+  font-weight: 700;
+  color: var(--ed-ink);
+}
+
+.app #main .civic-skeleton {
+  display: grid;
+  gap: 8px;
+}
+
+.app #main .civic-skeleton i {
+  display: block;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--ed-paper-alt);
+}
+
+.app #main .civic-skeleton i:nth-child(2) {
+  width: 82%;
+}
+
+.app #main .civic-skeleton i:nth-child(3) {
+  width: 60%;
+}
+
+.app #main .notice-source-state {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: 4px;
+  background: var(--ed-surface);
+  border: 2px solid var(--ed-ink);
+  color: var(--ed-ink);
+}
+
+.app #main .notice-source-state > svg {
+  width: 24px;
+  height: 24px;
+  margin-top: 2px;
+  color: var(--ed-ink);
+  flex: none;
+}
+
+.app #main .notice-source-state > div {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  min-width: 0;
+}
+
+.app #main .notice-source-state p {
+  margin: 0;
+  color: var(--ed-muted);
+}
+
+.app #main .notice-source-state.notice-source-fetch_failed {
+  background: #fdf2f3;
+  border: 2px solid var(--ed-maroon);
+  border-left: 6px solid var(--ed-maroon);
+}
+
+.app #main .notice-source-state.notice-source-fetch_failed > svg,
+.app #main .notice-source-state.notice-source-fetch_failed strong {
+  color: var(--ed-maroon);
+}
+
+.app #main .civic-notice-unchecked {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 16px 18px;
+  border-radius: 4px;
+  background: var(--ed-surface);
+  border: 2px dashed var(--ed-rule);
+  color: var(--ed-muted);
+}
+
+.app #main .civic-notice-unchecked svg {
+  width: 20px;
+  height: 20px;
+  margin-top: 3px;
+  color: var(--ed-ink);
+  flex: none;
+}
+
+.app #main .home-notice-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.app #main .civic-plan-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 4px;
+  border: 2px solid var(--ed-ink);
+  background: var(--ed-surface);
+  color: var(--ed-ink) !important;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.app #main .civic-plan-link:hover {
+  background: var(--ed-paper-alt);
+  border-color: var(--ed-maroon);
+  color: var(--ed-maroon) !important;
+}
+
+.app #main .faq-source-action {
+  margin: 10px 0 0;
+}
+
+.app #main .faq-source-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--ed-ink) !important;
+}
+
+.app #main .faq-source-link:hover {
+  color: var(--ed-maroon) !important;
+}
+
 .app
   :is(
     .area-at-a-glance > .area-pair > dl,
     .area-at-a-glance .office-summary,
-    .resident-tools :is(.quick-report, .civic-city-map),
-    .first-look > section,
+    .quick-report,
+    .civic-city-map,
     .national-facts,
     .personal-day,
     .personal-grid > .saved-area-switcher,
@@ -1480,11 +1972,9 @@ html
     .account-directory,
     .civic-trust-stats,
     .civic-daily,
-    .civic-source-strip,
     .civic-notice,
     .civic-how li,
     .civic-faq details,
-    .home-section-nav,
     #main .panel,
     #main .explorer-search-panel,
     #main .notice-filters,
@@ -1494,7 +1984,6 @@ html
     #main .today-upcoming,
     #main .today-plan,
     #main .dashboard-empty-strip,
-    #main .notice-source-state,
     #main .civic-accordion,
     #main .explorer-card,
     #main .notification-list > li,
@@ -1508,8 +1997,8 @@ html
     .civic-report-banner
   ) {
   background: var(--ed-surface);
-  border: 1.5px solid var(--ed-ink);
-  border-radius: var(--ed-radius);
+  border: 2px solid var(--ed-ink);
+  border-radius: 4px;
   box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -2177,7 +2666,7 @@ html body .app.app #main .auth-wrap form .btn-primary:hover:not(:disabled) {
 }
 
 .app #main .task-verdict-clear {
-  border-left: 4px solid var(--ed-green);
+  border-left: 4px solid var(--ed-ink);
 }
 
 .app #main .task-verdict-conflict {
@@ -2241,14 +2730,15 @@ html body .app.app #main .auth-wrap form .btn-primary:hover:not(:disabled) {
 }
 
 /* ==========================================================================
-   CRISP EDITORIAL FOOTER & COLLAPSIBLE "আরও দেখুন"
+   CRISP EDITORIAL FOOTER & COLLAPSIBLE "আরও দেখুন" (MATCHED CONTENT WIDTH)
    ========================================================================== */
 html body .app.app .civic-footer:has(#emergency-contact),
 html body .app.app .civic-footer {
   position: relative;
-  margin-top: clamp(28px, 4vw, 44px);
-  padding: clamp(26px, 3.6vw, 40px) clamp(18px, 3vw, 36px)
-    clamp(22px, 3vw, 30px);
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 24px 0 32px;
   background: var(--ed-paper);
   border-top: 2px solid var(--ed-ink);
   border-radius: 0;
@@ -2271,8 +2761,10 @@ html body .app.app #emergency-contact.emergency-redesign {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
-  padding: 0;
-  margin: 0;
+  max-width: var(--ed-content-width);
+  width: 100%;
+  padding: 0 clamp(16px, 3vw, 24px);
+  margin: 0 auto;
   background: transparent;
   border: 0;
   box-shadow: none;
@@ -2544,15 +3036,15 @@ html body .app.app #emergency-contact .emergency-more-trigger {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  min-height: 40px;
-  padding: 6px 14px;
-  border-radius: var(--ed-radius);
+  min-height: 48px;
+  padding: 8px 16px;
+  border-radius: 4px;
   cursor: pointer;
   user-select: none;
   background: var(--ed-surface);
-  border: 1.5px solid var(--ed-ink);
+  border: 2px solid var(--ed-ink);
   color: var(--ed-ink);
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   font-weight: 700;
 }
 
@@ -2656,9 +3148,11 @@ html body .app.app .civic-footer > nav {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 12px;
-  margin-top: 20px;
-  padding: 16px 0 0;
+  gap: 8px 12px;
+  max-width: var(--ed-content-width);
+  width: 100%;
+  margin: 24px auto 0;
+  padding: 16px clamp(16px, 3vw, 24px) 0;
   background: transparent;
   border: 0;
   border-top: 1px dashed var(--ed-rule);
@@ -2669,11 +3163,11 @@ html body .app.app .civic-footer > nav {
 html body .app.app .civic-footer > nav a {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-height: 48px;
   padding: 6px 10px;
-  border-radius: var(--ed-radius);
+  border-radius: 4px;
   color: var(--ed-ink);
-  font-size: 0.92rem;
+  font-size: 0.94rem;
   font-weight: 600;
   text-decoration: none;
 }
@@ -2689,8 +3183,9 @@ html body .app.app .civic-footer > nav a.back-to-top {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 14px;
-  border-radius: var(--ed-radius);
+  min-height: 48px;
+  padding: 8px 16px;
+  border-radius: 4px;
   background: var(--ed-ink);
   border: 2px solid var(--ed-ink);
   color: #ffffff;

@@ -1520,5 +1520,9 @@
   "কোন এলাকা থেকে রিপোর্ট আসছে": "See where reports are coming from",
   "মানুষের রিপোর্ট সরকারি তথ্য নয়।": "Community reports are not official utility data.",
   "এলাকা বাছলে দেখাবে: সবুজ = ছিল, মেরুন = ছিল না, হলুদ = ঘোষিত লোডশেডিং, ধূসর = তথ্য নেই": "Choose an area to view: green = on, maroon = off, gold = scheduled outage, gray = unknown",
-  "ডেমো: উপরের পাওয়ার বোতাম চাপলে জানালাগুলো জ্বলে বা নেভে।": "Demo: tap the power button above to light up or dim the windows."
+  "ডেমো: উপরের পাওয়ার বোতাম চাপলে জানালাগুলো জ্বলে বা নেভে।": "Demo: tap the power button above to light up or dim the windows.",
+  "মূল নোটিশ, এলাকার তালিকা ও ব্যক্তিগত রিপোর্ট কীভাবে যাচাই ও পড়া হয় তা তথ্যের উৎস পাতায় দেখুন।": "See how official notices, area lists, and community reports are verified on the Data Sources page.",
+  "এলাকার অবস্থা": "Area status",
+  "এখনো কোনো এলাকা বাছাই করা হয়নি। উপরের সার্চ বা এলাকা বাছুন বোতাম থেকে এলাকা নির্বাচন করলে সাম্প্রতিক রিপোর্ট ও অবস্থা এখানে দেখাবে।": "No area selected yet. Use the search above or the Choose area button to see recent reports and status here.",
+  "রাতের পাড়া: নির্বাচিত এলাকার ঘোষিত সময় ও রিপোর্টের দৃশ্য": "Neighborhood skyline: announced schedules and reports for the selected area"
 }

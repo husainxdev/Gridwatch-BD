@@ -13,7 +13,6 @@ type Props = {
   fresh: boolean;
   visualState: "idle" | "quiet" | "on" | "off" | "mixed";
   hasLiveReports: boolean;
-  previewMode: "idle" | "on" | "off";
 };
 
 const BUILDINGS = [
@@ -80,7 +79,6 @@ export function NeighborhoodPulseStory({
   fresh,
   visualState,
   hasLiveReports,
-  previewMode,
 }: Props) {
   const t = useTranslations();
   const withPower = fresh ? (snapshot?.community.with_power ?? 0) : 0;
@@ -110,11 +108,7 @@ export function NeighborhoodPulseStory({
 
   const skylineLabel = hasLiveReports
     ? t("রাতের পাড়া: এলাকার সাম্প্রতিক রিপোর্ট অনুযায়ী জানালার আলোর দৃশ্য")
-    : previewMode === "on"
-      ? t("ডেমো প্রিভিউ: পাড়ার জানালাগুলোতে আলো জ্বলছে")
-      : previewMode === "off"
-        ? t("ডেমো প্রিভিউ: পাড়ার জানালাগুলো নিভে আছে")
-        : t("রাতের পাড়া: এলাকা বাছলে রিপোর্ট অনুযায়ী জানালার আলো দেখাবে");
+    : t("রাতের পাড়া: নির্বাচিত এলাকার ঘোষিত সময় ও রিপোর্টের দৃশ্য");
 
   return (
     <div className="editorial-story-bands" data-visual-state={visualState}>
@@ -206,11 +200,9 @@ export function NeighborhoodPulseStory({
           </svg>
         </div>
         <p className="skyline-caption">
-          {hasLiveReports
-            ? t(
-                "নির্বাচিত এলাকার সাম্প্রতিক রিপোর্ট অনুযায়ী জানালার আলোর দৃশ্য।",
-              )
-            : t("ডেমো: উপরের পাওয়ার বোতাম চাপলে জানালাগুলো জ্বলে বা নেভে।")}
+          {t(
+            "নির্বাচিত এলাকার সাম্প্রতিক রিপোর্ট অনুযায়ী জানালার আলোর দৃশ্য।",
+          )}
         </p>
       </section>
     </div>
