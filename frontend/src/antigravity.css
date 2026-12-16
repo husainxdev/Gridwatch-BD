@@ -1381,7 +1381,9 @@ body:has(.app) {
 .service-bar :is(button, a):hover {
   background: #ffffff18;
 }
-.service-bar :is([aria-current="page"], [aria-pressed="true"]) {
+.service-bar :is(button, a):is([aria-current="page"], [aria-pressed="true"]),
+.service-bar
+  :is(button, a):is([aria-current="page"], [aria-pressed="true"]):hover {
   background: #fafaf5;
   color: #102d25;
 }
