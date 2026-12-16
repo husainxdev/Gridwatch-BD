@@ -195,21 +195,21 @@ export function CivicHowAndFaq() {
         <ol>
           <li data-reveal>
             <span className="civic-step-number" aria-hidden="true">
-              ১
+              {number(1)}
             </span>
             <h3>{t("এলাকা নির্বাচন")}</h3>
             <p>{t("নাম লিখে বা তালিকা থেকে এলাকা বাছুন।")}</p>
           </li>
           <li data-reveal>
             <span className="civic-step-number" aria-hidden="true">
-              ২
+              {number(2)}
             </span>
             <h3>{t("আপডেট দেখুন")}</h3>
             <p>{t("ঘোষিত সময়সূচি ও সাম্প্রতিক পর্যবেক্ষণ দেখুন।")}</p>
           </li>
           <li data-reveal>
             <span className="civic-step-number" aria-hidden="true">
-              ৩
+              {number(3)}
             </span>
             <h3>{t("রিপোর্ট করুন")}</h3>
             <p>{t("নিজের সংযোগের অবস্থার খবর জানান।")}</p>
