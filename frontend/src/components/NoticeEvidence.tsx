@@ -47,6 +47,7 @@ export function NoticeSourcePanel({
   failed = false,
   empty = false,
   compact = false,
+  errorMessage,
   onRetry,
   retrying,
 }: {
@@ -54,6 +55,7 @@ export function NoticeSourcePanel({
   failed?: boolean;
   empty?: boolean;
   compact?: boolean;
+  errorMessage?: string;
   onRetry?: () => void;
   retrying?: boolean;
 }) {
@@ -76,7 +78,9 @@ export function NoticeSourcePanel({
       <Icon aria-hidden="true" />
       <div>
         <strong>{t(title)}</strong>
-        {(!empty || failed) && <p>{t(description)}</p>}
+        {(!empty || failed) && (
+          <p>{failed && errorMessage ? t(errorMessage) : t(description)}</p>
+        )}
         {source?.checked_at && (
           <p>
             {t("সর্বশেষ খোঁজা হয়েছে: ")}

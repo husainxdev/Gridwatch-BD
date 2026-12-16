@@ -1524,5 +1524,8 @@
   "মূল নোটিশ, এলাকার তালিকা ও ব্যক্তিগত রিপোর্ট কীভাবে যাচাই ও পড়া হয় তা তথ্যের উৎস পাতায় দেখুন।": "See how official notices, area lists, and community reports are verified on the Data Sources page.",
   "এলাকার অবস্থা": "Area status",
   "এখনো কোনো এলাকা বাছাই করা হয়নি। উপরের সার্চ বা এলাকা বাছুন বোতাম থেকে এলাকা নির্বাচন করলে সাম্প্রতিক রিপোর্ট ও অবস্থা এখানে দেখাবে।": "No area selected yet. Use the search above or the Choose area button to see recent reports and status here.",
-  "রাতের পাড়া: নির্বাচিত এলাকার ঘোষিত সময় ও রিপোর্টের দৃশ্য": "Neighborhood skyline: announced schedules and reports for the selected area"
+  "রাতের পাড়া: নির্বাচিত এলাকার ঘোষিত সময় ও রিপোর্টের দৃশ্য": "Neighborhood skyline: announced schedules and reports for the selected area",
+  "সার্ভার থেকে উত্তর আসতে দেরি হচ্ছে। ইন্টারনেট যাচাই করে আবার চেষ্টা করুন।": "The server is taking too long to respond. Check your internet and try again.",
+  "সার্ভারের সঙ্গে সংযোগ করা যাচ্ছে না। কিছুক্ষণ পরে আবার চেষ্টা করুন।": "Cannot reach the server right now. Please try again shortly.",
+  "সেবাটি এখন সাময়িকভাবে বন্ধ আছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।": "This service is temporarily unavailable. Please try again shortly."
 }
