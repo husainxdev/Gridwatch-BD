@@ -5,13 +5,7 @@ import { formatNumber } from "../bangla";
 import type { CommunitySummary } from "../evidence-types";
 import { useTilt } from "../tilt";
 import { Link } from "../navigation";
-import {
-  LuActivity,
-  LuArrowRight,
-  LuBookOpen,
-  LuMapPin,
-  LuZap,
-} from "../icons";
+import { LuActivity, LuArrowRight, LuBookOpen, LuMapPin } from "../icons";
 
 type Area = { name_bn: string; name_en?: string | null } | null | undefined;
 
@@ -132,8 +126,19 @@ export function HeroPulseCard({
               />
             )}
           </svg>
-          <span>
-            <LuZap />
+          <span className="hero-pulse-center">
+            <svg
+              className="hero-bulb-svg"
+              viewBox="0 0 48 64"
+              aria-hidden="true"
+            >
+              <path
+                className="hero-bulb-glass"
+                d="M24 4C13 4 5 12 5 22c0 7 4 11 7 15 2 3 3 5 3 8h18c0-3 1-5 3-8 3-4 7-8 7-15C43 12 35 4 24 4z"
+              />
+              <path className="hero-bulb-filament" d="M19 36v-8l5 4 5-4v8" />
+              <path className="hero-bulb-base" d="M17 49h14M18 54h12M21 59h6" />
+            </svg>
             <strong>{area && fresh ? formatNumber(reporters) : "—"}</strong>
             <small>{t("জন রিপোর্টকারী")}</small>
           </span>

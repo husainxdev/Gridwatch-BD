@@ -41,48 +41,42 @@ export { Overview } from "./Overview";
 export { Sources, Help as Roadmap } from "./SitePages";
 
 function HeaderLanguage() {
-  const { locale, choose, t } = useLanguage();
+  const { locale, choose } = useLanguage();
+  const next = locale === "bn" ? "en" : "bn";
   return (
-    <div className="header-language" role="group" aria-label={t("ভাষা")}>
-      <button
-        type="button"
-        lang="bn"
-        aria-label="বাংলায় দেখুন"
-        aria-pressed={locale === "bn"}
-        onClick={() => choose("bn")}
-      >
-        বাং
-      </button>
-      <button
-        type="button"
-        lang="en"
-        aria-label="View in English"
-        aria-pressed={locale === "en"}
-        onClick={() => choose("en")}
-      >
-        EN
-      </button>
-    </div>
+    <button
+      type="button"
+      className="header-language-toggle"
+      lang={next}
+      aria-label={next === "en" ? "View in English" : "বাংলায় দেখুন"}
+      onClick={() => choose(next)}
+    >
+      {next === "en" ? "EN" : "বাং"}
+    </button>
   );
 }
 function AreaRibbon() {
   const { area, open, loading } = useSelectedArea();
   const place = usePlaceLabel();
   const { t } = useLanguage();
+  const label = area
+    ? place(area.name_bn, area.name_en)
+    : t("আপনার এলাকা বাছুন");
   return (
     <div className="area-ribbon">
       <Button
         type="button"
         aria-haspopup="dialog"
+        aria-label={label}
+        title={label}
+        data-empty={!area || undefined}
         disabled={loading}
         className="header-area"
         onClick={(e) => open(e.currentTarget)}
       >
         <LuMapPin aria-hidden="true" />
-        <span>
-          {area ? place(area.name_bn, area.name_en) : t("আপনার এলাকা বাছুন")}
-        </span>
-        <LuChevronDown aria-hidden="true" />
+        {area && <span>{label}</span>}
+        {area && <LuChevronDown aria-hidden="true" />}
       </Button>
     </div>
   );
@@ -433,31 +427,39 @@ export default function App({ children }: { children: ReactNode }) {
                 </li>
               ))}
             </ul>
-            <div className="emergency-official">
-              <h3 id="emergency-official-title">{t("অফিসিয়াল পেজ")}</h3>
-              <ul aria-labelledby="emergency-official-title">
-                <li>
-                  <a href="https://powerdivision.gov.bd/pages/static-pages/694032a435ce18e1c055fd65">
-                    {t("বিদ্যুৎ বিভাগের হটলাইন")}
-                  </a>
-                </li>
-                <li>
-                  <a href="https://pbs1.sylhet.gov.bd/pages/static-pages/696cb421c4774958d7ba377d">
-                    {t("সিলেট পল্লী বিদ্যুৎ ১ · গ্রাহকসেবা কেন্দ্র")}
-                  </a>
-                </li>
-                <li>
-                  <a href="https://pbs2.sylhet.gov.bd/pages/static-pages/696ca21bc4774958d7b932b9">
-                    {t("সিলেট পল্লী বিদ্যুৎ ২ · স্থানীয় অভিযোগ কেন্দ্র")}
-                  </a>
-                </li>
-              </ul>
-            </div>
-            <p className="emergency-disclaimer">
-              {t(
-                "এটি সরাসরি বিদ্যুৎ সরবরাহকারী বা জরুরি অভিযোগ গ্রহণের সেবা নয়।",
-              )}
-            </p>
+            <details className="emergency-more">
+              <summary className="emergency-more-trigger">
+                <span>{t("আরও দেখুন")}</span>
+                <LuChevronDown aria-hidden="true" />
+              </summary>
+              <div className="emergency-more-body">
+                <div className="emergency-official">
+                  <h3 id="emergency-official-title">{t("অফিসিয়াল পেজ")}</h3>
+                  <ul aria-labelledby="emergency-official-title">
+                    <li>
+                      <a href="https://powerdivision.gov.bd/pages/static-pages/694032a435ce18e1c055fd65">
+                        {t("বিদ্যুৎ বিভাগের হটলাইন")}
+                      </a>
+                    </li>
+                    <li>
+                      <a href="https://pbs1.sylhet.gov.bd/pages/static-pages/696cb421c4774958d7ba377d">
+                        {t("সিলেট পল্লী বিদ্যুৎ ১ · গ্রাহকসেবা কেন্দ্র")}
+                      </a>
+                    </li>
+                    <li>
+                      <a href="https://pbs2.sylhet.gov.bd/pages/static-pages/696ca21bc4774958d7b932b9">
+                        {t("সিলেট পল্লী বিদ্যুৎ ২ · স্থানীয় অভিযোগ কেন্দ্র")}
+                      </a>
+                    </li>
+                  </ul>
+                </div>
+                <p className="emergency-disclaimer">
+                  {t(
+                    "এটি সরাসরি বিদ্যুৎ সরবরাহকারী বা জরুরি অভিযোগ গ্রহণের সেবা নয়।",
+                  )}
+                </p>
+              </div>
+            </details>
           </section>
           <nav aria-label={t("সহায়তা ও নীতিমালা")}>
             <Link to="/help">{t("সাহায্য")}</Link>

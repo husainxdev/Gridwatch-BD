@@ -13,7 +13,6 @@ import { formatNumber } from "./bangla";
 import type { AreaStatus, NoticePage } from "./evidence-types";
 import { useState } from "react";
 import {
-  LuShield,
   LuArrowRight,
   LuBookOpen,
   LuCalendar,
@@ -29,7 +28,7 @@ import {
   useVerifiedWards,
 } from "./components/ElectricityFacts";
 import { HomeAreaSearch } from "./components/HomeAreaSearch";
-import { HeroPulseCard } from "./components/HeroPulseCard";
+import { NeighborhoodPulseStory } from "./components/NeighborhoodPulseStory";
 import { GlassCityMap } from "./components/GlassCityMap";
 import { AreaAtAGlance } from "./components/AreaAtAGlance";
 import { QuickReport } from "./components/QuickReport";
@@ -75,6 +74,7 @@ export function Overview() {
       ? requestedPage
       : 1;
   const [refreshing, setRefreshing] = useState(false);
+  const [heroPreview, setHeroPreview] = useState<"idle" | "on" | "off">("idle");
   const demo = process.env.NEXT_PUBLIC_DEMO_INSTANCE === "true";
   const board = usePolling<AreaStatus>(
     selected
@@ -137,6 +137,41 @@ export function Overview() {
   const activities = selected
     ? `/activities?location_id=${encodeURIComponent(selected)}`
     : "/activities";
+  const heroWithPower = communityFresh
+    ? (snapshot?.community.with_power ?? 0)
+    : 0;
+  const heroWithoutPower = communityFresh
+    ? (snapshot?.community.without_power ?? 0)
+    : 0;
+  const heroTotalReports = heroWithPower + heroWithoutPower;
+  const hasLiveHeroReports = Boolean(selection.area && heroTotalReports > 0);
+  const liveHeroState: "idle" | "quiet" | "on" | "off" | "mixed" =
+    !selection.area
+      ? "idle"
+      : heroTotalReports === 0
+        ? "quiet"
+        : heroWithPower > heroWithoutPower
+          ? "on"
+          : heroWithoutPower > heroWithPower
+            ? "off"
+            : "mixed";
+  const heroVisualState = hasLiveHeroReports
+    ? liveHeroState
+    : heroPreview === "idle"
+      ? liveHeroState
+      : heroPreview;
+  const powerPromptMessage = hasLiveHeroReports
+    ? t(
+        "গত {0} মিনিটে {1}টি রিপোর্টে বিদ্যুৎ আছে, {2}টিতে নেই।",
+        formatNumber(snapshot?.community.window_minutes ?? 60),
+        formatNumber(heroWithPower),
+        formatNumber(heroWithoutPower),
+      )
+    : heroPreview === "on"
+      ? t("ডেমো: বাতি জ্বলছে (বিদ্যুৎ আছে)")
+      : heroPreview === "off"
+        ? t("ডেমো: বাতি নিভে আছে (বিদ্যুৎ নেই)")
+        : t("ডেমো: বোতামটি চাপুন");
   return (
     <div className="civic-home">
       <section className="home-intro civic-hero" aria-labelledby="home-title">
@@ -148,46 +183,122 @@ export function Overview() {
           className="civic-hero-photo"
         />
         <div className="civic-hero-content">
-          <span className="civic-identity">
-            <LuShield aria-hidden="true" />
-            {t("নাগরিক বিদ্যুৎ তথ্যসেবা · বাংলাদেশ")}
-          </span>
-          <PageHeading
-            id="home-title"
-            aria-label={t("আপনার এলাকার বিদ্যুতের খবর")}
-          >
-            <span>{t("আপনার এলাকার বিদ্যুতের খবর ও")}</span>{" "}
-            <span className="hero-title-cycle" aria-hidden="true">
-              <span>{t("ঘোষিত সময়সূচি")}</span>
-              <span>{t("মানুষের রিপোর্ট")}</span>
-              <span>{t("জরুরি নম্বর")}</span>
+          <div className="editorial-hero-head">
+            <span
+              className="editorial-hero-bulb"
+              data-state={heroVisualState}
+              aria-hidden="true"
+            >
+              <svg viewBox="0 0 48 64">
+                <path
+                  className="hero-bulb-glass"
+                  d="M24 4C13 4 5 12 5 22c0 7 4 11 7 15 2 3 3 5 3 8h18c0-3 1-5 3-8 3-4 7-8 7-15C43 12 35 4 24 4z"
+                />
+                <path className="hero-bulb-filament" d="M19 36v-8l5 4 5-4v8" />
+                <path
+                  className="hero-bulb-base"
+                  d="M17 50h14M18 55h12M21 60h6"
+                />
+              </svg>
             </span>
-          </PageHeading>
+            <PageHeading
+              id="home-title"
+              aria-label={t("আপনার এলাকার বিদ্যুতের খবর")}
+            >
+              <span>{t("বাতি জ্বলছে,")}</span>{" "}
+              <span className="hero-title-cycle" aria-hidden="true">
+                <span>{t("নাকি নিভে আছে?")}</span>
+                <span>{t("ঘোষিত সময়সূচি")}</span>
+                <span>{t("মানুষের রিপোর্ট")}</span>
+              </span>
+            </PageHeading>
+          </div>
           <p className="civic-tagline">
-            {t(
-              "এলাকা বেছে নিন। বিদ্যুৎ অফিসের নোটিশ, মানুষের রিপোর্ট ও মানচিত্র একসঙ্গে দেখুন।",
-            )}
+            {t("আপনার এলাকার বিদ্যুতের খবর ও ঘোষিত সময়সূচি।")}
           </p>
           <HomeAreaSearch cities={summary.data?.quick_cities ?? []}>
             {!fictional && <WardShortcuts wards={wards} />}
           </HomeAreaSearch>
+          <button
+            type="button"
+            className="editorial-choose-area-link"
+            aria-haspopup="dialog"
+            onClick={(event) => selection.open(event.currentTarget)}
+          >
+            ◎{" "}
+            {selection.area
+              ? t(
+                  "নির্বাচিত এলাকা: {0} (বদলান)",
+                  placeLabel(
+                    selection.area.name_bn,
+                    selection.area.name_en ?? undefined,
+                  ),
+                )
+              : t("এলাকা তালিকা থেকে বাছুন")}
+          </button>
+          <div className="editorial-power-row">
+            <button
+              type="button"
+              className="editorial-power-button"
+              data-state={heroVisualState}
+              aria-label={t("বিদ্যুৎ আছে বা নেই বদলান")}
+              aria-pressed={heroVisualState === "on"}
+              onClick={() => {
+                if (hasLiveHeroReports) {
+                  document
+                    .getElementById("quick-report")
+                    ?.scrollIntoView({ behavior: "smooth" });
+                } else {
+                  setHeroPreview((prev) => (prev === "on" ? "off" : "on"));
+                }
+              }}
+            >
+              ⏻
+            </button>
+            <div className="editorial-power-copy">
+              <strong>{t("বাসায় বিদ্যুৎ? চাপ দিন")}</strong>
+              <p aria-live="polite">{powerPromptMessage}</p>
+            </div>
+          </div>
         </div>
-        <HeroPulseCard
-          area={selection.area}
-          loading={selection.loading}
-          community={snapshot?.community}
-          fresh={communityFresh}
-          verifiedAreas={summary.stale ? null : summary.data?.verified_areas}
-          verifiedNotices={
-            summary.stale ? null : summary.data?.verified_notices
-          }
-          scheduledAreas={
-            summary.stale ? null : summary.data?.scheduled_load_shedding_areas
-          }
-          fictional={fictional}
-          onChooseArea={(trigger) => selection.open(trigger)}
-        />
+        <aside
+          className="editorial-hero-index"
+          aria-label={t("এই পাতার মূল অংশ")}
+        >
+          <Link className="editorial-index-item" to="/notices">
+            <strong className="editorial-index-num">{formatNumber(1)}</strong>
+            <div>
+              <h2>{t("অফিসের নোটিশ")}</h2>
+              <p>{t("বিদ্যুৎ অফিসের প্রকাশিত ঘোষণা")}</p>
+            </div>
+          </Link>
+          <a className="editorial-index-item" href="#area-overview">
+            <strong className="editorial-index-num">{formatNumber(2)}</strong>
+            <div>
+              <h2>{t("লোডশেডিং সূচি")}</h2>
+              <p>{t("আজকের ঘোষিত সময়")}</p>
+            </div>
+          </a>
+          <a className="editorial-index-item" href="#quick-report">
+            <strong className="editorial-index-num">{formatNumber(3)}</strong>
+            <div>
+              <h2>{t("মানচিত্র")}</h2>
+              <p>{t("কোন এলাকা থেকে রিপোর্ট আসছে")}</p>
+            </div>
+          </a>
+          <p className="editorial-index-disclaimer">
+            {t("মানুষের রিপোর্ট সরকারি তথ্য নয়।")}
+          </p>
+        </aside>
       </section>
+      <NeighborhoodPulseStory
+        area={selection.area}
+        snapshot={snapshot}
+        fresh={communityFresh}
+        visualState={heroVisualState}
+        hasLiveReports={hasLiveHeroReports}
+        previewMode={heroPreview}
+      />
       <section
         id="area-overview"
         className={`home-board civic-section${selected ? " home-board-selected" : ""}`}
