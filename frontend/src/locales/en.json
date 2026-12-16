@@ -1444,5 +1444,21 @@
   "আজকের কাজ ও নোটিশ": "Today’s tasks and notices",
   "আজকের কাজের তালিকা খালি": "No tasks planned for today",
   "এলাকা অনুযায়ী নোটিশ দেখুন": "Browse notices by area",
-  "হিসাবের ব্যাখ্যা": "How these figures are counted"
+  "হিসাবের ব্যাখ্যা": "How these figures are counted",
+  "এলাকা বাছলে গত এক ঘণ্টার মানুষের রিপোর্ট এখানে দেখাবে।": "Choose an area to see community reports from the past hour here.",
+  "সাম্প্রতিক কোনো রিপোর্ট নেই — বর্তমান অবস্থা অজানা।": "No recent reports — current status is unknown.",
+  "গত {0} মিনিটে {1}টি রিপোর্টে বিদ্যুৎ আছে, {2}টিতে নেই।": "In the past {0} minutes: {1} power on, {2} power off.",
+  "এলাকা বাছাই হয়নি": "No area selected",
+  "বেশিরভাগ রিপোর্টে বিদ্যুৎ আছে": "Most reports say power on",
+  "বেশিরভাগ রিপোর্টে বিদ্যুৎ নেই": "Most reports say power off",
+  "যাচাইকৃত এলাকা": "Verified areas",
+  "প্রকাশিত নোটিশ": "Published notices",
+  "আজ ঘোষিত লোডশেডিং": "Scheduled today",
+  "এলাকার সংক্ষিপ্ত অবস্থা": "Area status snapshot",
+  "অনুশীলন প্যানেল": "Practice panel",
+  "এলাকা প্যানেল": "Area pulse",
+  "মানুষের রিপোর্ট · সরকারি তথ্য নয়": "Community reports · Not official",
+  "এলাকা লোড হচ্ছে…": "Loading area…",
+  "কোনো এলাকা বাছাই করা হয়নি": "No area selected yet",
+  "জন রিপোর্টকারী": "reporters"
 }

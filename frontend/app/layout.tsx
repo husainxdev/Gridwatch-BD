@@ -9,6 +9,7 @@ import "@fontsource/noto-sans-bengali/700.css";
 import "../src/design-tokens.css";
 import "../src/styles.css";
 import "../src/antigravity.css";
+import "../src/glass-3d.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getSiteLocale();

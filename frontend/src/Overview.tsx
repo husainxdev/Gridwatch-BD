@@ -29,6 +29,7 @@ import {
   useVerifiedWards,
 } from "./components/ElectricityFacts";
 import { HomeAreaSearch } from "./components/HomeAreaSearch";
+import { HeroPulseCard } from "./components/HeroPulseCard";
 import { GlassCityMap } from "./components/GlassCityMap";
 import { AreaAtAGlance } from "./components/AreaAtAGlance";
 import { QuickReport } from "./components/QuickReport";
@@ -171,6 +172,21 @@ export function Overview() {
             {!fictional && <WardShortcuts wards={wards} />}
           </HomeAreaSearch>
         </div>
+        <HeroPulseCard
+          area={selection.area}
+          loading={selection.loading}
+          community={snapshot?.community}
+          fresh={communityFresh}
+          verifiedAreas={summary.stale ? null : summary.data?.verified_areas}
+          verifiedNotices={
+            summary.stale ? null : summary.data?.verified_notices
+          }
+          scheduledAreas={
+            summary.stale ? null : summary.data?.scheduled_load_shedding_areas
+          }
+          fictional={fictional}
+          onChooseArea={(trigger) => selection.open(trigger)}
+        />
       </section>
       <section
         id="area-overview"
