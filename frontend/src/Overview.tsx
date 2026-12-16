@@ -417,6 +417,7 @@ export function Overview() {
                 }
                 compact
                 failed={failed || (noData && Boolean(summary.error))}
+                errorMessage={target.error || summary.error || undefined}
                 onRetry={() => void refresh()}
                 retrying={refreshing}
               />
