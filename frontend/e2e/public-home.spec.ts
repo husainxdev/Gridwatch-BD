@@ -212,7 +212,7 @@ test("public home renders real area evidence, preserves stale facts and changes 
   await page.getByRole("button", { name: "আবার দেখুন" }).click();
   await expect(
     page.locator("#area-overview .notice-source-fetch_failed"),
-  ).toContainText("তথ্য আনতে সমস্যা হয়েছে");
+  ).toContainText("নোটিশ আনা যায়নি");
   await expect(page.locator(".home-counts dd")).toHaveText(["১", "১", "২"]);
   fail = false;
   await page

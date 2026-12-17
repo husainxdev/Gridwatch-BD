@@ -33,7 +33,7 @@ test("public home uses real published notices and treats backend failure as an e
   await page.goto("/");
   await expect(
     page.locator("#area-overview .notice-source-fetch_failed"),
-  ).toContainText("তথ্য আনতে সমস্যা হয়েছে");
+  ).toContainText("নোটিশ আনা যায়নি");
   await expect(
     page.getByRole("heading", { name: "এখনো কোনো নোটিশ সংরক্ষিত নেই" }),
   ).toHaveCount(0);
