@@ -215,7 +215,7 @@ test("rapid area switch, stale failure, refresh expiry and logout isolate privat
   );
   await page.getByRole("button", { name: "আবার দেখুন" }).click();
   await expect(page.locator(".dashboard-view > .alert")).toContainText(
-    "অনুরোধটি সম্পন্ন করা যায়নি। কিছুক্ষণ পরে আবার চেষ্টা করুন।",
+    "সেবাটি এখন সাময়িকভাবে বন্ধ আছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।",
   );
   await expect(
     page.getByText("দেখছেন: দ্বিতীয় পরীক্ষামূলক জেলা", { exact: true }),
@@ -313,7 +313,7 @@ test("shared polling deduplicates, backs off, and pauses while hidden or offline
   fail = true;
   await page.getByRole("button", { name: "আবার দেখুন" }).click();
   await expect(page.locator(".dashboard-view > .alert")).toContainText(
-    "অনুরোধটি সম্পন্ন করা যায়নি। কিছুক্ষণ পরে আবার চেষ্টা করুন।",
+    "সেবাটি এখন সাময়িকভাবে বন্ধ আছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।",
   );
   expect(calls).toBe(2);
   await page.clock.fastForward(interval * 2 - 1000);

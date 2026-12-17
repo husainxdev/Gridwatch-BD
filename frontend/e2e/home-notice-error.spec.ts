@@ -18,7 +18,7 @@ test("homepage shows one localized retry state on notice failure", async ({
   await expect(
     board.getByRole("button", { name: "আবার চেষ্টা করুন" }),
   ).toBeVisible();
-  await expect(board).toContainText("এখনো কোনো উৎস থেকে তথ্য আনা হয়নি।");
+  await expect(board).toContainText("সেবাটি এখন সাময়িকভাবে বন্ধ আছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।");
   await expect(board).not.toContainText("The request");
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
@@ -87,18 +87,16 @@ test("a failed refresh labels retained homepage statistics with their retrieval 
   );
   await page.goto("/");
   await expect(page.locator(".civic-trust-stats")).toContainText("১০টি");
-  await expect(page.locator(".civic-daily")).toContainText("এখনো তথ্য নেই");
+  await expect(page.locator(".civic-daily")).toHaveCount(0);
   await expect(page.locator(".civic-cached-summary")).toHaveCount(0);
   await expect(page.locator(".home-notices")).toContainText("নমুনা নোটিশ");
   const stats = await page.locator(".civic-trust-stats").boundingBox();
-  const daily = await page.locator(".civic-daily").boundingBox();
   const notices = await page.locator("#area-overview").boundingBox();
-  expect(daily!.y - stats!.y - stats!.height).toBeCloseTo(24, 0);
   expect(stats!.y).toBeGreaterThanOrEqual(notices!.y);
   failed = true;
   await page
     .locator("#area-overview")
-    .getByRole("button", { name: "আবার দেখুন" })
+    .getByRole("button", { name: "হালনাগাদ করুন" })
     .click();
   await expect(page.locator(".civic-cached-summary")).toContainText(
     /শেষ দেখা হয়েছে:\s*[০-৯]/,

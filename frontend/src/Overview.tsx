@@ -456,7 +456,6 @@ export function Overview() {
             <details
               className="homepage-evidence-details official-notice-evidence"
               key={selected}
-              open
             >
               <summary>
                 {t("সরকারি নোটিশের বিস্তারিত")}

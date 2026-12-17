@@ -4037,3 +4037,62 @@ html[data-low-data="true"] .skyline-bulb-icon {
   animation: none !important;
   filter: none !important;
 }
+
+/* Keep essential header controls available on narrow screens without overflow. */
+@media (max-width: 1040px) {
+  html body .app.app .civic-header .reading-trigger,
+  html body .app.app .civic-header .emergency-header-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    min-width: 48px;
+    min-height: 48px;
+    padding: 0;
+    flex: none;
+  }
+  .app .civic-header .reading-menu {
+    flex: none;
+  }
+  .app .civic-header .reading-trigger svg {
+    display: none;
+  }
+  .app .civic-header .account-actions > button.btn-outline,
+  .app .civic-header .account-name {
+    display: none;
+  }
+  .app .civic-header .mobile-account-menu {
+    display: grid;
+    gap: 12px;
+    margin-block-start: 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  html body .app.app .civic-header .site-header-inner {
+    gap: 4px;
+    padding-inline: 8px;
+  }
+  html body .app.app .civic-header .account-actions {
+    gap: 4px;
+  }
+  html body .app.app .civic-header .brand {
+    flex: 0 0 auto;
+    gap: 0;
+  }
+  .app .civic-header .brand > span:not(.brand-icon) {
+    display: none;
+  }
+  html body .app.app .civic-header .brand-icon {
+    width: 32px;
+    height: 32px;
+  }
+  html body .app.app .civic-header .account-actions > button.header-language-toggle {
+    width: 48px;
+    min-width: 48px;
+    padding: 0;
+  }
+  html body .app.app .civic-header .account-actions:has(.notification-bell) > button.header-language-toggle {
+    display: none;
+  }
+}

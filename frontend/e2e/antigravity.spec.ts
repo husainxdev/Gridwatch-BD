@@ -78,11 +78,12 @@ test("earlier intervals remain visible without a recent report and map choices f
     });
   });
   await page.goto("/");
-  const choices = page.locator(".map-wards .ward-shortcuts button");
+  const choices = page.locator(".civic-hero .ward-shortcuts button");
   await choices.nth(1).click();
   await expect(
     page.locator(".civic-hero .ward-shortcuts button").nth(1),
   ).toHaveAttribute("aria-pressed", "true");
+  await page.locator("details.area-pulse-details summary").click();
   await expect(page.locator(".pulse-columns strong")).toHaveText([
     "২",
     "০",
@@ -135,8 +136,14 @@ test("area directory panels stay separate and account forms stay centered", asyn
     const card = await page.locator(".auth-wrap > .panel").boundingBox();
     const main = await page.locator("#main").boundingBox();
     expect(card!.width).toBeLessThanOrEqual(550);
-    expect(
-      Math.abs(card!.x + card!.width / 2 - main!.x - main!.width / 2),
-    ).toBeLessThan(2);
+    const portal = (await page.locator(".auth-wrap").boundingBox())!;
+    expect(Math.abs(portal.x + portal.width / 2 - main!.x - main!.width / 2)).toBeLessThan(2);
+    if (width > 860) {
+      const showcase = (await page.locator(".auth-showcase").boundingBox())!;
+      expect(showcase.x + showcase.width).toBeLessThan(card!.x);
+      expect(card!.x + card!.width).toBeLessThanOrEqual(portal.x + portal.width + 1);
+    } else {
+      expect(Math.abs(card!.x + card!.width / 2 - portal.x - portal.width / 2)).toBeLessThan(2);
+    }
   }
 });
