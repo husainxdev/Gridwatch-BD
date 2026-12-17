@@ -177,6 +177,8 @@ export function csrf() {
       ?.split("=")[1] || ""
   );
 }
+export const OFFLINE_CACHE_EVENT = "gridwatch-offline-cache";
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -267,6 +269,19 @@ export async function api<T>(
           : detail;
     } catch {}
     throw new ApiError(apiErrorLabel(response.status, detail), response.status);
+  }
+  if (
+    typeof window !== "undefined" &&
+    response.headers.get("X-GridWatch-Offline-Cache") === "1"
+  ) {
+    window.dispatchEvent(
+      new CustomEvent(OFFLINE_CACHE_EVENT, {
+        detail: {
+          path,
+          cachedAt: response.headers.get("X-GridWatch-Cached-At"),
+        },
+      }),
+    );
   }
   return response.status === 204 ? (undefined as T) : response.json();
 }
