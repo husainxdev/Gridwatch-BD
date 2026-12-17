@@ -307,12 +307,84 @@ html
   color: var(--ed-maroon) !important;
 }
 
+/* ==========================================================================
+   REDESIGNED "পড়ার সুবিধা" READING PREFERENCES SHEET (WARM EDITORIAL, RESPONSIVE)
+   ========================================================================== */
+html body .app.app .reading-panel {
+  width: min(380px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  padding: 18px 20px 20px;
+  border: 2px solid var(--ed-ink);
+  border-radius: 4px;
+  background: var(--ed-paper);
+  color: var(--ed-ink);
+  box-shadow: 0 18px 42px rgba(31, 26, 23, 0.22);
+}
+
+html body .app.app .reading-panel::backdrop {
+  background: rgba(31, 26, 23, 0.48);
+}
+
+html body .app.app .reading-panel-heading {
+  padding-bottom: 12px;
+  margin-bottom: 4px;
+  border-bottom: 2px solid var(--ed-ink);
+  gap: 12px;
+}
+
+html body .app.app .reading-panel-heading h2 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--ed-ink);
+  margin: 0;
+}
+
+html body .app.app .reading-settings-row {
+  padding-block: 12px;
+  border-top: 1px dashed var(--ed-rule);
+  gap: 14px;
+  color: var(--ed-ink);
+  font-weight: 600;
+}
+
+html body .app.app .reading-settings-row:first-of-type {
+  border-top: 0;
+}
+
+html body .app.app .reading-settings-row small {
+  color: var(--ed-muted);
+  font-weight: 400;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  margin-top: 2px;
+}
+
+html body .app.app .reading-segments {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  flex: 0 0 min(176px, 56%);
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
 html body .app.app .reading-panel .btn {
   background: var(--ed-surface);
   border: 2px solid var(--ed-ink);
   border-radius: 4px;
   color: var(--ed-ink);
   min-height: 48px;
+  font-weight: 700;
+  font-size: 0.92rem;
+  padding: 4px 10px;
+}
+
+html body .app.app .reading-panel .btn:hover:not(:disabled) {
+  background: var(--ed-paper-alt);
+  border-color: var(--ed-maroon);
+  color: var(--ed-maroon);
 }
 
 html body .app.app .reading-panel .btn[aria-pressed="true"],
@@ -324,10 +396,84 @@ html body .app.app .civic-drawer .btn-primary {
   min-height: 48px;
 }
 
+html
+  body
+  .app.app
+  .reading-panel
+  .btn[aria-pressed="true"]:hover:not(:disabled),
 html body .app.app .civic-drawer .btn-primary:hover {
   background: var(--ed-maroon);
   border-color: var(--ed-maroon);
   color: #ffffff;
+}
+
+html body .app.app .reading-panel .btn:disabled {
+  background: var(--ed-paper-alt);
+  color: var(--ed-muted);
+  border-color: var(--ed-line);
+  opacity: 0.7;
+}
+
+/* Clean pill toggle switch without ugly double square box */
+html body .app.app .reading-panel .reading-switch {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  min-width: 56px;
+  min-height: 48px;
+  box-shadow: none !important;
+}
+
+html body .app.app .reading-panel .reading-switch-track {
+  width: 54px;
+  height: 30px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--ed-line);
+  border: 2px solid var(--ed-ink);
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+
+html body .app.app .reading-panel .reading-switch-track > span {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1.5px solid var(--ed-ink);
+  color: var(--ed-maroon);
+}
+
+html
+  body
+  .app.app
+  .reading-panel
+  .reading-switch[aria-checked="true"]
+  .reading-switch-track {
+  justify-content: flex-end;
+  background: var(--ed-maroon);
+  border-color: var(--ed-maroon);
+}
+
+html
+  body
+  .app.app
+  .reading-panel
+  .reading-switch[aria-checked="true"]
+  .reading-switch-track
+  > span {
+  border-color: var(--ed-maroon);
+}
+
+@media (max-width: 640px) {
+  html body .app.app .reading-panel {
+    inset: auto 12px max(12px, env(safe-area-inset-bottom)) 12px !important;
+    width: auto;
+    max-width: 420px;
+    margin-inline: auto;
+    max-height: calc(100dvh - 24px);
+  }
 }
 
 .app #main .city-map-icon {
@@ -566,7 +712,26 @@ html body .app.app .civic-drawer .btn-primary:hover {
   }
 }
 
-@media (min-width: 901px) and (max-width: 1120px) {
+@media (min-width: 901px) and (max-width: 1180px) {
+  .app .civic-header .site-header-inner {
+    gap: 8px;
+    padding-inline: 14px;
+  }
+  .app .site-header .brand {
+    font-size: 1.12rem;
+    gap: 4px;
+  }
+  .app .civic-header .civic-main-nav {
+    gap: 2px;
+  }
+  .app .civic-main-nav > a,
+  .app .civic-main-nav .civic-more > .btn {
+    font-size: 0.86rem;
+    padding: 8px 5px;
+  }
+  .app .civic-header .account-actions {
+    gap: 5px;
+  }
   .app .area-ribbon .header-area span,
   .app .area-ribbon .header-area svg:last-child {
     display: none;
@@ -576,6 +741,11 @@ html body .app.app .civic-drawer .btn-primary:hover {
     width: 48px;
     padding-inline: 0;
     justify-content: center;
+  }
+  .app .civic-header .account-login,
+  .app .civic-header .emergency-header-link {
+    padding-inline: 10px;
+    font-size: 0.86rem;
   }
 }
 
@@ -2561,24 +2731,24 @@ html body .app.app #main .ui-page-banner .saved-area-switcher .btn-primary {
    EMPTY STATES, BUTTONS, INPUTS, BADGES & SUBPAGES
    ========================================================================== */
 .app #main .empty-state {
-  padding: clamp(28px, 4vw, 44px) clamp(18px, 3vw, 30px);
-  border-radius: var(--ed-radius);
-  background: var(--ed-surface);
-  border: 2px dashed var(--ed-rule);
+  padding: clamp(24px, 3.2vw, 34px) clamp(18px, 3vw, 26px);
+  border-radius: 4px;
+  background: var(--ed-paper-alt);
+  border: 1px solid var(--ed-line);
   box-shadow: none;
   gap: 10px;
 }
 
 .app #main .empty-state > svg {
-  width: 52px;
-  height: 52px;
-  padding: 12px;
-  border-radius: var(--ed-radius);
-  background: var(--ed-paper);
+  width: 44px;
+  height: 44px;
+  padding: 9px;
+  border-radius: 4px;
+  background: var(--ed-surface);
   color: var(--ed-maroon);
-  border: 2px solid var(--ed-ink);
+  border: 1px solid var(--ed-line);
   box-shadow: none;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
 
 .app #main .empty-state h3 {
