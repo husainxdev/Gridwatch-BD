@@ -2445,7 +2445,11 @@ html body .app.app #main .ui-page-banner .saved-area-switcher .btn-primary {
   line-height: 1.6;
 }
 
-html body .app.app #main .btn-primary:not(.hero-pulse-primary),
+html
+  body
+  .app.app
+  #main
+  .btn-primary:not(.hero-pulse-primary):not(.quick-report-on),
 html body .app.app #main .auth-wrap form .btn-primary {
   background: var(--ed-ink);
   border: 2px solid var(--ed-ink);
@@ -2459,14 +2463,16 @@ html
   body
   .app.app
   #main
-  .btn-primary:not(.hero-pulse-primary):hover:not(:disabled),
+  .btn-primary:not(.hero-pulse-primary):not(.quick-report-on):hover:not(
+    :disabled
+  ),
 html body .app.app #main .auth-wrap form .btn-primary:hover:not(:disabled) {
   background: var(--ed-maroon);
   border-color: var(--ed-maroon);
   color: #ffffff;
 }
 
-.app #main .btn-outline:not(.hero-pulse-secondary) {
+.app #main .btn-outline:not(.hero-pulse-secondary):not(.quick-report-off) {
   background: var(--ed-surface);
   border: 2px solid var(--ed-ink);
   border-radius: var(--ed-radius);
@@ -2475,7 +2481,11 @@ html body .app.app #main .auth-wrap form .btn-primary:hover:not(:disabled) {
   font-weight: 600;
 }
 
-.app #main .btn-outline:not(.hero-pulse-secondary):hover:not(:disabled) {
+.app
+  #main
+  .btn-outline:not(.hero-pulse-secondary):not(.quick-report-off):hover:not(
+    :disabled
+  ) {
   background: var(--ed-paper-alt);
   border-color: var(--ed-maroon);
   color: var(--ed-maroon);
