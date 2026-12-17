@@ -9,7 +9,13 @@ function suggestableAncestor(place: DirectoryPlace): {
   label: string;
   query: string;
 } | null {
-  const priority = ["ward", "upazila", "city_corporation", "district"];
+  const priority = [
+    "ward_segment",
+    "ward",
+    "upazila",
+    "city_corporation",
+    "district",
+  ];
   for (const kind of priority) {
     const match = [...place.ancestors]
       .reverse()

@@ -1535,5 +1535,19 @@
   "নোটিশ আনা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।": "Could not load notices. Check your internet connection and try again.",
   "এলাকা বেছে নিন…": "Choose an area…",
   "সব এলাকা থেকে খুঁজুন…": "Browse all areas…",
-  "সংশ্লিষ্ট এলাকা খুঁজুন: {0}": "Find related area: {0}"
+  "সংশ্লিষ্ট এলাকা খুঁজুন: {0}": "Find related area: {0}",
+  "দিন মোড": "Day mode",
+  "রাত মোড": "Night mode",
+  "পরিচিত এলাকা দ্রুত বাছুন": "Quickly pick a familiar neighborhood",
+  "অন্য এলাকা": "Other area",
+  "· বিদ্যুৎ নেই": "· Power is off",
+  "· বিদ্যুৎ আছে": "· Power is on",
+  "· মিশ্র রিপোর্ট": "· Mixed reports",
+  "· রিপোর্ট কম": "· Few reports",
+  "· রিপোর্ট নেই": "· No recent reports",
+  "মহল্লা বা ওয়ার্ড বেছে ১ ট্যাপে বিদ্যুৎ আছে কি না দেখুন ও জানান": "Pick your neighborhood or ward to check or report power in one tap",
+  "{0} জন বলছেন আছে, {1} জন বলছেন নেই · নিশ্চিত হতে কমপক্ষে ৩ জন দরকার": "{0} say power is on, {1} say power is off · at least 3 reports needed to confirm",
+  "{0} জন বলছেন আছে, {1} জন বলছেন নেই": "{0} say power is on, {1} say power is off",
+  "গত ৬০ মিনিটে কোনো রিপোর্ট আসেনি — নিচে ১ ট্যাপে জানান": "No reports in the last 60 minutes — tap below to report",
+  "ডেমো: সংখ্যাগুলো নমুনা। মানুষের রিপোর্ট সরকারি তথ্য নয়।": "Demo: sample numbers. Community reports are not official utility data."
 }

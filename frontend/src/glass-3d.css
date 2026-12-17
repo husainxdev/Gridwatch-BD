@@ -1599,6 +1599,11 @@ html body .app.app .civic-hero .home-area-search-form {
   background: transparent;
 }
 
+html body .app.app .civic-hero :is(.ward-shortcuts, .civic-city-chips) > span {
+  color: var(--ed-muted);
+  font-weight: 600;
+}
+
 html body .app.app .civic-hero :is(.ward-shortcuts, .civic-city-chips) .btn {
   background: var(--ed-surface);
   color: var(--ed-ink);
@@ -4178,31 +4183,677 @@ html[data-low-data="true"] .skyline-bulb-icon {
   }
   html body .app.app .civic-header .brand {
     flex: 0 0 auto;
-    gap: 0;
-  }
-  .app .civic-header .brand > span:not(.brand-icon) {
-    display: none;
+    font-size: 0.92rem;
+    gap: 4px;
   }
   html body .app.app .civic-header .brand-icon {
-    width: 32px;
-    height: 32px;
+    width: 18px;
+    height: 18px;
   }
-  html
-    body
-    .app.app
-    .civic-header
-    .account-actions
-    > button.header-language-toggle {
-    width: 48px;
-    min-width: 48px;
+  html body .app.app .civic-header .brand-icon svg {
+    width: 17px;
+    height: 17px;
+  }
+  html body .app.app .civic-header .reading-trigger,
+  html body .app.app .civic-header .notification-bell,
+  html body .app.app .civic-header .emergency-header-link,
+  html body .app.app .civic-header .civic-mobile-toggle {
+    width: 42px;
+    min-width: 42px;
+    min-height: 48px;
     padding: 0;
   }
+}
+
+@media (max-width: 365px) {
   html
     body
     .app.app
     .civic-header
-    .account-actions:has(.notification-bell)
-    > button.header-language-toggle {
+    .site-header-inner:has(.notification-bell)
+    .brand-icon {
     display: none;
+  }
+  html
+    body
+    .app.app
+    .civic-header
+    .site-header-inner:has(.notification-bell)
+    .brand {
+    font-size: 0.82rem !important;
+    gap: 0 !important;
+  }
+  html
+    body
+    .app.app
+    .civic-header
+    .site-header-inner:has(.notification-bell)
+    :is(
+      .reading-trigger,
+      .notification-bell,
+      .emergency-header-link,
+      .civic-mobile-toggle
+    ) {
+    width: 38px !important;
+    min-width: 38px !important;
+  }
+}
+
+/* ==========================================================================
+   UNIFIED SYLHET KEANE BRIDGE LIVE STATUS HERO (DARK NAVY + CREAM TOGGLE)
+   ========================================================================== */
+html body .app.app .civic-home .civic-hero.dark-status-hero {
+  position: relative;
+  overflow: hidden;
+  display: block;
+  grid-template-columns: minmax(0, 1fr);
+  border-radius: 12px;
+  background:
+    radial-gradient(
+      circle at 50% 14%,
+      rgba(56, 97, 194, 0.24),
+      transparent 56%
+    ),
+    #060e21;
+  color: #f8fafc;
+  padding: clamp(20px, 3.4vw, 36px) clamp(16px, 3vw, 32px)
+    clamp(18px, 2.8vw, 28px);
+  text-align: center;
+  border: 2px solid #060e21;
+  box-shadow: none;
+}
+
+html
+  body
+  .app.app
+  .civic-home
+  .civic-hero.dark-status-hero[data-hero-theme="dark"][data-state="on"] {
+  background:
+    radial-gradient(
+      circle at 50% 14%,
+      rgba(250, 204, 21, 0.18),
+      transparent 55%
+    ),
+    #0a152e;
+}
+
+html
+  body
+  .app.app
+  .civic-home
+  .civic-hero.dark-status-hero[data-hero-theme="cream"] {
+  background: var(--ed-paper);
+  color: var(--ed-ink);
+  border: 2px solid var(--ed-ink);
+}
+
+html body .app.app .civic-hero.dark-status-hero .dark-status-inner {
+  max-width: 820px;
+  width: 100%;
+  margin: 0 auto;
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+}
+
+.dark-status-topbar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+html body .app.app .civic-hero.dark-status-hero .dark-status-brand {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #f8fafc;
+}
+
+html
+  body
+  .app.app
+  .civic-hero.dark-status-hero[data-hero-theme="cream"]
+  .dark-status-brand {
+  color: var(--ed-ink);
+}
+
+.dark-status-brand svg {
+  width: 17px;
+  height: 17px;
+  color: #fb923c;
+}
+
+.dark-status-hero[data-hero-theme="cream"] .dark-status-brand svg {
+  color: var(--ed-maroon);
+}
+
+html body .app.app .civic-hero.dark-status-hero .dark-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(203, 213, 225, 0.45);
+  background: #0d1936;
+  color: #f8fafc;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+html body .app.app .civic-hero.dark-status-hero .dark-theme-toggle:hover {
+  border-color: #ffffff;
+  background: #15254d;
+}
+
+html
+  body
+  .app.app
+  .civic-hero.dark-status-hero[data-hero-theme="cream"]
+  .dark-theme-toggle {
+  background: var(--ed-surface);
+  border: 2px solid var(--ed-ink);
+  color: var(--ed-ink);
+}
+
+html
+  body
+  .app.app
+  .civic-hero.dark-status-hero[data-hero-theme="cream"]
+  .dark-theme-toggle:hover {
+  background: var(--ed-paper-alt);
+  border-color: var(--ed-maroon);
+  color: var(--ed-maroon);
+}
+
+html
+  body
+  .app.app
+  .civic-hero.dark-status-hero
+  :is(h1, #home-title, #home-title > span:first-child) {
+  margin: 4px 0 0;
+  font-size: clamp(1.85rem, 4.4vw, 3.05rem);
+  font-weight: 800;
+  line-height: 1.2;
+  color: #ffffff;
+  text-align: center;
+  text-wrap: balance;
+}
+
+html body .app.app .civic-hero.dark-status-hero #home-title .hero-title-accent {
+  color: #fde047;
+}
+
+html
+  body
+  .app.app
+  .civic-hero.dark-status-hero[data-state="off"]
+  #home-title
+  .hero-title-accent {
+  color: #fca5a5;
+}
+
+html
+  body
+  .app.app
+  .civic-hero.dark-status-hero[data-hero-theme="cream"]
+  :is(h1, #home-title, #home-title > span:first-child) {
+  color: var(--ed-ink);
+}
+
+html
+  body
+  .app.app
+  .civic-hero.dark-status-hero[data-hero-theme="cream"]
+  #home-title
+  .hero-title-accent {
+  color: var(--ed-maroon);
+}
+
+html
+  body
+  .app.app
+  .civic-hero.dark-status-hero[data-hero-theme="cream"][data-state="on"]
+  #home-title
+  .hero-title-accent {
+  color: var(--ed-green);
+}
+
+html body .app.app .civic-hero.dark-status-hero .dark-status-sub {
+  margin: 0;
+  font-size: clamp(0.98rem, 1.5vw, 1.1rem);
+  color: #cbd5e1 !important;
+  max-width: 620px;
+}
+
+html
+  body
+  .app.app
+  .civic-hero.dark-status-hero[data-hero-theme="cream"]
+  .dark-status-sub {
+  color: var(--ed-muted) !important;
+}
+
+.dark-status-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+html body .app.app .civic-hero.dark-status-hero .dark-area-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(203, 213, 225, 0.45);
+  background: #0d1936;
+  color: #f1f5f9 !important;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+html body .app.app .civic-hero.dark-status-hero .dark-area-pill small {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #cbd5e1 !important;
+}
+
+html body .app.app .civic-hero.dark-status-hero .dark-area-pill:hover {
+  border-color: #ffffff;
+  background: #162852;
+}
+
+html body .app.app .civic-hero.dark-status-hero .dark-area-pill.is-active {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #060e21 !important;
+}
+
+html
+  body
+  .app.app
+  .civic-hero.dark-status-hero
+  .dark-area-pill.is-active
+  small {
+  color: #334155 !important;
+}
+
+html
+  body
+  .app.app
+  .civic-hero.dark-status-hero[data-hero-theme="cream"]
+  .dark-area-pill {
+  background: var(--ed-surface);
+  border: 2px solid var(--ed-ink);
+  color: var(--ed-ink) !important;
+}
+
+html
+  body
+  .app.app
+  .civic-hero.dark-status-hero[data-hero-theme="cream"]
+  .dark-area-pill
+  small {
+  color: var(--ed-muted) !important;
+}
+
+html
+  body
+  .app.app
+  .civic-hero.dark-status-hero[data-hero-theme="cream"]
+  .dark-area-pill.is-active {
+  background: var(--ed-ink);
+  border-color: var(--ed-ink);
+  color: #ffffff !important;
+}
+
+html
+  body
+  .app.app
+  .civic-hero.dark-status-hero[data-hero-theme="cream"]
+  .dark-area-pill.is-active
+  small {
+  color: #e5e7eb !important;
+}
+
+.dark-area-pill:focus-visible,
+.dark-vote-btn:focus-visible,
+.dark-theme-toggle:focus-visible {
+  outline: 3px solid #fde047 !important;
+  outline-offset: 2px;
+}
+
+.dark-status-hero[data-hero-theme="cream"]
+  :is(.dark-area-pill, .dark-vote-btn, .dark-theme-toggle):focus-visible {
+  outline-color: var(--ed-maroon) !important;
+}
+
+.dark-status-vote-block {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  margin-top: 6px;
+}
+
+.dark-status-votes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
+
+html body .app.app .civic-hero.dark-status-hero .dark-vote-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 136px;
+  min-height: 50px;
+  padding: 0 26px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+html body .app.app .civic-hero.dark-status-hero .dark-vote-on {
+  background: #facc15;
+  color: #060e21 !important;
+}
+
+html body .app.app .civic-hero.dark-status-hero .dark-vote-off {
+  background: #ff7875;
+  color: #060e21 !important;
+}
+
+html
+  body
+  .app.app
+  .civic-hero.dark-status-hero[data-hero-theme="cream"]
+  .dark-vote-on {
+  background: var(--ed-green);
+  color: #ffffff !important;
+}
+
+html
+  body
+  .app.app
+  .civic-hero.dark-status-hero[data-hero-theme="cream"]
+  .dark-vote-off {
+  background: var(--ed-maroon);
+  color: #ffffff !important;
+}
+
+html body .app.app .civic-hero.dark-status-hero .dark-status-feedback {
+  margin: 2px 0 0;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: #fde047 !important;
+}
+
+html body .app.app .civic-hero.dark-status-hero .dark-status-feedback.is-error {
+  color: #fecaca !important;
+}
+
+html
+  body
+  .app.app
+  .civic-hero.dark-status-hero[data-hero-theme="cream"]
+  .dark-status-feedback {
+  color: var(--ed-ink) !important;
+}
+
+html
+  body
+  .app.app
+  .civic-hero.dark-status-hero[data-hero-theme="cream"]
+  .dark-status-feedback.is-error {
+  color: var(--ed-maroon) !important;
+}
+
+.dark-status-skyline {
+  width: 100%;
+  max-width: 680px;
+  margin: 10px auto 0;
+}
+
+.dark-status-skyline svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.keane-hills {
+  fill: #111d3d;
+}
+
+.keane-building {
+  fill: #091126;
+}
+
+.keane-window {
+  fill: #1a2748;
+  transition: fill 260ms ease;
+}
+
+.keane-window.is-lit {
+  fill: #facc15;
+}
+
+.keane-river {
+  fill: #16274e;
+}
+
+.keane-bridge path,
+.keane-bridge line {
+  fill: none;
+  stroke: #94a3c8;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.dark-status-hero[data-state="on"] .keane-bridge path,
+.dark-status-hero[data-state="on"] .keane-bridge line {
+  stroke: #e2e8f0;
+}
+
+.dark-status-hero[data-hero-theme="cream"] .keane-hills {
+  fill: #e8decb;
+}
+
+.dark-status-hero[data-hero-theme="cream"] .keane-building {
+  fill: #352d28;
+}
+
+.dark-status-hero[data-hero-theme="cream"] .keane-window {
+  fill: #574b43;
+}
+
+.dark-status-hero[data-hero-theme="cream"] .keane-window.is-lit {
+  fill: #ffd23f;
+}
+
+.dark-status-hero[data-hero-theme="cream"] .keane-river {
+  fill: #d8cebe;
+}
+
+.dark-status-hero[data-hero-theme="cream"] .keane-bridge path,
+.dark-status-hero[data-hero-theme="cream"] .keane-bridge line {
+  stroke: var(--ed-maroon);
+}
+
+html body .app.app .civic-hero.dark-status-hero .dark-status-disclaimer {
+  margin: 2px 0 0;
+  font-size: 0.88rem;
+  color: #cbd5e1 !important;
+}
+
+html
+  body
+  .app.app
+  .civic-hero.dark-status-hero[data-hero-theme="cream"]
+  .dark-status-disclaimer {
+  color: var(--ed-muted) !important;
+}
+
+/* Integrated Search, Ward Chips & 3-Item Quick Index Strip inside Hero */
+.dark-status-tools {
+  width: 100%;
+  margin-top: 10px;
+  padding-top: 16px;
+  border-top: 1px dashed rgba(203, 213, 225, 0.28);
+  display: grid;
+  gap: 16px;
+  text-align: left;
+}
+
+.dark-status-hero[data-hero-theme="cream"] .dark-status-tools {
+  border-top-color: var(--ed-rule);
+}
+
+html
+  body
+  .app.app
+  #main
+  .civic-hero.dark-status-hero[data-hero-theme="dark"]
+  .home-area-search-form
+  .btn-primary {
+  background: #facc15 !important;
+  border-color: #facc15 !important;
+  color: #060e21 !important;
+}
+
+html
+  body
+  .app.app
+  #main
+  .civic-hero.dark-status-hero[data-hero-theme="dark"]
+  .home-area-search-form
+  .btn-primary:hover {
+  background: #fde047 !important;
+  border-color: #fde047 !important;
+  color: #060e21 !important;
+}
+
+html
+  body
+  .app.app
+  .civic-hero.dark-status-hero[data-hero-theme="dark"]
+  :is(.ward-shortcuts, .civic-city-chips)
+  .btn {
+  background: #0d1936;
+  border-color: rgba(203, 213, 225, 0.45);
+  color: #f1f5f9 !important;
+}
+
+html
+  body
+  .app.app
+  .civic-hero.dark-status-hero[data-hero-theme="dark"]
+  :is(.ward-shortcuts, .civic-city-chips)
+  .btn:is(:hover, [aria-pressed="true"]) {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #060e21 !important;
+}
+
+html body .app.app .civic-hero.dark-status-hero .editorial-hero-index {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+@media (max-width: 767px) {
+  html body .app.app .civic-hero.dark-status-hero .editorial-hero-index {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+}
+
+html
+  body
+  .app.app
+  .civic-hero.dark-status-hero[data-hero-theme="dark"]
+  .editorial-index-item {
+  border: 1px solid rgba(203, 213, 225, 0.24);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: #0d1936;
+  color: #f8fafc !important;
+}
+
+html
+  body
+  .app.app
+  .civic-hero.dark-status-hero[data-hero-theme="dark"]
+  .editorial-index-item:hover {
+  border-color: #fde047;
+  background: #13234a;
+}
+
+html
+  body
+  .app.app
+  .civic-hero.dark-status-hero[data-hero-theme="dark"]
+  .editorial-index-copy
+  h2 {
+  color: #f8fafc !important;
+  font-size: 1rem;
+}
+
+html
+  body
+  .app.app
+  .civic-hero.dark-status-hero[data-hero-theme="dark"]
+  .editorial-index-copy
+  p {
+  color: #cbd5e1 !important;
+  font-size: 0.86rem;
+}
+
+html
+  body
+  .app.app
+  .civic-hero.dark-status-hero[data-hero-theme="dark"]
+  .editorial-index-icon {
+  background: rgba(250, 204, 21, 0.14);
+  border-color: rgba(250, 204, 21, 0.4);
+  color: #fde047 !important;
+}
+
+html
+  body
+  .app.app
+  .civic-hero.dark-status-hero[data-hero-theme="dark"]
+  .editorial-index-arrow {
+  color: #fde047 !important;
+}
+
+@media (max-width: 520px) {
+  html body .app.app .civic-home .civic-hero.dark-status-hero {
+    border-radius: 10px;
+  }
+  html body .app.app .civic-hero.dark-status-hero .dark-vote-btn {
+    min-width: 122px;
+    padding: 0 20px;
   }
 }

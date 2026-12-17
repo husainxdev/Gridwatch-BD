@@ -30,6 +30,7 @@ import {
   LuMapPin as MapPin,
   LuMenu as Menu,
   LuMic as Mic,
+  LuMoon as Moon,
   LuPhone as Phone,
   LuPlus as Plus,
   LuRefreshCw as RefreshCw,
@@ -38,6 +39,7 @@ import {
   LuPlay as Play,
   LuShield as Shield,
   LuSlash as Slash,
+  LuSun as Sun,
   LuUsers as Users,
   LuX as X,
   LuZap as Zap,
@@ -75,12 +77,14 @@ export const LuLock = line(Lock);
 export const LuMapPin = line(MapPin);
 export const LuMenu = line(Menu);
 export const LuMic = line(Mic);
+export const LuMoon = line(Moon);
 export const LuPhone = line(Phone);
 export const LuPlus = line(Plus);
 export const LuRefreshCw = line(RefreshCw);
 export const LuSearch = line(Search);
 export const LuShield = line(Shield);
 export const LuSlash = line(Slash);
+export const LuSun = line(Sun);
 export const LuUsers = line(Users);
 export const LuX = line(X);
 export const LuZap = line(Zap);
