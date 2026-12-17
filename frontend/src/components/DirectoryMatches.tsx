@@ -5,14 +5,34 @@ import { LuArrowRight, LuMapPin } from "../icons";
 import { api, type Page } from "../client";
 import type { DirectoryPlace } from "../AreaDirectory";
 
+function suggestableAncestor(place: DirectoryPlace): {
+  label: string;
+  query: string;
+} | null {
+  const priority = ["ward", "upazila", "city_corporation", "district"];
+  for (const kind of priority) {
+    const match = [...place.ancestors]
+      .reverse()
+      .find((node) => node.kind === kind && node.name.trim());
+    if (match) {
+      const label = match.name.trim();
+      const query = label.replace(/^Ward\s+No\.?\s*0*(\d+)$/i, "Ward $1");
+      return { label, query };
+    }
+  }
+  return null;
+}
+
 export function DirectoryMatches({
   term,
   attempt,
   showLink,
+  onSelectQuery,
 }: {
   term: string;
   attempt: number;
   showLink: boolean;
+  onSelectQuery?: (query: string) => void;
 }) {
   const t = useTranslations();
   const placeLabel = usePlaceLabel();
@@ -54,22 +74,36 @@ export function DirectoryMatches({
             )}
           </p>
           <ul>
-            {historical.map((place) => (
-              <li key={place.id}>
-                <Link
-                  to={`/areas?branch=census2022&search=${encodeURIComponent(place.name_en || place.name_bn || term)}`}
-                >
-                  <LuMapPin aria-hidden="true" />
-                  <span>
-                    <strong>{placeLabel(place.name_bn, place.name_en)}</strong>
-                    <small>
-                      {place.ancestors.map((node) => node.name).join(" › ")}
-                    </small>
-                  </span>
-                  <LuArrowRight aria-hidden="true" />
-                </Link>
-              </li>
-            ))}
+            {historical.map((place) => {
+              const parent = suggestableAncestor(place);
+              return (
+                <li key={place.id}>
+                  <Link
+                    to={`/areas?branch=census2022&search=${encodeURIComponent(place.name_en || place.name_bn || term)}`}
+                  >
+                    <LuMapPin aria-hidden="true" />
+                    <span>
+                      <strong>
+                        {placeLabel(place.name_bn, place.name_en)}
+                      </strong>
+                      <small>
+                        {place.ancestors.map((node) => node.name).join(" › ")}
+                      </small>
+                    </span>
+                    <LuArrowRight aria-hidden="true" />
+                  </Link>
+                  {onSelectQuery && parent && (
+                    <button
+                      type="button"
+                      className="btn btn-outline directory-parent-pick"
+                      onClick={() => onSelectQuery(parent.query)}
+                    >
+                      {t("সংশ্লিষ্ট এলাকা খুঁজুন: {0}", parent.label)}
+                    </button>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}

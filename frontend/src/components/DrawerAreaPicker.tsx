@@ -395,6 +395,13 @@ export function DrawerAreaPicker({
             term={term}
             attempt={attempt}
             showLink={!!loaded}
+            onSelectQuery={(nextQuery) => {
+              setQuery(nextQuery);
+              setResponse(null);
+              setActive(null);
+              setOpen(true);
+              input.current?.focus();
+            }}
           />
         )}
         {!term && recent.length > 0 && (
