@@ -211,7 +211,7 @@ test("public home renders real area evidence, preserves stale facts and changes 
   );
   await page
     .locator("#area-overview")
-    .getByRole("button", { name: "হালনাগাদ করুন" })
+    .getByRole("button", { name: "আবার দেখুন" })
     .click();
   await expect(
     page.locator("#area-overview .notice-source-fetch_failed"),

@@ -40,7 +40,7 @@ test("source-reviewed Sylhet wards can be found, selected and saved through the 
     "empty",
   );
   await page.getByRole("button", { name: "মেনু খুলুন" }).click();
-  await page.getByRole("link", { name: "প্রবেশ", exact: true }).click();
+  await page.getByRole("link", { name: "লগইন", exact: true }).click();
   await expect(page.getByRole("heading", { name: "লগইন করুন" })).toBeVisible();
   await page.getByRole("link", { name: "নিবন্ধন", exact: true }).click();
   await page

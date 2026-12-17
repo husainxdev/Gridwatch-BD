@@ -98,7 +98,7 @@ test("a failed refresh labels retained homepage statistics with their retrieval 
   failed = true;
   await page
     .locator("#area-overview")
-    .getByRole("button", { name: "হালনাগাদ করুন" })
+    .getByRole("button", { name: "আবার দেখুন" })
     .click();
   await expect(page.locator(".civic-cached-summary")).toContainText(
     /শেষ দেখা হয়েছে:\s*[০-৯]/,
