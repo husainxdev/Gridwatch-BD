@@ -93,18 +93,41 @@ async function publicData(request, url) {
         headers: { Accept: "application/json" },
       }),
     );
-    if (response.ok) await eventCache(cache, key, response.clone(), 90);
+    if (response.ok) {
+      const headers = new Headers(response.headers);
+      headers.set("X-GridWatch-Cached-At", new Date().toISOString());
+      const body = await response.clone().blob();
+      const stamped = new Response(body, {
+        status: response.status,
+        statusText: response.statusText,
+        headers,
+      });
+      await eventCache(cache, key, stamped, 90);
+    }
     return response;
   } catch {
-    return (
-      (await cache.match(key)) ||
-      new Response(
-        JSON.stringify({ detail: "অফলাইনে এই তথ্য আগে সংরক্ষিত হয়নি।" }),
-        {
-          status: 503,
-          headers: { "Content-Type": "application/json" },
-        },
-      )
+    const cached = await cache.match(key);
+    if (cached) {
+      const headers = new Headers(cached.headers);
+      headers.set("X-GridWatch-Offline-Cache", "1");
+      const body = await cached.blob();
+      return new Response(body, {
+        status: cached.status,
+        statusText: cached.statusText,
+        headers,
+      });
+    }
+    return new Response(
+      JSON.stringify({
+        detail:
+          self.navigator && self.navigator.onLine === false
+            ? "অফলাইনে এই তথ্য আগে সংরক্ষিত হয়নি।"
+            : "নোটিশ আনা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।",
+      }),
+      {
+        status: 503,
+        headers: { "Content-Type": "application/json" },
+      },
     );
   }
 }

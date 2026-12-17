@@ -57,6 +57,8 @@ try:
         DEMO_INSTANCE="false",
         NEXT_PUBLIC_DEMO_INSTANCE="false",
         AUTH_RATE_LIMIT="500",
+        GUEST_REPORT_IP_LIMIT="500",
+        REPORT_IP_BURST_LIMIT="500",
         CORS_ORIGINS='["http://localhost:15173"]',
         GRIDWATCH_API_TARGET="http://127.0.0.1:18000",
         GRIDWATCH_TEST_BUILD="1",

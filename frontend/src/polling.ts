@@ -1,5 +1,5 @@
 import { useMemo, useSyncExternalStore } from "react";
-import { api, ApiError } from "./client";
+import { api, ApiError, OFFLINE_CACHE_EVENT } from "./client";
 
 const configured = Number(process.env.NEXT_PUBLIC_POLL_INTERVAL_MS || 30000);
 export const pollInterval = Number.isFinite(configured)
@@ -11,6 +11,7 @@ type Snapshot<T> = {
   error: string;
   loading: boolean;
   retrievedAt: string | null;
+  offlineCached: boolean;
 };
 const entries = new Map<string, Entry<unknown>>();
 const empty: Snapshot<never> = {
@@ -19,6 +20,7 @@ const empty: Snapshot<never> = {
   error: "",
   loading: false,
   retrievedAt: null,
+  offlineCached: false,
 };
 const initial = { ...empty, loading: true };
 class Entry<T> {
@@ -28,6 +30,7 @@ class Entry<T> {
     error: "",
     loading: true,
     retrievedAt: null,
+    offlineCached: false,
   };
   listeners = new Set<() => void>();
   timer: ReturnType<typeof setTimeout> | undefined;
@@ -57,6 +60,20 @@ class Entry<T> {
     const c = new AbortController();
     this.controller = c;
     this.emit({ ...this.state, loading: !this.state.data });
+    let servedOffline = false;
+    let offlineSavedAt: string | null = null;
+    const onOfflineCache = (event: Event) => {
+      const detail = (
+        event as CustomEvent<{ path?: string; cachedAt?: string | null }>
+      ).detail;
+      if (detail?.path === this.path) {
+        servedOffline = true;
+        offlineSavedAt = detail.cachedAt ?? null;
+      }
+    };
+    if (typeof window !== "undefined") {
+      window.addEventListener(OFFLINE_CACHE_EVENT, onOfflineCache);
+    }
     this.running = api<T>(this.path, { signal: c.signal })
       .then((data) => {
         if (!c.signal.aborted) {
@@ -66,7 +83,11 @@ class Entry<T> {
             status: null,
             error: "",
             loading: false,
-            retrievedAt: new Date().toISOString(),
+            retrievedAt:
+              servedOffline && offlineSavedAt
+                ? offlineSavedAt
+                : new Date().toISOString(),
+            offlineCached: servedOffline,
           });
         }
       })
@@ -82,6 +103,9 @@ class Entry<T> {
         }
       })
       .finally(() => {
+        if (typeof window !== "undefined") {
+          window.removeEventListener(OFFLINE_CACHE_EVENT, onOfflineCache);
+        }
         if (this.controller !== c) return;
         this.running = null;
         if (
@@ -177,6 +201,7 @@ export function usePolling<T>(path: string | null, userId: string) {
     refresh: entry?.refresh || (() => Promise.resolve()),
     stale:
       !!snapshot.error ||
+      snapshot.offlineCached ||
       (!!snapshot.retrievedAt &&
         Date.now() - Date.parse(snapshot.retrievedAt) > pollInterval * 2),
   };

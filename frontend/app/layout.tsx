@@ -3,12 +3,14 @@ import { translate } from "../src/locale";
 import { getSiteLocale, shareMetadata, siteOrigin } from "./site-metadata";
 import type { ReactNode } from "react";
 import Providers from "./providers";
-import "@fontsource/noto-sans-bengali/400.css";
-import "@fontsource/noto-sans-bengali/600.css";
-import "@fontsource/noto-sans-bengali/700.css";
+import "@fontsource/hind-siliguri/400.css";
+import "@fontsource/hind-siliguri/500.css";
+import "@fontsource/hind-siliguri/600.css";
+import "@fontsource/hind-siliguri/700.css";
 import "../src/design-tokens.css";
 import "../src/styles.css";
 import "../src/antigravity.css";
+import "../src/glass-3d.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getSiteLocale();
@@ -46,15 +48,6 @@ export default async function RootLayout({
               if (size === "large" || size === "larger") root.dataset.fontSize = size;
               if (localStorage.getItem("gridwatch-low-data") === "1") {
                 root.dataset.lowData = "true";
-              } else if (location.pathname === "/" && !navigator.connection?.saveData) {
-                const photo = document.createElement("link");
-                photo.rel = "preload";
-                photo.as = "image";
-                photo.fetchPriority = "high";
-                photo.href = matchMedia("(max-width: 600px)").matches
-                  ? "/_next/image?url=%2Fgridwatch-neighborhood.webp&w=640&q=75"
-                  : "/gridwatch-neighborhood.webp";
-                document.head.appendChild(photo);
               }
             } catch {}`,
           }}

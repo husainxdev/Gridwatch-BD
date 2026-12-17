@@ -28,12 +28,12 @@ test("sitemap and public sharing metadata agree on the Vercel origin", async ({
   }
 });
 
-test("only the standard homepage preloads the original photograph", async ({
+test("editorial homepage does not preload the unused original photograph", async ({
   page,
 }) => {
   const photo = 'link[rel="preload"][href="/gridwatch-neighborhood.webp"]';
   await page.goto("/");
-  await expect(page.locator(photo)).toHaveAttribute("fetchpriority", "high");
+  await expect(page.locator(photo)).toHaveCount(0);
   await page.goto("/help");
   await expect(page.locator(photo)).toHaveCount(0);
   await page.evaluate(() => localStorage.setItem("gridwatch-low-data", "1"));

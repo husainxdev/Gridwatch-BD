@@ -24,8 +24,8 @@ const statusText = {
   stale: [LuClock, "তথ্য পুরোনো", "উৎসের আগের তথ্য দেখানো হচ্ছে।"],
   fetch_failed: [
     LuCircleAlert,
-    "তথ্য আনতে সমস্যা",
-    "তথ্য আনতে সমস্যা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।",
+    "নোটিশ আনা যায়নি",
+    "নোটিশ আনা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।",
   ],
   verified_notice: [
     LuCircleCheck,
@@ -47,6 +47,7 @@ export function NoticeSourcePanel({
   failed = false,
   empty = false,
   compact = false,
+  errorMessage,
   onRetry,
   retrying,
 }: {
@@ -54,6 +55,7 @@ export function NoticeSourcePanel({
   failed?: boolean;
   empty?: boolean;
   compact?: boolean;
+  errorMessage?: string;
   onRetry?: () => void;
   retrying?: boolean;
 }) {
@@ -76,7 +78,16 @@ export function NoticeSourcePanel({
       <Icon aria-hidden="true" />
       <div>
         <strong>{t(title)}</strong>
-        {(!empty || failed) && <p>{t(description)}</p>}
+        {(!empty || failed) && (
+          <p>
+            {failed &&
+            errorMessage &&
+            !errorMessage.includes("অফলাইনে এই তথ্য") &&
+            !errorMessage.includes("সম্পন্ন করা যায়নি")
+              ? t(errorMessage)
+              : t(description)}
+          </p>
+        )}
         {source?.checked_at && (
           <p>
             {t("সর্বশেষ খোঁজা হয়েছে: ")}
@@ -90,14 +101,12 @@ export function NoticeSourcePanel({
               <SourceCheckTime value={source?.last_successful_check_at} />
             </p>
           )}
-        {!hasCheck && failed && (
-          <p>{t("এখনো কোনো উৎস থেকে তথ্য আনা হয়নি।")}</p>
-        )}
         {state === "fetch_failed" && source?.last_successful_check_at && (
           <p>{t("উৎসের আগের তথ্য দেখানো হচ্ছে।")}</p>
         )}
         {(state === "fetch_failed" || (!compact && empty)) && onRetry && (
           <button
+            type="button"
             className="btn btn-outline"
             disabled={retrying}
             onClick={onRetry}

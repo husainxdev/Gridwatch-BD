@@ -40,84 +40,42 @@ import { NotificationBell } from "./Notifications";
 export { Overview } from "./Overview";
 export { Sources, Help as Roadmap } from "./SitePages";
 
-function ServiceBar() {
-  const { locale, choose, t } = useLanguage();
-  const { user } = useSession();
+function HeaderLanguage() {
+  const { locale, choose } = useLanguage();
+  const next = locale === "bn" ? "en" : "bn";
   return (
-    <div className="service-bar">
-      <nav aria-label={t("সহায়ক লিংক")}>
-        <div>
-          <NavLink to="/areas">{t("এলাকা খুঁজুন")}</NavLink>
-          <NavLink to="/tools">{t("বিদ্যুৎ ও পরিকল্পনার সরঞ্জাম")}</NavLink>
-          <NavLink to="/help">{t("ব্যবহার নির্দেশনা")}</NavLink>
-          <NavLink to="/sources">{t("তথ্যের উৎস")}</NavLink>
-        </div>
-        <div>
-          {user?.role === "admin" && (
-            <NavLink to="/admin">{t("অ্যাডমিন")}</NavLink>
-          )}
-          {user ? (
-            <NavLink to="/history">{t("আমার ইতিহাস")}</NavLink>
-          ) : (
-            <NavLink to="/register">{t("অ্যাকাউন্ট খুলুন")}</NavLink>
-          )}
-        </div>
-        <div>
-          <button
-            lang="bn"
-            aria-label="বাংলায় দেখুন"
-            aria-pressed={locale === "bn"}
-            onClick={() => choose("bn")}
-          >
-            বাংলা
-          </button>
-          <button
-            lang="en"
-            aria-label="View in English"
-            aria-pressed={locale === "en"}
-            onClick={() => choose("en")}
-          >
-            English
-          </button>
-        </div>
-      </nav>
-    </div>
-  );
-}
-function LocationNote() {
-  const { area } = useSelectedArea();
-  const place = usePlaceLabel();
-  const { t } = useLanguage();
-  return (
-    <div className="location-note">
-      <span>
-        {t("বিদ্যুৎ অফিসের নোটিশ ও এলাকার মানুষের রিপোর্ট আলাদা করে দেখুন।")}
-      </span>
-      <strong>
-        {area
-          ? t("নির্বাচিত: {0}", place(area.name_bn, area.name_en))
-          : t("এলাকা বাছলে এখানেই তার নাম দেখবেন।")}
-      </strong>
-    </div>
+    <button
+      type="button"
+      className="header-language-toggle"
+      lang={next}
+      aria-label={
+        next === "en" ? "EN — View in English" : "বাং — বাংলায় দেখুন"
+      }
+      onClick={() => choose(next)}
+    >
+      {next === "en" ? "EN" : "বাং"}
+    </button>
   );
 }
 function AreaRibbon() {
   const { area, open, loading } = useSelectedArea();
   const place = usePlaceLabel();
   const { t } = useLanguage();
+  const label = area ? place(area.name_bn, area.name_en) : t("এলাকা বাছুন");
   return (
     <div className="area-ribbon">
       <Button
         type="button"
         aria-haspopup="dialog"
+        aria-label={label}
+        title={label}
+        data-empty={!area || undefined}
         disabled={loading}
         className="header-area"
         onClick={(e) => open(e.currentTarget)}
       >
         <LuMapPin aria-hidden="true" />
-        <span>
-          {area ? place(area.name_bn, area.name_en) : t("আপনার এলাকা বাছুন")}
-        </span>
+        <span>{area ? label : t("এলাকা বাছুন")}</span>
         <LuChevronDown aria-hidden="true" />
       </Button>
     </div>
@@ -139,7 +97,7 @@ export default function App({ children }: { children: ReactNode }) {
     const check = () => setScrolled(window.scrollY > 4);
     check();
     window.addEventListener("scroll", check, { passive: true });
-    const desktop = window.matchMedia("(min-width: 901px)");
+    const desktop = window.matchMedia("(min-width: 1041px)");
     const closeDrawer = () => {
       if (desktop.matches) drawer.current?.close();
     };
@@ -179,14 +137,14 @@ export default function App({ children }: { children: ReactNode }) {
         <LuCalendar aria-hidden="true" />
         {t(" কাজের সময়")}
       </NavLink>
-      <NavLink to="/dashboard">
-        <LuActivity aria-hidden="true" />
-        {t(" ড্যাশবোর্ড")}
-      </NavLink>
     </>
   );
   const moreLinks = (
     <>
+      <NavLink to="/dashboard">
+        <LuActivity aria-hidden="true" />
+        {t(" ড্যাশবোর্ড")}
+      </NavLink>
       <NavLink to="/areas">
         <LuMapPin aria-hidden="true" />
         {t(" এলাকা খুঁজুন")}
@@ -221,9 +179,7 @@ export default function App({ children }: { children: ReactNode }) {
       <a className="skip-link" href="#main">
         {t("মূল তথ্যে যান")}
       </a>
-      <ServiceBar />
       <div className="app">
-        <LocationNote />
         <header
           className={`site-header civic-header${scrolled ? " is-scrolled" : ""}`}
         >
@@ -282,6 +238,7 @@ export default function App({ children }: { children: ReactNode }) {
               className="account-actions"
               data-checking={checking || undefined}
             >
+              <HeaderLanguage />
               <DisplayPreferences />
               <AreaRibbon />
               {user ? (
@@ -311,6 +268,7 @@ export default function App({ children }: { children: ReactNode }) {
             </div>
             <a
               className="btn emergency-header-link"
+              aria-label={t("জরুরি কল")}
               title={t("জরুরি কল")}
               href="#emergency-contact"
             >
@@ -470,31 +428,39 @@ export default function App({ children }: { children: ReactNode }) {
                 </li>
               ))}
             </ul>
-            <div className="emergency-official">
-              <h3 id="emergency-official-title">{t("অফিসিয়াল পেজ")}</h3>
-              <ul aria-labelledby="emergency-official-title">
-                <li>
-                  <a href="https://powerdivision.gov.bd/pages/static-pages/694032a435ce18e1c055fd65">
-                    {t("বিদ্যুৎ বিভাগের হটলাইন")}
-                  </a>
-                </li>
-                <li>
-                  <a href="https://pbs1.sylhet.gov.bd/pages/static-pages/696cb421c4774958d7ba377d">
-                    {t("সিলেট পল্লী বিদ্যুৎ ১ · গ্রাহকসেবা কেন্দ্র")}
-                  </a>
-                </li>
-                <li>
-                  <a href="https://pbs2.sylhet.gov.bd/pages/static-pages/696ca21bc4774958d7b932b9">
-                    {t("সিলেট পল্লী বিদ্যুৎ ২ · স্থানীয় অভিযোগ কেন্দ্র")}
-                  </a>
-                </li>
-              </ul>
-            </div>
-            <p className="emergency-disclaimer">
-              {t(
-                "এটি সরাসরি বিদ্যুৎ সরবরাহকারী বা জরুরি অভিযোগ গ্রহণের সেবা নয়।",
-              )}
-            </p>
+            <details className="emergency-more">
+              <summary className="emergency-more-trigger">
+                <span>{t("আরও দেখুন")}</span>
+                <LuChevronDown aria-hidden="true" />
+              </summary>
+              <div className="emergency-more-body">
+                <div className="emergency-official">
+                  <h3 id="emergency-official-title">{t("অফিসিয়াল পেজ")}</h3>
+                  <ul aria-labelledby="emergency-official-title">
+                    <li>
+                      <a href="https://powerdivision.gov.bd/pages/static-pages/694032a435ce18e1c055fd65">
+                        {t("বিদ্যুৎ বিভাগের হটলাইন")}
+                      </a>
+                    </li>
+                    <li>
+                      <a href="https://pbs1.sylhet.gov.bd/pages/static-pages/696cb421c4774958d7ba377d">
+                        {t("সিলেট পল্লী বিদ্যুৎ ১ · গ্রাহকসেবা কেন্দ্র")}
+                      </a>
+                    </li>
+                    <li>
+                      <a href="https://pbs2.sylhet.gov.bd/pages/static-pages/696ca21bc4774958d7b932b9">
+                        {t("সিলেট পল্লী বিদ্যুৎ ২ · স্থানীয় অভিযোগ কেন্দ্র")}
+                      </a>
+                    </li>
+                  </ul>
+                </div>
+                <p className="emergency-disclaimer">
+                  {t(
+                    "এটি সরাসরি বিদ্যুৎ সরবরাহকারী বা জরুরি অভিযোগ গ্রহণের সেবা নয়।",
+                  )}
+                </p>
+              </div>
+            </details>
           </section>
           <nav aria-label={t("সহায়তা ও নীতিমালা")}>
             <Link to="/help">{t("সাহায্য")}</Link>

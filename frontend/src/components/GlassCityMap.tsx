@@ -149,12 +149,6 @@ export function GlassCityMap({
                   </span>
                 )}
               </div>
-              <Button
-                className="btn-outline"
-                onClick={(e) => selection.open(e.currentTarget)}
-              >
-                {en ? "Select area" : "এলাকা বাছুন"}
-              </Button>
               {area && (
                 <a href="#area-overview">
                   {en ? "View area details" : "এলাকার খবর দেখুন"}

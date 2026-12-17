@@ -177,6 +177,8 @@ export function csrf() {
       ?.split("=")[1] || ""
   );
 }
+export const OFFLINE_CACHE_EVENT = "gridwatch-offline-cache";
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -197,11 +199,35 @@ export async function api<T>(
   if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
   if (["POST", "PUT", "DELETE"].includes(options.method || ""))
     headers.set("X-CSRF-Token", csrf());
-  const response = await fetch(base + path, {
-    ...options,
-    headers,
-    credentials: "same-origin",
-  });
+  const timeoutController = new AbortController();
+  let timedOut = false;
+  const callerSignal = options.signal;
+  const onCallerAbort = () => timeoutController.abort();
+  if (callerSignal) {
+    if (callerSignal.aborted) timeoutController.abort();
+    else callerSignal.addEventListener("abort", onCallerAbort, { once: true });
+  }
+  const timeoutId = setTimeout(() => {
+    timedOut = true;
+    timeoutController.abort();
+  }, 12000);
+  let response: Response;
+  try {
+    response = await fetch(base + path, {
+      ...options,
+      signal: timeoutController.signal,
+      headers,
+      credentials: "same-origin",
+    });
+  } catch (error) {
+    if (timedOut && !callerSignal?.aborted) {
+      throw new ApiError(apiErrorLabel(504, ""), 504);
+    }
+    throw error;
+  } finally {
+    clearTimeout(timeoutId);
+    callerSignal?.removeEventListener("abort", onCallerAbort);
+  }
   if (
     response.status === 401 &&
     retry &&
@@ -243,6 +269,19 @@ export async function api<T>(
           : detail;
     } catch {}
     throw new ApiError(apiErrorLabel(response.status, detail), response.status);
+  }
+  if (
+    typeof window !== "undefined" &&
+    response.headers.get("X-GridWatch-Offline-Cache") === "1"
+  ) {
+    window.dispatchEvent(
+      new CustomEvent(OFFLINE_CACHE_EVENT, {
+        detail: {
+          path,
+          cachedAt: response.headers.get("X-GridWatch-Cached-At"),
+        },
+      }),
+    );
   }
   return response.status === 204 ? (undefined as T) : response.json();
 }
