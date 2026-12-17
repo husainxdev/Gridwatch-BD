@@ -9,7 +9,7 @@
   --ed-paper-alt: #f4ece0;
   --ed-surface: #ffffff;
   --ed-ink: #1f1a17;
-  --ed-muted: #463d36;
+  --ed-muted: #2f2925;
   --ed-maroon: #7a1f2b;
   --ed-maroon-hover: #5e1620;
   --ed-gold: #ffd23f;
@@ -422,10 +422,10 @@ html
 }
 
 .app .civic-header .site-header-inner {
-  max-width: var(--ed-content-width);
-  width: 100%;
+  max-width: calc(var(--ed-content-width) - clamp(32px, 6vw, 48px));
+  width: calc(100% - clamp(32px, 6vw, 48px));
   margin-inline: auto;
-  padding-inline: clamp(16px, 3vw, 24px);
+  padding-inline: 0;
   border-bottom: 2px solid var(--ed-ink);
 }
 
@@ -1224,8 +1224,8 @@ html body .app.app .civic-hero .home-area-search-form .btn-primary:hover {
   .app .civic-header .site-header-inner {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 16px;
+    justify-content: flex-start;
+    gap: 32px;
     padding-block: 10px;
   }
   .app .site-header .brand {
@@ -1237,9 +1237,9 @@ html body .app.app .civic-hero .home-area-search-form .btn-primary:hover {
   .app .civic-header .civic-main-nav {
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     flex-wrap: nowrap;
-    gap: clamp(6px, 1vw, 14px);
+    gap: 16px;
     min-width: 0;
   }
   /* Merge standalone EN toggle into the "অ" language & reading settings menu on desktop */
@@ -1253,6 +1253,7 @@ html body .app.app .civic-hero .home-area-search-form .btn-primary:hover {
     display: flex;
     align-items: center;
     gap: 8px;
+    margin-inline-start: auto;
     flex-shrink: 0;
   }
   .app .civic-header .emergency-header-link {
@@ -1404,9 +1405,46 @@ html body .app.app .civic-hero #home-title .hero-title-accent {
 .app #main .civic-faq details > p,
 .app #main .city-map-description,
 .app #main .city-map-hint,
-.app #main .hint {
-  font-size: 0.96rem;
+.app #main .hint,
+.app #main .quick-report-select-label {
+  font-size: 1rem;
+  line-height: 1.6;
   color: var(--ed-muted);
+}
+
+/* Remove yellow wrapper background & padding on search so it aligns flush-left */
+html body .app.app .civic-hero .home-area-search,
+html body .app.app .civic-hero .home-area-search-form {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+/* Inline area dropdown inside Report Card */
+.quick-report-area-select {
+  display: grid;
+  gap: 10px;
+}
+
+.quick-report-select {
+  width: min(100%, 420px);
+  min-height: 48px;
+  padding: 0 14px;
+  border: 2px solid var(--ed-ink) !important;
+  border-radius: 4px !important;
+  background: var(--ed-surface) !important;
+  color: var(--ed-ink) !important;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* Unified divider style: remove mismatched grey solid line under notices heading */
+.app #main .home-board-heading {
+  border-bottom: 0 !important;
+  padding-bottom: 0 !important;
 }
 
 .editorial-index-item:first-child {

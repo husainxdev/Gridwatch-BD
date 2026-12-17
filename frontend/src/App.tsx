@@ -137,14 +137,14 @@ export default function App({ children }: { children: ReactNode }) {
         <LuCalendar aria-hidden="true" />
         {t(" কাজের সময়")}
       </NavLink>
-      <NavLink to="/dashboard">
-        <LuActivity aria-hidden="true" />
-        {t(" ড্যাশবোর্ড")}
-      </NavLink>
     </>
   );
   const moreLinks = (
     <>
+      <NavLink to="/dashboard">
+        <LuActivity aria-hidden="true" />
+        {t(" ড্যাশবোর্ড")}
+      </NavLink>
       <NavLink to="/areas">
         <LuMapPin aria-hidden="true" />
         {t(" এলাকা খুঁজুন")}

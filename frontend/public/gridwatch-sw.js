@@ -118,7 +118,12 @@ async function publicData(request, url) {
       });
     }
     return new Response(
-      JSON.stringify({ detail: "অফলাইনে এই তথ্য আগে সংরক্ষিত হয়নি।" }),
+      JSON.stringify({
+        detail:
+          self.navigator && self.navigator.onLine === false
+            ? "অফলাইনে এই তথ্য আগে সংরক্ষিত হয়নি।"
+            : "নোটিশ আনা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।",
+      }),
       {
         status: 503,
         headers: { "Content-Type": "application/json" },
