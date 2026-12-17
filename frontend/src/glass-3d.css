@@ -3242,7 +3242,7 @@ html body .app.app .civic-footer {
   width: 100%;
   max-width: none;
   margin: 0;
-  padding: 24px 0 32px;
+  padding: 16px 0 20px;
   background: var(--ed-paper);
   border-top: 2px solid var(--ed-ink);
   border-radius: 0;
@@ -3253,7 +3253,7 @@ html body .app.app .civic-footer {
 @media (max-width: 900px) {
   html body .app.app .civic-footer:has(#emergency-contact),
   html body .app.app .civic-footer {
-    padding-bottom: 92px;
+    padding-bottom: 84px;
   }
 }
 
@@ -3264,7 +3264,7 @@ html body .app.app .civic-footer::before {
 html body .app.app #emergency-contact.emergency-redesign {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
+  gap: 10px;
   max-width: var(--ed-content-width);
   width: 100%;
   padding: 0 clamp(16px, 3vw, 24px);
@@ -3278,7 +3278,7 @@ html body .app.app #emergency-contact.emergency-redesign {
 @media (min-width: 1100px) {
   html body .app.app #emergency-contact.emergency-redesign {
     grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
+    gap: 10px;
   }
   html body .app.app #emergency-contact .emergency-heading,
   html body .app.app #emergency-contact .emergency-danger-link,
@@ -3290,34 +3290,36 @@ html body .app.app #emergency-contact.emergency-redesign {
 }
 
 html body .app.app #emergency-contact .emergency-heading {
-  display: grid;
-  gap: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
 }
 
 html body .app.app #emergency-contact .emergency-heading h2 {
   margin: 0;
-  font-size: clamp(1.3rem, 2vw, 1.55rem);
+  font-size: 1.15rem;
   font-weight: 700;
   color: var(--ed-ink);
 }
 
 html body .app.app #emergency-contact .emergency-heading p {
   margin: 0;
-  font-size: 0.93rem;
-  line-height: 1.55;
+  font-size: 0.85rem;
+  line-height: 1.4;
   color: var(--ed-muted);
 }
 
-/* Crisp Editorial 999 Bar (clean, light — no heavy outer box) */
+/* Compact 999 Bar */
 html body .app.app #emergency-contact .emergency-danger-link {
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 14px 20px;
-  padding: 14px 18px;
-  min-height: 74px;
+  gap: 8px 14px;
+  padding: 8px 14px;
+  min-height: 54px;
   height: auto;
   border-radius: 4px;
   text-decoration: none;
@@ -3335,37 +3337,39 @@ html body .app.app #emergency-contact .emergency-danger-link:hover {
 html body .app.app #emergency-contact .emergency-danger-copy {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
   min-width: 0;
 }
 
 html body .app.app #emergency-contact .emergency-danger-copy > div {
-  display: grid;
-  gap: 2px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
 }
 
 html body .app.app #emergency-contact .emergency-danger-copy svg {
   display: block;
   flex: none;
-  width: 38px;
-  height: 38px;
-  padding: 8px;
-  border-radius: var(--ed-radius);
+  width: 28px;
+  height: 28px;
+  padding: 5px;
+  border-radius: 4px;
   background: #fdf2f3;
-  border: 1.5px solid var(--ed-maroon);
+  border: 1px solid var(--ed-maroon);
   color: var(--ed-maroon);
 }
 
 html body .app.app #emergency-contact .emergency-danger-copy h3 {
   margin: 0;
-  font-size: 1.04rem;
+  font-size: 0.96rem;
   font-weight: 700;
   color: var(--ed-maroon);
 }
 
 html body .app.app #emergency-contact .emergency-danger-copy p {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   color: var(--ed-muted);
   grid-row: auto;
 }
@@ -3379,17 +3383,18 @@ html
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 8px 20px;
+  gap: 6px;
+  min-height: 48px;
+  padding: 4px 14px;
   margin: 0;
-  border-radius: var(--ed-radius);
+  border-radius: 4px;
   background: var(--ed-maroon);
   border: 2px solid var(--ed-maroon);
   box-shadow: none;
   color: #ffffff;
-  font-size: 28px;
+  font-size: 24px;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.1;
   grid-row: auto;
 }
 
@@ -3413,11 +3418,11 @@ html
   color: #ffffff;
 }
 
-/* 3 Crisp Editorial Utility Hotline Cards */
+/* 3 Compact Horizontal Utility Hotline Cards */
 html body .app.app #emergency-contact .emergency-provider-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -3426,6 +3431,7 @@ html body .app.app #emergency-contact .emergency-provider-grid {
 @media (max-width: 760px) {
   html body .app.app #emergency-contact .emergency-provider-grid {
     grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
   }
 }
 
@@ -3437,12 +3443,12 @@ html body .app.app #emergency-contact .emergency-provider-grid > li {
 html body .app.app #emergency-contact .emergency-provider {
   width: 100%;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  flex-direction: row;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 16px 18px;
-  min-height: 136px;
+  gap: 10px;
+  padding: 10px 14px;
+  min-height: 64px;
   height: 100%;
   border-radius: 4px;
   text-decoration: none;
@@ -3460,22 +3466,24 @@ html body .app.app #emergency-contact .emergency-provider:hover {
 
 html body .app.app #emergency-contact .emergency-provider-copy {
   display: grid;
-  gap: 3px;
+  gap: 1px;
   justify-items: start;
   text-align: left;
-  width: 100%;
+  min-width: 0;
 }
 
 html body .app.app #emergency-contact .emergency-provider-copy h3 {
   margin: 0;
-  font-size: 1rem;
+  font-size: 0.92rem;
   font-weight: 700;
+  line-height: 1.25;
   color: var(--ed-ink);
 }
 
 html body .app.app #emergency-contact .emergency-provider-copy p {
   margin: 0;
-  font-size: 0.86rem;
+  font-size: 0.78rem;
+  line-height: 1.25;
   color: var(--ed-muted);
 }
 
@@ -3485,25 +3493,29 @@ html body .app.app #emergency-contact .emergency-provider-copy p::before {
 
 html body .app.app #emergency-contact .emergency-number {
   display: block;
-  margin-top: 6px;
+  margin-top: 2px;
   font-size: 28px;
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.05;
   color: var(--ed-ink);
 }
 
 html body .app.app #emergency-contact .emergency-provider-call {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
-  border-radius: var(--ed-radius);
+  justify-content: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 4px 10px;
+  border-radius: 4px;
   background: transparent;
-  border: 1.5px solid var(--ed-ink);
+  border: 2px solid var(--ed-ink);
   color: var(--ed-ink);
-  font-size: 0.86rem;
+  font-size: 0.82rem;
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 1.2;
+  white-space: nowrap;
+  flex: none;
   transition:
     background-color 160ms ease,
     border-color 160ms ease,
@@ -3653,11 +3665,11 @@ html body .app.app .civic-footer > nav {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
+  gap: 6px 12px;
   max-width: var(--ed-content-width);
   width: 100%;
-  margin: 24px auto 0;
-  padding: 16px clamp(16px, 3vw, 24px) 0;
+  margin: 12px auto 0;
+  padding: 10px clamp(16px, 3vw, 24px) 0;
   background: transparent;
   border: 0;
   border-top: 1px dashed var(--ed-rule);
