@@ -1529,5 +1529,7 @@
   "সার্ভারের সঙ্গে সংযোগ করা যাচ্ছে না। কিছুক্ষণ পরে আবার চেষ্টা করুন।": "Cannot reach the server right now. Please try again shortly.",
   "সেবাটি এখন সাময়িকভাবে বন্ধ আছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।": "This service is temporarily unavailable. Please try again shortly.",
   "রিপোর্ট কম — পুরো এলাকার অবস্থা নিশ্চিত নয়।": "Too few reports to confirm the area's overall status.",
-  "সর্বশেষ হালনাগাদ:": "Last updated:"
+  "সর্বশেষ হালনাগাদ:": "Last updated:",
+  "আপনার এলাকায়": "In your area,",
+  "বিদ্যুৎ আছে?": "is power on?"
 }
