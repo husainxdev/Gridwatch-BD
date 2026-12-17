@@ -42,10 +42,22 @@ body:has(.app),
 }
 
 html:has(.app),
-body:has(.app) {
+body:has(.app),
+body .app.app {
   background: var(--ed-paper) !important;
   color: var(--ed-ink);
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
   overflow-x: clip;
+}
+
+html body .app.app ::placeholder,
+html body .app.app .civic-hero .home-area-search-form .input::placeholder,
+html body .app.app .explorer-input-row input::placeholder,
+html body .app.app .area-autocomplete .input::placeholder {
+  color: var(--ed-muted) !important;
+  opacity: 0.85;
 }
 
 .app {
@@ -1002,7 +1014,7 @@ html body .app.app .civic-hero.home-intro::after {
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: 48rem;
+  max-width: none;
   display: grid;
   gap: 18px;
 }
@@ -1204,7 +1216,11 @@ html body .app.app .civic-hero .home-area-search-form .btn-primary:hover {
   padding-top: 8px;
 }
 
-.editorial-index-item:hover {
+.editorial-index-item:hover,
+.editorial-index-item:focus-visible,
+.editorial-index-item:active {
+  background: var(--ed-paper-alt) !important;
+  color: var(--ed-ink) !important;
   transform: translateX(4px);
 }
 
