@@ -293,7 +293,7 @@ async function verifyNoticeState(
   release?.();
   const label =
     mode === "source-down"
-      ? "তথ্য আনতে সমস্যা"
+      ? "নোটিশ আনা যায়নি"
       : savedTitle
         ? "যাচাইকৃত নোটিশ আছে"
         : "নোটিশ নেই";

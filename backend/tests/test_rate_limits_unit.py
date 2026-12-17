@@ -42,13 +42,15 @@ def test_guest_report_ip_rate_limit_blocks_after_threshold():
 def test_authenticated_report_burst_rate_limit_blocks_flood():
     settings = get_settings()
     req = _fake_request("203.0.113.20", "/api/reports")
-    for _ in range(settings.report_rate_limit):
+    for _ in range(settings.report_ip_burst_limit):
         limit_report(req)
 
     with pytest.raises(HTTPException) as exc:
         limit_report(req)
     assert exc.value.status_code == 429
-    assert exc.value.headers["Retry-After"] == "60"
+    assert exc.value.headers["Retry-After"] == str(
+        settings.report_ip_burst_window_seconds
+    )
 
 
 def test_observation_validation_strips_html_and_forbids_extra_fields():

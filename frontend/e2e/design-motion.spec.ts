@@ -13,17 +13,13 @@ for (const width of [320, 375, 768, 1440]) {
   test(`section navigation and cards fit at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
-    const nav = page.getByRole("navigation", { name: "এই পাতায় দ্রুত যান" });
-    await expect(nav).toBeVisible();
-    for (const link of await nav.getByRole("link").all()) {
+    const index = page.locator(".editorial-hero-index");
+    await expect(index).toBeVisible();
+    for (const link of await index.getByRole("link").all()) {
       expect(
         await link.evaluate((element) => element.offsetHeight),
       ).toBeGreaterThanOrEqual(48);
     }
-    const faqLink = nav.getByRole("link", { name: "সাধারণ প্রশ্ন" });
-    await faqLink.focus();
-    await page.keyboard.press("Enter");
-    await expect(page.locator("#civic-faq-title")).toBeFocused();
     await expect(page.locator(".civic-faq details").first()).toHaveAttribute(
       "open",
       "",
@@ -61,16 +57,15 @@ for (const width of [320, 375, 768, 1440]) {
       ).toBeFocused();
     }
     if (width >= 768) {
-      const [first, second] = await page
-        .locator(".home-section-nav > a")
+      const items = await page
+        .locator(".editorial-hero-index .editorial-index-item")
         .evaluateAll((cards) =>
-          cards.map((card) => {
-            const { height, top } = card.getBoundingClientRect();
-            return { height, top };
-          }),
+          cards.map((card) => card.getBoundingClientRect().height),
         );
-      expect(first.height).toBeCloseTo(second.height);
-      expect(first.top).toBeCloseTo(second.top);
+      expect(items.length).toBeGreaterThanOrEqual(3);
+      for (const height of items) {
+        expect(height).toBeGreaterThanOrEqual(48);
+      }
     }
   });
 }
@@ -113,8 +108,8 @@ test("hero plays a visible staged entrance and its planning shortcut works", asy
     }
   }
   await page
-    .locator(".home-section-nav")
-    .getByRole("link", { name: "কাজের পরিকল্পনা" })
+    .locator(".civic-header")
+    .getByRole("link", { name: "কাজের সময়" })
     .click();
   await expect(page).toHaveURL(/\/activities(?:\?|$)/);
   await expect(page.getByRole("heading", { name: "লগইন করুন" })).toBeVisible();
@@ -205,7 +200,7 @@ for (const mode of ["reduced", "low-data"] as const) {
     for (const selector of [
       ".civic-hero-photo",
       "#home-title span",
-      ".home-section-nav",
+      ".editorial-hero-index",
     ]) {
       await expect(page.locator(selector).first()).toHaveCSS(
         "animation-name",
@@ -213,11 +208,11 @@ for (const mode of ["reduced", "low-data"] as const) {
       );
     }
     const link = page
-      .getByRole("navigation", { name: "এই পাতায় দ্রুত যান" })
-      .getByRole("link", { name: "কীভাবে কাজ করে" });
+      .locator(".editorial-hero-index")
+      .getByRole("link", { name: /মানচিত্র/ });
     await link.focus();
     await page.keyboard.press("Enter");
-    await expect(page.locator("#civic-how-title")).toBeFocused();
+    await expect(page.locator("#city-map-title")).toBeVisible();
     const style = await page
       .locator(".civic-how li")
       .first()

@@ -106,6 +106,7 @@ test("account selection is reused across notices, work schedule, and dashboard",
   ).toBeNull();
   await page.reload();
   await expect(dashboard).toContainText("দ্বিতীয় পরীক্ষামূলক জেলা");
+  await page.getByRole("button", { name: "আরও" }).click();
   await page.getByRole("link", { name: "ড্যাশবোর্ড", exact: true }).click();
   await expect(dashboard).toContainText("দ্বিতীয় পরীক্ষামূলক জেলা");
   await expect(page.getByLabel("এলাকার নাম খুঁজুন")).toHaveCount(0);

@@ -90,11 +90,11 @@ def limit_report(request: Request):
     if not allow_request(
         "auth-report",
         host,
-        settings.report_rate_limit,
-        60,
+        settings.report_ip_burst_limit,
+        settings.report_ip_burst_window_seconds,
     ):
         raise HTTPException(
             429,
             "অল্প সময়ে অনেকবার রিপোর্ট করা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।",
-            headers={"Retry-After": "60"},
+            headers={"Retry-After": str(settings.report_ip_burst_window_seconds)},
         )
