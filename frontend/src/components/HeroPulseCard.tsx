@@ -47,15 +47,18 @@ export function HeroPulseCard({
   const withoutPower = fresh ? (community?.without_power ?? 0) : 0;
   const total = withPower + withoutPower;
   const reporters = fresh ? (community?.unique_reporters ?? 0) : 0;
+  const lowConfidence = !fresh || Boolean(community?.low_confidence);
   const state = !area
     ? "idle"
     : total === 0
       ? "quiet"
-      : withPower > withoutPower
-        ? "on"
-        : withoutPower > withPower
-          ? "off"
-          : "mixed";
+      : lowConfidence
+        ? "uncertain"
+        : withPower > withoutPower
+          ? "on"
+          : withoutPower > withPower
+            ? "off"
+            : "mixed";
   const share = total ? withPower / total : 0;
   const dash = total ? Math.max(share * CIRCUMFERENCE, 4) : 0;
   const minutes = community?.window_minutes ?? 60;
@@ -64,15 +67,18 @@ export function HeroPulseCard({
       ? t("এলাকা বাছলে গত এক ঘণ্টার মানুষের রিপোর্ট এখানে দেখাবে।")
       : state === "quiet"
         ? t("সাম্প্রতিক কোনো রিপোর্ট নেই — বর্তমান অবস্থা অজানা।")
-        : t(
-            "গত {0} মিনিটে {1}টি রিপোর্টে বিদ্যুৎ আছে, {2}টিতে নেই।",
-            formatNumber(minutes),
-            formatNumber(withPower),
-            formatNumber(withoutPower),
-          );
+        : state === "uncertain"
+          ? t("রিপোর্ট কম — পুরো এলাকার অবস্থা নিশ্চিত নয়।")
+          : t(
+              "গত {0} মিনিটে {1}টি রিপোর্টে বিদ্যুৎ আছে, {2}টিতে নেই।",
+              formatNumber(minutes),
+              formatNumber(withPower),
+              formatNumber(withoutPower),
+            );
   const stateLabel: Record<string, string> = {
     idle: t("এলাকা বাছাই হয়নি"),
     quiet: t("তথ্য নেই"),
+    uncertain: t("রিপোর্ট কম — অবস্থা নিশ্চিত নয়"),
     on: t("বেশিরভাগ রিপোর্টে বিদ্যুৎ আছে"),
     off: t("বেশিরভাগ রিপোর্টে বিদ্যুৎ নেই"),
     mixed: t("মিশ্র রিপোর্ট"),
