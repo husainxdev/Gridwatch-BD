@@ -131,11 +131,17 @@ export function Overview() {
     ? (snapshot?.community.without_power ?? 0)
     : 0;
   const heroTotalReports = heroWithPower + heroWithoutPower;
-  const hasLiveHeroReports = Boolean(selection.area && heroTotalReports > 0);
+  const hasLiveHeroReports = Boolean(
+    selection.area &&
+    communityFresh &&
+    snapshot?.community &&
+    !snapshot.community.low_confidence &&
+    heroTotalReports > 0,
+  );
   const heroVisualState: "idle" | "quiet" | "on" | "off" | "mixed" =
     !selection.area
       ? "idle"
-      : heroTotalReports === 0
+      : !hasLiveHeroReports
         ? "quiet"
         : heroWithPower > heroWithoutPower
           ? "on"

@@ -23,6 +23,14 @@ export function AreaAtAGlance({
   return (
     <section className="area-at-a-glance" aria-labelledby="area-glance-heading">
       <h3 id="area-glance-heading">{t("এলাকার খবর এক নজরে")}</h3>
+      {snapshot.retrieved_at && (
+        <p className="hint area-glance-updated">
+          {t("সর্বশেষ হালনাগাদ:")}{" "}
+          <time dateTime={snapshot.retrieved_at}>
+            {shortTime(snapshot.retrieved_at)}
+          </time>
+        </p>
+      )}
       {stale && <p role="status">{t("আগের তথ্য দেখানো হচ্ছে।")}</p>}
       <div className="area-pair">
         <dl className="resident-summary">
