@@ -77,9 +77,103 @@ body:has(.app) {
   min-width: 0;
 }
 
-/* Eliminate legacy teal/green text leaks across all headings & body */
-.app #main :is(h1, h2, h3, h4, .ui-section-title, .ui-page-title) {
+/* Eliminate ALL legacy teal/green text & container inheritance across all 14 routes */
+html body .app.app,
+html body .app.app #main,
+html body .app.app .site-header,
+html body .app.app .site-header-inner,
+html body .app.app .civic-drawer,
+html body .app.app .civic-drawer-content,
+html body .app.app .civic-drawer nav,
+html body .app.app .mobile-account-menu,
+html body .app.app .area-drawer,
+html body .app.app .civic-mobile-bottom,
+html body .app.app .field,
+html body .app.app .field > span,
+html body .app.app label,
+html body .app.app :is(strong, dt, dd, th, td, summary) {
   color: var(--ed-ink);
+}
+
+html
+  body
+  .app.app
+  #main
+  :is(h1, h2, h3, h4, .ui-section-title, .ui-page-title) {
+  color: var(--ed-ink);
+}
+
+html
+  body
+  .app.app
+  #main
+  :is(
+    p,
+    small,
+    .hint,
+    .city-map-kicker,
+    .city-map-description,
+    .city-map-hint,
+    .city-map-footer small,
+    .civic-how p,
+    .civic-faq details > p,
+    .page-intro,
+    .help-step p,
+    .explorer-card p,
+    .notice-provenance p,
+    .live-area-disclaimer,
+    .live-area-time,
+    .summary-tag,
+    .civic-schedule-meta,
+    .dashboard-area-copy p,
+    .field small
+  ) {
+  color: var(--ed-muted);
+}
+
+html body .app.app .civic-drawer .ui-section-title,
+html body .app.app .area-drawer :is(h1, h2, h3, strong),
+html
+  body
+  .app.app
+  #main
+  :is(
+    input,
+    select,
+    option,
+    textarea,
+    label,
+    .field,
+    .field > span,
+    .field label,
+    .explorer-search label,
+    .explorer-input-row,
+    .explorer-input-row input
+  ) {
+  color: var(--ed-ink) !important;
+}
+
+html
+  body
+  .app.app
+  #main
+  :is(input.input, select.select, textarea.textarea, .input-bordered) {
+  border-color: var(--ed-ink) !important;
+  color: var(--ed-ink) !important;
+}
+
+html
+  body
+  .app.app
+  #main
+  :is(.explorer-input-row svg, .explorer-quick span, .explorer-filters span) {
+  color: var(--ed-muted) !important;
+}
+
+html body .app.app .account-actions > a.btn-primary {
+  background: var(--ed-ink);
+  border-color: var(--ed-ink);
+  color: #ffffff;
 }
 
 .app #main a:not(.btn):not(.hero-pulse-primary):not(.hero-pulse-secondary) {
