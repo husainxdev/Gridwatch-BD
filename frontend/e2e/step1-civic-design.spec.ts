@@ -109,7 +109,7 @@ test("map uses the shared ward without sending a private area to the provider", 
   await frame.scrollIntoViewIfNeeded();
   await expect.poll(() => embeds).toBe(1);
   const url = await frame.getAttribute("src");
-  await page.locator(".civic-header .area-switcher-trigger").click();
+  await page.locator(".civic-header .area-ribbon .header-area").click();
   const drawer = page.getByRole("dialog", { name: "এলাকা বদলান" });
   await drawer.getByLabel("এলাকার নাম খুঁজুন").fill("sylht WaDr 01");
   await drawer

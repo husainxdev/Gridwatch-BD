@@ -97,7 +97,7 @@ export default function App({ children }: { children: ReactNode }) {
     const check = () => setScrolled(window.scrollY > 4);
     check();
     window.addEventListener("scroll", check, { passive: true });
-    const desktop = window.matchMedia("(min-width: 901px)");
+    const desktop = window.matchMedia("(min-width: 1041px)");
     const closeDrawer = () => {
       if (desktop.matches) drawer.current?.close();
     };
@@ -268,6 +268,7 @@ export default function App({ children }: { children: ReactNode }) {
             </div>
             <a
               className="btn emergency-header-link"
+              aria-label={t("জরুরি কল")}
               title={t("জরুরি কল")}
               href="#emergency-contact"
             >

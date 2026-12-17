@@ -27,7 +27,7 @@ test("source-reviewed Sylhet wards can be found, selected and saved through the 
     ).toHaveText("১ নম্বর ওয়ার্ড");
   }
   await picker.getByRole("button", { name: "এই এলাকা বেছে নিন" }).click();
-  await expect(page.locator(".home-board h2").first()).toHaveText(
+  await expect(page.locator("#area-status-heading")).toHaveText(
     "১ নম্বর ওয়ার্ড",
   );
   const id = new URL(page.url()).searchParams.get("location_id");

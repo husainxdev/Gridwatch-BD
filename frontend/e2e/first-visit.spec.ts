@@ -16,13 +16,15 @@ test("dated national facts survive API failure, verified ward shortcuts persist 
     if (req.url().endsWith("/api/auth/refresh")) refreshes++;
   });
   await page.route("**/national-electricity", (r) => r.abort());
-  await page.goto("/");
+  await page.goto("/sources");
   const facts = page.locator(".national-facts");
   await expect(facts).toContainText("২০২৪");
   await expect(facts).toContainText("৯৯.৫%");
   await expect(facts).toContainText("৬৩২ ইউনিট");
   await facts.locator("summary").click();
   await expect(facts.locator("tbody tr")).toHaveCount(5);
+  await page.goto("/");
+  await expect(page.locator(".national-facts")).toHaveCount(0);
   const first = page.locator(".ward-shortcuts button").first();
   await expect(first).toHaveText("১ নম্বর ওয়ার্ড");
   for (const width of [320, 375, 768, 1440]) {
@@ -35,7 +37,6 @@ test("dated national facts survive API failure, verified ward shortcuts persist 
   }
   await first.click();
   await expect(page.locator(".shared-area")).toContainText("১ নম্বর ওয়ার্ড");
-  await expect(facts).toContainText("সারা দেশের বছরভিত্তিক হিসাব");
   const glance = page.getByRole("region", { name: "এলাকার খবর এক নজরে" });
   await expect(glance).toContainText("এই এলাকার পরের কোনো ঘোষণা পাওয়া যায়নি।");
   await expect(glance.locator(".live-area-status")).toHaveAttribute(
