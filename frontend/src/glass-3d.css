@@ -3697,6 +3697,15 @@ html body .app.app #emergency-contact .emergency-provider-grid > li:last-child {
     .app.app
     #emergency-contact
     .emergency-provider-grid
+    > li:first-child
+    .emergency-provider {
+    padding-left: 14px;
+  }
+  html
+    body
+    .app.app
+    #emergency-contact
+    .emergency-provider-grid
     > li:last-child {
     border-bottom: 0;
   }
@@ -4055,6 +4064,12 @@ html[data-low-data="true"] .skyline-bulb-icon {
   text-align: left;
   font-size: 0.9rem;
   padding: 8px 12px;
+}
+
+.app #main .city-map-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
 }
 
 /* Keep essential header controls available on narrow screens without overflow. */
