@@ -12,7 +12,14 @@ import {
 import { formatNumber } from "./bangla";
 import type { AreaStatus, NoticePage } from "./evidence-types";
 import { useState } from "react";
-import { LuArrowRight, LuCalendar, LuChevronDown, LuRefreshCw } from "./icons";
+import {
+  LuArrowRight,
+  LuBookOpen,
+  LuCalendar,
+  LuChevronDown,
+  LuMapPin,
+  LuRefreshCw,
+} from "./icons";
 import { shortTime } from "./client";
 import { WardShortcuts, useVerifiedWards } from "./components/ElectricityFacts";
 import { HomeAreaSearch } from "./components/HomeAreaSearch";
@@ -177,12 +184,11 @@ export function Overview() {
               <svg viewBox="0 0 48 64">
                 <path
                   className="hero-bulb-glass"
-                  d="M24 4C13 4 5 12 5 22c0 7 4 11 7 15 2 3 3 5 3 8h18c0-3 1-5 3-8 3-4 7-8 7-15C43 12 35 4 24 4z"
+                  d="M24 6C13.5 6 6 13.5 6 23c0 6.5 3.6 10.5 6.8 14.2 1.8 2.2 2.8 4.2 3.2 6.8h16c.4-2.6 1.4-4.6 3.2-6.8C38.4 33.5 42 29.5 42 23c0-9.5-7.5-17-18-17z"
                 />
-                <path className="hero-bulb-filament" d="M19 36v-8l5 4 5-4v8" />
                 <path
                   className="hero-bulb-base"
-                  d="M17 50h14M18 55h12M21 60h6"
+                  d="M17 49h14M18 54h12M21 59h6"
                 />
               </svg>
             </span>
@@ -190,12 +196,8 @@ export function Overview() {
               id="home-title"
               aria-label={t("আপনার এলাকার বিদ্যুতের খবর")}
             >
-              <span>{t("বাতি জ্বলছে,")}</span>{" "}
-              <span className="hero-title-cycle" aria-hidden="true">
-                <span>{t("নাকি নিভে আছে?")}</span>
-                <span>{t("ঘোষিত সময়সূচি")}</span>
-                <span>{t("মানুষের রিপোর্ট")}</span>
-              </span>
+              <span>{t("আপনার এলাকায়")}</span>{" "}
+              <span className="hero-title-accent">{t("বিদ্যুৎ আছে?")}</span>
             </PageHeading>
           </div>
           <p className="civic-tagline">
@@ -210,25 +212,43 @@ export function Overview() {
           aria-label={t("এই পাতার মূল অংশ")}
         >
           <Link className="editorial-index-item" to="/notices">
-            <strong className="editorial-index-num">{formatNumber(1)}</strong>
-            <div>
+            <span className="editorial-index-icon" aria-hidden="true">
+              <LuBookOpen />
+            </span>
+            <div className="editorial-index-copy">
               <h2>{t("অফিসের নোটিশ")}</h2>
               <p>{t("বিদ্যুৎ অফিসের প্রকাশিত ঘোষণা")}</p>
             </div>
+            <LuArrowRight
+              className="editorial-index-arrow"
+              aria-hidden="true"
+            />
           </Link>
           <a className="editorial-index-item" href="#area-overview">
-            <strong className="editorial-index-num">{formatNumber(2)}</strong>
-            <div>
+            <span className="editorial-index-icon" aria-hidden="true">
+              <LuCalendar />
+            </span>
+            <div className="editorial-index-copy">
               <h2>{t("লোডশেডিং সূচি")}</h2>
               <p>{t("আজকের ঘোষিত সময়")}</p>
             </div>
+            <LuArrowRight
+              className="editorial-index-arrow"
+              aria-hidden="true"
+            />
           </a>
           <a className="editorial-index-item" href="#city-map-title">
-            <strong className="editorial-index-num">{formatNumber(3)}</strong>
-            <div>
+            <span className="editorial-index-icon" aria-hidden="true">
+              <LuMapPin />
+            </span>
+            <div className="editorial-index-copy">
               <h2>{t("মানচিত্র")}</h2>
               <p>{t("কোন এলাকা থেকে রিপোর্ট আসছে")}</p>
             </div>
+            <LuArrowRight
+              className="editorial-index-arrow"
+              aria-hidden="true"
+            />
           </a>
           <p className="editorial-index-disclaimer">
             {t("মানুষের রিপোর্ট সরকারি তথ্য নয়।")}
@@ -236,7 +256,7 @@ export function Overview() {
         </aside>
       </section>
 
-      {/* 2. Report box */}
+      {/* 2. Report box (also acts as unified area prompt when no area is selected) */}
       <section
         id="quick-report"
         className="home-report-section"
@@ -250,133 +270,128 @@ export function Overview() {
         />
       </section>
 
-      {/* 3. Area status */}
-      <section
-        id="area-status"
-        className="home-area-status-section"
-        aria-labelledby="area-status-heading"
-      >
-        <div className="home-board-heading">
-          <div>
-            {fictional && (
-              <p className="eyebrow">
-                {t("কাল্পনিক অনুশীলন · বাস্তব বিদ্যুৎ তথ্য নয়")}
-              </p>
-            )}
-            <SectionHeading id="area-status-heading">
-              {selected
-                ? placeLabel(snapshot?.area.name_bn, snapshot?.area.name_en) ||
-                  t("এলাকার অবস্থা")
-                : t("এলাকার অবস্থা")}
-            </SectionHeading>
-          </div>
-        </div>
-        {resolvingArea ? (
-          <div role="status" className="civic-loading">
-            <span>{t("এলাকার তথ্য লোড হচ্ছে…")}</span>
-            <div className="civic-skeleton" aria-hidden="true">
-              <i />
-              <i />
-              <i />
+      {/* 3. Area status (shown when loading or area selected — avoids duplicate empty prompt) */}
+      {(resolvingArea || selected) && (
+        <section
+          id="area-status"
+          className="home-area-status-section"
+          aria-labelledby="area-status-heading"
+        >
+          <div className="home-board-heading">
+            <div>
+              {fictional && (
+                <p className="eyebrow">
+                  {t("কাল্পনিক অনুশীলন · বাস্তব বিদ্যুৎ তথ্য নয়")}
+                </p>
+              )}
+              <SectionHeading id="area-status-heading">
+                {placeLabel(snapshot?.area.name_bn, snapshot?.area.name_en) ||
+                  t("এলাকার অবস্থা")}
+              </SectionHeading>
             </div>
           </div>
-        ) : !selected ? (
-          <div className="area-status-empty" role="status">
-            <strong>{t("কোনো এলাকা বাছাই করা হয়নি")}</strong>
-            <p>
-              {t(
-                "এখনো কোনো এলাকা বাছাই করা হয়নি। উপরের সার্চ বা এলাকা বাছুন বোতাম থেকে এলাকা নির্বাচন করলে সাম্প্রতিক রিপোর্ট ও অবস্থা এখানে দেখাবে।",
+          {resolvingArea ? (
+            <div role="status" className="civic-loading">
+              <span>{t("এলাকার তথ্য লোড হচ্ছে…")}</span>
+              <div className="civic-skeleton" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </div>
+            </div>
+          ) : (
+            <div className="area-status-body">
+              {snapshot?.available ? (
+                <AreaAtAGlance
+                  verifiedAreas={
+                    summary.stale ? null : summary.data?.verified_areas
+                  }
+                  snapshot={snapshot}
+                  stale={board.stale || Boolean(board.error)}
+                  communityFresh={communityFresh}
+                />
+              ) : (
+                <LiveAreaStatus
+                  summary={snapshot?.community}
+                  fresh={communityFresh}
+                  loading={board.loading}
+                />
               )}
-            </p>
-          </div>
-        ) : (
-          <div className="area-status-body">
-            {snapshot?.available ? (
-              <AreaAtAGlance
-                verifiedAreas={
-                  summary.stale ? null : summary.data?.verified_areas
-                }
-                snapshot={snapshot}
-                stale={board.stale || Boolean(board.error)}
-                communityFresh={communityFresh}
-              />
-            ) : (
-              <LiveAreaStatus
-                summary={snapshot?.community}
-                fresh={communityFresh}
-                loading={board.loading}
-              />
-            )}
-            {hasRealPulseData && (
-              <NeighborhoodPulseStory
-                area={selection.area}
-                snapshot={snapshot}
-                fresh={communityFresh}
-                visualState={heroVisualState}
-                hasLiveReports={hasLiveHeroReports}
-              />
-            )}
-            {snapshot && !snapshot.available && (
-              <p role="status" className="area-status-note">
-                {t(
-                  "এলাকার যাচাই বর্তমানে উপলব্ধ নয়; নতুন রিপোর্টের আগে যাচাইকৃত এলাকা বাছুন।",
-                )}
-              </p>
-            )}
-            {snapshot && hasReportDetails && (
-              <details
-                className="homepage-evidence-details community-evidence"
-                key={snapshot.area.id}
-              >
-                <summary>
-                  {t("রিপোর্টের তালিকা ও ইতিহাস")}
-                  <LuChevronDown aria-hidden="true" />
-                </summary>
-                <div className="homepage-evidence-content">
-                  {snapshot.community.unique_reporters > 0 && (
-                    <>
-                      {!communityFresh && (
-                        <p className="hint">
-                          {t("আগের সংগৃহীত রিপোর্টের হিসাব")}
-                        </p>
-                      )}
-                      <h3>
-                        {t(labels[snapshot.community.evidence_label]) ||
-                          t("পর্যবেক্ষণের সারাংশ")}
-                      </h3>
-                      <p>
-                        {t("সময়ের সীমা: ")}
-                        {shortTime(snapshot.community.window_start)} →{" "}
-                        {shortTime(snapshot.community.window_end)}
-                      </p>
-                      <dl className="home-counts">
-                        <div>
-                          <dt>{t("নেই / এখনো আসেনি")}</dt>
-                          <dd>
-                            {formatNumber(snapshot.community.without_power)}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt>{t("আছে বলে রিপোর্ট")}</dt>
-                          <dd>{formatNumber(snapshot.community.with_power)}</dd>
-                        </div>
-                        <div>
-                          <dt>{t("স্বতন্ত্র রিপোর্টকারী")}</dt>
-                          <dd>
-                            {formatNumber(snapshot.community.unique_reporters)}
-                          </dd>
-                        </div>
-                      </dl>
-                      <CommunityConfidence summary={snapshot.community} />
-                    </>
+              {hasRealPulseData && (
+                <NeighborhoodPulseStory
+                  area={selection.area}
+                  snapshot={snapshot}
+                  fresh={communityFresh}
+                  visualState={heroVisualState}
+                  hasLiveReports={hasLiveHeroReports}
+                />
+              )}
+              {snapshot && !snapshot.available && (
+                <p role="status" className="area-status-note">
+                  {t(
+                    "এলাকার যাচাই বর্তমানে উপলব্ধ নয়; নতুন রিপোর্টের আগে যাচাইকৃত এলাকা বাছুন।",
                   )}
-                  <CommunityReportHistory snapshot={snapshot} />
-                </div>
-              </details>
-            )}
-          </div>
-        )}
-      </section>
+                </p>
+              )}
+              {snapshot && hasReportDetails && (
+                <details
+                  className="homepage-evidence-details community-evidence"
+                  key={snapshot.area.id}
+                >
+                  <summary>
+                    {t("রিপোর্টের তালিকা ও ইতিহাস")}
+                    <LuChevronDown aria-hidden="true" />
+                  </summary>
+                  <div className="homepage-evidence-content">
+                    {snapshot.community.unique_reporters > 0 && (
+                      <>
+                        {!communityFresh && (
+                          <p className="hint">
+                            {t("আগের সংগৃহীত রিপোর্টের হিসাব")}
+                          </p>
+                        )}
+                        <h3>
+                          {t(labels[snapshot.community.evidence_label]) ||
+                            t("পর্যবেক্ষণের সারাংশ")}
+                        </h3>
+                        <p>
+                          {t("সময়ের সীমা: ")}
+                          {shortTime(snapshot.community.window_start)} →{" "}
+                          {shortTime(snapshot.community.window_end)}
+                        </p>
+                        <dl className="home-counts">
+                          <div>
+                            <dt>{t("নেই / এখনো আসেনি")}</dt>
+                            <dd>
+                              {formatNumber(snapshot.community.without_power)}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt>{t("আছে বলে রিপোর্ট")}</dt>
+                            <dd>
+                              {formatNumber(snapshot.community.with_power)}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt>{t("স্বতন্ত্র রিপোর্টকারী")}</dt>
+                            <dd>
+                              {formatNumber(
+                                snapshot.community.unique_reporters,
+                              )}
+                            </dd>
+                          </div>
+                        </dl>
+                        <CommunityConfidence summary={snapshot.community} />
+                      </>
+                    )}
+                    <CommunityReportHistory snapshot={snapshot} />
+                  </div>
+                </details>
+              )}
+            </div>
+          )}
+        </section>
+      )}
 
       {/* 4. Notices */}
       <section
