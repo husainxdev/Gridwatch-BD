@@ -3,7 +3,7 @@
 import { usePlaceLabel, useTranslations } from "../language";
 
 import { useEffect, useRef, useState } from "react";
-import { ApiError, api, shortTime } from "../client";
+import { ApiError, api, shortTime, type Location, type Page } from "../client";
 import { formatNumber } from "../bangla";
 import type { CommunitySummary, Report } from "../evidence-types";
 import { LuCheck, LuLoaderCircle, LuX } from "../icons";
@@ -44,8 +44,26 @@ function ReportPanel({
 }) {
   const t = useTranslations();
   const placeLabel = usePlaceLabel();
-  const { area, loading } = useSelectedArea();
+  const { area, loading, choose, open } = useSelectedArea();
   const { user, checking } = useSession();
+  const [quickAreas, setQuickAreas] = useState<Location[]>([]);
+  const [choosingArea, setChoosingArea] = useState(false);
+  useEffect(() => {
+    if (area) return;
+    const controller = new AbortController();
+    api<Page<Location>>(
+      "/api/locations?status=verified&page_size=50",
+      { signal: controller.signal },
+      false,
+    )
+      .then((res) => {
+        if (!controller.signal.aborted && Array.isArray(res.items)) {
+          setQuickAreas(res.items);
+        }
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [area]);
   const inFlight = useRef(false);
   const [busy, setBusy] = useState<"power_off" | "power_back" | null>(null);
   const [receipt, setReceipt] = useState<Report | null>(null);
@@ -147,13 +165,46 @@ function ReportPanel({
           : "quick-report civic-section civic-area-status"
       }
     >
-      <AreaControl compact />
+      {area && <AreaControl compact />}
       {loading || checking ? (
         <SkeletonLine />
       ) : !area ? (
-        <p className="hint">
-          {t("আপডেট দেখতে বা রিপোর্ট দিতে আগে এলাকা বেছে নিন।")}
-        </p>
+        <div className="quick-report-area-select">
+          <label
+            className="quick-report-select-label"
+            htmlFor="quick-report-area-dropdown"
+          >
+            {t("আপডেট দেখতে বা রিপোর্ট দিতে আগে এলাকা বেছে নিন।")}
+          </label>
+          <select
+            id="quick-report-area-dropdown"
+            className="select quick-report-select"
+            value=""
+            disabled={choosingArea}
+            onChange={async (event) => {
+              const value = event.target.value;
+              if (!value) return;
+              if (value === "__browse__") {
+                open(event.currentTarget);
+                return;
+              }
+              setChoosingArea(true);
+              try {
+                await choose(value);
+              } finally {
+                setChoosingArea(false);
+              }
+            }}
+          >
+            <option value="">{t("এলাকা বেছে নিন…")}</option>
+            {quickAreas.map((loc) => (
+              <option key={loc.id} value={loc.id}>
+                {placeLabel(loc.name_bn, loc.name_en)}
+              </option>
+            ))}
+            <option value="__browse__">{t("সব এলাকা থেকে খুঁজুন…")}</option>
+          </select>
+        </div>
       ) : (
         <>
           <div className="area-report-actions">

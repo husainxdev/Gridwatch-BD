@@ -1531,5 +1531,9 @@
   "রিপোর্ট কম — পুরো এলাকার অবস্থা নিশ্চিত নয়।": "Too few reports to confirm the area's overall status.",
   "সর্বশেষ হালনাগাদ:": "Last updated:",
   "আপনার এলাকায়": "In your area,",
-  "বিদ্যুৎ আছে?": "is power on?"
+  "বিদ্যুৎ আছে?": "is power on?",
+  "নোটিশ আনা যায়নি": "Could not load notices",
+  "নোটিশ আনা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।": "Could not load notices. Check your internet connection and try again.",
+  "এলাকা বেছে নিন…": "Choose an area…",
+  "সব এলাকা থেকে খুঁজুন…": "Browse all areas…"
 }
