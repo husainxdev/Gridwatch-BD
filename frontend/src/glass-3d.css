@@ -534,13 +534,35 @@ html body .app.app .civic-drawer .btn-primary:hover {
     background: var(--ed-paper-alt);
     color: var(--ed-ink);
   }
+  html[lang="en"] .app .civic-header .site-header-inner {
+    gap: 8px;
+  }
+  html[lang="en"] .app .civic-header .civic-main-nav {
+    gap: 2px;
+  }
   html[lang="en"] .app .site-header .civic-main-nav > a,
   html[lang="en"] .app .site-header .civic-more > .btn {
-    font-size: 0.9rem;
-    padding-inline: 6px;
+    font-size: 0.85rem;
+    padding-inline: 5px;
+  }
+  html[lang="en"] .app .civic-header .account-actions {
+    gap: 6px;
   }
   html[lang="en"] .app .area-ribbon .header-area {
-    max-width: 144px;
+    width: 48px;
+    min-width: 48px;
+    max-width: 48px;
+    padding-inline: 0;
+    justify-content: center;
+  }
+  html[lang="en"] .app .area-ribbon .header-area span,
+  html[lang="en"] .app .area-ribbon .header-area svg:last-child {
+    display: none;
+  }
+  html[lang="en"] .app .civic-header .account-login,
+  html[lang="en"] .app .civic-header .emergency-header-link {
+    padding-inline: 10px;
+    font-size: 0.88rem;
   }
 }
 
