@@ -166,8 +166,36 @@ html
   body
   .app.app
   #main
-  :is(.explorer-input-row svg, .explorer-quick span, .explorer-filters span) {
+  :is(
+    .explorer-input-row svg,
+    .explorer-quick span,
+    .explorer-filters span,
+    .explorer-results-heading span,
+    .explorer-coverage svg
+  ) {
   color: var(--ed-muted) !important;
+}
+
+html body .app.app #main .explorer-error {
+  border-color: var(--ed-maroon) !important;
+  border-left: 4px solid var(--ed-maroon) !important;
+  background: transparent !important;
+}
+
+html body .app.app #main .explorer-error svg {
+  color: var(--ed-maroon) !important;
+}
+
+html body .app.app #main .explorer-kind select {
+  border-color: var(--ed-ink) !important;
+}
+
+html body .app.app #main .empty-state {
+  color: var(--ed-ink) !important;
+}
+
+html body .app.app #main .national-facts details {
+  border-color: var(--ed-line) !important;
 }
 
 html body .app.app .account-actions > a.btn-primary {
