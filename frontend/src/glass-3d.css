@@ -971,6 +971,11 @@ html
     justify-content: center;
     flex: none;
   }
+  .app .civic-header .emergency-header-link svg {
+    display: block !important;
+    width: 20px;
+    height: 20px;
+  }
   .app .civic-header .civic-mobile-toggle {
     background: var(--ed-surface);
     color: var(--ed-ink);
@@ -1334,6 +1339,11 @@ html body .app.app .civic-hero .home-area-search-form .btn-primary:hover {
     padding: 0;
     justify-content: center;
     flex: none;
+  }
+  .app .civic-header .emergency-header-link svg {
+    display: block !important;
+    width: 20px;
+    height: 20px;
   }
 }
 
