@@ -49,7 +49,7 @@ for (const width of [320, 375, 768, 1440]) {
         menu.getByRole("link", { name: "অ্যাকাউন্ট খুলুন" }),
       ).toBeVisible();
       await expect(
-        menu.getByRole("link", { name: "প্রবেশ", exact: true }),
+        menu.getByRole("link", { name: "লগইন", exact: true }),
       ).toBeVisible();
       await page.keyboard.press("Escape");
       await expect(
