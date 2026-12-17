@@ -2230,16 +2230,22 @@ html
     rgba(255, 210, 63, 0.85) 68%,
     rgba(122, 31, 43, 0.78) 100%
   );
-  transform: translateX(-110%);
+  opacity: 0;
   animation: gw-ribbon-flow 3.2s linear infinite;
 }
 
 @keyframes gw-ribbon-flow {
   0% {
-    transform: translateX(-110%);
+    transform: translateX(0);
+    opacity: 0;
+  }
+  12%,
+  88% {
+    opacity: 1;
   }
   100% {
-    transform: translateX(460%);
+    transform: translateX(300%);
+    opacity: 0;
   }
 }
 
