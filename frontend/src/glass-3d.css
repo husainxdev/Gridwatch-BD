@@ -1858,16 +1858,17 @@ html
 }
 
 .app #main .area-status-empty {
-  padding: 20px 22px;
-  background: var(--ed-surface);
-  border: 2px dashed var(--ed-rule);
-  border-radius: 4px;
+  padding: 4px 0 4px 16px;
+  background: transparent;
+  border: 0;
+  border-left: 3px solid var(--ed-rule);
+  border-radius: 0;
   display: grid;
-  gap: 6px;
+  gap: 4px;
 }
 
 .app #main .area-status-empty strong {
-  font-size: 1.06rem;
+  font-size: 1.04rem;
   color: var(--ed-ink);
 }
 
@@ -1878,13 +1879,14 @@ html
 }
 
 .app #main .civic-loading {
-  padding: 20px 22px;
-  background: var(--ed-surface);
-  border: 2px solid var(--ed-ink);
-  border-radius: 4px;
+  padding: 8px 0 8px 16px;
+  background: transparent;
+  border: 0;
+  border-left: 3px solid var(--ed-ink);
+  border-radius: 0;
   color: var(--ed-ink);
   display: grid;
-  gap: 12px;
+  gap: 10px;
 }
 
 .app #main .civic-loading span {
@@ -1899,7 +1901,7 @@ html
 
 .app #main .civic-skeleton i {
   display: block;
-  height: 14px;
+  height: 12px;
   border-radius: 4px;
   background: var(--ed-paper-alt);
 }
@@ -1916,18 +1918,19 @@ html
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: start;
-  gap: 14px;
-  padding: 18px 20px;
-  border-radius: 4px;
-  background: var(--ed-surface);
-  border: 2px solid var(--ed-ink);
+  gap: 12px;
+  padding: 6px 0 6px 16px;
+  border: 0;
+  border-left: 3px solid var(--ed-rule);
+  border-radius: 0;
+  background: transparent;
   color: var(--ed-ink);
 }
 
 .app #main .notice-source-state > svg {
-  width: 24px;
-  height: 24px;
-  margin-top: 2px;
+  width: 22px;
+  height: 22px;
+  margin-top: 3px;
   color: var(--ed-ink);
   flex: none;
 }
@@ -1945,9 +1948,10 @@ html
 }
 
 .app #main .notice-source-state.notice-source-fetch_failed {
-  background: #fdf2f3;
-  border: 2px solid var(--ed-maroon);
-  border-left: 6px solid var(--ed-maroon);
+  background: transparent;
+  border: 0;
+  border-left: 4px solid var(--ed-maroon);
+  padding: 6px 0 6px 16px;
 }
 
 .app #main .notice-source-state.notice-source-fetch_failed > svg,
@@ -1960,10 +1964,133 @@ html
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  padding: 16px 18px;
+  padding: 4px 0 4px 14px;
+  border: 0;
+  border-left: 3px solid var(--ed-rule);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ed-muted);
+}
+
+/* Open, De-boxed Editorial Sections on Homepage */
+.app #main .civic-home > section {
+  padding-top: 20px;
+  border-top: 1px dashed var(--ed-rule);
+}
+
+.app #main .civic-home > section.civic-hero {
+  padding-top: clamp(22px, 3vw, 34px);
+  border-top: 0;
+}
+
+/* Remove legacy green vertical bar next to section headings */
+.app #main .civic-section > h2::before,
+.app #main .civic-how > h2::before,
+.app #main .civic-faq > h2::before {
+  background: var(--ed-maroon) !important;
+}
+
+/* De-boxed Report Box: single soft warm surface, NO box-inside-a-box */
+.app #main .home-report-section .quick-report {
+  background: var(--ed-paper-alt) !important;
+  border: 1px solid var(--ed-line) !important;
   border-radius: 4px;
-  background: var(--ed-surface);
-  border: 2px dashed var(--ed-rule);
+  padding: clamp(18px, 2.5vw, 24px);
+}
+
+.app #main .quick-report .selected-area.shared-area {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0;
+  padding: 6px 0 !important;
+}
+
+.app #main .quick-report .selected-area.shared-area .dashboard-area-icon {
+  background: transparent !important;
+  color: var(--ed-maroon) !important;
+  border: 0 !important;
+  padding: 0;
+  width: 22px;
+  height: 22px;
+}
+
+/* De-boxed Map Section */
+.app #main .civic-home .civic-city-map {
+  background: transparent !important;
+  border: 0 !important;
+  border-top: 1px dashed var(--ed-rule) !important;
+  border-radius: 0 !important;
+  padding: 20px 0 0 !important;
+}
+
+.app #main .city-map-icon {
+  background: transparent !important;
+  color: var(--ed-maroon) !important;
+  border: 0 !important;
+  padding: 0 !important;
+  width: 24px;
+  height: 24px;
+}
+
+/* De-boxed How It Works: open 3 columns, NO boxes */
+.app #main .civic-how ol {
+  gap: 20px 28px;
+}
+
+.app #main .civic-how li {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 8px 0 !important;
+}
+
+.app #main .civic-how .civic-step-number {
+  background: transparent !important;
+  border: 0 !important;
+  color: var(--ed-maroon) !important;
+  font-size: 1.75rem !important;
+  width: auto !important;
+  height: auto !important;
+  padding: 0 !important;
+}
+
+/* De-boxed FAQ: clean open rows with thin dashed divider lines (ZERO boxes!) */
+.app #main .civic-faq {
+  display: grid;
+  gap: 0 !important;
+}
+
+.app #main .civic-faq > h2 {
+  margin-bottom: 12px;
+}
+
+.app #main .civic-faq details {
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px dashed var(--ed-rule) !important;
+  border-radius: 0 !important;
+  padding: 4px 0 !important;
+  margin: 0 !important;
+}
+
+.app #main .civic-faq details:first-of-type {
+  border-top: 1px dashed var(--ed-rule) !important;
+}
+
+.app #main .civic-faq details summary {
+  padding: 12px 4px !important;
+  min-height: 48px;
+  font-weight: 700;
+  color: var(--ed-ink);
+}
+
+.app #main .civic-faq details summary:hover {
+  color: var(--ed-maroon);
+}
+
+.app #main .civic-faq details > p {
+  padding: 0 4px 12px !important;
+  margin: 0;
   color: var(--ed-muted);
 }
 
@@ -2056,7 +2183,7 @@ html
     .civic-report-banner
   ) {
   background: var(--ed-surface);
-  border: 2px solid var(--ed-ink);
+  border: 1px solid var(--ed-line);
   border-radius: 4px;
   box-shadow: none;
   -webkit-backdrop-filter: none;
@@ -2873,7 +3000,7 @@ html body .app.app #emergency-contact .emergency-heading p {
   color: var(--ed-muted);
 }
 
-/* Crisp Editorial 999 Bar */
+/* Crisp Editorial 999 Bar (clean, light — no heavy outer box) */
 html body .app.app #emergency-contact .emergency-danger-link {
   display: flex;
   flex-direction: row;
@@ -2881,13 +3008,14 @@ html body .app.app #emergency-contact .emergency-danger-link {
   align-items: center;
   justify-content: space-between;
   gap: 14px 20px;
-  padding: 16px 20px;
+  padding: 14px 18px;
   min-height: 74px;
   height: auto;
-  border-radius: var(--ed-radius);
+  border-radius: 4px;
   text-decoration: none;
   background: var(--ed-surface);
-  border: 2px solid var(--ed-maroon);
+  border: 1px solid var(--ed-line);
+  border-left: 4px solid var(--ed-maroon);
   box-shadow: none;
   color: var(--ed-ink);
 }
@@ -3005,14 +3133,14 @@ html body .app.app #emergency-contact .emergency-provider {
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  padding: 18px 20px;
+  padding: 16px 18px;
   min-height: 136px;
   height: 100%;
-  border-radius: var(--ed-radius);
+  border-radius: 4px;
   text-decoration: none;
   text-align: left;
   background: var(--ed-surface);
-  border: 2px solid var(--ed-ink);
+  border: 1px solid var(--ed-line);
   box-shadow: none;
   color: var(--ed-ink);
 }
