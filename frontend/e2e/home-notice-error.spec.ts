@@ -18,7 +18,9 @@ test("homepage shows one localized retry state on notice failure", async ({
   await expect(
     board.getByRole("button", { name: "আবার চেষ্টা করুন" }),
   ).toBeVisible();
-  await expect(board).toContainText("সেবাটি এখন সাময়িকভাবে বন্ধ আছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।");
+  await expect(board).toContainText(
+    "সেবাটি এখন সাময়িকভাবে বন্ধ আছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।",
+  );
   await expect(board).not.toContainText("The request");
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),

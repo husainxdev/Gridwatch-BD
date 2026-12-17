@@ -137,13 +137,17 @@ test("area directory panels stay separate and account forms stay centered", asyn
     const main = await page.locator("#main").boundingBox();
     expect(card!.width).toBeLessThanOrEqual(550);
     const portal = (await page.locator(".auth-wrap").boundingBox())!;
-    expect(Math.abs(portal.x + portal.width / 2 - main!.x - main!.width / 2)).toBeLessThan(2);
+    expect(
+      Math.abs(portal.x + portal.width / 2 - main!.x - main!.width / 2),
+    ).toBeLessThan(2);
     if (width > 860) {
       const showcase = (await page.locator(".auth-showcase").boundingBox())!;
       expect(showcase.x + showcase.width).toBeLessThan(card!.x);
       expect(card!.x + card!.width).toBeLessThanOrEqual(portal.x + portal.width + 1);
     } else {
-      expect(Math.abs(card!.x + card!.width / 2 - portal.x - portal.width / 2)).toBeLessThan(2);
+      expect(
+        Math.abs(card!.x + card!.width / 2 - portal.x - portal.width / 2),
+      ).toBeLessThan(2);
     }
   }
 });
