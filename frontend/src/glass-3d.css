@@ -4304,7 +4304,8 @@ html body .app.app .civic-hero.dark-status-hero .dark-status-inner {
   gap: 12px;
 }
 
-html body .app.app .civic-hero.dark-status-hero .dark-status-brand {
+html body .app.app #main .civic-hero.dark-status-hero .dark-status-brand,
+html body .app.app #main .civic-hero.dark-status-hero .dark-status-brand span {
   margin: 0;
   display: inline-flex;
   align-items: center;
@@ -4312,15 +4313,23 @@ html body .app.app .civic-hero.dark-status-hero .dark-status-brand {
   font-size: 0.95rem;
   font-weight: 700;
   letter-spacing: 0.01em;
-  color: #f8fafc;
+  color: #f8fafc !important;
 }
 
 html
   body
   .app.app
+  #main
   .civic-hero.dark-status-hero[data-hero-theme="cream"]
-  .dark-status-brand {
-  color: var(--ed-ink);
+  .dark-status-brand,
+html
+  body
+  .app.app
+  #main
+  .civic-hero.dark-status-hero[data-hero-theme="cream"]
+  .dark-status-brand
+  span {
+  color: var(--ed-ink) !important;
 }
 
 .dark-status-brand svg {
