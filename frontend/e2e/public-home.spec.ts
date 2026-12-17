@@ -209,7 +209,10 @@ test("public home renders real area evidence, preserves stale facts and changes 
         })
       : route.continue(),
   );
-  await page.getByRole("button", { name: "আবার দেখুন" }).click();
+  await page
+    .locator("#area-overview")
+    .getByRole("button", { name: "হালনাগাদ করুন" })
+    .click();
   await expect(
     page.locator("#area-overview .notice-source-fetch_failed"),
   ).toContainText("নোটিশ আনা যায়নি");
