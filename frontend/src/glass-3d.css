@@ -942,7 +942,19 @@ html
   html body .app.app .civic-header .area-ribbon {
     display: flex;
   }
-  .app .civic-header .reading-trigger,
+  .app .civic-header .reading-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 2px solid var(--ed-ink);
+    border-radius: 4px;
+    color: var(--ed-ink);
+    min-height: 48px;
+    min-width: 48px;
+    padding: 0 8px;
+    gap: 2px;
+  }
   .app .civic-header .account-login,
   .app .civic-header .account-actions > a[href="/register"],
   .app .civic-header .emergency-header-link span {
@@ -989,16 +1001,58 @@ html
   }
 }
 
+@media (max-width: 640px) {
+  html body .app.app .civic-header .area-ribbon {
+    display: none;
+  }
+  html body .app.app .site-header .brand {
+    flex-shrink: 0;
+    font-size: 1.02rem;
+    gap: 5px;
+  }
+  html body .app.app #main .civic-hero .quick-places {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 8px;
+    margin-top: 10px;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  html body .app.app #main .civic-hero .quick-places::-webkit-scrollbar {
+    display: none;
+  }
+  html
+    body
+    .app.app
+    #main
+    .civic-hero
+    .quick-places
+    :is(.btn, .ward-placeholder) {
+    flex: none;
+    width: auto;
+    white-space: nowrap;
+    padding-inline: 12px;
+  }
+}
+
 @media (max-width: 400px) {
   .app .civic-header .site-header-inner {
-    gap: 5px;
+    gap: 4px;
     padding-inline: 10px;
   }
-  .app .site-header .brand {
-    font-size: 0.98rem;
+  html body .app.app .site-header .brand {
+    font-size: 0.92rem;
+    gap: 4px;
   }
-  .app .civic-header .emergency-header-link {
-    display: none;
+  html body .app.app .civic-header .reading-trigger,
+  .app .civic-header .notification-bell,
+  .app .civic-header .emergency-header-link,
+  .app .civic-header .civic-mobile-toggle {
+    min-width: 42px;
+    width: 42px;
+    min-height: 48px;
+    padding: 0;
   }
 }
 
@@ -1312,7 +1366,19 @@ html body .app.app .civic-hero .home-area-search-form .btn-primary:hover {
   html body .app.app .civic-header .area-ribbon {
     display: flex;
   }
-  .app .civic-header .reading-trigger,
+  .app .civic-header .reading-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 2px solid var(--ed-ink);
+    border-radius: 4px;
+    color: var(--ed-ink);
+    min-height: 48px;
+    min-width: 48px;
+    padding: 0 8px;
+    gap: 2px;
+  }
   .app .civic-header .account-login,
   .app .civic-header .account-actions > a[href="/register"],
   .app .civic-header .emergency-header-link span {

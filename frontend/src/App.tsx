@@ -40,23 +40,6 @@ import { NotificationBell } from "./Notifications";
 export { Overview } from "./Overview";
 export { Sources, Help as Roadmap } from "./SitePages";
 
-function HeaderLanguage() {
-  const { locale, choose } = useLanguage();
-  const next = locale === "bn" ? "en" : "bn";
-  return (
-    <button
-      type="button"
-      className="header-language-toggle"
-      lang={next}
-      aria-label={
-        next === "en" ? "EN — View in English" : "বাং — বাংলায় দেখুন"
-      }
-      onClick={() => choose(next)}
-    >
-      {next === "en" ? "EN" : "বাং"}
-    </button>
-  );
-}
 function AreaRibbon() {
   const { area, open, loading } = useSelectedArea();
   const place = usePlaceLabel();
@@ -238,7 +221,6 @@ export default function App({ children }: { children: ReactNode }) {
               className="account-actions"
               data-checking={checking || undefined}
             >
-              <HeaderLanguage />
               <DisplayPreferences />
               <AreaRibbon />
               {user ? (
