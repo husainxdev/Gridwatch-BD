@@ -307,6 +307,29 @@ html
   color: var(--ed-maroon) !important;
 }
 
+html body .app.app .reading-panel .btn {
+  background: var(--ed-surface);
+  border: 2px solid var(--ed-ink);
+  border-radius: 4px;
+  color: var(--ed-ink);
+  min-height: 48px;
+}
+
+html body .app.app .reading-panel .btn[aria-pressed="true"],
+html body .app.app .civic-drawer .btn-primary {
+  background: var(--ed-ink);
+  border: 2px solid var(--ed-ink);
+  border-radius: 4px;
+  color: #ffffff;
+  min-height: 48px;
+}
+
+html body .app.app .civic-drawer .btn-primary:hover {
+  background: var(--ed-maroon);
+  border-color: var(--ed-maroon);
+  color: #ffffff;
+}
+
 .app #main .city-map-icon {
   background: var(--ed-paper) !important;
   color: var(--ed-maroon) !important;
@@ -562,6 +585,20 @@ html
     align-items: center;
     gap: 6px;
     margin-inline-start: auto;
+  }
+  html
+    body
+    .app.app
+    .civic-header
+    .account-actions
+    > button.header-language-toggle {
+    display: inline-flex;
+    min-width: 48px;
+    min-height: 48px;
+    padding: 0 10px;
+  }
+  html body .app.app .civic-header .area-ribbon {
+    display: flex;
   }
   .app .civic-header .reading-trigger,
   .app .civic-header .account-login,
