@@ -77,6 +77,10 @@ class Settings(BaseSettings):
     report_future_seconds: int = Field(default=300, ge=0, le=600)
     report_rate_limit: int = Field(default=20, ge=1, le=1000)
     report_cooldown_seconds: int = Field(default=600, ge=0, le=3600)
+    guest_report_ip_limit: int = Field(default=10, ge=1, le=1000)
+    guest_report_ip_window_seconds: int = Field(default=600, ge=60, le=3600)
+    report_ip_burst_limit: int = Field(default=60, ge=1, le=1000)
+    report_ip_burst_window_seconds: int = Field(default=60, ge=10, le=3600)
     auth_rate_limit: int = Field(default=60, ge=1, le=10000)
     auth_rate_window_seconds: int = Field(default=60, ge=1, le=86400)
     database_url: str

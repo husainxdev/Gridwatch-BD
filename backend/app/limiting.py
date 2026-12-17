@@ -62,3 +62,39 @@ def limit_auth(request: Request):
             "Too many attempts; try again later",
             headers={"Retry-After": str(settings.auth_rate_window_seconds)},
         )
+
+
+def limit_guest_report(request: Request):
+    if request.method != "POST":
+        return
+    settings = get_settings()
+    host = request.client.host if request.client else "unknown"
+    if not allow_request(
+        "guest-report",
+        host,
+        settings.guest_report_ip_limit,
+        settings.guest_report_ip_window_seconds,
+    ):
+        raise HTTPException(
+            429,
+            "অল্প সময়ে অনেকবার রিপোর্ট করা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।",
+            headers={"Retry-After": str(settings.guest_report_ip_window_seconds)},
+        )
+
+
+def limit_report(request: Request):
+    if request.method != "POST":
+        return
+    settings = get_settings()
+    host = request.client.host if request.client else "unknown"
+    if not allow_request(
+        "auth-report",
+        host,
+        settings.report_ip_burst_limit,
+        settings.report_ip_burst_window_seconds,
+    ):
+        raise HTTPException(
+            429,
+            "অল্প সময়ে অনেকবার রিপোর্ট করা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।",
+            headers={"Retry-After": str(settings.report_ip_burst_window_seconds)},
+        )

@@ -6,29 +6,66 @@
     <title>অফলাইন · GridWatch BD</title>
     <style>
       body {
-        background: #fafaf5;
-        color: #1b4d3e;
+        margin: 0;
+        background: #fbf6ec;
+        color: #1f1a17;
+        font-family: "Hind Siliguri", "Nirmala UI", system-ui, sans-serif;
         padding: 24px;
-        line-height: 1.7;
+        line-height: 1.65;
+      }
+      main {
+        max-width: 640px;
+        margin: 24px auto;
+        padding: 24px;
+        background: #ffffff;
+        border: 2px solid #1f1a17;
+        border-radius: 4px;
+      }
+      .badge {
+        display: inline-block;
+        padding: 4px 10px;
+        margin-bottom: 12px;
+        background: #fdf2f3;
+        border: 2px solid #7a1f2b;
+        border-radius: 4px;
+        color: #7a1f2b;
+        font-weight: 700;
+        font-size: 14px;
+      }
+      h1 {
+        margin: 0 0 12px;
+        color: #1f1a17;
+      }
+      p {
+        margin: 0 0 20px;
+        color: #5c5047;
       }
       a {
         display: inline-flex;
         align-items: center;
+        justify-content: center;
         min-height: 48px;
-        color: #1b4d3e;
+        padding: 0 20px;
+        border-radius: 4px;
+        border: 2px solid #1f1a17;
+        background: #1f1a17;
+        color: #ffffff;
+        font-weight: 700;
+        text-decoration: none;
       }
       a:focus-visible {
-        outline: 2px solid #1b4d3e;
-        outline-offset: 4px;
+        outline: 3px solid #7a1f2b;
+        outline-offset: 3px;
       }
     </style>
   </head>
   <body>
     <main>
-      <h1>অফলাইন</h1>
+      <span class="badge" id="offline-badge">অফলাইন · পুরোনো কপি</span>
+      <h1>ইন্টারনেট সংযোগ নেই</h1>
       <p>
-        এই পাতা আগে সংরক্ষিত হয়নি। আগে দেখা প্রকাশিত তথ্য পাওয়া গেলে হোম পেজে
-        দেখুন।
+        এই পাতাটি আগে সংরক্ষিত হয়নি। হোম পেজে গেলে আগে দেখা পুরোনো সংরক্ষিত
+        তথ্য (যদি থাকে) দেখতে পারবেন — সেটি লাইভ তথ্য নয়।
       </p>
       <a href="/">এলাকার তথ্যে যান</a>
     </main>
@@ -37,9 +74,11 @@
         if (localStorage.getItem("gridwatch-language") === "en") {
           document.documentElement.lang = "en";
           document.title = "Offline · GridWatch BD";
-          document.querySelector("h1").textContent = "Offline";
+          document.getElementById("offline-badge").textContent =
+            "Offline · Old cached copy";
+          document.querySelector("h1").textContent = "No internet connection";
           document.querySelector("main p").textContent =
-            "This page has not been saved for offline use. Previously viewed public information may still be available on the homepage.";
+            "This page has not been saved for offline use. Previously viewed public data on the homepage may still open as an old cached copy — it is not live.";
           document.querySelector("main a").textContent =
             "Go to area information";
         }

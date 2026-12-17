@@ -4,6 +4,7 @@ import { useLanguage } from "../language";
 
 import { useEffect, useId, useRef, useState } from "react";
 import { setNumeralStyle } from "../bangla";
+import { OFFLINE_CACHE_EVENT } from "../client";
 import { LuCheck, LuChevronDown, LuX } from "../icons";
 import { Button } from "./ui";
 
@@ -300,19 +301,27 @@ export function DisplayPreferences() {
 export function OfflineBanner() {
   const { t } = useLanguage();
   const [offline, setOffline] = useState(false);
+  const [servedCache, setServedCache] = useState(false);
 
   useEffect(() => {
-    const update = () => setOffline(!navigator.onLine);
+    const update = () => {
+      const isOff = !navigator.onLine;
+      setOffline(isOff);
+      if (!isOff) setServedCache(false);
+    };
+    const onOfflineCache = () => setServedCache(true);
     update();
     window.addEventListener("online", update);
     window.addEventListener("offline", update);
+    window.addEventListener(OFFLINE_CACHE_EVENT, onOfflineCache);
     return () => {
       window.removeEventListener("online", update);
       window.removeEventListener("offline", update);
+      window.removeEventListener(OFFLINE_CACHE_EVENT, onOfflineCache);
     };
   }, []);
 
-  return offline ? (
+  return offline || servedCache ? (
     <p className="offline-banner" role="status">
       {t("অফলাইন, সর্বশেষ সংরক্ষিত তথ্য দেখানো হচ্ছে।")}
     </p>

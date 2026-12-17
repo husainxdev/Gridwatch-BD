@@ -58,7 +58,7 @@ from .evidence_service import (
     serialize,
     started_notices,
 )
-from .limiting import limit_auth
+from .limiting import limit_guest_report, limit_report
 from .models import (
     EvidenceAudit,
     Location,
@@ -934,6 +934,7 @@ def report_retry(seconds):
     response_model=ReportResponse,
     response_model_exclude_unset=True,
     status_code=201,
+    dependencies=[Depends(limit_report)],
 )
 def submit_report(
     body: Observation, db: Session = Depends(get_db), user: User = Depends(current_user)
@@ -946,7 +947,7 @@ def submit_report(
     response_model=ReportResponse,
     response_model_exclude_unset=True,
     status_code=201,
-    dependencies=[Depends(limit_auth)],
+    dependencies=[Depends(limit_guest_report)],
 )
 def submit_guest_report(body: Observation, db: Session = Depends(get_db)):
     if not body.device_id or body.observed_at or body.note or body.kind == "still_off":
