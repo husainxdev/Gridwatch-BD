@@ -1427,8 +1427,8 @@ body:has(#gw[data-theme="dark"]) {
   font-family: inherit;
   line-height: normal;
 }
-#gw .nearby-row {
-  border-radius: 0;
+#gw .nearby-name {
+  display: block;
 }
 #gw .emergency-nums strong {
   font-size: inherit;
@@ -1454,7 +1454,6 @@ body:has(#gw[data-theme="dark"]) {
 #gw .arc-val,
 #gw .arc-sub,
 #gw .stat-value,
-#gw .meta-caption,
 #gw .next-countdown,
 #gw .emergency-nums strong {
   font-family: Inter, "Hind Siliguri", sans-serif;
@@ -1526,4 +1525,20 @@ html:has(#gw) {
 }
 #gw .diagram-svg:focus-visible {
   outline-offset: -2px;
+}
+
+#gw .nearby-left > span:last-child {
+  font-size: 0;
+}
+#gw .nearby-name {
+  line-height: 24px;
+}
+#gw .nearby-sub {
+  line-height: 20px;
+}
+#gw .hero-main [aria-live] {
+  line-height: normal;
+}
+#gw .hero-main .hero-meta-row {
+  line-height: 1.5;
 }
