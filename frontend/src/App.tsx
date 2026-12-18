@@ -156,6 +156,11 @@ export default function App({ children }: { children: ReactNode }) {
       )}
     </>
   );
+  if (
+    currentPath.split("?")[0] === "/" &&
+    new URLSearchParams(currentPath.split("?")[1]).get("view") !== "full"
+  )
+    return <>{children}</>;
   return (
     <>
       <PageMotion />

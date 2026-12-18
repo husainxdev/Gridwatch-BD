@@ -21,9 +21,11 @@ type Pulse = { recent: CommunitySummary; without_power_by_interval: number[] };
 export function QuickReport({
   onReport,
   compact = false,
+  inline = false,
 }: {
   onReport: () => Promise<void>;
   compact?: boolean;
+  inline?: boolean;
 }) {
   const { user, checking } = useSession();
   return (
@@ -31,6 +33,7 @@ export function QuickReport({
       key={checking ? "checking" : (user?.id ?? "guest")}
       onReport={onReport}
       compact={compact}
+      inline={inline}
     />
   );
 }
@@ -38,9 +41,11 @@ export function QuickReport({
 function ReportPanel({
   onReport,
   compact,
+  inline,
 }: {
   onReport: () => Promise<void>;
   compact: boolean;
+  inline: boolean;
 }) {
   const t = useTranslations();
   const placeLabel = usePlaceLabel();
@@ -156,6 +161,32 @@ function ReportPanel({
   const pulseFresh = useCommunityFreshness(recent, pulse.stale);
   const buckets = pulse.data?.without_power_by_interval ?? [];
 
+  if (inline)
+    return (
+      <>
+        {(["power_back", "power_off"] as const).map((kind) => {
+          const status = kind === "power_back" ? "on" : "off";
+          return (
+            <button
+              key={kind}
+              className={"btn-report " + status}
+              disabled={loading || checking || busy !== null}
+              onClick={(e) => (area ? void send(kind) : open(e.currentTarget))}
+            >
+              <span className={"status-dot dot-" + status} />
+              {busy === kind
+                ? "…"
+                : t(status === "on" ? "বিদ্যুৎ আছে" : "বিদ্যুৎ নেই")}
+            </button>
+          );
+        })}
+        {(error || receipt) && (
+          <span role="status">
+            {error || t("ধন্যবাদ, আপনার সংযোগের রিপোর্ট জমা হয়েছে।")}
+          </span>
+        )}
+      </>
+    );
   return (
     <Card
       title={t("নিজের সংযোগের অবস্থা জানান")}
