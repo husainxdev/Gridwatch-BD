@@ -114,3 +114,27 @@ test("Weather outage leaves area selection and all services available", async ({
   await expect(page.locator(".civic-home")).toBeVisible();
   await expect(page.locator(".site-header")).toBeVisible();
 });
+
+test("Design preview starts at the search header and keeps the meter beside the verdict", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 956, height: 980 });
+  await page.goto("/design-preview");
+  await expect(page.locator(".arc-val")).toHaveText("৮৭%");
+  await expect(page.locator(".city-pill")).toContainText("নমুনা");
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [956, 480, 375, 320]) {
+    await page.setViewportSize({ width, height: 980 });
+    await expect(page.locator(".page-head")).toBeInViewport();
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width);
+    const headline = await page.locator(".hero-headline").boundingBox();
+    const arc = await page.locator(".arc-meter-box").boundingBox();
+    expect(arc!.x).toBeGreaterThanOrEqual(headline!.x + headline!.width - 1);
+    expect(arc!.y).toBeLessThan(headline!.y + headline!.height);
+  }
+  await page.locator("#theme-toggle").click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+});

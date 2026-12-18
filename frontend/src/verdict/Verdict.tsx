@@ -26,6 +26,7 @@ import "@fontsource/inter/latin-500.css";
 import "@fontsource/inter/latin-600.css";
 import "@fontsource/inter/latin-700.css";
 import "./verdict.css";
+import "./compact.css";
 
 const MapView = dynamic(() => import("./SylhetMap"), {
   ssr: false,
@@ -395,6 +396,11 @@ export default function Verdict({
             aria-label={l("এলাকা নির্বাচন", "Choose area")}
           >
             {list(true)}
+            {!total && !loading && areas.length > 0 && (
+              <a className="area-pill sample-link" href="/design-preview">
+                {l("জিন্দাবাজার · নমুনা", "Zindabazar · Demo")}
+              </a>
+            )}
             {!areas.length && (
               <button
                 className="area-pill"
