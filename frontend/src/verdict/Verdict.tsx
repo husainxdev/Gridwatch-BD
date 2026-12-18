@@ -604,7 +604,8 @@ export default function Verdict({
                 "তথ্য সূত্র: বিদ্যুৎ অফিসের নোটিশ, Open-Meteo ও বাসিন্দাদের রিপোর্ট",
                 "Sources: utility notices, Open-Meteo & resident reports",
               )}{" "}
-              · <a href={full}>{l("সব সেবা", "All services")}</a>
+              · <a href="/design-preview">{l("নমুনা দেখুন", "View demo")}</a> ·{" "}
+              <a href={full}>{l("সব সেবা", "All services")}</a>
             </span>
             <div className="emergency-nums">
               <a href="tel:999">
