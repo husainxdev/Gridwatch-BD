@@ -40,23 +40,6 @@ import { NotificationBell } from "./Notifications";
 export { Overview } from "./Overview";
 export { Sources, Help as Roadmap } from "./SitePages";
 
-function HeaderLanguage() {
-  const { locale, choose } = useLanguage();
-  const next = locale === "bn" ? "en" : "bn";
-  return (
-    <button
-      type="button"
-      className="header-language-toggle"
-      lang={next}
-      aria-label={
-        next === "en" ? "EN — View in English" : "বাং — বাংলায় দেখুন"
-      }
-      onClick={() => choose(next)}
-    >
-      {next === "en" ? "EN" : "বাং"}
-    </button>
-  );
-}
 function AreaRibbon() {
   const { area, open, loading } = useSelectedArea();
   const place = usePlaceLabel();
@@ -137,14 +120,14 @@ export default function App({ children }: { children: ReactNode }) {
         <LuCalendar aria-hidden="true" />
         {t(" কাজের সময়")}
       </NavLink>
-    </>
-  );
-  const moreLinks = (
-    <>
       <NavLink to="/dashboard">
         <LuActivity aria-hidden="true" />
         {t(" ড্যাশবোর্ড")}
       </NavLink>
+    </>
+  );
+  const moreLinks = (
+    <>
       <NavLink to="/areas">
         <LuMapPin aria-hidden="true" />
         {t(" এলাকা খুঁজুন")}
@@ -222,9 +205,20 @@ export default function App({ children }: { children: ReactNode }) {
                   id="secondary-navigation"
                   className="civic-dropdown"
                   hidden={!menuOpen}
-                  onClick={() => setOpenFor(null)}
+                  onClick={(e) => {
+                    if ((e.target as HTMLElement).closest("a"))
+                      setOpenFor(null);
+                  }}
                 >
                   {moreLinks}
+                  <div className="extra-controls">
+                    <AreaRibbon />
+                    <DisplayPreferences />
+                    <a href="#emergency-contact">
+                      <LuPhone aria-hidden="true" />
+                      {t("জরুরি কল")}
+                    </a>
+                  </div>
                 </div>
               </div>
             </nav>
@@ -238,7 +232,6 @@ export default function App({ children }: { children: ReactNode }) {
               className="account-actions"
               data-checking={checking || undefined}
             >
-              <HeaderLanguage />
               <DisplayPreferences />
               <AreaRibbon />
               {user ? (
@@ -258,7 +251,7 @@ export default function App({ children }: { children: ReactNode }) {
               ) : (
                 <>
                   <Link className="account-login" to="/login">
-                    {t("প্রবেশ")}
+                    {locale === "bn" ? "প্রবেশ" : t("প্রবেশ")}
                   </Link>
                   <ButtonLink className="btn-sm btn-primary" to="/register">
                     {t("অ্যাকাউন্ট খুলুন")}

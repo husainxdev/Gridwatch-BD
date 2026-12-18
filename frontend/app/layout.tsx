@@ -9,8 +9,7 @@ import "@fontsource/hind-siliguri/600.css";
 import "@fontsource/hind-siliguri/700.css";
 import "../src/design-tokens.css";
 import "../src/styles.css";
-import "../src/antigravity.css";
-import "../src/glass-3d.css";
+import "../src/civic.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getSiteLocale();
