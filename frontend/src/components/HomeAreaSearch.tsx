@@ -20,13 +20,7 @@ type Recognition = {
   abort: () => void;
 };
 
-export function HomeAreaSearch({
-  cities,
-  children,
-}: {
-  cities: string[];
-  children: React.ReactNode;
-}) {
+export function HomeAreaSearch({ cities }: { cities: string[] }) {
   const { locale, t } = useLanguage();
   const [narrow, setNarrow] = useState(true);
   const [ready, setReady] = useState(false);
@@ -133,6 +127,7 @@ export function HomeAreaSearch({
   }
   return (
     <div className="home-area-search">
+      <label htmlFor="home-area-search">{t("এলাকার নাম খুঁজুন")}</label>
       <form
         className="home-area-search-form"
         role="search"
@@ -143,6 +138,7 @@ export function HomeAreaSearch({
           if (ready && input.current) open(input.current, query.trim());
         }}
       >
+        <LuSearch className="search-icon" aria-hidden="true" />
         <TextInput
           ref={input}
           id="home-area-search"
@@ -151,7 +147,9 @@ export function HomeAreaSearch({
           placeholder={
             narrow
               ? t("এলাকা বা ওয়ার্ড")
-              : t("এলাকা বা ওয়ার্ড লিখুন (যেমন: আম্বরখানা, ওয়ার্ড ২)")
+              : locale === "en"
+                ? "Enter an area, e.g. Sylhet, Ward 1"
+                : "এলাকার নাম লিখুন, যেমন: সিলেট, ওয়ার্ড ১"
           }
           value={query}
           onChange={(event) => {
@@ -175,14 +173,12 @@ export function HomeAreaSearch({
       </form>
       {message && <p role="status">{t(message)}</p>}
       <div className="quick-places">
-        {children}
         {!!cities.length && (
           <div
             className="civic-city-chips"
             role="group"
             aria-label={t("দ্রুত বাছুন")}
           >
-            <span>{t("দ্রুত বাছুন")}</span>
             {cities.map((city) => (
               <Button
                 type="button"

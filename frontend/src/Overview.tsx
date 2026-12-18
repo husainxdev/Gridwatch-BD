@@ -12,17 +12,9 @@ import {
 import { formatNumber } from "./bangla";
 import type { AreaStatus, NoticePage } from "./evidence-types";
 import { useState } from "react";
-import {
-  LuArrowRight,
-  LuBookOpen,
-  LuCalendar,
-  LuChevronDown,
-  LuMapPin,
-  LuRefreshCw,
-} from "./icons";
+import { LuArrowRight, LuCalendar, LuChevronDown, LuRefreshCw } from "./icons";
 import { shortTime } from "./client";
-import { WardShortcuts, useVerifiedWards } from "./components/ElectricityFacts";
-import { HomeAreaSearch } from "./components/HomeAreaSearch";
+import { CivicHero } from "./components/CivicHero";
 import { NeighborhoodPulseStory } from "./components/NeighborhoodPulseStory";
 import { GlassCityMap } from "./components/GlassCityMap";
 import { AreaAtAGlance } from "./components/AreaAtAGlance";
@@ -40,7 +32,6 @@ import {
 } from "./components/CivicHomeSections";
 import {
   EvidenceBadge,
-  PageHeading,
   SectionHeading,
   Button,
   ButtonLink,
@@ -61,7 +52,7 @@ export function Overview() {
   const t = useTranslations();
   const [params, setParams] = useSearchParams();
   const selection = useSelectedArea();
-  const wards = useVerifiedWards();
+
   const selected = selection.loading ? "" : (selection.area?.id ?? "");
   const requestedPage = Number(params.get("page") || 1);
   const page =
@@ -165,110 +156,21 @@ export function Overview() {
 
   return (
     <div className="civic-home">
-      {/* 1. Title with bulb + Search */}
-      <section className="home-intro civic-hero" aria-labelledby="home-title">
-        <div
-          role="img"
-          aria-label={t(
-            "সন্ধ্যায় বাংলাদেশের একটি আবাসিক এলাকা ও বিদ্যুতের খুঁটি",
-          )}
-          className="civic-hero-photo"
-        />
-        <div className="civic-hero-content">
-          <div className="editorial-hero-head">
-            <span
-              className="editorial-hero-bulb"
-              data-state={heroVisualState}
-              aria-hidden="true"
-            >
-              <svg viewBox="0 0 48 64">
-                <path
-                  className="hero-bulb-glass"
-                  d="M24 6C13.5 6 6 13.5 6 23c0 6.5 3.6 10.5 6.8 14.2 1.8 2.2 2.8 4.2 3.2 6.8h16c.4-2.6 1.4-4.6 3.2-6.8C38.4 33.5 42 29.5 42 23c0-9.5-7.5-17-18-17z"
-                />
-                <path
-                  className="hero-bulb-base"
-                  d="M17 49h14M18 54h12M21 59h6"
-                />
-              </svg>
-            </span>
-            <PageHeading
-              id="home-title"
-              aria-label={t("আপনার এলাকার বিদ্যুতের খবর")}
-            >
-              <span>{t("আপনার এলাকায়")}</span>{" "}
-              <span className="hero-title-accent">{t("বিদ্যুৎ আছে?")}</span>
-            </PageHeading>
-          </div>
-          <p className="civic-tagline">
-            {t("আপনার এলাকার বিদ্যুতের খবর ও ঘোষিত সময়সূচি।")}
-          </p>
-          <HomeAreaSearch cities={summary.data?.quick_cities ?? []}>
-            {!fictional && <WardShortcuts wards={wards} />}
-          </HomeAreaSearch>
-        </div>
-        <aside
-          className="editorial-hero-index"
-          aria-label={t("এই পাতার মূল অংশ")}
+      <CivicHero cities={summary.data?.quick_cities} />
+      {selected && (
+        <section
+          id="quick-report"
+          className="home-report-section"
+          tabIndex={-1}
+          aria-label={t("নিজের সংযোগের অবস্থা জানান")}
         >
-          <Link className="editorial-index-item" to="/notices">
-            <span className="editorial-index-icon" aria-hidden="true">
-              <LuBookOpen />
-            </span>
-            <div className="editorial-index-copy">
-              <h2>{t("অফিসের নোটিশ")}</h2>
-              <p>{t("বিদ্যুৎ অফিসের প্রকাশিত ঘোষণা")}</p>
-            </div>
-            <LuArrowRight
-              className="editorial-index-arrow"
-              aria-hidden="true"
-            />
-          </Link>
-          <a className="editorial-index-item" href="#area-overview">
-            <span className="editorial-index-icon" aria-hidden="true">
-              <LuCalendar />
-            </span>
-            <div className="editorial-index-copy">
-              <h2>{t("লোডশেডিং সূচি")}</h2>
-              <p>{t("আজকের ঘোষিত সময়")}</p>
-            </div>
-            <LuArrowRight
-              className="editorial-index-arrow"
-              aria-hidden="true"
-            />
-          </a>
-          <a className="editorial-index-item" href="#city-map-title">
-            <span className="editorial-index-icon" aria-hidden="true">
-              <LuMapPin />
-            </span>
-            <div className="editorial-index-copy">
-              <h2>{t("মানচিত্র")}</h2>
-              <p>{t("কোন এলাকা থেকে রিপোর্ট আসছে")}</p>
-            </div>
-            <LuArrowRight
-              className="editorial-index-arrow"
-              aria-hidden="true"
-            />
-          </a>
-          <p className="editorial-index-disclaimer">
-            {t("মানুষের রিপোর্ট সরকারি তথ্য নয়।")}
-          </p>
-        </aside>
-      </section>
-
-      {/* 2. Report box (also acts as unified area prompt when no area is selected) */}
-      <section
-        id="quick-report"
-        className="home-report-section"
-        tabIndex={-1}
-        aria-label={t("নিজের সংযোগের অবস্থা জানান")}
-      >
-        <QuickReport
-          key={selected || "unselected"}
-          onReport={() => board.refresh()}
-          compact={Boolean(selected)}
-        />
-      </section>
+          <QuickReport
+            key={selected}
+            onReport={() => board.refresh()}
+            compact
+          />
+        </section>
+      )}
 
       {/* 3. Area status (shown when loading or area selected — avoids duplicate empty prompt) */}
       {(resolvingArea || selected) && (
