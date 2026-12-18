@@ -4,12 +4,13 @@ import { join } from "node:path";
 // Standalone design specimen. No user data, authentication or reporting API.
 export const dynamic = "force-static";
 
-const asset = (file: string) => readFileSync(join(process.cwd(), file));
+const asset = (file: string) =>
+  readFileSync(join(process.cwd(), "node_modules", file));
 const text = (file: string) => asset(file).toString("utf8");
 function previewFonts() {
   let css = "";
   for (const family of ["hind-siliguri", "inter"]) {
-    const root = "node_modules/@fontsource/" + family + "/";
+    const root = "@fontsource/" + family + "/";
     for (const weight of [400, 500, 600, 700]) {
       for (const subset of family === "inter"
         ? ["latin"]
@@ -32,18 +33,26 @@ export function GET() {
     .map(
       (file) =>
         '<script src="data:text/javascript;base64,' +
-        asset("node_modules/" + file).toString("base64") +
+        asset(file).toString("base64") +
         '"></script>',
     )
     .join("");
   const styles =
     "<style>" +
     previewFonts() +
-    text("node_modules/leaflet/dist/leaflet.css") +
+    text("leaflet/dist/leaflet.css") +
     "/*" +
-    text("node_modules/leaflet/LICENSE") +
+    text("leaflet/LICENSE") +
     "*/</style>";
-  const html = text("design-reference.html")
+  const mobile = readFileSync(
+    join(process.cwd(), "src/verdict/compact.css"),
+    "utf8",
+  );
+  const html = readFileSync(
+    join(process.cwd(), "design-reference.html"),
+    "utf8",
+  )
+    .replace("<body>", '<body id="gw">')
     .replace(
       /<link rel="preconnect"[\s\S]*?<style>/,
       () => styles + libraries + "<style>",
@@ -56,10 +65,10 @@ export function GET() {
       '<span class="city-pill"',
       '<a class="city-pill" style="text-decoration:none" href="/" aria-label="মূল সাইটে ফিরুন"',
     )
-    .replace('id="city-pill">সিলেট</span>', 'id="city-pill">সিলেট · নমুনা</a>')
+    .replace('id="city-pill">সিলেট</span>', 'id="city-pill">নমুনা · ফিরুন</a>')
     .replace(
       "isBn ? 'সিলেট' : 'Sylhet'",
-      "isBn ? 'সিলেট · নমুনা' : 'Sylhet · Demo'",
+      "isBn ? 'নমুনা · ফিরুন' : 'Demo · Back'",
     )
     .replaceAll("লাইভ ·", "নমুনা ·")
     .replaceAll("Live ·", "Demo ·")
@@ -73,18 +82,7 @@ export function GET() {
       "Sources: BPDB Sylhet schedules, Open-Meteo weather & local resident reports",
       "Design preview only. All votes, locations, weather and notices are examples.",
     )
-    .replace(
-      "</body>",
-      `<script>
- document.fonts.ready.then(()=>{
- if(innerWidth>860){
- const pills=document.querySelector('.area-pills');
- scrollTo(0,pills.getBoundingClientRect().top+scrollY-document.querySelector('.topbar').offsetHeight);
- document.querySelectorAll('.hour-hit')[23].dispatchEvent(new MouseEvent('mouseenter'));
- }
- })
- </script></body>`,
-    );
+    .replace("</head>", () => "<style>" + mobile + "</style></head>");
   return new Response(html, {
     headers: { "Content-Type": "text/html; charset=utf-8" },
   });

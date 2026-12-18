@@ -1,0 +1,277 @@
+/* One compact layout for the real page and the isolated design example. */
+@media (max-width: 860px) {
+  #gw .hero-card {
+    padding: 16px;
+  }
+  #gw .hero-top {
+    padding: 0;
+    gap: 12px;
+    grid-template-columns: minmax(0, 1fr) 154px;
+  }
+  #gw .hero-main {
+    min-width: 0;
+    gap: 10px;
+  }
+  #gw .hero-main > div + div {
+    min-width: 0;
+  }
+  #gw .hero-icon-wrap {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+  }
+  #gw .hero-icon-wrap svg {
+    width: 21px;
+    height: 21px;
+  }
+  #gw .arc-meter-box {
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 5px;
+    text-align: center;
+  }
+  #gw .arc-svg {
+    width: 100%;
+    max-width: 136px;
+    height: auto;
+  }
+  #gw .hero-stats {
+    margin-top: 14px;
+    gap: 8px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #gw .stat-cell {
+    padding: 9px 10px;
+    overflow-wrap: anywhere;
+  }
+  #gw .hero-action-bar {
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 10px;
+  }
+  #gw .report-actions {
+    flex-wrap: wrap;
+  }
+  #gw .hero-headline {
+    font-size: 22px;
+  }
+  #gw .hero-meta-row {
+    gap: 5px;
+  }
+  #gw .weather-pill {
+    margin-top: 8px;
+    line-height: 1.45;
+  }
+  #gw .area-pills {
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  #gw .area-pill {
+    padding: 7px 11px;
+    gap: 6px;
+  }
+  #gw .container {
+    padding: 18px 14px 34px;
+  }
+  #gw .diagram-inspector,
+  #gw .panel-head,
+  #gw .diagram-head,
+  #gw .next-top {
+    flex-wrap: wrap;
+  }
+  #gw .panel {
+    min-width: 0;
+    padding: 14px;
+  }
+}
+@media (max-width: 640px) {
+  #gw .topbar-inner {
+    gap: 5px;
+    padding: 10px;
+  }
+  #gw .top-actions,
+  #gw .brand {
+    gap: 5px;
+  }
+  #gw .btn-refresh span {
+    display: none;
+  }
+  #gw .icon-btn,
+  #gw .btn-refresh {
+    padding-inline: 7px;
+  }
+  #gw .page-head {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  #gw .search-wrap {
+    max-width: none;
+    width: 100%;
+  }
+  #gw .hero-top {
+    grid-template-columns: minmax(0, 1fr) 116px;
+    gap: 10px;
+  }
+  #gw .hero-main {
+    display: block;
+  }
+  #gw .hero-icon-wrap {
+    float: left;
+    width: 26px;
+    height: 26px;
+    margin: 0 7px 5px 0;
+    border-radius: 8px;
+  }
+  #gw .hero-icon-wrap svg {
+    width: 16px;
+    height: 16px;
+  }
+  #gw .hero-meta-row {
+    min-height: 26px;
+  }
+  #gw .hero-headline {
+    clear: both;
+    font-size: 20px;
+  }
+  #gw .hero-desc {
+    line-height: 1.45;
+  }
+  #gw .hero-card {
+    padding: 12px;
+  }
+  #gw .hero-stats {
+    gap: 6px;
+  }
+  #gw .stat-cell {
+    padding: 8px;
+    border-radius: 10px;
+  }
+  #gw .stat-value {
+    font-size: 14px;
+  }
+  #gw .arc-foot {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2px;
+  }
+  #gw .report-actions {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+  }
+  #gw .btn-report {
+    grid-column: span 3;
+    justify-content: center;
+    padding: 0 4px;
+  }
+  #gw .btn-util,
+  #gw .btn-share {
+    grid-column: span 2;
+    justify-content: center;
+    padding: 0 3px;
+    gap: 3px;
+  }
+  #gw .report-actions > span {
+    grid-column: 1/-1;
+  }
+  #gw .weather-pill {
+    padding: 6px 9px;
+    border-radius: 12px;
+  }
+  #gw .nearby-row {
+    flex-wrap: wrap;
+  }
+  #gw .nearby-right {
+    margin-left: auto;
+  }
+}
+@media (max-width: 460px) {
+  #gw .container {
+    padding: 14px 10px 28px;
+  }
+  #gw .hero-top {
+    grid-template-columns: minmax(0, 1fr) 102px;
+    gap: 7px;
+    align-items: start;
+  }
+  #gw .hero-main,
+  #gw .hero-main > div + div {
+    display: contents;
+  }
+  #gw .hero-icon-wrap {
+    display: none;
+  }
+  #gw .hero-meta-row,
+  #gw .hero-headline,
+  #gw .hero-desc {
+    grid-column: 1;
+    margin: 0;
+  }
+  #gw .arc-meter-box {
+    grid-column: 2;
+    grid-row: 1/4;
+    align-self: center;
+  }
+  #gw .weather-pill {
+    grid-column: 1/-1;
+    justify-self: start;
+    margin: 2px 0 0;
+  }
+  #gw .hero-stats {
+    margin-top: 10px;
+  }
+  #gw .area-pill {
+    padding: 7px 9px;
+    font-size: 13px;
+  }
+  #gw .stat-label {
+    line-height: 1.4;
+  }
+  #gw .brand-name {
+    font-size: 14px;
+  }
+  #gw .brand-icon {
+    width: 28px;
+    height: 28px;
+  }
+  #gw .city-pill {
+    font-size: 11px;
+    padding: 3px 5px;
+  }
+  #gw .icon-btn,
+  #gw .btn-refresh {
+    min-width: 30px;
+    padding-inline: 5px;
+  }
+  #gw .brand,
+  #gw .top-actions {
+    gap: 4px;
+  }
+  #gw .topbar-inner {
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 360px) {
+  #gw .hero-top {
+    grid-template-columns: minmax(0, 1fr) 90px;
+  }
+  #gw .hero-headline {
+    font-size: 18px;
+  }
+  #gw .brand-name {
+    font-size: 13px;
+  }
+  #gw .btn-util,
+  #gw .btn-share {
+    font-size: 12px;
+  }
+  #gw .area-pill {
+    padding-inline: 7px;
+    gap: 4px;
+  }
+}

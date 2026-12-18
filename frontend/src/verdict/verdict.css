@@ -404,14 +404,17 @@
 #gw .hero-card[data-status="off"]::before {
   background: var(--off-color);
 }
-#gw .hero-card[data-status="unknown"] {
-  border-color: var(--unk-border);
-  background: var(--unk-hero-bg);
+/* Neutral status chip, dot and gauge remain distinct from the green brand frame. */
+#gw .sample-link {
+  background: var(--on-bg);
+  border-color: var(--on-border);
+  color: var(--text);
+  text-decoration: none;
 }
-#gw .hero-card[data-status="unknown"]::before {
-  background: var(--unk-color);
+#gw .sample-link::after {
+  content: "→";
+  color: var(--on-color);
 }
-
 #gw .hero-top {
   display: grid;
   grid-template-columns: 1fr auto;
