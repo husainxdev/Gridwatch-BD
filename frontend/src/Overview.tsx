@@ -14,6 +14,7 @@ import type { AreaStatus, NoticePage } from "./evidence-types";
 import { useState } from "react";
 import { LuArrowRight, LuCalendar, LuChevronDown, LuRefreshCw } from "./icons";
 import { shortTime } from "./client";
+import Verdict from "./verdict/Verdict";
 import { CivicHero } from "./components/CivicHero";
 import { NeighborhoodPulseStory } from "./components/NeighborhoodPulseStory";
 import { GlassCityMap } from "./components/GlassCityMap";
@@ -154,6 +155,17 @@ export function Overview() {
       snapshot.recent_reports.length > 0),
   );
 
+  if (params.get("view") !== "full")
+    return (
+      <Verdict
+        snapshot={snapshot}
+        fresh={communityFresh}
+        loading={resolvingArea}
+        failed={failed || board.stale}
+        refresh={refresh}
+        refreshing={refreshing}
+      />
+    );
   return (
     <div className="civic-home">
       <CivicHero cities={summary.data?.quick_cities} />

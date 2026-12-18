@@ -1,0 +1,104 @@
+import { test, expect } from "@playwright/test";
+test("Area search, alerts, theme, vote, refresh and map", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+
+  await page.goto("/");
+  const search = page.locator("#area-search");
+  await search.fill("Browser district alias");
+  await expect(page.getByRole("option").first()).toBeVisible();
+  await search.press("Enter");
+  await expect(page.locator(".hero-headline")).toContainText(
+    "পরীক্ষামূলক জেলা",
+  );
+  await page.locator("#btn-pin").click();
+  await page.locator("#btn-alert").click();
+  await page.locator(".switch-slider").first().click();
+  await page.keyboard.press("Escape");
+  await page.locator("#theme-toggle").click();
+  await page.reload();
+  await expect(page.locator("#gw")).toHaveAttribute("data-theme", "dark");
+  await expect(page.locator(".area-pill").first()).toContainText("📌");
+  await page.locator("#btn-alert").click();
+  await expect(page.getByRole("switch").first()).toBeChecked();
+  await page.keyboard.press("Escape");
+  const submission = page.waitForResponse(
+    (r) =>
+      r.url().includes("/reports/guest") && r.request().method() === "POST",
+  );
+  await page.locator(".btn-report.on").click();
+  expect((await submission).ok()).toBeTruthy();
+  await expect(page.locator(".arc-val")).toHaveText("১০০%");
+  const update = page.waitForResponse((r) =>
+    r.url().includes("/area-overview?"),
+  );
+  await page.locator(".btn-refresh").click();
+  expect((await update).ok()).toBeTruthy();
+  await page.locator(".seg-btn").last().click();
+  await expect(
+    page.locator('img[src*="World_Dark_Gray_Base"]').first(),
+  ).toBeAttached();
+  await page.locator("#theme-toggle").click();
+  await expect(
+    page.locator('img[src*="World_Light_Gray_Base"]').first(),
+  ).toBeAttached();
+  await page.locator("#lang-toggle").click();
+  await expect(page.locator(".page-title")).toHaveText(
+    "Electricity supply status",
+  );
+  expect(errors).toEqual([]);
+});
+test("Light and night layouts", async ({ page }) => {
+  await page.goto("/");
+  const svg = page.locator(".diagram-svg");
+  await expect(svg).toBeVisible();
+  await svg.locator(".hour-hit").first().click();
+  await svg.press("ArrowRight");
+  await expect(svg).toHaveAttribute("aria-valuenow", "1");
+  if (process.env.GW_SHOTS)
+    await expect(svg.locator("path").first()).toBeAttached({ timeout: 12000 });
+  await page.locator(".area-pill").first().click();
+  await expect(page.locator(".area-pill.active")).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  for (const mode of ["light", "dark"]) {
+    if (mode === "dark") await page.locator("#theme-toggle").click();
+    for (const width of [1280, 860, 375, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.evaluate(() => document.fonts.ready);
+      const brand = await page.locator(".brand").boundingBox();
+      expect.soft(brand?.y).toBeGreaterThanOrEqual(0);
+      expect
+        .soft(await page.locator(".topbar").evaluate((el) => el.clientHeight))
+        .toBeLessThanOrEqual(62);
+      if (process.env.GW_SHOTS)
+        await page.screenshot({
+          path: process.env.GW_SHOTS + "/" + mode + width + ".png",
+          fullPage: true,
+          animations: "disabled",
+        });
+      expect
+        .soft(
+          await page
+            .locator("#gw")
+            .evaluate((e) => e.scrollWidth - e.clientWidth),
+        )
+        .toBe(0);
+    }
+  }
+});
+test("Weather outage leaves area selection and all services available", async ({
+  page,
+}) => {
+  await page.route("**/sylhet-weather", (route) =>
+    route.fulfill({ status: 503, json: [] }),
+  );
+  await page.goto("/");
+  await expect(page.locator(".diagram-svg")).toContainText(
+    "আবহাওয়ার তথ্য পাওয়া যায়নি",
+  );
+  await page.locator(".area-pill").first().click();
+  await expect(page.locator(".area-pill.active")).toBeVisible();
+  await page.getByRole("link", { name: "সব সেবা" }).click();
+  await expect(page.locator(".civic-home")).toBeVisible();
+  await expect(page.locator(".site-header")).toBeVisible();
+});
