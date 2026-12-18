@@ -62,9 +62,21 @@ test("Light and night layouts", async ({ page }) => {
   await page.evaluate(() => window.scrollTo(0, 0));
   for (const mode of ["light", "dark"]) {
     if (mode === "dark") await page.locator("#theme-toggle").click();
-    for (const width of [1280, 860, 375, 320]) {
+    for (const width of [1996, 1280, 860, 375, 320]) {
       await page.setViewportSize({ width, height: 900 });
       await page.evaluate(() => document.fonts.ready);
+      if (width === 1996) {
+        const size = async (selector: string) =>
+          page
+            .locator(selector)
+            .first()
+            .evaluate((el) => [el.offsetWidth, el.offsetHeight]);
+        expect.soft(await size(".hero-card")).toEqual([1080, 354]);
+        expect.soft(await size(".arc-meter-box")).toEqual([198, 155]);
+        expect.soft(await size(".nearby-row")).toEqual([447, 71]);
+        expect.soft(await size(".panel")).toEqual([573, 519]);
+        expect.soft(await size(".diagram-wrap")).toEqual([531, 220]);
+      }
       const brand = await page.locator(".brand").boundingBox();
       expect.soft(brand?.y).toBeGreaterThanOrEqual(0);
       expect

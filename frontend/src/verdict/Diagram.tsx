@@ -62,6 +62,7 @@ export function Diagram({
         ? l("নতুন তথ্য আসেনি", "Update failed")
         : "";
   const delta = n ? Date.parse(n.starts_at) - now : 0;
+  const minutes = Math.ceil(delta / 60000);
   const source = data?.schedules.items.find(
     (x) =>
       x.starts_at === n?.starts_at && x.notice.source_url === n?.source_url,
@@ -141,7 +142,11 @@ export function Diagram({
           </div>
           <div className="next-countdown">
             {delta > 0
-              ? num(Math.ceil(delta / 60000)) + l(" মিনিট বাকি", " min left")
+              ? (minutes >= 60
+                  ? num(Math.floor(minutes / 60)) + l(" ঘণ্টা ", " h ")
+                  : "") +
+                num(minutes % 60) +
+                l(" মিনিট বাকি", " min left")
               : ""}
           </div>
         </div>
@@ -187,10 +192,9 @@ export function Diagram({
         </span>
         <div className="diagram-legend">
           {[
-            ["on", l("আছে", "On")],
-            ["off", l("নেই / বন্ধের সূচি", "Off / scheduled")],
-            ["warn", l("বৃষ্টি", "Rain")],
-            ["unk", l("অজানা", "Unknown")],
+            ["on", l("বিদ্যুৎ", "Power")],
+            ["off", l("লোডশেডিং", "Outage")],
+            ["warn", l("বৃষ্টির ঝুঁকি", "Rain chance")],
           ].map(([k, v]) => (
             <span key={k} className="leg-item">
               <span

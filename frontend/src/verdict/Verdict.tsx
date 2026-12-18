@@ -4,9 +4,7 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import {
   LuCloudLightning,
-  LuCircleHelp,
   LuZap,
-  LuZapOff,
   LuMoon,
   LuSun,
   LuRefreshCw,
@@ -46,7 +44,7 @@ function Meter({ summary: s }: { summary?: CommunitySummary }) {
     off = s?.without_power ?? 0,
     total = on + off,
     count = Math.max(on, off);
-  const ratio = total ? count / total : 0;
+  const ratio = total ? Math.round((100 * count) / total) / 100 : 0;
   const color =
     "var(--" + (verdict(s) === "unknown" ? "unk" : verdict(s)) + "-color)";
   const label = l("রিপোর্ট ঐকমত্য মিটার", "Report consensus");
@@ -58,7 +56,7 @@ function Meter({ summary: s }: { summary?: CommunitySummary }) {
         viewBox="0 0 180 100"
         role="img"
         aria-label={
-          label + " " + (total ? num(Math.round(100 * ratio)) + "%" : "—")
+          label + " " + (total ? num(Math.round(100 * ratio)) + "%" : "--")
         }
       >
         <g stroke="var(--border-strong)" strokeWidth="1.5" opacity=".7">
@@ -84,28 +82,37 @@ function Meter({ summary: s }: { summary?: CommunitySummary }) {
           />
         )}
         <text x="90" y="68" textAnchor="middle" className="arc-val">
-          {total ? num(Math.round(100 * ratio)) + "%" : "—"}
+          {total ? num(Math.round(100 * ratio)) + "%" : "--"}
         </text>
         <text x="90" y="86" textAnchor="middle" className="arc-sub">
           {total
             ? num(count) + "/" + num(total) + l(" একমত", " agree")
-            : l("রিপোর্ট নেই", "No votes")}
+            : l("তথ্য কম", "Low data")}
         </text>
       </svg>
       <div className="arc-foot">
         {l("নির্ভরযোগ্যতা:", "Confidence:")}{" "}
-        <span className="arc-tier" style={{ color }}>
-          {!total
-            ? "—"
-            : s?.low_confidence
-              ? l("কম", "Low")
-              : ratio === 0.5
-                ? l("মিশ্র", "Mixed")
-                : l("সংখ্যাগরিষ্ঠ", "Majority")}
+        <span className="arc-tier">
+          {s?.low_confidence || !total || ratio < 0.65
+            ? l("কম", "Low")
+            : ratio >= 0.8 && total >= 8
+              ? l("উচ্চ", "High")
+              : l("মাঝারি", "Medium")}
         </span>
       </div>
     </div>
   );
+}
+function reportAge(
+  now: number,
+  stamp: string,
+  num: (v: number) => string,
+  l: (bn: string, en: string) => string,
+) {
+  const minutes = Math.floor((now - Date.parse(stamp)) / 60000);
+  return minutes < 1
+    ? l("এক মিনিটের কম আগে", "Under a minute ago")
+    : num(minutes) + l(" মিনিট আগে", " min ago");
 }
 function AreaButton({
   a,
@@ -115,6 +122,7 @@ function AreaButton({
   pinned,
   pill,
   revision,
+  now,
 }: {
   a: Location;
   selected: boolean;
@@ -123,8 +131,9 @@ function AreaButton({
   pinned: boolean;
   pill: boolean;
   revision: number;
+  now: number;
 }) {
-  const { en, l, name, num } = useLabels();
+  const { l, name, num } = useLabels();
   const query = usePolling<CommunitySummary>(
     selected ? null : "/api/reports/summary?location_id=" + a.id,
     "public",
@@ -160,14 +169,7 @@ function AreaButton({
           <span className="nearby-name">{title}</span>
           <span className="nearby-sub">
             {s?.latest_observed_at
-              ? new Date(s.latest_observed_at).toLocaleTimeString(
-                  en ? "en-GB" : "bn-BD",
-                  {
-                    hour: "numeric",
-                    minute: "numeric",
-                    timeZone: "Asia/Dhaka",
-                  },
-                )
+              ? reportAge(now, s.latest_observed_at, num, l)
               : query.error
                 ? l("আবার চেষ্টা করুন", "Retry")
                 : l("সাম্প্রতিক রিপোর্ট নেই", "No recent reports")}
@@ -176,14 +178,18 @@ function AreaButton({
       </span>
       <span className="nearby-right">
         <span className="nearby-votes tabular">
-          {s ? num(s.unique_reporters) + l(" জন", " votes") : "—"}
+          {s?.unique_reporters
+            ? num(Math.max(s.with_power, s.without_power)) +
+              "/" +
+              num(s.unique_reporters)
+            : "—"}
         </span>
         <span className={"row-pill " + state}>
           {state === "unknown"
-            ? l("অনিশ্চিত", "Unknown")
+            ? l("নিশ্চিত তথ্য নেই", "Unconfirmed")
             : state === "on"
-              ? l("আছে", "On")
-              : l("নেই", "Off")}
+              ? l("বিদ্যুৎ আছে", "Power On")
+              : l("বিদ্যুৎ নেই", "Power Out")}
         </span>
       </span>
     </button>
@@ -270,17 +276,12 @@ export default function Verdict({
   const data = snapshot && snapshot.area.id === area?.id ? snapshot : null;
   const s = fresh ? data?.community : undefined,
     state = verdict(s);
-  const Icon =
-    state === "on" ? LuZap : state === "off" ? LuZapOff : LuCircleHelp;
   const age = s?.latest_observed_at
     ? Math.max(0, Math.floor((now - Date.parse(s.latest_observed_at)) / 60000))
     : null;
-  const since =
-    age === null
-      ? ""
-      : age === 0
-        ? l("এক মিনিটের কম আগে", "Under a minute ago")
-        : num(age) + l(" মিনিট আগে", " min ago");
+  const since = s?.latest_observed_at
+    ? reportAge(now, s.latest_observed_at, num, l)
+    : "";
   const total = s ? s.with_power + s.without_power : 0;
   const forecast = weather.filter(
     (w) =>
@@ -309,6 +310,7 @@ export default function Verdict({
         select={select}
         pill={pill}
         revision={revision}
+        now={now}
       />
     ));
   const full = "/?view=full" + (area ? "&location_id=" + area.id : "");
@@ -407,23 +409,35 @@ export default function Verdict({
               <div className="hero-main">
                 <div className="hero-icon-wrap">
                   <span className="pulse-ring" />
-                  <Icon size={26} />
+                  <LuZap size={26} />
                 </div>
                 <div aria-live="polite">
                   <div className="hero-meta-row">
                     <span className={"status-chip " + state}>
                       {state === "unknown"
-                        ? l("অনিশ্চিত", "Unknown")
+                        ? l("? নিশ্চিত তথ্য নেই", "? Unverified")
                         : state === "on"
-                          ? l("স্বাভাবিক", "Normal")
-                          : l("বিভ্রাট", "Interruption")}
+                          ? l("✓ স্বাভাবিক", "✓ Power On")
+                          : l("✕ বিদ্যুৎ বিচ্ছিন্ন", "✕ Power Outage")}
                     </span>
                     <span className="meta-caption">
                       {s && total
-                        ? num(Math.max(s.with_power, s.without_power)) +
-                          "/" +
-                          num(total) +
-                          l(" জন একমত · ", " agree · ") +
+                        ? (s.low_confidence
+                            ? l(
+                                "মাত্র " + num(total) + "টি রিপোর্ট",
+                                "Only " + num(total) + " reports",
+                              )
+                            : l(
+                                num(total) +
+                                  " জনের মধ্যে " +
+                                  num(Math.max(s.with_power, s.without_power)) +
+                                  " জন একমত",
+                                num(Math.max(s.with_power, s.without_power)) +
+                                  " of " +
+                                  num(total) +
+                                  " agreed",
+                              )) +
+                          " · " +
                           since
                         : l("বাসিন্দাদের রিপোর্ট", "Resident reports")}
                     </span>
@@ -436,7 +450,7 @@ export default function Verdict({
                         : name(area) +
                           " — " +
                           (state === "unknown"
-                            ? l("অবস্থা নিশ্চিত নয়", "Status unknown")
+                            ? l("নিশ্চিত তথ্য নেই", "Status Unconfirmed")
                             : state === "on"
                               ? l("বিদ্যুৎ আছে", "Power on")
                               : l("বিদ্যুৎ নেই", "Power out"))}
@@ -448,7 +462,7 @@ export default function Verdict({
                             num(s.window_minutes) +
                             " মিনিটে " +
                             num(s.with_power) +
-                            " জন বিদ্যুৎ থাকার এবং " +
+                            " জন বাসিন্দা বিদ্যুৎ থাকার এবং " +
                             num(s.without_power) +
                             " জন না থাকার রিপোর্ট করেছেন।",
                           num(s.window_minutes) +

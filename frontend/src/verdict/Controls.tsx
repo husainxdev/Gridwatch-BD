@@ -219,7 +219,7 @@ export function Actions({
           store("gw_v2_pinned", JSON.stringify(ids));
         }}
       >
-        📌 {pinned ? l("পিন সরান", "Unpin") : l("পিন করুন", "Pin")}
+        📌 {pinned ? l("পিন করা", "Pinned") : l("পিন করুন", "Pin")}
       </button>
       <button
         className="btn-util"
@@ -247,7 +247,7 @@ export function Actions({
         <div className="alert-modal">
           <div className="alert-modal-head">
             <h3 id="pref-title" className="alert-modal-title">
-              {l("অ্যালার্ট", "Alerts")} · {area && name(area)}
+              🔔 {area && name(area)} — {l("অ্যালার্ট", "Alerts")}
             </h3>
             <button
               className="alert-close"
@@ -258,11 +258,21 @@ export function Actions({
             </button>
           </div>
           {[
-            l("বিদ্যুৎ এলে জানান", "When power returns"),
-            l("বিদ্যুৎ গেলে জানান", "When power goes out"),
+            l("এলে জানান", "When power returns"),
+            l("গেলে জানান", "When power goes out"),
           ].map((label, i) => (
             <div className="alert-row" key={label}>
-              <span className="alert-row-title">{label}</span>
+              <div>
+                <div className="alert-row-title">{label}</div>
+                <div className="alert-row-sub">
+                  {i === 0
+                    ? l("এলাকায় বিদ্যুৎ ফেরার খবর", "Power restoration updates")
+                    : l(
+                        "লোডশেডিং বা বিভ্রাট শুরুর খবর",
+                        "Power interruption updates",
+                      )}
+                </div>
+              </div>
               <label className="switch">
                 <input
                   type="checkbox"
