@@ -59,11 +59,15 @@ test("leaving pages cancels pending fetches without unhandled rejections", async
     await page.goto(`/?location_id=${selected}`);
     await expect(page.locator("main h1")).toBeVisible();
     await expect.poll(() => pending.includes("/api/area-overview")).toBe(true);
+    const menu = page.getByRole("button", { name: "মেনু খুলুন" });
+    await menu.click();
     const nav = page.getByRole("navigation", { name: "প্রধান নেভিগেশন" });
-    await nav.getByRole("link", { name: "নোটিশ", exact: true }).click();
+    await nav.getByRole("link", { name: "বিজ্ঞপ্তি", exact: true }).click();
     await expect.poll(() => pending.includes("/api/notices")).toBe(true);
-    await nav.getByRole("button", { name: "আরও" }).click();
-    await nav
+    await menu.click();
+    const more = page.locator("#site-navigation .site-menu-more");
+    await more.locator("summary").click();
+    await more
       .getByRole("link", { name: "উৎস ও তথ্যনীতি", exact: true })
       .click();
     await expect(page).toHaveURL(/\/sources$/);
