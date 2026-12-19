@@ -45,6 +45,7 @@ const selectedRoutes = new Set([
   "/notices",
   "/history",
   "/tools",
+  "/services",
 ]);
 
 function guestArea() {
@@ -161,8 +162,7 @@ function AreaStore({
         const firstPin =
           initialVisit.current &&
           url.pathname === "/" &&
-          !url.searchParams.has("location_id") &&
-          url.searchParams.get("view") !== "full"
+          !url.searchParams.has("location_id")
             ? pinnedAreas()[0]
             : undefined;
         if (account) {

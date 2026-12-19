@@ -124,41 +124,35 @@ function HomePicker({ area }: { area: Location | null }) {
   );
 }
 
-export function CivicHero({ cities }: { cities?: string[] }) {
+export function AreaFinder({ cities }: { cities?: string[] }) {
   const { locale, t } = useLanguage();
   const { user } = useSession();
   const { area } = useSelectedArea();
   const bn = locale === "bn";
   return (
-    <section className="home-intro civic-hero" aria-labelledby="home-title">
-      <div className="civic-hero-photo" aria-hidden="true" />
-      <div className="civic-hero-content">
-        <h1 id="home-title">
-          {bn ? "আপনার এলাকার" : "Electricity updates"}{" "}
-          <span>{bn ? "বিদ্যুতের খবর" : "in your area"}</span>
-        </h1>
-        <HomeAreaSearch cities={cities?.length ? cities : divisions} />
-        <Link className="civic-report-link" to={user ? "/dashboard" : "/login"}>
-          <LuZap aria-hidden="true" />
-          {user
-            ? t("আমার সংযোগের রিপোর্ট")
-            : bn
-              ? "প্রবেশ করে রিপোর্ট দিন"
-              : "Sign in to report"}
-        </Link>
-        <p className="finder-hint">
-          {bn
-            ? "বাংলা বা ইংরেজি নাম লিখুন। ফলাফলে সিটি ও ওয়ার্ডের পরিচয় মিলিয়ে নিন।"
-            : "Search in Bangla or English. Check the city and ward in the results."}
-        </p>
-        <HomePicker key={area?.id} area={area} />
-        <Link className="btn directory-link" to="/areas">
-          {bn
-            ? "উপজেলা, ইউনিয়ন, গ্রাম ও মহল্লার বড় তালিকা খুঁজুন"
-            : "Browse all subdistricts, unions, villages and neighbourhoods"}
-          <LuArrowRight aria-hidden="true" />
-        </Link>
-      </div>
+    <section className="area-finder ui-surface panel">
+      <h2>{bn ? "এলাকা খুঁজুন" : "Find an area"}</h2>
+      <HomeAreaSearch cities={cities?.length ? cities : divisions} />
+      <Link className="btn" to={user ? "/dashboard" : "/login"}>
+        <LuZap aria-hidden="true" />
+        {user
+          ? t("আমার সংযোগের রিপোর্ট")
+          : bn
+            ? "প্রবেশ করে রিপোর্ট দিন"
+            : "Sign in to report"}
+      </Link>
+      <p className="finder-hint">
+        {bn
+          ? "বাংলা বা ইংরেজি নাম লিখুন। ফলাফলে সিটি ও ওয়ার্ডের পরিচয় মিলিয়ে নিন।"
+          : "Search in Bangla or English. Check the city and ward in the results."}
+      </p>
+      <HomePicker key={area?.id} area={area} />
+      <Link className="btn directory-link" to="/areas">
+        {bn
+          ? "উপজেলা, ইউনিয়ন, গ্রাম ও মহল্লার বড় তালিকা খুঁজুন"
+          : "Browse all subdistricts, unions, villages and neighbourhoods"}
+        <LuArrowRight aria-hidden="true" />
+      </Link>
     </section>
   );
 }

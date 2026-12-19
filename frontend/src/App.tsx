@@ -49,8 +49,7 @@ function Services({ children }: { children: ReactNode }) {
   );
 }
 export default function App({ children }: { children: ReactNode }) {
-  const [path, query] = useCurrentPath().split("?");
-  if (path === "/" && new URLSearchParams(query).get("view") !== "full")
-    return children;
+  const [path] = useCurrentPath().split("?");
+  if (path === "/") return children;
   return <Services>{children}</Services>;
 }

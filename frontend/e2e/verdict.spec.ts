@@ -111,7 +111,9 @@ test("Weather outage leaves area selection and all services available", async ({
   await page.locator(".area-pill").first().click();
   await expect(page.locator(".area-pill.active")).toBeVisible();
   await page.getByRole("link", { name: "সব সেবা" }).click();
-  await expect(page.locator(".civic-home")).toBeVisible();
+  await expect(page).toHaveURL(/\/services/);
+  await expect(page.locator(".service-directory .area-finder")).toBeVisible();
+  await expect(page.locator(".civic-home,.civic-hero")).toHaveCount(0);
   await expect(page.locator(".site-header")).toBeVisible();
 });
 

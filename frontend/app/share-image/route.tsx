@@ -12,11 +12,11 @@ export function GET() {
         gap: 38,
         width: "100%",
         height: "100%",
-        background: "#1b4d3e",
-        color: "#fafaf5",
+        background: "#f8fafc",
+        color: "#0f172a",
         fontSize: 106,
         fontWeight: 700,
-        border: "18px solid #c9a86b",
+        border: "18px solid #e2e8f0",
       }}
     >
       <svg
@@ -26,10 +26,10 @@ export function GET() {
         fill="none"
         aria-hidden="true"
       >
-        <rect width="24" height="24" rx="5" fill="#fafaf5" />
+        <rect width="24" height="24" rx="5" fill="#0f172a" />
         <path
           d="M13.5 4.5 6 13.5h5l-.5 6 7.5-9h-5l.5-6Z"
-          stroke="#1b4d3e"
+          stroke="#f59e0b"
           strokeWidth="1.5"
           strokeLinecap="round"
           strokeLinejoin="round"

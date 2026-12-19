@@ -146,11 +146,9 @@ dialog p {
     .notice-filters,
     .notice-result-card,
     .notification-item,
-    .civic-hero,
     .live-area-status,
     .quick-report,
     .area-glance,
-    .glass-city-map,
     .civic-feature,
     .civic-notice-card,
     .today-plan,
@@ -227,7 +225,7 @@ dialog p {
     .dashboard-view,
     .area-explorer,
     .admin-console,
-    .civic-home,
+    .service-directory,
     .form-stack,
     .auth-feature-list,
     .explorer-main,
@@ -243,7 +241,8 @@ dialog p {
   gap: 14px;
   align-content: start;
 }
-.services :is(.dashboard-view, .area-explorer, .admin-console, .civic-home) {
+.services
+  :is(.dashboard-view, .area-explorer, .admin-console, .service-directory) {
   gap: 18px;
 }
 .services :is(.panel, .record, .ui-surface) > :is(p, ul, ol, form, details) {
@@ -312,6 +311,19 @@ dialog p {
   background: var(--surface-muted);
   padding: 24px;
 }
+.services .auth-feature-list li > div {
+  display: grid;
+  gap: 4px;
+}
+.services .auth-showcase-note {
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.services .auth-showcase-note svg {
+  flex: none;
+  margin-top: 4px;
+}
+.services .auth-showcase-note,
 .services .auth-feature-list li {
   display: flex;
   align-items: start;
@@ -576,30 +588,6 @@ dialog p {
   padding: 2px;
   font-size: 0.82rem;
 }
-.services .civic-hero {
-  display: grid;
-  isolation: isolate;
-  position: relative;
-  overflow: visible;
-}
-.services .civic-hero-photo {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: url(/gridwatch-neighborhood.webp) right center/cover;
-  mask-image: linear-gradient(to right, transparent 52%, black);
-  opacity: 0.5;
-}
-.services .civic-hero-content {
-  display: grid;
-  gap: 12px;
-  max-width: 600px;
-  padding: 0;
-}
-.services .home-intro h1 {
-  font-size: 1.75rem;
-}
 .services .explorer-content {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(240px, 28%);
@@ -646,9 +634,7 @@ dialog p {
   .services .auth-showcase {
     order: 2;
   }
-  .services .civic-hero-photo {
-    display: none;
-  }
+
   .services .auth-wrap {
     margin: 0;
   }
@@ -670,7 +656,6 @@ dialog p {
       .notice-filters,
       .notice-result-card,
       .notification-item,
-      .civic-hero,
       .live-area-status,
       .quick-report,
       .area-glance,
@@ -692,9 +677,7 @@ dialog p {
     overflow: auto;
   }
 }
-html[data-low-data="true"] .civic-hero-photo {
-  display: none;
-}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
@@ -928,4 +911,131 @@ html[data-low-data="true"] .civic-hero-photo {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+}
+.service-directory .service-switch {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-muted);
+  width: fit-content;
+  max-width: 100%;
+}
+.service-directory .service-switch a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 6px 14px;
+  color: var(--text-secondary);
+  border-radius: 10px;
+  text-decoration: none;
+  font-weight: 600;
+}
+.service-directory .service-switch a:hover {
+  background: var(--surface);
+}
+.service-directory .service-switch a[aria-current="page"] {
+  color: var(--pill-active-text);
+  background: var(--pill-active-bg);
+}
+.service-directory .area-finder {
+  width: min(100%, 760px);
+  gap: 16px;
+}
+.area-finder .home-area-search-form {
+  display: grid;
+  gap: 8px;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  position: relative;
+}
+.area-finder .home-area-search-form .search-icon {
+  position: absolute;
+  left: 12px;
+  pointer-events: none;
+  color: var(--text-muted);
+}
+.area-finder .home-area-search-form input {
+  padding-left: 38px;
+}
+.area-finder .civic-city-chips,
+.service-directory .home-notice-footer,
+.service-directory .home-board-heading,
+.service-directory .city-map-heading,
+.service-directory .civic-plan-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.area-finder .civic-city-chips {
+  margin-top: 12px;
+}
+.area-finder .civic-city-chips button {
+  padding: 6px 12px;
+  border-radius: 99px;
+  min-height: 40px;
+}
+.service-directory :is(.home-board-heading, .city-map-heading) {
+  justify-content: space-between;
+  margin: 0;
+}
+.service-directory
+  :is(
+    .area-status-body,
+    .home-area-status-section,
+    .home-board,
+    .homepage-evidence-content,
+    .civic-city-map,
+    .civic-how,
+    .civic-faq
+  ) {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.service-directory .city-map-frame iframe {
+  width: 100%;
+  height: clamp(220px, 38vh, 400px);
+  border-radius: 12px;
+}
+.service-directory .home-report-section {
+  margin: 0;
+}
+.service-directory .home-area-status-section {
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  padding: 16px;
+  background: var(--surface);
+}
+.service-directory details {
+  padding: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 12px;
+}
+.service-directory summary {
+  padding-block: 5px;
+  cursor: pointer;
+  text-decoration: none;
+}
+.service-directory details[open] > summary {
+  margin-bottom: 10px;
+}
+@media (max-width: 540px) {
+  .service-directory .service-switch {
+    width: 100%;
+    gap: 4px;
+  }
+  .service-directory .service-switch a {
+    flex: auto;
+    padding: 6px 9px;
+    font-size: 0.925rem;
+  }
+  .area-finder .home-area-search-form .btn {
+    padding-inline: 9px;
+  }
 }

@@ -43,6 +43,7 @@ test("Shared shell, mobile navigation, night theme and public route widths", asy
     "/notices",
     "/tools",
     "/weather",
+    "/services",
     "/help",
     "/privacy",
     "/sources",
@@ -123,4 +124,35 @@ test("Weather failures can be retried and desktop preferences keep keyboard focu
   await expect(page.locator(".reading-panel[open]")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.locator(".civic-dropdown .reading-trigger")).toBeFocused();
+});
+
+test("Old full-view URLs show the verdict and all service panels use the civic shell", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 840 });
+  await page.goto("/?view=full");
+  await expect(page.locator(".hero-card")).toBeVisible();
+  await expect(page.locator(".civic-home,.civic-hero")).toHaveCount(0);
+  await page.locator(".site-footer a[href^='/services']").click();
+  for (const [key, selector] of Object.entries({
+    find: ".area-finder",
+    reports: ".service-directory .panel",
+    notices: "#area-overview",
+    map: ".civic-city-map",
+    help: ".civic-faq",
+  })) {
+    await page
+      .locator('.service-switch a[href*="section=' + key + '"]')
+      .click();
+    await expect(page.locator(selector).first()).toBeVisible();
+    await expect(
+      page.locator(".service-switch a[aria-current=page]"),
+    ).toHaveCount(1);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(375);
+  }
+  await page.locator("#theme-toggle").click();
+  await page.goto("/offline.html");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });

@@ -33,7 +33,7 @@ function buildEmbedUrl(view: GeoView): string {
   return `https://www.openstreetmap.org/export/embed.html?${params.toString()}`;
 }
 
-export function GlassCityMap({
+export function RegionalMap({
   children,
   snapshot,
   fresh,
@@ -150,7 +150,7 @@ export function GlassCityMap({
                 )}
               </div>
               {area && (
-                <a href="#area-overview">
+                <a href="?section=notices#area-overview">
                   {en ? "View area details" : "এলাকার খবর দেখুন"}
                 </a>
               )}
