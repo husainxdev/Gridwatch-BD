@@ -303,6 +303,23 @@ export default function Verdict({
       </nav>
 
       <section className="hero-card" data-status={state} data-sample={!!sample}>
+        <svg
+          className="verdict-bridge-backdrop"
+          viewBox="0 0 560 145"
+          preserveAspectRatio="xMaxYMid meet"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            className="verdict-bridge-silhouette"
+            d="M12 109h536v8H12zM32 108C90 42 177 20 280 20s190 22 248 88z"
+          />
+          <g className="verdict-bridge-truss">
+            <path d="M12 109h536M32 108C90 42 177 20 280 20s190 22 248 88M56 91h448M106 57v51m58-72v72m58-83v83m58-88v88m58-83v83m58-72v72m58-51v51M56 91l50 17 58-72 58 72 58-88 58 88 58-72 58 72 50-17M96 108v19m368-19v19" />
+            <path d="M58 132c32-7 61-7 91 0s59 7 89 0 60-7 89 0 60 7 89 0 60-7 89 0" />
+          </g>
+          <path className="verdict-bridge-glint" d="M61 91h438" />
+        </svg>
         <div className="hero-live-bar">
           <div className="live-pill verdict-status-heading">
             {sample || data?.instance_mode === "demo" ? (
