@@ -112,7 +112,9 @@ test("hero plays a visible staged entrance and its planning shortcut works", asy
     .getByRole("link", { name: "কাজের সময়" })
     .click();
   await expect(page).toHaveURL(/\/activities(?:\?|$)/);
-  await expect(page.getByRole("heading", { name: "লগইন করুন" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "লগইন", exact: true }),
+  ).toBeVisible();
   await page.goto("/notices");
   await expect(page.locator(".ui-page-banner .ui-page-title")).toHaveCSS(
     "animation-name",

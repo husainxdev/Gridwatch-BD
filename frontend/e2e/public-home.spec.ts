@@ -250,7 +250,9 @@ test("login/signup preserve the intended route and reject external or looping re
   page,
 }) => {
   await page.goto("/activities?search=return-check");
-  await expect(page.getByRole("heading", { name: "লগইন করুন" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "লগইন", exact: true }),
+  ).toBeVisible();
   expect(new URL(page.url()).searchParams.get("next")).toBe(
     "/activities?search=return-check",
   );

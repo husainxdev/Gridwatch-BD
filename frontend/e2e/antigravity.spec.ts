@@ -1,33 +1,65 @@
 import { expect, test } from "@playwright/test";
 
-test("ward chip, office and report panels share the selected area", async ({
+test("neighborhood selection updates status and keeps report controls visible", async ({
   page,
 }) => {
   await page.goto("/");
-  const chip = page.locator(".civic-hero .ward-shortcuts button").first();
+  const tilagor = /টিলাগ|Tilag/i;
+  const chip = page
+    .getByRole("navigation", { name: /এলাকা নির্বাচন|Choose area/ })
+    .getByRole("button", { name: tilagor });
   await chip.click();
   await expect(chip).toHaveAttribute("aria-pressed", "true");
+
+  const hero = page.locator(".hero-card");
   await expect(
-    page.locator(".resident-summary .live-area-status"),
+    hero.getByRole("status").getByRole("heading", { name: tilagor }),
   ).toBeVisible();
-  const pair = page.locator(".area-pair");
-  await expect(pair.locator(".office-summary")).toBeVisible();
+  await expect(hero.locator(".report-actions .btn-report")).toHaveCount(3);
+
+  const panels = page.locator(".bottom-grid");
   for (const width of [320, 375, 768, 1440, 1920]) {
     await page.setViewportSize({ width, height: 920 });
+    await expect(panels.locator(":scope > *")).toHaveCount(2);
     expect(
-      await pair.evaluate((el) => {
+      await panels.evaluate((el) => {
         const [a, b] = Array.from(el.children, (n) =>
           n.getBoundingClientRect(),
         );
         return a.right <= b.left && a.top === b.top;
       }),
-    ).toBe(width >= 920);
+    ).toBe(width > 860);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
   }
+});
+
+test("services displays both community status and office notices for the selected area", async ({
+  page,
+  request,
+}) => {
+  const response = await request.get(
+    "/api/locations?search=Browser%20district%20alias",
+  );
+  expect(response.ok()).toBeTruthy();
+  const locations = await response.json();
+  const area = locations.items.find(
+    (item: { name_en: string }) => item.name_en === "Browser test district",
+  );
+  expect(area).toBeDefined();
+  await page.goto(`/services?location_id=${encodeURIComponent(area.id)}`);
+
+  const pair = page.locator(".area-at-a-glance .area-pair");
+  await expect(pair.locator(".summary-place")).toContainText(
+    /ব্রাউজার|Browser/i,
+  );
+  await expect(
+    pair.locator(".resident-summary .live-area-status"),
+  ).toBeVisible();
+  await expect(pair.locator(".office-summary")).toBeVisible();
 });
 
 test("admin account table loads protected, paginated data only for an admin", async ({
