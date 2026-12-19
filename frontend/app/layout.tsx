@@ -7,9 +7,15 @@ import "@fontsource/hind-siliguri/400.css";
 import "@fontsource/hind-siliguri/500.css";
 import "@fontsource/hind-siliguri/600.css";
 import "@fontsource/hind-siliguri/700.css";
+import "@fontsource/inter/latin-400.css";
+import "@fontsource/inter/latin-500.css";
+import "@fontsource/inter/latin-600.css";
+import "@fontsource/inter/latin-700.css";
 import "../src/design-tokens.css";
+import "../src/verdict/verdict.css";
+import "../src/verdict/compact.css";
 import "../src/styles.css";
-import "../src/civic.css";
+import "../src/shell.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getSiteLocale();
@@ -43,6 +49,7 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{
             __html: `try {
               const root = document.documentElement;
+              if(localStorage.getItem("gw_v2_theme")==="dark") root.dataset.theme="dark";
               const size = localStorage.getItem("gridwatch-font-size");
               if (size === "large" || size === "larger") root.dataset.fontSize = size;
               if (localStorage.getItem("gridwatch-low-data") === "1") {

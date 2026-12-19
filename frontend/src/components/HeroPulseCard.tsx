@@ -3,7 +3,6 @@
 import { usePlaceLabel, useTranslations } from "../language";
 import { formatNumber } from "../bangla";
 import type { CommunitySummary } from "../evidence-types";
-import { useTilt } from "../tilt";
 import { Link } from "../navigation";
 import { LuActivity, LuArrowRight, LuBookOpen, LuMapPin } from "../icons";
 
@@ -42,7 +41,6 @@ export function HeroPulseCard({
 }: Props) {
   const t = useTranslations();
   const place = usePlaceLabel();
-  const tilt = useTilt<HTMLElement>(5);
   const withPower = fresh ? (community?.with_power ?? 0) : 0;
   const withoutPower = fresh ? (community?.without_power ?? 0) : 0;
   const total = withPower + withoutPower;
@@ -92,7 +90,6 @@ export function HeroPulseCard({
   ).filter(([, value]) => value != null);
   return (
     <aside
-      ref={tilt}
       className="hero-pulse-card"
       data-state={state}
       aria-label={t("এলাকার সংক্ষিপ্ত অবস্থা")}

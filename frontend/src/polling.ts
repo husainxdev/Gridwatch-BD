@@ -206,3 +206,12 @@ export function usePolling<T>(path: string | null, userId: string) {
         Date.now() - Date.parse(snapshot.retrievedAt) > pollInterval * 2),
   };
 }
+
+// Manual shell refresh shares each mounted query's in-flight request.
+export async function refreshVisible() {
+  await Promise.all(
+    Array.from(entries.values(), (entry) =>
+      entry.listeners.size ? entry.refresh() : undefined,
+    ),
+  );
+}

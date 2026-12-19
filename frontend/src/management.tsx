@@ -5,7 +5,14 @@ import {
   ReportTimeAndArea,
 } from "./components/CommunityReports";
 import { formatNumber, uiLabel } from "./bangla";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { usePageRevision } from "./navigation";
 import { Link, useSearchParams } from "./navigation";
 import { api, bdToIso, shortTime, type Page } from "./client";
 import {
@@ -20,6 +27,7 @@ import {
 import toast from "react-hot-toast";
 
 export function useRequest<T>(path: string) {
+  const revision = usePageRevision();
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -39,7 +47,7 @@ export function useRequest<T>(path: string) {
         if (!c.signal.aborted) setLoading(false);
       });
     return () => c.abort();
-  }, [path]);
+  }, [path, revision]);
   return { data, error, loading };
 }
 export function useList<T>(endpoint: string, version = 0, area?: string) {
@@ -54,18 +62,21 @@ export function useList<T>(endpoint: string, version = 0, area?: string) {
   query.set("page_size", "10");
   query.set("v", String(version));
   const list = useRequest<Page<T>>(`${endpoint}?${query}`);
-  const update = (name: string, value: string) =>
-    setParams((old) => {
-      const next = new URLSearchParams(old);
-      if (value) next.set(name, value);
-      else next.delete(name);
-      if (name !== "page") next.delete("page");
-      return next;
-    });
+  const update = useCallback(
+    (name: string, value: string) =>
+      setParams((old) => {
+        const next = new URLSearchParams(old);
+        if (value) next.set(name, value);
+        else next.delete(name);
+        if (name !== "page") next.delete("page");
+        return next;
+      }),
+    [setParams],
+  );
   useEffect(() => {
     if (list.data && page > 1 && !list.data.items.length)
       update("page", String(Math.max(1, Math.ceil(list.data.total / 10))));
-  }, [list.data]); // server-confirmed deletion can empty the last page
+  }, [list.data, page, update]); // server-confirmed deletion can empty the last page
   return {
     ...list,
     params,

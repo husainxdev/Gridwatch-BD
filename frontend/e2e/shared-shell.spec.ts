@@ -1,0 +1,126 @@
+import { expect, test, type Page } from "@playwright/test";
+async function layout(page: Page, path: string) {
+  await page.goto(path);
+  if (/^\/(dashboard|history|activities|notifications|admin)/.test(path)) {
+    await expect(page.locator(".notification-bell")).toBeVisible();
+    await expect(page.locator(".session-loading-shape")).toHaveCount(0);
+  }
+  await expect(page.locator(".topbar")).toHaveCount(1);
+  await expect(page.locator(".site-footer a[href='tel:16200']")).toBeVisible();
+  await expect(page.locator(".site-footer a[href='tel:999']")).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [375, 768, 1060, 1440]) {
+    await page.setViewportSize({ width, height: 850 });
+    expect
+      .soft(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+        path + " at " + width,
+      )
+      .toBe(width);
+    expect
+      .soft(
+        await page.locator(".topbar").evaluate((el) => el.clientHeight),
+        path + " header " + width,
+      )
+      .toBeLessThanOrEqual(68);
+  }
+}
+test("Shared shell, mobile navigation, night theme and public route widths", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 820 });
+  await page.goto("/");
+  await page.locator("#theme-toggle").click();
+  await page.locator(".civic-mobile-toggle").click();
+  await page.locator("#site-drawer a[href='/areas']").click();
+  await expect(page.locator(".explorer-search")).toBeVisible();
+  await expect(page.locator("#gw")).toHaveAttribute("data-theme", "dark");
+  await page.locator("#lang-toggle").click();
+  await expect(page.locator("#gw")).toHaveAttribute("lang", "en");
+  for (const path of [
+    "/",
+    "/areas",
+    "/notices",
+    "/tools",
+    "/weather",
+    "/help",
+    "/privacy",
+    "/sources",
+    "/progress",
+    "/login",
+    "/register",
+    "/forgot",
+    "/reset",
+    "/?view=full",
+    "/missing-page",
+  ])
+    await layout(page, path);
+});
+test("Signed in dashboard, planning, notifications and administrative routes", async ({
+  page,
+}) => {
+  await page.goto("/login");
+  await page.locator("input[name=email]").fill("phase-admin@example.com");
+  await page
+    .locator("input[name=password]")
+    .fill(process.env.BROWSER_TEST_PASSWORD!);
+  await page.locator("form .btn-primary").click();
+  await expect(page.locator(".dashboard-view")).toBeVisible();
+  for (const path of [
+    "/dashboard",
+    "/history",
+    "/activities",
+    "/notifications",
+    "/notifications/settings",
+    "/admin",
+    "/admin?tab=notices",
+    "/admin?tab=offices",
+  ]) {
+    await layout(page, path);
+    await expect(page).not.toHaveURL(/login/);
+  }
+});
+test("Opening the homepage restores a verified pin without overriding a direct area link", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const search = page.locator("#area-search");
+  await page.keyboard.press("/");
+  await expect(search).toBeFocused();
+  await search.fill("Browser district alias");
+  await page.getByRole("option").first().click();
+  await expect(page.locator(".hero-headline")).toContainText(
+    "পরীক্ষামূলক জেলা",
+  );
+  await page.locator("#btn-pin").click();
+  await search.fill("Alternate");
+  await page.getByRole("option").first().click();
+  await expect(page.locator(".hero-headline")).toContainText("দ্বিতীয়");
+  const link = page.url();
+  await page.goto("/");
+  await expect(page.locator(".hero-headline")).toContainText(
+    "পরীক্ষামূলক জেলা",
+  );
+  await page.goto(link);
+  await expect(page.locator(".hero-headline")).toContainText("দ্বিতীয়");
+});
+test("Weather failures can be retried and desktop preferences keep keyboard focus", async ({
+  page,
+}) => {
+  await page.route("**/sylhet-weather", (route) =>
+    route.fulfill({ status: 503, json: [] }),
+  );
+  await page.goto("/weather");
+  const retry = page.getByRole("button", { name: "আবার চেষ্টা করুন" });
+  await expect(retry).toBeVisible();
+  const request = page.waitForRequest((r) =>
+    r.url().endsWith("/sylhet-weather"),
+  );
+  await retry.click();
+  await request;
+  await page.locator(".civic-more>button").click();
+  await page.locator(".civic-dropdown .reading-trigger").click();
+  await expect(page.locator(".reading-panel[open]")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".civic-dropdown .reading-trigger")).toBeFocused();
+});

@@ -23,7 +23,6 @@ import {
   LuShield,
   LuZap,
 } from "./icons";
-import { useTilt } from "./tilt";
 import { RegistryWorkspace } from "./Registry";
 import {
   NoticeSelector,
@@ -54,6 +53,7 @@ import {
   useSearchParams,
   safeReturnPath,
   useCurrentPath,
+  usePageRevision,
 } from "./navigation";
 import toast from "react-hot-toast";
 import {
@@ -104,6 +104,7 @@ function useData<T>(path: string | null) {
     [error, setError] = useState(""),
     [loading, setLoading] = useState(true),
     [version, setVersion] = useState(0);
+  const revision = usePageRevision();
   useEffect(() => {
     if (!path) return;
     let active = true;
@@ -125,7 +126,7 @@ function useData<T>(path: string | null) {
       active = false;
       controller.abort();
     };
-  }, [path, version]);
+  }, [path, version, revision]);
   return { data, error, loading, reload: () => setVersion((x) => x + 1) };
 }
 function useAsyncAction(reload?: () => void) {
@@ -235,7 +236,6 @@ export function AuthPage({
       window.history.replaceState(null, "", window.location.pathname);
     }
   }, [mode]);
-  const showcaseTilt = useTilt<HTMLElement>(4);
   const submitting = useRef(false);
   const [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
@@ -303,12 +303,7 @@ export function AuthPage({
     return <Navigate to={returnPath} replace />;
   return (
     <div className="auth-wrap auth-portal">
-      <aside
-        ref={showcaseTilt}
-        className="auth-showcase"
-        aria-label={t("অ্যাকাউন্টের সুবিধা")}
-      >
-        <span className="glass-pod-glare" aria-hidden="true" />
+      <aside className="auth-showcase" aria-label={t("অ্যাকাউন্টের সুবিধা")}>
         <span className="auth-showcase-pill">
           <LuZap aria-hidden="true" />
           GridWatch BD

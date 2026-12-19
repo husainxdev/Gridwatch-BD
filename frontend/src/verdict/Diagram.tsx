@@ -4,27 +4,55 @@ import type { AreaStatus } from "../evidence-types";
 import { api } from "../client";
 export type Weather = { time: number; rain: number | null; storm: boolean };
 export function useSylhetWeather(revision: number) {
-  const [data, set] = useState<Weather[]>([]);
+  return useWeatherForecast(revision).data;
+}
+export function useWeatherForecast(revision: number) {
+  const [result, setResult] = useState<{
+    data: Weather[];
+    received: number;
+    revision: number;
+  }>({ data: [], received: 0, revision: -1 });
   useEffect(() => {
-    const c = new AbortController();
-    const load = () => {
-      if (!document.hidden)
-        void api<Weather[]>("/sylhet-weather", { signal: c.signal }, false)
-          .then((x) => {
-            if (!c.signal.aborted) set(Array.isArray(x) ? x : []);
-          })
-          .catch(() => {
-            if (!c.signal.aborted) set([]);
+    const controller = new AbortController();
+    let pending = false;
+    let last = 0;
+    async function load() {
+      if (document.hidden || pending) return;
+      pending = true;
+      try {
+        const response = await api<Weather[]>(
+          "/sylhet-weather",
+          { signal: controller.signal },
+          false,
+        );
+        if (!controller.signal.aborted) {
+          last = Date.now();
+          setResult({
+            data: Array.isArray(response) ? response : [],
+            received: last,
+            revision,
           });
-    };
-    load();
+        }
+      } catch {
+        if (!controller.signal.aborted)
+          setResult({ data: [], received: Date.now(), revision });
+      } finally {
+        pending = false;
+      }
+    }
+    void load();
     const timer = setInterval(load, 900000);
+    const resume = () => {
+      if (Date.now() - last >= 900000) void load();
+    };
+    document.addEventListener("visibilitychange", resume);
     return () => {
       clearInterval(timer);
-      c.abort();
+      document.removeEventListener("visibilitychange", resume);
+      controller.abort();
     };
   }, [revision]);
-  return data;
+  return { ...result, loading: result.revision !== revision };
 }
 export const hour = 3600000;
 export function Diagram({

@@ -1,3 +1,4 @@
+import { pinKey } from "./pins";
 import { useEffect, useRef, useState } from "react";
 import { LuSearch, LuShare2, LuX } from "react-icons/lu";
 import toast from "react-hot-toast";
@@ -216,7 +217,7 @@ export function Actions({
             ? pins.filter((id) => id !== area.id)
             : [area.id, ...pins];
           update(ids);
-          store("gw_v2_pinned", JSON.stringify(ids));
+          store(pinKey, JSON.stringify(ids));
         }}
       >
         📌 {pinned ? l("পিন করা", "Pinned") : l("পিন করুন", "Pin")}
