@@ -245,7 +245,9 @@ test("rapid area switch, stale failure, refresh expiry and logout isolate privat
     }),
   );
   await page.getByRole("button", { name: "আবার দেখুন" }).click();
-  await expect(page.getByRole("heading", { name: "লগইন করুন" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "লগইন", exact: true }),
+  ).toBeVisible();
   await expect(
     page.getByText("দেখছেন: দ্বিতীয় পরীক্ষামূলক জেলা", { exact: true }),
   ).toHaveCount(0);
@@ -268,7 +270,9 @@ test("rapid area switch, stale failure, refresh expiry and logout isolate privat
     "০ ঘণ্টা ০ মিনিট",
   );
   await page.getByRole("button", { name: "লগআউট", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "লগইন করুন" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "লগইন", exact: true }),
+  ).toBeVisible();
 });
 
 test("shared polling deduplicates, backs off, and pauses while hidden or offline", async ({
