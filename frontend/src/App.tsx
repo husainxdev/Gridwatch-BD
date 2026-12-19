@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useCurrentPath } from "./navigation";
 import { CivicShell } from "./CivicShell";
 import { useLabels } from "./verdict/Controls";
@@ -11,6 +11,10 @@ export { Sources, Help as Roadmap } from "./SitePages";
 function Services({ children }: { children: ReactNode }) {
   const { l } = useLabels();
   const router = useRouter();
+  const path = usePathname();
+  const showRefresh = !["/login", "/register", "/forgot", "/reset"].includes(
+    path,
+  );
   const [busy, setBusy] = useState(false);
   async function refresh() {
     setBusy(true);
@@ -24,13 +28,15 @@ function Services({ children }: { children: ReactNode }) {
   }
   return (
     <CivicShell>
-      <button
-        className="btn-refresh service-refresh"
-        onClick={refresh}
-        disabled={busy}
-      >
-        <LuRefreshCw aria-hidden size={16} /> {l("রিফ্রেশ", "Refresh")}
-      </button>
+      {showRefresh && (
+        <button
+          className="btn-refresh service-refresh"
+          onClick={refresh}
+          disabled={busy}
+        >
+          <LuRefreshCw aria-hidden size={16} /> {l("রিফ্রেশ", "Refresh")}
+        </button>
+      )}
       {children}
     </CivicShell>
   );
