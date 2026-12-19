@@ -24,6 +24,7 @@ import { shortTime } from "../client";
 import { Link, useSearchParams } from "../navigation";
 import type { AreaStatus } from "../evidence-types";
 import { QuickReport } from "../components/QuickReport";
+import { SylhetClock } from "./SylhetClock";
 import { Diagram, hour, useWeatherForecast } from "./Diagram";
 import { Actions, read, Search, useLabels } from "./Controls";
 import { pinnedAreas, placePinKey } from "./pins";
@@ -193,8 +194,7 @@ export default function Verdict({
       : ratio >= 0.6 && total >= 5
         ? l("মাঝারি", "Medium")
         : l("কম", "Low");
-  const StatusIcon =
-    state === "on" ? LuZap : state === "off" ? LuZapOff : LuActivity;
+  const StatusIcon = state === "on" ? LuZap : LuZapOff;
   const BadgeIcon =
     state === "on" ? LuCheck : state === "off" ? LuCircleAlert : LuActivity;
   const label = (value: ReturnType<typeof verdict>) =>
@@ -377,7 +377,11 @@ export default function Verdict({
 
         <div className="hero-main">
           <div className="hero-icon-wrap">
-            <StatusIcon size={32} aria-hidden />
+            {state === "unknown" ? (
+              <SylhetClock english={en} />
+            ) : (
+              <StatusIcon size={32} aria-hidden />
+            )}
           </div>
           <div className="hero-reading" role="status">
             {(state !== "unknown" || total >= 3) && (

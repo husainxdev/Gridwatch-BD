@@ -284,3 +284,15 @@
     opacity: 0.11;
   }
 }
+
+#gw .hero-icon-wrap .verdict-sylhet-clock {
+  color: var(--text-secondary, #69547f);
+}
+
+#gw .verdict-clock-second {
+  stroke: #b0476c;
+}
+
+:root[data-theme="dark"] #gw .verdict-clock-second {
+  stroke: #ff9bbb;
+}
