@@ -148,3 +148,36 @@
 :root[data-low-data="true"] .keane-bridge-lamps {
   filter: none;
 }
+
+.verdict-live-dot {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e44b68;
+  box-shadow: 0 0 0 2px #e44b6840;
+  animation: verdict-live-glow 2s ease-in-out infinite;
+}
+
+@keyframes verdict-live-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 2px #e44b6840;
+  }
+  50% {
+    box-shadow:
+      0 0 0 4px #e44b6826,
+      0 0 8px #e44b6880;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .verdict-live-dot {
+    animation: none;
+  }
+}
+
+:root[data-low-data="true"] .verdict-live-dot {
+  animation: none;
+}

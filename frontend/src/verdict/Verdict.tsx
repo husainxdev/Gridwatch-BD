@@ -324,18 +324,26 @@ export default function Verdict({
             className="btn-refresh"
             type="button"
             disabled={!sample && refreshing}
+            aria-label={
+              sample
+                ? undefined
+                : l("লাইভ: তথ্য রিফ্রেশ করুন", "Live: refresh data")
+            }
             onClick={() => void reload()}
           >
-            <LuRefreshCw
-              size={18}
-              aria-hidden
-              className={refreshing ? "refreshing" : undefined}
-            />
-            {justRefreshed && !failed
-              ? l("এইমাত্র", "Just now")
-              : sample
-                ? l("নমুনা রিফ্রেশ", "Refresh sample")
-                : l("লাইভ আপডেট", "Refresh live data")}
+            {sample ? (
+              <>
+                <LuRefreshCw size={18} aria-hidden />
+                {justRefreshed && !failed
+                  ? l("এইমাত্র", "Just now")
+                  : l("নমুনা রিফ্রেশ", "Refresh sample")}
+              </>
+            ) : (
+              <>
+                <span className="verdict-live-dot" aria-hidden="true" />
+                {l("লাইভ", "Live")}
+              </>
+            )}
           </button>
         </div>
 
