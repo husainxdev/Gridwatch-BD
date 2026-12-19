@@ -1,12 +1,13 @@
 "use client";
 
-import { usePlaceLabel, useTranslations } from "../language";
+import { useLanguage, usePlaceLabel, useTranslations } from "../language";
 
 import { useEffect, useRef, useState } from "react";
 import { ApiError, api, shortTime, type Location, type Page } from "../client";
 import { formatNumber } from "../bangla";
 import type { CommunitySummary, Report } from "../evidence-types";
 import { LuCheck, LuLoaderCircle, LuX } from "../icons";
+import { LuActivity, LuClock, LuZap, LuZapOff } from "react-icons/lu";
 import { usePolling } from "../polling";
 import { useSelectedArea } from "../selected-area";
 import { useSession } from "../session";
@@ -16,16 +17,23 @@ import { SkeletonLine } from "./Skeleton";
 import { AreaControl } from "./AreaControl";
 import { useCommunityFreshness } from "./LiveAreaStatus";
 
+type HeroStatus = "on" | "off" | "unknown";
+type ReportKind = "power_off" | "power_back" | "still_off";
+
 type Pulse = { recent: CommunitySummary; without_power_by_interval: number[] };
 
 export function QuickReport({
   onReport,
   compact = false,
   inline = false,
+  heroStatus,
+  onChooseConnection,
 }: {
   onReport: () => Promise<void>;
   compact?: boolean;
   inline?: boolean;
+  heroStatus?: HeroStatus;
+  onChooseConnection?: () => void;
 }) {
   const { user, checking } = useSession();
   return (
@@ -34,6 +42,8 @@ export function QuickReport({
       onReport={onReport}
       compact={compact}
       inline={inline}
+      heroStatus={heroStatus}
+      onChooseConnection={onChooseConnection}
     />
   );
 }
@@ -42,12 +52,17 @@ function ReportPanel({
   onReport,
   compact,
   inline,
+  heroStatus,
+  onChooseConnection,
 }: {
   onReport: () => Promise<void>;
   compact: boolean;
   inline: boolean;
+  heroStatus?: HeroStatus;
+  onChooseConnection?: () => void;
 }) {
   const t = useTranslations();
+  const { locale } = useLanguage();
   const placeLabel = usePlaceLabel();
   const { area, loading, choose, open } = useSelectedArea();
   const { user, checking } = useSession();
@@ -70,8 +85,9 @@ function ReportPanel({
     return () => controller.abort();
   }, [area]);
   const inFlight = useRef(false);
-  const [busy, setBusy] = useState<"power_off" | "power_back" | null>(null);
+  const [busy, setBusy] = useState<ReportKind | null>(null);
   const [receipt, setReceipt] = useState<Report | null>(null);
+  const [localReport, setLocalReport] = useState("");
   const [error, setError] = useState("");
   const [showPulse, setShowPulse] = useState(false);
   const [autoPulse, setAutoPulse] = useState(false);
@@ -97,7 +113,7 @@ function ReportPanel({
       : null,
     "public",
   );
-  async function send(kind: "power_off" | "power_back") {
+  async function send(kind: ReportKind, action = kind) {
     if (inFlight.current || checking || loading || !area) return;
     const device = reportBrowserId();
     if (!device && !user) {
@@ -115,7 +131,8 @@ function ReportPanel({
         : crypto.randomUUID();
     pending.current = { key, area: area.id, kind };
     inFlight.current = true;
-    setBusy(kind);
+    setBusy(action);
+    setLocalReport("");
     setReceipt(null);
     setError("");
     try {
@@ -161,32 +178,94 @@ function ReportPanel({
   const pulseFresh = useCommunityFreshness(recent, pulse.stale);
   const buckets = pulse.data?.without_power_by_interval ?? [];
 
-  if (inline)
+  if (inline) {
+    const fluctuating = heroStatus === "on";
+    const disabled = loading || checking || busy !== null;
+    const feedback =
+      error ||
+      localReport ||
+      (receipt && t("ধন্যবাদ, আপনার সংযোগের রিপোর্ট জমা হয়েছে।"));
     return (
       <>
-        {(["power_back", "power_off"] as const).map((kind) => {
-          const status = kind === "power_back" ? "on" : "off";
-          return (
-            <button
-              key={kind}
-              className={"btn-report " + status}
-              disabled={loading || checking || busy !== null}
-              onClick={(e) => (area ? void send(kind) : open(e.currentTarget))}
-            >
-              <span className={"status-dot dot-" + status} />
-              {busy === kind
-                ? "…"
-                : t(status === "on" ? "বিদ্যুৎ আছে" : "বিদ্যুৎ নেই")}
-            </button>
-          );
-        })}
-        {(error || receipt) && (
-          <span role="status">
-            {error || t("ধন্যবাদ, আপনার সংযোগের রিপোর্ট জমা হয়েছে।")}
-          </span>
+        {(
+          [
+            { kind: "power_back", label: t("বিদ্যুৎ আছে"), Icon: LuZap },
+            { kind: "power_off", label: t("বিদ্যুৎ নেই"), Icon: LuZapOff },
+          ] as const
+        ).map(({ kind, label, Icon }) => (
+          <button
+            key={kind}
+            type="button"
+            className="btn-report"
+            data-report={kind === "power_back" ? "on" : "off"}
+            disabled={disabled}
+            onClick={(e) => {
+              if (onChooseConnection) return onChooseConnection();
+              if (!area) return open(e.currentTarget);
+              void send(kind);
+            }}
+          >
+            <Icon size={19} aria-hidden />
+            {busy === kind ? "…" : label}
+          </button>
+        ))}
+        <button
+          type="button"
+          className="btn-report"
+          data-report="other"
+          disabled={disabled}
+          onClick={(e) => {
+            if (onChooseConnection) return onChooseConnection();
+            if (!area) return open(e.currentTarget);
+            if (!fluctuating) {
+              // Guest reports accept an outage as a current observation.
+              void send(user ? "still_off" : "power_off", "still_off");
+              return;
+            }
+            setReceipt(null);
+            setError("");
+            try {
+              localStorage.setItem(
+                "gridwatch-fluctuation:" + area.id,
+                new Date().toISOString(),
+              );
+              setLocalReport(
+                locale === "bn"
+                  ? "ওঠানামার তথ্য এই ডিভাইসে রাখা হয়েছে। কমিউনিটির ভোট অপরিবর্তিত।"
+                  : "Fluctuation recorded on this device. Community votes are unchanged.",
+              );
+            } catch {
+              setError(
+                locale === "bn"
+                  ? "এই ডিভাইসে তথ্য রাখা যায়নি।"
+                  : "Could not save on this device.",
+              );
+            }
+          }}
+        >
+          {fluctuating ? (
+            <LuActivity size={19} aria-hidden />
+          ) : (
+            <LuClock size={19} aria-hidden />
+          )}
+          {busy === "still_off"
+            ? "…"
+            : fluctuating
+              ? locale === "bn"
+                ? "বারবার যাচ্ছে-আসছে"
+                : "Power fluctuating"
+              : locale === "bn"
+                ? "এখনো আসেনি"
+                : "Still out"}
+        </button>
+        {feedback && (
+          <p className="report-result" role="status">
+            {feedback}
+          </p>
         )}
       </>
     );
+  }
   return (
     <Card
       title={t("নিজের সংযোগের অবস্থা জানান")}

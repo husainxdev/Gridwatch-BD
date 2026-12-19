@@ -10,1220 +10,12 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <style>
-    :root {
-      --bg: #F8FAFC;
-      --surface: #FFFFFF;
-      --surface-muted: #F1F5F9;
-      --border: #E2E8F0;
-      --border-strong: #CBD5E1;
-      --text: #0F172A;
-      --text-secondary: #475569;
-      --text-muted: #64748B;
-
-      --on-color: #059669;
-      --on-bg: #ECFDF5;
-      --on-border: #A7F3D0;
-      --on-hero-bg: linear-gradient(135deg, #F0FDF9 0%, #FFFFFF 55%, #F8FAFC 100%);
-
-      --off-color: #DC2626;
-      --off-bg: #FEF2F2;
-      --off-border: #FECACA;
-      --off-hero-bg: linear-gradient(135deg, #FEF2F2 0%, #FFFFFF 55%, #F8FAFC 100%);
-
-      --unk-color: #64748B;
-      --unk-bg: #F1F5F9;
-      --unk-border: #CBD5E1;
-      --unk-hero-bg: linear-gradient(135deg, #F8FAFC 0%, #FFFFFF 60%, #F1F5F9 100%);
-
-      --warn-color: #B45309;
-      --warn-bg: #FEF3C7;
-      --warn-border: #FDE68A;
-
-      --pill-active-bg: #0F172A;
-      --pill-active-text: #FFFFFF;
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
-      --shadow-md: 0 6px 20px -6px rgba(15, 23, 42, 0.08);
-    }
-
-    html[data-theme="dark"] {
-      --bg: #050507;
-      --surface: rgba(15, 17, 23, 0.88);
-      --surface-muted: rgba(30, 35, 48, 0.72);
-      --border: rgba(148, 163, 184, 0.16);
-      --border-strong: rgba(148, 163, 184, 0.28);
-      --text: #F8FAFC;
-      --text-secondary: #CBD5E1;
-      --text-muted: #94A3B8;
-
-      --on-color: #34D399;
-      --on-bg: rgba(16, 185, 129, 0.14);
-      --on-border: rgba(52, 211, 153, 0.34);
-      --on-hero-bg: linear-gradient(135deg, rgba(6, 78, 59, 0.28) 0%, rgba(15, 17, 23, 0.92) 58%, rgba(15, 17, 23, 0.88) 100%);
-
-      --off-color: #F87171;
-      --off-bg: rgba(239, 68, 68, 0.15);
-      --off-border: rgba(248, 113, 113, 0.36);
-      --off-hero-bg: linear-gradient(135deg, rgba(127, 29, 29, 0.28) 0%, rgba(15, 17, 23, 0.92) 58%, rgba(15, 17, 23, 0.88) 100%);
-
-      --unk-color: #94A3B8;
-      --unk-bg: rgba(148, 163, 184, 0.14);
-      --unk-border: rgba(148, 163, 184, 0.3);
-      --unk-hero-bg: linear-gradient(135deg, rgba(30, 41, 59, 0.35) 0%, rgba(15, 17, 23, 0.92) 60%, rgba(15, 17, 23, 0.88) 100%);
-
-      --warn-color: #FBBF24;
-      --warn-bg: rgba(245, 158, 11, 0.14);
-      --warn-border: rgba(251, 191, 36, 0.32);
-
-      --pill-active-bg: #F8FAFC;
-      --pill-active-text: #09090B;
-      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
-      --shadow-md: 0 12px 32px -12px rgba(0, 0, 0, 0.65);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: 'Hind Siliguri', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      letter-spacing: 0;
-      min-height: 100vh;
-      overflow-x: hidden;
-      transition: background-color 0.25s ease, color 0.25s ease;
-    }
-
-    .tabular { font-variant-numeric: tabular-nums; font-family: 'Inter', 'Hind Siliguri', sans-serif; }
-
-    /* Night constellation background canvas */
-    #night-constellation {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      pointer-events: none;
-      z-index: 0;
-      opacity: 0;
-      transition: opacity 0.4s ease;
-    }
-    html[data-theme="dark"] #night-constellation {
-      opacity: 1;
-    }
-
-    .app-shell {
-      position: relative;
-      z-index: 1;
-    }
-
-    /* Top Navbar */
-    .topbar {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      backdrop-filter: blur(12px);
-      position: sticky;
-      top: 0;
-      z-index: 40;
-    }
-    .topbar-inner {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 12px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: #0F172A;
-      color: #F59E0B;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-    }
-    html[data-theme="dark"] .brand-icon {
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.32);
-    }
-    .brand-name {
-      font-family: 'Inter', sans-serif;
-      font-weight: 700;
-      font-size: 16px;
-      color: var(--text);
-    }
-    .city-pill {
-      font-size: 12px;
-      font-weight: 600;
-      padding: 2px 10px;
-      border-radius: 999px;
-      background: var(--surface-muted);
-      color: var(--text-secondary);
-      border: 1px solid var(--border);
-    }
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .icon-btn {
-      height: 36px;
-      min-width: 36px;
-      padding: 0 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-weight: 600;
-      font-size: 13px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-    .icon-btn:hover {
-      background: var(--surface-muted);
-      border-color: var(--border-strong);
-    }
-
-    /* Main Container */
-    .container {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 24px 20px 44px;
-    }
-
-    /* Header + Search row */
-    .page-head {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
-    .page-title {
-      font-size: 28px;
-      font-weight: 700;
-      line-height: 1.25;
-      color: var(--text);
-    }
-    .page-sub {
-      font-size: 14px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    /* Search */
-    .search-wrap {
-      position: relative;
-      width: 100%;
-      max-width: 360px;
-    }
-    .search-input-box {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-    .search-icon {
-      position: absolute;
-      left: 12px;
-      color: var(--text-muted);
-      pointer-events: none;
-      display: flex;
-    }
-    .search-input {
-      width: 100%;
-      height: 42px;
-      padding: 0 42px 0 38px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 14px;
-      outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    .search-input:focus {
-      border-color: var(--on-color);
-      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
-    }
-    .search-kbd {
-      position: absolute;
-      right: 10px;
-      font-family: 'Inter', monospace;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-muted);
-      background: var(--surface-muted);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 1px 6px;
-      pointer-events: none;
-    }
-    .search-dropdown {
-      position: absolute;
-      top: calc(100% + 6px);
-      left: 0;
-      right: 0;
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 12px;
-      box-shadow: var(--shadow-md);
-      z-index: 50;
-      overflow: hidden;
-      display: none;
-    }
-    .search-dropdown.open { display: block; }
-    .search-item {
-      width: 100%;
-      padding: 10px 14px;
-      border: none;
-      background: transparent;
-      color: var(--text);
-      font-family: inherit;
-      font-size: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-      text-align: left;
-    }
-    .search-item:hover, .search-item.focused {
-      background: var(--surface-muted);
-    }
-
-    /* Area Pills */
-    .area-pills {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 18px;
-    }
-    .area-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 7px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .area-pill:hover {
-      border-color: var(--border-strong);
-      background: var(--surface-muted);
-    }
-    .area-pill.active {
-      background: var(--pill-active-bg);
-      color: var(--pill-active-text);
-      border-color: var(--pill-active-bg);
-    }
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-    .dot-on { background: var(--on-color); }
-    .dot-off { background: var(--off-color); }
-    .dot-unknown { background: var(--unk-color); }
-
-    /* Hero Verdict Card */
-    .hero-card {
-      position: relative;
-      border-radius: 18px;
-      border: 1px solid var(--on-border);
-      background: var(--on-hero-bg);
-      padding: 22px 24px;
-      box-shadow: var(--shadow-md);
-      margin-bottom: 18px;
-      overflow: hidden;
-      transition: border-color 0.25s ease, background 0.25s ease;
-    }
-    .hero-card::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 3px;
-      background: var(--on-color);
-    }
-    .hero-card[data-status="off"] {
-      border-color: var(--off-border);
-      background: var(--off-hero-bg);
-    }
-    .hero-card[data-status="off"]::before { background: var(--off-color); }
-    .hero-card[data-status="unknown"] {
-      border-color: var(--unk-border);
-      background: var(--unk-hero-bg);
-    }
-    .hero-card[data-status="unknown"]::before { background: var(--unk-color); }
-
-    .hero-top {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 20px;
-      align-items: center;
-    }
-
-    .hero-main {
-      display: flex;
-      align-items: flex-start;
-      gap: 16px;
-    }
-    .hero-icon-wrap {
-      position: relative;
-      width: 56px;
-      height: 56px;
-      border-radius: 14px;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      background: var(--on-bg);
-      border: 1px solid var(--on-border);
-      color: var(--on-color);
-    }
-    .hero-card[data-status="off"] .hero-icon-wrap {
-      background: var(--off-bg);
-      border-color: var(--off-border);
-      color: var(--off-color);
-    }
-    .hero-card[data-status="unknown"] .hero-icon-wrap {
-      background: var(--unk-bg);
-      border-color: var(--unk-border);
-      color: var(--unk-color);
-    }
-    .pulse-ring {
-      position: absolute;
-      inset: -4px;
-      border-radius: 17px;
-      border: 2px solid currentColor;
-      opacity: 0;
-      animation: statusPulse 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
-      pointer-events: none;
-    }
-    @keyframes statusPulse {
-      0% { transform: scale(0.95); opacity: 0.45; }
-      70% { transform: scale(1.12); opacity: 0; }
-      100% { transform: scale(1.12); opacity: 0; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .pulse-ring { animation: none; }
-    }
-
-    .hero-meta-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 6px;
-    }
-    .status-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 2px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      background: var(--on-bg);
-      color: var(--on-color);
-      border: 1px solid var(--on-border);
-    }
-    .status-chip.off {
-      background: var(--off-bg);
-      color: var(--off-color);
-      border-color: var(--off-border);
-    }
-    .status-chip.unknown {
-      background: var(--unk-bg);
-      color: var(--unk-color);
-      border-color: var(--unk-border);
-    }
-    .meta-caption {
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-    .hero-headline {
-      font-size: 28px;
-      font-weight: 700;
-      line-height: 1.22;
-      color: var(--text);
-    }
-    .hero-desc {
-      font-size: 14px;
-      color: var(--text-secondary);
-      margin-top: 4px;
-    }
-    .weather-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      margin-top: 12px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: var(--warn-bg);
-      border: 1px solid var(--warn-border);
-      color: var(--warn-color);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.15s ease;
-    }
-    .weather-pill:hover { transform: translateY(-1px); }
-
-    /* Reliability / Consensus Arc Meter (Honest Civic Telemetry) */
-    .arc-meter-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 16px 10px;
-      min-width: 196px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      box-shadow: var(--shadow-sm);
-    }
-    .arc-meter-label {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-bottom: 2px;
-    }
-    .arc-svg {
-      width: 164px;
-      height: 92px;
-      overflow: visible;
-    }
-    .arc-track {
-      fill: none;
-      stroke: var(--border);
-      stroke-width: 10;
-      stroke-linecap: round;
-    }
-    .arc-fill {
-      fill: none;
-      stroke: var(--on-color);
-      stroke-width: 10;
-      stroke-linecap: round;
-      transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.25s ease;
-    }
-    .arc-val {
-      font-family: 'Inter', 'Hind Siliguri', sans-serif;
-      font-size: 24px;
-      font-weight: 700;
-      fill: var(--text);
-    }
-    .arc-sub {
-      font-size: 11px;
-      fill: var(--text-muted);
-      font-weight: 600;
-    }
-    .arc-foot {
-      margin-top: 2px;
-      font-size: 12px;
-      color: var(--text-secondary);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .arc-tier {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 1px 7px;
-      border-radius: 999px;
-      background: var(--surface-muted);
-      color: var(--text);
-    }
-
-    /* 3-Cell Metadata Strip */
-    .hero-stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-top: 18px;
-    }
-    .stat-cell {
-      background: var(--surface-muted);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 14px;
-    }
-    .stat-label {
-      font-size: 12px;
-      color: var(--text-muted);
-      font-weight: 500;
-    }
-    .stat-value {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--text);
-      margin-top: 2px;
-    }
-    .stat-note {
-      font-size: 12px;
-      color: var(--text-muted);
-      font-weight: 500;
-      margin-left: 4px;
-    }
-
-    /* Tactile 1-Tap Report Action Bar */
-    .hero-action-bar {
-      margin-top: 16px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .report-prompt {
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--text-secondary);
-    }
-    .report-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .btn-report {
-      height: 36px;
-      padding: 0 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 13.5px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.15s ease;
-    }
-    .btn-report.on:hover:not(:disabled) {
-      background: var(--on-bg);
-      border-color: var(--on-color);
-      color: var(--on-color);
-    }
-    .btn-report.off:hover:not(:disabled) {
-      background: var(--off-bg);
-      border-color: var(--off-color);
-      color: var(--off-color);
-    }
-    .btn-report:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-    .btn-share {
-      height: 36px;
-      padding: 0 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-muted);
-      color: var(--text-secondary);
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.15s ease;
-    }
-    .btn-share:hover {
-      color: var(--text);
-      border-color: var(--border-strong);
-    }
-    .cooldown-note {
-      font-size: 12.5px;
-      color: var(--on-color);
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .btn-link-reset {
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      text-decoration: underline;
-      font-family: inherit;
-      font-size: 12px;
-      cursor: pointer;
-    }
-
-    /* 2-Column Main Grid */
-    .bottom-grid {
-      display: grid;
-      grid-template-columns: 1.08fr 0.92fr;
-      gap: 18px;
-      align-items: stretch;
-    }
-
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-    }
-    .panel-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-    .panel-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--text);
-    }
-    .panel-sub-badge {
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--text-muted);
-      background: var(--surface-muted);
-      border: 1px solid var(--border);
-      padding: 2px 9px;
-      border-radius: 999px;
-    }
-
-    /* Next Schedule + Countdown */
-    .next-box {
-      background: var(--surface-muted);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
-      margin-bottom: 18px;
-    }
-    .next-top {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .next-headline {
-      font-size: 19px;
-      font-weight: 700;
-      color: var(--text);
-    }
-    .next-countdown {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--warn-color);
-    }
-    .progress-track {
-      height: 6px;
-      border-radius: 999px;
-      background: var(--border);
-      overflow: hidden;
-      margin: 10px 0 8px;
-    }
-    .progress-bar {
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--on-color), var(--warn-color));
-      transition: width 0.4s ease;
-    }
-    .next-source {
-      font-size: 12px;
-      color: var(--text-muted);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    /* Combined 24h Outage & Weather Wave Diagram */
-    .diagram-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-    }
-    .diagram-title {
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--text);
-    }
-    .diagram-legend {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 11.5px;
-      color: var(--text-muted);
-      flex-wrap: wrap;
-    }
-    .leg-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .leg-swatch {
-      width: 10px;
-      height: 10px;
-      border-radius: 3px;
-      display: inline-block;
-    }
-    .diagram-wrap {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 12px 10px;
-      background: var(--bg);
-    }
-    .diagram-svg {
-      width: 100%;
-      height: 158px;
-      display: block;
-      user-select: none;
-    }
-    .hour-hit {
-      cursor: pointer;
-    }
-    .hour-hit:hover .hour-bg {
-      fill: rgba(148, 163, 184, 0.16);
-    }
-    .diagram-inspector {
-      margin-top: 10px;
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      font-size: 12.5px;
-      color: var(--text-secondary);
-    }
-    .bmd-link {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--warn-color);
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .bmd-link:hover { text-decoration: underline; }
-
-    /* Right Panel: Segmented List | Map Toggle */
-    .seg-toggle {
-      display: inline-flex;
-      padding: 3px;
-      border-radius: 10px;
-      background: var(--surface-muted);
-      border: 1px solid var(--border);
-    }
-    .seg-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 600;
-      padding: 5px 11px;
-      border-radius: 7px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: all 0.15s ease;
-    }
-    .seg-btn.active {
-      background: var(--surface);
-      color: var(--text);
-      box-shadow: var(--shadow-sm);
-    }
-
-    /* Nearby List */
-    .nearby-list {
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-    }
-    .nearby-row {
-      width: 100%;
-      border: none;
-      border-bottom: 1px solid var(--border);
-      background: transparent;
-      padding: 13px 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      cursor: pointer;
-      font-family: inherit;
-      text-align: left;
-      border-radius: 8px;
-      transition: background 0.15s ease;
-    }
-    .nearby-row:last-child { border-bottom: none; }
-    .nearby-row:hover { background: var(--surface-muted); }
-    .nearby-row.selected {
-      background: var(--surface-muted);
-    }
-    .nearby-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .nearby-name {
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--text);
-    }
-    .nearby-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-    .nearby-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .nearby-votes {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-    .row-pill {
-      font-size: 12px;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-    .row-pill.on { background: var(--on-bg); color: var(--on-color); border: 1px solid var(--on-border); }
-    .row-pill.off { background: var(--off-bg); color: var(--off-color); border: 1px solid var(--off-border); }
-    .row-pill.unknown { background: var(--unk-bg); color: var(--unk-color); border: 1px solid var(--unk-border); }
-
-    /* Leaflet Map Container */
-    .map-container-wrap {
-      display: none;
-      flex-direction: column;
-      flex: 1;
-    }
-    .map-container-wrap.active {
-      display: flex;
-    }
-    #sylhet-map {
-      width: 100%;
-      height: 340px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      z-index: 1;
-      background: var(--surface-muted);
-    }
-    .map-footer {
-      margin-top: 10px;
-      font-size: 12px;
-      color: var(--text-muted);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .map-marker-dot {
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      border: 2.5px solid #FFFFFF;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
-      position: relative;
-    }
-    .map-marker-dot.selected::after {
-      content: "";
-      position: absolute;
-      inset: -6px;
-      border-radius: 50%;
-      border: 2px solid currentColor;
-      animation: statusPulse 2s infinite;
-    }
-
-    /* Footer */
-    .site-footer {
-      margin-top: 24px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      font-size: 12.5px;
-      color: var(--text-muted);
-    }
-    .emergency-nums {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .emergency-nums strong { color: var(--text-secondary); }
-
-    /* Live status & Refresh button in topbar */
-    .live-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      height: 34px;
-      padding: 0 11px;
-      border-radius: 999px;
-      background: var(--on-bg);
-      border: 1px solid var(--on-border);
-      color: var(--on-color);
-      font-size: 12.5px;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-    .live-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--on-color);
-      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.22);
-    }
-    .btn-refresh {
-      height: 34px;
-      padding: 0 11px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: background 0.15s ease, border-color 0.15s ease;
-      white-space: nowrap;
-    }
-    .btn-refresh:hover {
-      background: var(--surface-muted);
-      border-color: var(--border-strong);
-    }
-    .btn-refresh.spinning svg {
-      animation: spinOnce 0.55s linear;
-    }
-    @keyframes spinOnce {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
-    /* Pin & Alert utility buttons in Hero action bar */
-    .btn-util {
-      height: 36px;
-      padding: 0 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-secondary);
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: all 0.15s ease;
-    }
-    .btn-util:hover {
-      color: var(--text);
-      border-color: var(--border-strong);
-      background: var(--surface-muted);
-    }
-    .btn-util.active {
-      background: var(--on-bg);
-      color: var(--on-color);
-      border-color: var(--on-border);
-    }
-
-    /* Alert Popover Modal */
-    .alert-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.45);
-      backdrop-filter: blur(3px);
-      z-index: 90;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .alert-backdrop.open { display: flex; }
-    .alert-modal {
-      width: 100%;
-      max-width: 390px;
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 16px;
-      padding: 20px;
-      box-shadow: var(--shadow-md);
-    }
-    .alert-modal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .alert-modal-title {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--text);
-    }
-    .alert-close {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface-muted);
-      color: var(--text);
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-      font-size: 16px;
-    }
-    .alert-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px 0;
-      border-bottom: 1px solid var(--border);
-    }
-    .alert-row:last-of-type { border-bottom: none; }
-    .alert-row-title {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text);
-    }
-    .alert-row-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-    .switch {
-      position: relative;
-      width: 44px;
-      height: 24px;
-      flex-shrink: 0;
-    }
-    .switch input {
-      opacity: 0;
-      width: 0;
-      height: 0;
-    }
-    .switch-slider {
-      position: absolute;
-      inset: 0;
-      border-radius: 999px;
-      background: var(--border-strong);
-      cursor: pointer;
-      transition: background 0.2s ease;
-    }
-    .switch-slider::before {
-      content: "";
-      position: absolute;
-      width: 18px;
-      height: 18px;
-      left: 3px;
-      top: 3px;
-      border-radius: 50%;
-      background: #FFFFFF;
-      transition: transform 0.2s ease;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.25);
-    }
-    .switch input:checked + .switch-slider {
-      background: var(--on-color);
-    }
-    .switch input:checked + .switch-slider::before {
-      transform: translateX(20px);
-    }
-    .alert-demo-note {
-      margin-top: 12px;
-      padding: 9px 11px;
-      border-radius: 10px;
-      background: var(--surface-muted);
-      border: 1px solid var(--border);
-      font-size: 12px;
-      color: var(--text-muted);
-      line-height: 1.45;
-    }
-
-    @media (max-width: 640px) {
-      .live-pill { display: none; }
-    }
-
-    /* Toast */
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: var(--pill-active-bg);
-      color: var(--pill-active-text);
-      padding: 10px 16px;
-      border-radius: 12px;
-      font-size: 13.5px;
-      font-weight: 600;
-      box-shadow: var(--shadow-md);
-      z-index: 100;
-      opacity: 0;
-      transform: translateY(10px);
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-    }
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    @media (max-width: 860px) {
-      .hero-top { grid-template-columns: 1fr; }
-      .arc-meter-box { flex-direction: row; justify-content: space-between; text-align: left; padding: 12px 16px; }
-      .bottom-grid { grid-template-columns: 1fr; }
-    }
-    @media (max-width: 600px) {
-      .hero-stats { grid-template-columns: 1fr; }
-      .hero-headline { font-size: 23px; }
-      .page-title { font-size: 24px; }
-      .arc-meter-box { flex-direction: column; text-align: center; }
-    }
-  </style>
+  <link rel="stylesheet" href="src/design-tokens.css">
+  <link rel="stylesheet" href="src/styles.css">
+  <link rel="stylesheet" href="src/final-theme.css">
 </head>
-<body>
+<body id="gw">
+  <div class="site-backdrop" aria-hidden="true"><div class="mist-shimmer"></div></div>
   <canvas id="night-constellation" aria-hidden="true"></canvas>
 
   <div class="app-shell">
@@ -1237,18 +29,24 @@
           <span class="city-pill" id="city-pill">সিলেট</span>
         </div>
         <div class="top-actions">
-          <span class="live-pill" id="live-pill">
-            <span class="live-dot" aria-hidden="true"></span>
-            <span id="live-text">লাইভ · ২ মিনিট আগে</span>
-          </span>
-          <button type="button" class="btn-refresh" id="btn-refresh" aria-label="Refresh status">
-            <i data-lucide="refresh-cw" style="width:14px;height:14px;"></i>
-            <span id="btn-refresh-text">রিফ্রেশ</span>
-          </button>
           <button type="button" class="icon-btn" id="lang-toggle" aria-label="Switch language">EN</button>
           <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle dark mode">
             <i data-lucide="moon" id="theme-icon" style="width:16px;height:16px;"></i>
           </button>
+          <div class="site-menu">
+            <button type="button" class="icon-btn" id="menu-toggle" aria-label="মেনু খুলুন" aria-expanded="false" aria-controls="site-navigation"><i data-lucide="menu"></i></button>
+            <div id="site-navigation" class="site-menu-popup" hidden>
+              <nav aria-label="প্রধান নেভিগেশন">
+                <a href="/" target="_blank" rel="noopener"><i data-lucide="layout-grid"></i><span data-en="Overview">পরিস্থিতি</span></a>
+                <a href="/areas" target="_blank" rel="noopener"><i data-lucide="map-pin"></i><span data-en="Areas">এলাকা</span></a>
+                <a href="/notices" target="_blank" rel="noopener"><i data-lucide="book-open"></i><span data-en="Notices">বিজ্ঞপ্তি</span></a>
+                <a href="/weather" target="_blank" rel="noopener"><i data-lucide="cloud-sun"></i><span data-en="Weather">আবহাওয়া</span></a>
+                <a href="/login" target="_blank" rel="noopener"><i data-lucide="log-in"></i><span data-en="Log in">লগইন</span></a>
+                <a href="/admin" target="_blank" rel="noopener"><i data-lucide="shield"></i><span data-en="Admin">অ্যাডমিন</span></a>
+              </nav>
+              <div class="site-menu-emergency"><i data-lucide="phone"></i><span data-en="Emergency 999 · Complaints 16200">জরুরি ৯৯৯ · অভিযোগ ১৬২০০</span></div>
+            </div>
+          </div>
         </div>
       </div>
     </header>
@@ -1273,10 +71,20 @@
 
       <!-- Upgraded Hero Card -->
       <section class="hero-card" id="hero-card" data-status="on" aria-live="polite">
-        <div class="hero-top">
+        <div class="hero-live-bar">
+          <span class="live-pill" id="live-pill">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span id="live-text">লাইভ · ২ মিনিট আগে</span>
+          </span>
+          <button type="button" class="btn-refresh" id="btn-refresh" aria-label="Refresh status">
+            <i data-lucide="refresh-cw" style="width:14px;height:14px;"></i>
+            <span id="btn-refresh-text">রিফ্রেশ</span>
+          </button>
+        </div>
+        <div>
           <div class="hero-main">
             <div class="hero-icon-wrap" id="hero-icon-wrap">
-              <span class="pulse-ring"></span>
+
               <i data-lucide="zap" id="hero-status-icon" style="width:26px;height:26px;"></i>
             </div>
             <div>
@@ -1286,70 +94,46 @@
               </div>
               <h2 class="hero-headline" id="hero-headline">জিন্দাবাজার — বিদ্যুৎ আছে</h2>
               <p class="hero-desc" id="hero-desc">গত ৩০ মিনিটে ১৩ জন বাসিন্দা বিদ্যুৎ থাকার এবং ২ জন না থাকার রিপোর্ট করেছেন।</p>
-              <button type="button" class="weather-pill" id="weather-pill">
+              <button type="button" class="btn-util" id="weather-pill">
                 <i data-lucide="cloud-lightning" style="width:15px;height:15px;"></i>
                 <span id="weather-pill-text">পরের ২ ঘণ্টায় ঝড়ের সম্ভাবনা (৭২%)। ফোন চার্জ দিয়ে রাখুন।</span>
               </button>
             </div>
           </div>
 
-          <!-- Precision Reliability & Consensus Arc Meter -->
-          <div class="arc-meter-box" title="বাসিন্দাদের রিপোর্টের ঐকমত্য মিটার">
-            <div class="arc-meter-label" id="arc-label">রিপোর্ট ঐকমত্য মিটার</div>
-            <svg class="arc-svg" viewBox="0 0 180 100" aria-label="Consensus Gauge">
-              <g id="arc-ticks" stroke="var(--border-strong)" stroke-width="1.5" opacity="0.7"></g>
-              <path class="arc-track" d="M 22 86 A 68 68 0 0 1 158 86" />
-              <path class="arc-fill" id="arc-fill" d="M 22 86 A 68 68 0 0 1 158 86" stroke-dasharray="213.6" stroke-dashoffset="28" />
-              <text x="90" y="68" text-anchor="middle" class="arc-val" id="arc-val">৮৭%</text>
-              <text x="90" y="86" text-anchor="middle" class="arc-sub" id="arc-sub">১৩/১৫ একমত</text>
-            </svg>
-            <div class="arc-foot">
-              <span id="arc-tier-label">নির্ভরযোগ্যতা:</span>
-              <span class="arc-tier" id="arc-tier">উচ্চ</span>
-            </div>
-          </div>
         </div>
-
-        <!-- De-duplicated 3-cell metadata strip -->
-        <div class="hero-stats">
-          <div class="stat-cell">
-            <div class="stat-label" id="lbl-ward">এলাকা / ওয়ার্ড</div>
-            <div class="stat-value" id="val-ward">ওয়ার্ড ১৪</div>
-          </div>
-          <div class="stat-cell">
-            <div class="stat-label" id="lbl-feeder">সংযোগ এলাকা / ফিডার</div>
-            <div class="stat-value" id="val-feeder">বিভাগ-১ · ফিডার-০৪</div>
-          </div>
-          <div class="stat-cell">
-            <div class="stat-label" id="lbl-uptime">গত ২৪ ঘণ্টায় বিদ্যুৎ</div>
-            <div class="stat-value" id="val-uptime">২২.৫ ঘণ্টা <span class="stat-note">(৯৪%)</span></div>
-          </div>
-        </div>
-
+        <dl class="hero-metadata">
+          <div><dt id="lbl-ward">এলাকা / ওয়ার্ড</dt><dd id="val-ward">ওয়ার্ড ১৪</dd></div>
+          <div><dt id="lbl-feeder">সংযোগ এলাকা / ফিডার</dt><dd id="val-feeder">বিভাগ-১ · ফিডার-০৪</dd></div>
+        </dl>
         <!-- Tactile 1-Tap Report Action Bar -->
         <div class="hero-action-bar">
           <span class="report-prompt" id="report-prompt">আপনার বাসায় এখন কী অবস্থা? এক ট্যাপে জানান:</span>
-          <div class="report-actions" id="report-actions">
-            <button type="button" class="btn-report on" id="btn-report-on">
-              <span class="status-dot dot-on"></span>
-              <span id="btn-report-on-text">বিদ্যুৎ আছে</span>
+            <button type="button" class="btn-util" id="btn-pin"><i data-lucide="pin"></i>
+              <span id="btn-pin-text">পিন করুন</span>
             </button>
-            <button type="button" class="btn-report off" id="btn-report-off">
-              <span class="status-dot dot-off"></span>
-              <span id="btn-report-off-text">বিদ্যুৎ নেই</span>
-            </button>
-            <button type="button" class="btn-util" id="btn-pin">
-              <span id="btn-pin-text">📌 পিন করুন</span>
-            </button>
-            <button type="button" class="btn-util" id="btn-alert">
-              <span id="btn-alert-text">🔔 অ্যালার্ট</span>
+            <button type="button" class="btn-util" id="btn-alert"><i data-lucide="bell"></i>
+              <span id="btn-alert-text">অ্যালার্ট</span>
             </button>
             <button type="button" class="btn-share" id="btn-share">
               <i data-lucide="share-2" style="width:14px;height:14px;"></i>
               <span id="btn-share-text">শেয়ার</span>
             </button>
-          </div>
         </div>
+          <div class="report-actions" id="report-actions">
+            <button type="button" class="btn-report on" id="btn-report-on">
+              <i data-lucide="zap"></i>
+              <span id="btn-report-on-text">বিদ্যুৎ আছে</span>
+            </button>
+            <button type="button" class="btn-report off" id="btn-report-off">
+              <i data-lucide="zap-off"></i>
+              <span id="btn-report-off-text">বিদ্যুৎ নেই</span>
+            </button>
+            <button type="button" class="btn-report" id="btn-report-context">
+              <i data-lucide="activity" id="report-context-icon"></i>
+              <span id="btn-report-context-text">বারবার যাচ্ছে-আসছে</span>
+            </button>
+          </div>
       </section>
 
       <!-- 2-Column Bottom Grid -->
@@ -1438,7 +222,7 @@
   <div class="alert-backdrop" id="alert-backdrop" role="dialog" aria-modal="true" aria-labelledby="alert-modal-title">
     <div class="alert-modal">
       <div class="alert-modal-head">
-        <h3 class="alert-modal-title" id="alert-modal-title">🔔 অ্যালার্ট সেটিংস</h3>
+        <h3 class="alert-modal-title" id="alert-modal-title">অ্যালার্ট সেটিংস</h3>
         <button type="button" class="alert-close" id="alert-close" aria-label="Close">×</button>
       </div>
       <div class="alert-row">
@@ -1739,7 +523,7 @@
         return `
           <button type="button" class="area-pill ${active}" data-area-id="${a.id}">
             <span class="status-dot dot-${c.status}"></span>
-            <span>${isPinned ? '📌 ' : ''}${state.lang === 'bn' ? a.bn : a.en}</span>
+            <span>${isPinned ? '' : ''}${state.lang === 'bn' ? a.bn : a.en}</span>
           </button>
         `;
       }).join('');
@@ -1749,21 +533,6 @@
     }
 
     /* ---------------- Render Hero + Arc Meter ---------------- */
-    function buildArcTicks() {
-      const g = document.getElementById('arc-ticks');
-      if (g.childElementCount > 0) return;
-      const cx = 90, cy = 86, rOuter = 78, rInner = 74;
-      let html = '';
-      for (let i = 0; i <= 16; i++) {
-        const angle = Math.PI + (i / 16) * Math.PI;
-        const x1 = cx + rInner * Math.cos(angle);
-        const y1 = cy + rInner * Math.sin(angle);
-        const x2 = cx + rOuter * Math.cos(angle);
-        const y2 = cy + rOuter * Math.sin(angle);
-        html += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" />`;
-      }
-      g.innerHTML = html;
-    }
 
     function renderHero() {
       const a = getArea();
@@ -1771,6 +540,13 @@
       const isBn = state.lang === 'bn';
       const card = document.getElementById('hero-card');
       card.dataset.status = c.status;
+      document.getElementById('hero-status-icon').setAttribute('data-lucide', c.status === 'on' ? 'zap' : c.status === 'off' ? 'zap-off' : 'circle-help');
+      document.getElementById('report-context-icon').setAttribute('data-lucide', c.status === 'on' ? 'activity' : 'clock');
+      document.getElementById('btn-report-context-text').textContent = c.status === 'on'
+        ? (isBn ? 'বারবার যাচ্ছে-আসছে' : 'Power fluctuating')
+        : (isBn ? 'এখনো আসেনি' : 'Still out');
+      document.getElementById('btn-report-context').disabled = Boolean(state.cooldowns[a.id]);
+      window.lucide?.createIcons();
 
       const chip = document.getElementById('hero-status-chip');
       chip.className = `status-chip ${c.status === 'on' ? '' : c.status}`;
@@ -1782,9 +558,9 @@
 
       document.getElementById('hero-meta-caption').textContent = c.pct !== null
         ? (isBn
-            ? `${toNum(c.total)} জনের মধ্যে ${toNum(c.agreed)} জন একমত · ${a.updatedBn}`
-            : `${c.agreed} of ${c.total} agreed · ${a.updatedEn}`)
-        : (isBn ? `মাত্র ${toNum(c.total)}টি রিপোর্ট · ${a.updatedBn}` : `Only ${c.total} reports · ${a.updatedEn}`);
+            ? `${toNum(c.total)} জনের মধ্যে ${toNum(c.agreed)} জন একমত · নির্ভরযোগ্যতা ${c.tierBn}`
+            : `${c.agreed} of ${c.total} agree · Confidence ${c.tierEn}`)
+        : (isBn ? `মাত্র ${toNum(c.total)}টি রিপোর্ট · ${c.tierBn}` : `Only ${c.total} reports · ${c.tierEn}`);
 
       const name = isBn ? a.bn : a.en;
       const verdictText = c.status === 'on'
@@ -1800,37 +576,10 @@
 
       document.getElementById('weather-pill-text').textContent = isBn ? a.weatherPillBn : a.weatherPillEn;
 
-      // Update Arc Meter
-      buildArcTicks();
-      const arcLen = 213.6;
-      const arcFill = document.getElementById('arc-fill');
-      const arcColor = c.status === 'on' ? 'var(--on-color)' : c.status === 'off' ? 'var(--off-color)' : 'var(--unk-color)';
-      arcFill.style.stroke = arcColor;
-      if (c.pct === null) {
-        arcFill.style.strokeDashoffset = arcLen;
-        document.getElementById('arc-val').textContent = '--';
-        document.getElementById('arc-sub').textContent = isBn ? 'তথ্য কম' : 'Low data';
-      } else {
-        arcFill.style.strokeDashoffset = (arcLen * (1 - c.pct / 100)).toFixed(1);
-        document.getElementById('arc-val').textContent = `${toNum(c.pct)}%`;
-        document.getElementById('arc-sub').textContent = isBn
-          ? `${toNum(c.agreed)}/${toNum(c.total)} একমত`
-          : `${c.agreed}/${c.total} agreed`;
-      }
-      document.getElementById('arc-label').textContent = isBn ? 'রিপোর্ট ঐকমত্য মিটার' : 'Consensus Meter';
-      document.getElementById('arc-tier-label').textContent = isBn ? 'নির্ভরযোগ্যতা:' : 'Confidence:';
-      document.getElementById('arc-tier').textContent = isBn ? c.tierBn : c.tierEn;
-
-      // 3-Cell De-duplicated Metadata Strip
       document.getElementById('lbl-ward').textContent = isBn ? 'এলাকা / ওয়ার্ড' : 'Area / Ward';
       document.getElementById('val-ward').textContent = isBn ? a.wardBn : a.wardEn;
       document.getElementById('lbl-feeder').textContent = isBn ? 'সংযোগ এলাকা / ফিডার' : 'Distribution / Feeder';
       document.getElementById('val-feeder').textContent = isBn ? a.feederBn : a.feederEn;
-      document.getElementById('lbl-uptime').textContent = isBn ? 'গত ২৪ ঘণ্টায় বিদ্যুৎ' : '24h Power Uptime';
-      document.getElementById('val-uptime').innerHTML = isBn
-        ? `${toNum(a.uptimeHours)} ঘণ্টা <span class="stat-note">(${toNum(a.uptimePct)}%)</span>`
-        : `${a.uptimeHours} hrs <span class="stat-note">(${a.uptimePct}%)</span>`;
-
       // Report action bar state
       const cooled = state.cooldowns[a.id];
       const promptEl = document.getElementById('report-prompt');
@@ -1859,16 +608,16 @@
       const pinBtn = document.getElementById('btn-pin');
       pinBtn.classList.toggle('active', isPinned);
       document.getElementById('btn-pin-text').textContent = isPinned
-        ? (isBn ? '📌 পিন করা' : '📌 Pinned')
-        : (isBn ? '📌 পিন করুন' : '📌 Pin');
+        ? (isBn ? 'পিন করা' : 'Pinned')
+        : (isBn ? 'পিন করুন' : 'Pin');
 
       const al = state.alerts[a.id] || { on: false, off: false };
       const hasAlert = al.on || al.off;
       const alertBtn = document.getElementById('btn-alert');
       alertBtn.classList.toggle('active', hasAlert);
       document.getElementById('btn-alert-text').textContent = hasAlert
-        ? (isBn ? '🔔 অ্যালার্ট চালু' : '🔔 Alerts On')
-        : (isBn ? '🔔 অ্যালার্ট' : '🔔 Alert');
+        ? (isBn ? 'অ্যালার্ট চালু' : 'Alerts On')
+        : (isBn ? 'অ্যালার্ট' : 'Alert');
     }
 
     /* ---------------- Render Left Panel: Next Schedule + Combined 24h Diagram ---------------- */
@@ -1949,15 +698,15 @@
       svg.innerHTML = `
         <defs>
           <linearGradient id="storm-grad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.42" />
-            <stop offset="100%" stop-color="#F59E0B" stop-opacity="0.02" />
+            <stop offset="0%" stop-color="var(--progress)" stop-opacity="0.42" />
+            <stop offset="100%" stop-color="var(--progress)" stop-opacity="0.02" />
           </linearGradient>
           <pattern id="hatch-off" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <rect width="6" height="6" fill="var(--off-color)" opacity="0.88" />
+            <rect width="6" height="6" fill="var(--progress)" opacity="0.88" />
             <line x1="0" y1="0" x2="0" y2="6" stroke="#FFFFFF" stroke-width="1.6" opacity="0.55" />
           </pattern>
           <pattern id="hatch-sched" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
-            <rect width="6" height="6" fill="var(--off-color)" opacity="0.58" />
+            <rect width="6" height="6" fill="var(--progress)" opacity="0.58" />
             <line x1="0" y1="0" x2="0" y2="6" stroke="#FFFFFF" stroke-width="1.8" opacity="0.7" />
           </pattern>
         </defs>
@@ -2029,7 +778,7 @@
           : c.status === 'off'
             ? (isBn ? 'বিদ্যুৎ নেই' : 'Power Out')
             : (isBn ? 'নিশ্চিত তথ্য নেই' : 'Unconfirmed');
-        const votesText = isBn ? `${toNum(c.agreed)}/${toNum(c.total)}` : `${c.agreed}/${c.total}`;
+        const votesText = isBn ? `${toNum(c.agreed)}/${toNum(c.total)} একমত` : `${c.agreed}/${c.total} agree`;
         return `
           <button type="button" class="nearby-row ${sel}" data-area-id="${a.id}">
             <div class="nearby-left">
@@ -2138,6 +887,10 @@
     function renderStaticText() {
       const isBn = state.lang === 'bn';
       document.documentElement.lang = isBn ? 'bn' : 'en';
+      document.querySelectorAll('#site-navigation [data-en]').forEach(label => {
+        label.dataset.bn ||= label.textContent;
+        label.textContent = isBn ? label.dataset.bn : label.dataset.en;
+      });
       document.getElementById('city-pill').textContent = isBn ? 'সিলেট' : 'Sylhet';
       document.getElementById('lang-toggle').textContent = isBn ? 'EN' : 'বাং';
       document.getElementById('live-text').textContent = state.liveJustNow
@@ -2288,6 +1041,7 @@
     function setTheme(theme) {
       state.theme = theme;
       document.documentElement.setAttribute('data-theme', theme);
+      document.body.dataset.theme = theme;
       const icon = document.getElementById('theme-icon');
       icon.setAttribute('data-lucide', theme === 'dark' ? 'sun' : 'moon');
       if (window.lucide) window.lucide.createIcons();
@@ -2355,8 +1109,13 @@
       rafId = requestAnimationFrame(drawConstellation);
     }
 
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    reducedMotion.addEventListener('change', () => {
+      if (reducedMotion.matches) stopConstellation();
+      else if (state.theme === 'dark') startConstellation();
+    });
     function startConstellation() {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (document.hidden || reducedMotion.matches) return;
       if (nodes.length === 0) initNodes();
       if (!rafId) rafId = requestAnimationFrame(drawConstellation);
     }
@@ -2383,6 +1142,27 @@
     });
     document.getElementById('btn-report-on').addEventListener('click', () => submitReport('on'));
     document.getElementById('btn-report-off').addEventListener('click', () => submitReport('off'));
+    document.getElementById('btn-report-context').addEventListener('click', () => {
+      if (computeConsensus(getArea()).status === 'on') {
+        showToast(state.lang === 'bn' ? 'নমুনা: ওঠানামা চিহ্নিত হয়েছে' : 'Demo: fluctuation marked');
+      } else submitReport('off');
+    });
+    const menuToggle = document.getElementById('menu-toggle');
+    const menuPopup = document.getElementById('site-navigation');
+    function setMenu(open) {
+      menuToggle.setAttribute('aria-expanded', String(open));
+      menuPopup.hidden = !open;
+    }
+    menuToggle.addEventListener('click', () => setMenu(menuPopup.hidden));
+    document.addEventListener('click', event => {
+      if (!event.target.closest('.site-menu')) setMenu(false);
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !menuPopup.hidden) {
+        setMenu(false);
+        menuToggle.focus();
+      }
+    });
     document.getElementById('btn-share').addEventListener('click', shareStatus);
     document.getElementById('view-list-btn').addEventListener('click', () => setViewMode('list'));
     document.getElementById('view-map-btn').addEventListener('click', () => setViewMode('map'));
@@ -2408,7 +1188,7 @@
         showToast(state.lang === 'bn' ? `${a.bn} পিন সরানো হয়েছে` : `Unpinned ${a.en}`);
       } else {
         state.pinnedIds.unshift(a.id);
-        showToast(state.lang === 'bn' ? `📌 ${a.bn} পিন করা হয়েছে — পরের বার এটি আগে খুলবে` : `📌 Pinned ${a.en} — opens first next time`);
+        showToast(state.lang === 'bn' ? `${a.bn} পিন করা হয়েছে — পরের বার এটি আগে খুলবে` : `Pinned ${a.en} — opens first next time`);
       }
       savePinned();
       renderAll();
@@ -2419,8 +1199,8 @@
       const isBn = state.lang === 'bn';
       const al = state.alerts[a.id] || { on: false, off: false };
       document.getElementById('alert-modal-title').textContent = isBn
-        ? `🔔 ${a.bn} — অ্যালার্ট`
-        : `🔔 ${a.en} — Alerts`;
+        ? `${a.bn} — অ্যালার্ট`
+        : `${a.en} — Alerts`;
       document.getElementById('alert-on-title').textContent = isBn ? 'এলে জানান' : 'Notify when power returns';
       document.getElementById('alert-on-sub').textContent = isBn
         ? 'এই এলাকায় বিদ্যুৎ ফিরলেই নোটিফিকেশন পাবেন'
