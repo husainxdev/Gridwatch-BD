@@ -222,6 +222,12 @@ dialog.area-drawer {
   flex-direction: column;
   gap: 12px;
 }
+.area-drawer :is(.area-drawer-heading .btn, .area-autocomplete input) {
+  min-height: 48px;
+}
+.area-drawer .area-drawer-heading .btn {
+  min-width: 48px;
+}
 .area-drawer-body {
   flex: 1;
   overflow: auto;
