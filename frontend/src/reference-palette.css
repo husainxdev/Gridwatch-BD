@@ -100,3 +100,51 @@
   box-shadow: 0 0 0 2px
     color-mix(in srgb, var(--pill-active-text) 65%, transparent);
 }
+
+/* Decorative Keane Bridge-inspired steelwork, separate from live status indicators. */
+.keane-bridge-glow {
+  position: absolute;
+  inset: auto 0 clamp(6px, 2vh, 24px);
+  inline-size: min(96vw, 1040px);
+  block-size: auto;
+  margin-inline: auto;
+  opacity: 0.48;
+  pointer-events: none;
+}
+
+.keane-bridge-span {
+  stroke: #946f99;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.keane-bridge-river {
+  stroke: #8f9ed2;
+  stroke-width: 1;
+  opacity: 0.48;
+}
+
+.keane-bridge-lamps {
+  stroke: #a65134;
+  stroke-width: 4.5;
+  stroke-dasharray: 0 9.5;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 4px #ffbd78);
+}
+
+:root[data-theme="dark"] .keane-bridge-glow {
+  opacity: 0.64;
+}
+
+:root[data-theme="dark"] .keane-bridge-span {
+  stroke: #ad8ac3;
+}
+
+:root[data-theme="dark"] .keane-bridge-lamps {
+  stroke: #ffd59f;
+}
+
+:root[data-low-data="true"] .keane-bridge-lamps {
+  filter: none;
+}
