@@ -83,7 +83,6 @@
   color: var(--unk-color);
 }
 
-
 /* Make the locality indicators visible without changing what each color means. */
 #gw .area-pills .neighborhood-pill .status-dot {
   inline-size: 10px;
