@@ -74,7 +74,7 @@ export function CivicShell({
   const { locale, t } = lang;
   const { en, l } = useLabels();
   const { area } = useSelectedArea();
-  const full = "/?view=full" + (area ? "&location_id=" + area.id : "");
+  const services = "/services" + (area ? "?location_id=" + area.id : "");
   const [dark, setDark] = useState(false);
   useEffect(() => setDark(read("gw_v2_theme") === "dark"), []);
   const { user, checking, signOut } = useSession();
@@ -128,7 +128,7 @@ export function CivicShell({
   );
   const moreLinks = (
     <>
-      <Link to={full}>{l("সেবার তালিকা", "Service directory")}</Link>
+      <Link to={services}>{l("সেবার তালিকা", "Service directory")}</Link>
       <NavLink to="/weather">{l("সিলেটের আবহাওয়া", "Sylhet weather")}</NavLink>
       <NavLink to="/privacy">{t("গোপনীয়তা")}</NavLink>
       <NavLink to="/progress">{l("অগ্রগতি", "Progress")}</NavLink>
@@ -165,9 +165,7 @@ export function CivicShell({
       )}
     </>
   );
-  const home =
-    currentPath.split("?")[0] === "/" &&
-    new URLSearchParams(currentPath.split("?")[1]).get("view") !== "full";
+  const home = currentPath.split("?")[0] === "/";
   return (
     <Night.Provider value={dark}>
       <div id="gw" data-theme={dark ? "dark" : "light"} lang={locale}>
@@ -438,7 +436,7 @@ export function CivicShell({
                 "Sources: utility notices, Open-Meteo & resident reports",
               )}{" "}
               · <a href="/design-preview">{l("নমুনা দেখুন", "View demo")}</a> ·{" "}
-              <a href={full}>{l("সব সেবা", "All services")}</a>
+              <a href={services}>{l("সব সেবা", "All services")}</a>
             </span>
             <div className="emergency-nums">
               <a href="tel:999">

@@ -1,6 +1,6 @@
 "use client";
 
-import { usePlaceLabel, useTranslations } from "./language";
+import { usePlaceLabel, useTranslations, useLanguage } from "./language";
 import {
   CommunityConfidence,
   CommunityReportHistory,
@@ -15,9 +15,9 @@ import { useState } from "react";
 import { LuArrowRight, LuCalendar, LuChevronDown, LuRefreshCw } from "./icons";
 import { shortTime } from "./client";
 import Verdict from "./verdict/Verdict";
-import { CivicHero } from "./components/CivicHero";
+import { AreaFinder } from "./components/AreaFinder";
 import { NeighborhoodPulseStory } from "./components/NeighborhoodPulseStory";
-import { GlassCityMap } from "./components/GlassCityMap";
+import { RegionalMap } from "./components/RegionalMap";
 import { AreaAtAGlance } from "./components/AreaAtAGlance";
 import { QuickReport } from "./components/QuickReport";
 import {
@@ -48,7 +48,10 @@ const labels: Record<string, string> = {
   no_recent_reports: "সাম্প্রতিক পর্যবেক্ষণ নেই",
 };
 
-export function Overview() {
+export function Overview({ directory = false }: { directory?: boolean }) {
+  const { locale } = useLanguage();
+  const bn = locale === "bn";
+
   const placeLabel = usePlaceLabel();
   const t = useTranslations();
   const [params, setParams] = useSearchParams();
@@ -155,7 +158,7 @@ export function Overview() {
       snapshot.recent_reports.length > 0),
   );
 
-  if (params.get("view") !== "full")
+  if (!directory)
     return (
       <Verdict
         snapshot={snapshot}
@@ -166,324 +169,377 @@ export function Overview() {
         refreshing={refreshing}
       />
     );
+  const sections = [
+    ["find", bn ? "এলাকা খুঁজুন" : "Find an area"],
+    ["reports", bn ? "রিপোর্ট" : "Reports"],
+    ["notices", bn ? "নোটিশ" : "Notices"],
+    ["map", bn ? "মানচিত্র" : "Map"],
+    ["help", bn ? "সহায়তা" : "Help"],
+  ];
+  const section =
+    sections.find(([key]) => key === params.get("section"))?.[0] ?? "find";
   return (
-    <div className="civic-home">
-      <CivicHero cities={summary.data?.quick_cities} />
-      {selected && (
-        <section
-          id="quick-report"
-          className="home-report-section"
-          tabIndex={-1}
-          aria-label={t("নিজের সংযোগের অবস্থা জানান")}
-        >
-          <QuickReport
-            key={selected}
-            onReport={() => board.refresh()}
-            compact
-          />
-        </section>
-      )}
-
-      {/* 3. Area status (shown when loading or area selected — avoids duplicate empty prompt) */}
-      {(resolvingArea || selected) && (
-        <section
-          id="area-status"
-          className="home-area-status-section"
-          aria-labelledby="area-status-heading"
-        >
-          <div className="home-board-heading">
-            <div>
-              {fictional && (
-                <p className="eyebrow">
-                  {t("কাল্পনিক অনুশীলন · বাস্তব বিদ্যুৎ তথ্য নয়")}
-                </p>
-              )}
-              <SectionHeading id="area-status-heading">
-                {placeLabel(snapshot?.area.name_bn, snapshot?.area.name_en) ||
-                  t("এলাকার অবস্থা")}
-              </SectionHeading>
-            </div>
-          </div>
-          {resolvingArea ? (
-            <div role="status" className="civic-loading">
-              <span>{t("এলাকার তথ্য লোড হচ্ছে…")}</span>
-              <div className="civic-skeleton" aria-hidden="true">
-                <i />
-                <i />
-                <i />
-              </div>
-            </div>
-          ) : (
-            <div className="area-status-body">
-              {snapshot?.available ? (
-                <AreaAtAGlance
-                  verifiedAreas={
-                    summary.stale ? null : summary.data?.verified_areas
-                  }
-                  snapshot={snapshot}
-                  stale={board.stale || Boolean(board.error)}
-                  communityFresh={communityFresh}
-                />
-              ) : (
-                <LiveAreaStatus
-                  summary={snapshot?.community}
-                  fresh={communityFresh}
-                  loading={board.loading}
-                />
-              )}
-              {hasRealPulseData && (
-                <NeighborhoodPulseStory
-                  area={selection.area}
-                  snapshot={snapshot}
-                  fresh={communityFresh}
-                  visualState={heroVisualState}
-                  hasLiveReports={hasLiveHeroReports}
-                />
-              )}
-              {snapshot && !snapshot.available && (
-                <p role="status" className="area-status-note">
-                  {t(
-                    "এলাকার যাচাই বর্তমানে উপলব্ধ নয়; নতুন রিপোর্টের আগে যাচাইকৃত এলাকা বাছুন।",
-                  )}
-                </p>
-              )}
-              {snapshot && hasReportDetails && (
-                <details
-                  className="homepage-evidence-details community-evidence"
-                  key={snapshot.area.id}
-                >
-                  <summary>
-                    {t("রিপোর্টের তালিকা ও ইতিহাস")}
-                    <LuChevronDown aria-hidden="true" />
-                  </summary>
-                  <div className="homepage-evidence-content">
-                    {snapshot.community.unique_reporters > 0 && (
-                      <>
-                        {!communityFresh && (
-                          <p className="hint">
-                            {t("আগের সংগৃহীত রিপোর্টের হিসাব")}
-                          </p>
-                        )}
-                        <h3>
-                          {t(labels[snapshot.community.evidence_label]) ||
-                            t("পর্যবেক্ষণের সারাংশ")}
-                        </h3>
-                        <p>
-                          {t("সময়ের সীমা: ")}
-                          {shortTime(snapshot.community.window_start)} →{" "}
-                          {shortTime(snapshot.community.window_end)}
-                        </p>
-                        <dl className="home-counts">
-                          <div>
-                            <dt>{t("নেই / এখনো আসেনি")}</dt>
-                            <dd>
-                              {formatNumber(snapshot.community.without_power)}
-                            </dd>
-                          </div>
-                          <div>
-                            <dt>{t("আছে বলে রিপোর্ট")}</dt>
-                            <dd>
-                              {formatNumber(snapshot.community.with_power)}
-                            </dd>
-                          </div>
-                          <div>
-                            <dt>{t("স্বতন্ত্র রিপোর্টকারী")}</dt>
-                            <dd>
-                              {formatNumber(
-                                snapshot.community.unique_reporters,
-                              )}
-                            </dd>
-                          </div>
-                        </dl>
-                        <CommunityConfidence summary={snapshot.community} />
-                      </>
-                    )}
-                    <CommunityReportHistory snapshot={snapshot} />
-                  </div>
-                </details>
-              )}
-            </div>
-          )}
-        </section>
-      )}
-
-      {/* 4. Notices */}
-      <section
-        id="area-overview"
-        className={`home-board civic-section${selected ? " home-board-selected" : ""}`}
-        data-reveal
-        aria-label={t("নির্বাচিত এলাকার প্রকাশ্য তথ্য")}
-        tabIndex={-1}
+    <div className="service-directory">
+      <h1>{bn ? "সব সেবা" : "All services"}</h1>
+      <nav
+        className="service-switch"
+        aria-label={bn ? "সেবা বাছুন" : "Choose a service"}
       >
-        <div className="home-board-heading">
-          <div>
-            <SectionHeading>{t("প্রকাশিত সাম্প্রতিক নোটিশ")}</SectionHeading>
-          </div>
-          {!failed && !noData && (
-            <div className="home-board-actions">
+        {sections.map(([key, label]) => {
+          const query = new URLSearchParams(params);
+          query.set("section", key);
+          query.delete("page");
+          return (
+            <Link
+              key={key}
+              to={"/services?" + query}
+              aria-current={key === section ? "page" : undefined}
+            >
+              {label}
+            </Link>
+          );
+        })}
+      </nav>
+      {section === "find" && <AreaFinder cities={summary.data?.quick_cities} />}
+      {section === "reports" && (
+        <>
+          {!selected && (
+            <div className="panel">
+              <h2>{bn ? "আপনার এলাকার রিপোর্ট" : "Your area reports"}</h2>
               <Button
-                className="btn-sm btn-primary"
-                onClick={() => void refresh()}
-                disabled={target.loading || refreshing}
+                className="btn-primary"
+                disabled={selection.loading}
+                onClick={(e) => selection.open(e.currentTarget)}
               >
-                <LuRefreshCw aria-hidden="true" />{" "}
-                {refreshing ? t("হালনাগাদ হচ্ছে…") : t("হালনাগাদ করুন")}
+                {t("এলাকা বাছুন")}
               </Button>
             </div>
           )}
-        </div>
-        <div className="local-overview">
-          {(resolvingArea || (target.loading && !failed)) && (
-            <div role="status" className="civic-loading">
-              <span>{t("প্রকাশিত তথ্য লোড হচ্ছে…")}</span>
-              <div className="civic-skeleton" aria-hidden="true">
-                <i />
-                <i />
-                <i />
+          {selected && (
+            <section
+              id="quick-report"
+              className="home-report-section"
+              tabIndex={-1}
+              aria-label={t("নিজের সংযোগের অবস্থা জানান")}
+            >
+              <QuickReport
+                key={selected}
+                onReport={() => board.refresh()}
+                compact
+              />
+            </section>
+          )}
+
+          {/* 3. Area status (shown when loading or area selected — avoids duplicate empty prompt) */}
+          {(resolvingArea || selected) && (
+            <section
+              id="area-status"
+              className="home-area-status-section"
+              aria-labelledby="area-status-heading"
+            >
+              <div className="home-board-heading">
+                <div>
+                  {fictional && (
+                    <p className="eyebrow">
+                      {t("কাল্পনিক অনুশীলন · বাস্তব বিদ্যুৎ তথ্য নয়")}
+                    </p>
+                  )}
+                  <SectionHeading id="area-status-heading">
+                    {placeLabel(
+                      snapshot?.area.name_bn,
+                      snapshot?.area.name_en,
+                    ) || t("এলাকার অবস্থা")}
+                  </SectionHeading>
+                </div>
               </div>
+              {resolvingArea ? (
+                <div role="status" className="civic-loading">
+                  <span>{t("এলাকার তথ্য লোড হচ্ছে…")}</span>
+                  <div className="civic-skeleton" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                  </div>
+                </div>
+              ) : (
+                <div className="area-status-body">
+                  {snapshot?.available ? (
+                    <AreaAtAGlance
+                      verifiedAreas={
+                        summary.stale ? null : summary.data?.verified_areas
+                      }
+                      snapshot={snapshot}
+                      stale={board.stale || Boolean(board.error)}
+                      communityFresh={communityFresh}
+                    />
+                  ) : (
+                    <LiveAreaStatus
+                      summary={snapshot?.community}
+                      fresh={communityFresh}
+                      loading={board.loading}
+                    />
+                  )}
+                  {hasRealPulseData && (
+                    <NeighborhoodPulseStory
+                      area={selection.area}
+                      snapshot={snapshot}
+                      fresh={communityFresh}
+                      visualState={heroVisualState}
+                      hasLiveReports={hasLiveHeroReports}
+                    />
+                  )}
+                  {snapshot && !snapshot.available && (
+                    <p role="status" className="area-status-note">
+                      {t(
+                        "এলাকার যাচাই বর্তমানে উপলব্ধ নয়; নতুন রিপোর্টের আগে যাচাইকৃত এলাকা বাছুন।",
+                      )}
+                    </p>
+                  )}
+                  {snapshot && hasReportDetails && (
+                    <details
+                      className="homepage-evidence-details community-evidence"
+                      key={snapshot.area.id}
+                    >
+                      <summary>
+                        {t("রিপোর্টের তালিকা ও ইতিহাস")}
+                        <LuChevronDown aria-hidden="true" />
+                      </summary>
+                      <div className="homepage-evidence-content">
+                        {snapshot.community.unique_reporters > 0 && (
+                          <>
+                            {!communityFresh && (
+                              <p className="hint">
+                                {t("আগের সংগৃহীত রিপোর্টের হিসাব")}
+                              </p>
+                            )}
+                            <h3>
+                              {t(labels[snapshot.community.evidence_label]) ||
+                                t("পর্যবেক্ষণের সারাংশ")}
+                            </h3>
+                            <p>
+                              {t("সময়ের সীমা: ")}
+                              {shortTime(
+                                snapshot.community.window_start,
+                              )} → {shortTime(snapshot.community.window_end)}
+                            </p>
+                            <dl className="home-counts">
+                              <div>
+                                <dt>{t("নেই / এখনো আসেনি")}</dt>
+                                <dd>
+                                  {formatNumber(
+                                    snapshot.community.without_power,
+                                  )}
+                                </dd>
+                              </div>
+                              <div>
+                                <dt>{t("আছে বলে রিপোর্ট")}</dt>
+                                <dd>
+                                  {formatNumber(snapshot.community.with_power)}
+                                </dd>
+                              </div>
+                              <div>
+                                <dt>{t("স্বতন্ত্র রিপোর্টকারী")}</dt>
+                                <dd>
+                                  {formatNumber(
+                                    snapshot.community.unique_reporters,
+                                  )}
+                                </dd>
+                              </div>
+                            </dl>
+                            <CommunityConfidence summary={snapshot.community} />
+                          </>
+                        )}
+                        <CommunityReportHistory snapshot={snapshot} />
+                      </div>
+                    </details>
+                  )}
+                </div>
+              )}
+            </section>
+          )}
+        </>
+      )}
+      {section === "notices" && (
+        <section
+          id="area-overview"
+          className={`home-board civic-section${selected ? " home-board-selected" : ""}`}
+          data-reveal
+          aria-label={t("নির্বাচিত এলাকার প্রকাশ্য তথ্য")}
+          tabIndex={-1}
+        >
+          <div className="home-board-heading">
+            <div>
+              <SectionHeading>{t("প্রকাশিত সাম্প্রতিক নোটিশ")}</SectionHeading>
+            </div>
+            {!failed && !noData && (
+              <div className="home-board-actions">
+                <Button
+                  className="btn-sm btn-primary"
+                  onClick={() => void refresh()}
+                  disabled={target.loading || refreshing}
+                >
+                  <LuRefreshCw aria-hidden="true" />{" "}
+                  {refreshing ? t("হালনাগাদ হচ্ছে…") : t("হালনাগাদ করুন")}
+                </Button>
+              </div>
+            )}
+          </div>
+          <div className="local-overview">
+            {(resolvingArea || (target.loading && !failed)) && (
+              <div role="status" className="civic-loading">
+                <span>{t("প্রকাশিত তথ্য লোড হচ্ছে…")}</span>
+                <div className="civic-skeleton" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                </div>
+              </div>
+            )}
+            {!selection.loading &&
+              (failed ||
+                noData ||
+                target.error ||
+                (!pending && !hasNotices)) && (
+                <NoticeSourcePanel
+                  source={source}
+                  empty={
+                    selected ? !snapshot?.schedules.items.length : !hasNotices
+                  }
+                  compact
+                  failed={failed || (noData && Boolean(summary.error))}
+                  errorMessage={target.error || summary.error || undefined}
+                  onRetry={() => void refresh()}
+                  retrying={refreshing}
+                />
+              )}
+          </div>
+          {!selected && target.stale && target.data && !failed && (
+            <p role="status" className="freshness-warning">
+              {t(
+                "আগের সংগ্রহ করা তথ্য দেখানো হচ্ছে; নিচের উৎস ও পর্যবেক্ষণের সময় মিলিয়ে নিন।",
+              )}
+            </p>
+          )}
+          {selected && snapshot && !noData && hasNoticeDetails && (
+            <div className={board.stale ? "outdated" : ""}>
+              <details
+                className="homepage-evidence-details official-notice-evidence"
+                key={selected}
+              >
+                <summary>
+                  {t("সরকারি নোটিশের বিস্তারিত")}
+                  <LuChevronDown aria-hidden="true" />
+                </summary>
+                <div className="homepage-evidence-content">
+                  {!failed && (
+                    <NoticeSourcePanel
+                      source={source}
+                      empty={!snapshot.schedules.items.length}
+                      compact
+                    />
+                  )}
+                  {snapshot.schedules.items.map((schedule) => (
+                    <RecordCard as="article" key={schedule.id}>
+                      <strong>{schedule.notice.title}</strong>
+                      <p className="civic-schedule-meta">
+                        <span>{t(schedule.category_label)}</span>
+                        {schedule.coverage
+                          .map((area) => placeLabel(area.name_bn))
+                          .filter(Boolean)
+                          .join(" · ") ||
+                          placeLabel(
+                            snapshot.area.name_bn,
+                            snapshot.area.name_en,
+                          )}
+                      </p>
+                      <EvidenceBadge>
+                        {t(schedule.overview_label)}
+                      </EvidenceBadge>
+                      <p>
+                        {shortTime(schedule.starts_at)} →{" "}
+                        {shortTime(schedule.ends_at)}
+                      </p>
+                      <p>{t(schedule.coverage_label)}</p>
+                      <NoticeProvenance notice={schedule.notice} />
+                    </RecordCard>
+                  ))}
+                  {snapshot.schedules.total > 10 && (
+                    <div className="pager">
+                      <Button
+                        className="btn-sm"
+                        disabled={page <= 1}
+                        onClick={() =>
+                          setParams((old) => {
+                            const n = new URLSearchParams(old);
+                            n.set("page", String(page - 1));
+                            return n;
+                          })
+                        }
+                      >
+                        {t("পূর্ববর্তী ঘোষণা")}
+                      </Button>
+                      <span>
+                        {t("মোট ")}
+                        {formatNumber(snapshot.schedules.total)}
+                      </span>
+                      <Button
+                        className="btn-sm"
+                        disabled={page * 10 >= snapshot.schedules.total}
+                        onClick={() =>
+                          setParams((old) => {
+                            const n = new URLSearchParams(old);
+                            n.set("page", String(page + 1));
+                            return n;
+                          })
+                        }
+                      >
+                        {t("পরবর্তী ঘোষণা")}
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              </details>
             </div>
           )}
           {!selection.loading &&
-            (failed || noData || target.error || (!pending && !hasNotices)) && (
-              <NoticeSourcePanel
-                source={source}
-                empty={
-                  selected ? !snapshot?.schedules.items.length : !hasNotices
-                }
-                compact
-                failed={failed || (noData && Boolean(summary.error))}
-                errorMessage={target.error || summary.error || undefined}
-                onRetry={() => void refresh()}
-                retrying={refreshing}
-              />
-            )}
-        </div>
-        {!selected && target.stale && target.data && !failed && (
-          <p role="status" className="freshness-warning">
-            {t(
-              "আগের সংগ্রহ করা তথ্য দেখানো হচ্ছে; নিচের উৎস ও পর্যবেক্ষণের সময় মিলিয়ে নিন।",
-            )}
-          </p>
-        )}
-        {selected && snapshot && !noData && hasNoticeDetails && (
-          <div className={board.stale ? "outdated" : ""}>
-            <details
-              className="homepage-evidence-details official-notice-evidence"
-              key={selected}
-            >
-              <summary>
-                {t("সরকারি নোটিশের বিস্তারিত")}
-                <LuChevronDown aria-hidden="true" />
-              </summary>
-              <div className="homepage-evidence-content">
-                {!failed && (
-                  <NoticeSourcePanel
-                    source={source}
-                    empty={!snapshot.schedules.items.length}
-                    compact
-                  />
-                )}
-                {snapshot.schedules.items.map((schedule) => (
-                  <RecordCard as="article" key={schedule.id}>
-                    <strong>{schedule.notice.title}</strong>
-                    <p className="civic-schedule-meta">
-                      <span>{t(schedule.category_label)}</span>
-                      {schedule.coverage
-                        .map((area) => placeLabel(area.name_bn))
-                        .filter(Boolean)
-                        .join(" · ") ||
-                        placeLabel(
-                          snapshot.area.name_bn,
-                          snapshot.area.name_en,
-                        )}
-                    </p>
-                    <EvidenceBadge>{t(schedule.overview_label)}</EvidenceBadge>
-                    <p>
-                      {shortTime(schedule.starts_at)} →{" "}
-                      {shortTime(schedule.ends_at)}
-                    </p>
-                    <p>{t(schedule.coverage_label)}</p>
-                    <NoticeProvenance notice={schedule.notice} />
-                  </RecordCard>
+            !selected &&
+            Boolean(notices.data?.items.length) && (
+              <div className="home-notices">
+                {notices.data?.items.map((notice) => (
+                  <CivicNoticeCard key={notice.id} notice={notice} />
                 ))}
-                {snapshot.schedules.total > 10 && (
-                  <div className="pager">
-                    <Button
-                      className="btn-sm"
-                      disabled={page <= 1}
-                      onClick={() =>
-                        setParams((old) => {
-                          const n = new URLSearchParams(old);
-                          n.set("page", String(page - 1));
-                          return n;
-                        })
-                      }
-                    >
-                      {t("পূর্ববর্তী ঘোষণা")}
-                    </Button>
-                    <span>
-                      {t("মোট ")}
-                      {formatNumber(snapshot.schedules.total)}
-                    </span>
-                    <Button
-                      className="btn-sm"
-                      disabled={page * 10 >= snapshot.schedules.total}
-                      onClick={() =>
-                        setParams((old) => {
-                          const n = new URLSearchParams(old);
-                          n.set("page", String(page + 1));
-                          return n;
-                        })
-                      }
-                    >
-                      {t("পরবর্তী ঘোষণা")}
-                    </Button>
-                  </div>
-                )}
               </div>
-            </details>
+            )}
+          <CivicTrust
+            data={hasStatistics ? statistics : null}
+            isDemo={fictional}
+            cachedAt={summary.stale ? summary.retrievedAt : null}
+          />
+          <div className="home-notice-footer">
+            <ButtonLink
+              className="btn-primary civic-all-notices"
+              to={
+                selected
+                  ? `/notices?location_id=${encodeURIComponent(selected)}`
+                  : "/notices"
+              }
+            >
+              {t("সব প্রকাশিত নোটিশ দেখুন ")}
+              <LuArrowRight aria-hidden="true" />
+            </ButtonLink>
+            <Link className="civic-plan-link" to={activities}>
+              <LuCalendar aria-hidden="true" />
+              {t("কাজের সময় মিলিয়ে নিন")}
+            </Link>
           </div>
-        )}
-        {!selection.loading &&
-          !selected &&
-          Boolean(notices.data?.items.length) && (
-            <div className="home-notices">
-              {notices.data?.items.map((notice) => (
-                <CivicNoticeCard key={notice.id} notice={notice} />
-              ))}
-            </div>
-          )}
-        <CivicTrust
-          data={hasStatistics ? statistics : null}
-          isDemo={fictional}
-          cachedAt={summary.stale ? summary.retrievedAt : null}
-        />
-        <div className="home-notice-footer">
-          <ButtonLink
-            className="btn-primary civic-all-notices"
-            to={
-              selected
-                ? `/notices?location_id=${encodeURIComponent(selected)}`
-                : "/notices"
-            }
-          >
-            {t("সব প্রকাশিত নোটিশ দেখুন ")}
-            <LuArrowRight aria-hidden="true" />
-          </ButtonLink>
-          <Link className="civic-plan-link" to={activities}>
-            <LuCalendar aria-hidden="true" />
-            {t("কাজের সময় মিলিয়ে নিন")}
-          </Link>
-        </div>
-      </section>
-
-      {/* 5. Map */}
-      <GlassCityMap snapshot={snapshot} fresh={communityFresh}>
-        {null}
-      </GlassCityMap>
-
-      {/* 6. How it works & 7. FAQ (including moved Notice Sources & Verification) */}
-      <CivicHowAndFaq />
+        </section>
+      )}
+      {section === "map" && (
+        <RegionalMap snapshot={snapshot} fresh={communityFresh}>
+          {null}
+        </RegionalMap>
+      )}
+      {section === "help" && <CivicHowAndFaq />}
     </div>
   );
 }

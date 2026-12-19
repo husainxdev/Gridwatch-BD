@@ -133,7 +133,7 @@ export function NeighborhoodPulseStory({
         </div>
         <p className="editorial-ribbon-legend">
           {t(
-            "এলাকা বাছলে দেখাবে: সবুজ = ছিল, মেরুন = ছিল না, হলুদ = ঘোষিত লোডশেডিং, ধূসর = তথ্য নেই",
+            "এলাকা বাছলে দেখাবে: সবুজ = ছিল, লাল = ছিল না, হলুদ = ঘোষিত লোডশেডিং, ধূসর = তথ্য নেই",
           )}
         </p>
       </section>

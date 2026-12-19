@@ -32,7 +32,12 @@ self.addEventListener("activate", (event) => {
             .map((name) => caches.delete(name)),
         ),
       )
-      .then(() => self.clients.claim()),
+      .then(async () => {
+        // Retire cached pages with the previous UI while preserving public data.
+        const cache = await caches.open(cacheName);
+        await Promise.all(Array.from(publicPage, (path) => cache.delete(path)));
+        await self.clients.claim();
+      }),
   );
 });
 

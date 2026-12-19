@@ -608,16 +608,6 @@
       width: 100%;
     }
   }
-  :where(.services, .area-drawer) .home-hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-    gap: 2rem;
-    padding: 2rem;
-    margin-bottom: 1.5rem;
-  }
-  :where(.services, .area-drawer) .home-hero p {
-    max-width: 42rem;
-  }
   :where(.services, .area-drawer) .home-actions {
     display: flex;
     gap: 0.7rem;
@@ -698,7 +688,6 @@
     margin-top: 0.5rem;
   }
   @media (max-width: 1100px) {
-    :where(.services, .area-drawer) .home-hero,
     :where(.services, .area-drawer) .home-evidence-grid {
       grid-template-columns: 1fr;
     }
@@ -707,10 +696,6 @@
     }
   }
   @media (max-width: 640px) {
-    :where(.services, .area-drawer) .home-hero {
-      padding: 1.2rem;
-      gap: 1rem;
-    }
     :where(.services, .area-drawer) .home-board-heading {
       align-items: flex-start;
       flex-direction: column;
@@ -775,11 +760,6 @@
   :where(.services, .area-drawer) .page-intro {
     max-width: 720px;
     margin-bottom: 30px;
-  }
-  :where(.services, .area-drawer) .home-hero {
-    position: relative;
-    padding: 40px;
-    gap: 30px;
   }
   :where(.services, .area-drawer) .home-picker h2 {
     margin-bottom: 6px;
@@ -858,9 +838,6 @@
     width: fit-content;
   }
   @media (max-width: 1100px) {
-    :where(.services, .area-drawer) .home-hero {
-      padding: 28px;
-    }
     :where(.services, .area-drawer) .help-steps {
       grid-template-columns: 1fr;
     }
@@ -884,14 +861,6 @@
     }
   }
   @media (max-width: 760px) {
-    :where(.services, .area-drawer) .home-hero {
-      padding: 24px;
-      gap: 24px;
-    }
-    :where(.services, .area-drawer) .home-hero .home-actions {
-      display: grid;
-      grid-template-columns: 1fr;
-    }
     :where(.services, .area-drawer) .home-principles {
       padding: 20px;
     }
@@ -906,45 +875,6 @@
   :where(.services, .area-drawer) .home-start {
     display: grid;
     margin-bottom: clamp(22px, 3.2vw, 34px);
-  }
-  :where(.services, .area-drawer) .home-intro {
-    display: grid;
-    align-items: center;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--home-gap);
-    min-height: clamp(250px, 34vw, 360px);
-    padding-block: clamp(22px, 4.5vw, 62px) clamp(44px, 5vw, 72px);
-    padding-inline: calc(var(--home-inset) + var(--home-panel-padding));
-  }
-  @media (min-width: 900px) {
-    :where(.services, .area-drawer) .home-intro:has(.home-area-summary) {
-      grid-template-columns: minmax(0, 1fr) minmax(225px, 0.57fr);
-      column-gap: clamp(20px, 3vw, 42px);
-    }
-  }
-  :where(.services, .area-drawer) .home-intro-content {
-    max-width: 570px;
-  }
-  :where(.services, .area-drawer) .home-intro h1 {
-    margin: 0 0 14px;
-  }
-  :where(.services, .area-drawer) .home-intro h1 span {
-    display: block;
-  }
-  :where(.services, .area-drawer) .home-intro-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--home-gap);
-    margin-top: 22px;
-  }
-  :where(.services, .area-drawer) .home-intro .btn {
-    height: auto;
-    min-height: 46px;
-    white-space: normal;
-    text-align: start;
-  }
-  :where(.services, .area-drawer) .home-intro .btn svg {
-    flex-shrink: 0;
   }
   :where(.services, .area-drawer) .home-area-summary {
     align-self: center;
@@ -993,13 +923,10 @@
   :where(.services, .area-drawer) .home-picker.panel {
     position: relative;
     min-width: 0;
-    margin: clamp(-30px, -2.4vw, -16px) var(--home-inset) 0;
-    padding: var(--home-panel-padding);
   }
   :where(.services, .area-drawer) .home-quick-links {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--home-gap);
     margin: 14px 0 0;
     padding-top: 13px;
   }
@@ -1045,10 +972,6 @@
       grid-column: 2;
       align-self: end;
     }
-  }
-  :where(.services, .area-drawer) .home-picker .featured-places .btn,
-  :where(.services, .area-drawer) .home-picker .location-search-input .input {
-    min-height: var(--home-field-height);
   }
   :where(.services, .area-drawer) .home-picker #area-picker,
   :where(.services, .area-drawer) .home-board {
@@ -1203,23 +1126,6 @@
     }
   }
   @media (max-width: 640px) {
-    :where(.services, .area-drawer) .home-intro {
-      min-height: 236px;
-      padding-block: 22px 36px;
-    }
-    :where(.services, .area-drawer) .home-intro h1 {
-      margin-bottom: 8px;
-    }
-    :where(.services, .area-drawer) .home-intro-actions {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      margin-top: 14px;
-    }
-    :where(.services, .area-drawer) .home-intro .btn {
-      min-height: 44px;
-      padding-inline: 7px;
-      text-align: center;
-    }
     :where(.services, .area-drawer) .home-quick-links {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1255,7 +1161,6 @@
     }
   }
   @media (max-width: 359px) {
-    :where(.services, .area-drawer) .home-intro-actions,
     :where(.services, .area-drawer) .home-quick-links {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -1826,14 +1731,6 @@
     margin-top: 4px;
     overflow-wrap: anywhere;
   }
-  :where(.services, .area-drawer) .civic-home .btn,
-  :where(.services, .area-drawer) .civic-home summary {
-    min-height: 44px;
-    height: auto;
-  }
-  :where(.services, .area-drawer) .civic-home .btn {
-    white-space: normal;
-  }
   :where(.services, .area-drawer) .civic-city-chips {
     display: flex;
     flex-wrap: wrap;
@@ -1841,13 +1738,6 @@
   }
   :where(.services, .area-drawer) .civic-city-chips .btn {
     padding: 5px 10px;
-  }
-  :where(.services, .area-drawer) .civic-report-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    justify-self: start;
-    min-height: 44px;
   }
   :where(.services, .area-drawer) .civic-cascade .field {
     min-width: 0;
@@ -1954,9 +1844,6 @@
   }
   :where(.services, .area-drawer) .civic-quick .civic-feature-icon {
     padding: 10px;
-  }
-  :where(.services, .area-drawer) .civic-home .home-board-actions {
-    align-items: center;
   }
   :where(.services, .area-drawer) .civic-empty-grid {
     display: grid;
@@ -2091,9 +1978,6 @@
     margin: 0;
   }
   @media (max-width: 640px) {
-    :where(.services, .area-drawer) .civic-home .home-board-actions {
-      justify-content: flex-start;
-    }
     :where(.services, .area-drawer) .civic-emergency dl > div {
       grid-template-columns: 1fr;
       gap: 0;
@@ -3002,23 +2886,9 @@
   :where(.services, .area-drawer) .civic-daily h2 svg {
     flex: 0 0 1em;
   }
-  :where(.services, .area-drawer) .civic-home .notice-source-state .btn {
-    margin-block-start: 16px;
-  }
-  :where(.services, .area-drawer) .civic-home .civic-all-notices {
-    margin-block-start: 24px;
-  }
-  :where(.services, .area-drawer) .civic-home .civic-report-link {
-    margin-block-start: 18px;
-  }
-  :where(.services, .area-drawer) .civic-home .quick-report {
-    padding-block-end: 16px;
-  }
   :where(.services, .area-drawer) .civic-quick > a {
     min-height: 108px;
   }
-  :where(.services, .area-drawer) .civic-home .btn,
-  :where(.services, .area-drawer) .civic-home summary,
   :where(.services, .area-drawer) .civic-source-strip > a {
     min-height: 48px;
   }
@@ -3031,7 +2901,6 @@
   :where(.services, .area-drawer) .home-section-nav a {
     display: flex;
     align-items: center;
-    min-height: var(--hero-control);
     padding-block: 4px;
   }
 
@@ -3064,18 +2933,6 @@
   }
   :where(.services, .area-drawer) .civic-daily {
     padding: clamp(20px, 3vw, 32px);
-  }
-  :where(.services, .area-drawer) .civic-home :is(.civic-how, .civic-faq) > h2 {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  :where(.services, .area-drawer)
-    .civic-home
-    :is(.civic-how, .civic-faq)
-    > h2::before {
-    flex: 0 0 4px;
-    height: 28px;
   }
   :where(.services, .area-drawer) .civic-how ol {
     gap: 24px;
@@ -3128,24 +2985,6 @@
     }
   }
 
-  :where(.services, .area-drawer) .hero-title-cycle > span {
-    grid-area: 1 / 1;
-  }
-
-  :where(.services, .area-drawer) .hero-title-cycle > span:not(:first-child) {
-    visibility: hidden;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    html:not([data-low-data="true"]) .hero-title-cycle > span {
-      visibility: visible;
-    }
-
-    html[data-pause-heading="true"] .hero-title-cycle > span:not(:first-child) {
-      visibility: hidden;
-    }
-  }
-
   :where(.services, .area-drawer) .hero-secondary-actions {
     display: flex;
     align-items: center;
@@ -3167,10 +3006,6 @@
     flex-wrap: wrap;
     padding: 0;
     list-style: none;
-  }
-
-  :where(.services, .area-drawer) .civic-home .civic-area-status .shared-area {
-    margin-block: 0;
   }
 
   :where(.services, .area-drawer) .civic-area-status .area-report-summary,
@@ -3795,15 +3630,6 @@
     padding: 0;
   }
 
-  :where(.services, .area-drawer) .civic-home .city-map-toggle,
-  :where(.services, .area-drawer) .civic-home .home-board-actions .btn {
-    min-height: 48px;
-  }
-
-  :where(.services, .area-drawer) .civic-home .city-map-frame iframe {
-    height: clamp(210px, 26vw, 280px);
-  }
-
   @media (max-width: 680px) {
     :where(.services, .area-drawer) .area-at-a-glance dl {
       grid-template-columns: minmax(0, 1fr);
@@ -3903,11 +3729,6 @@
     min-height: 48px;
     width: 100%;
     padding-inline: 12px;
-  }
-  :where(.services, .area-drawer) .civic-home {
-    max-width: none;
-    margin: 0;
-    gap: 40px;
   }
   :where(.services, .area-drawer) .search-icon {
     position: absolute;

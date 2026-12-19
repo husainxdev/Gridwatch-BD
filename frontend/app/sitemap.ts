@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/areas",
     "/tools",
     "/weather",
+    "/services",
   ].map((path) => ({
     url: new URL(path, siteOrigin).href,
   }));
