@@ -4,7 +4,7 @@ test("ward chip, office and report panels share the selected area", async ({
   page,
 }) => {
   await page.goto("/");
-  const chip = page.locator(".civic-hero .ward-shortcuts button").first();
+  const chip = page.getByRole("navigation", { name: /এলাকা নির্বাচন|Choose area/ }).getByRole("button", { name: /টিলাগ|Tilag/i });
   await chip.click();
   await expect(chip).toHaveAttribute("aria-pressed", "true");
   await expect(
