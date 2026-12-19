@@ -91,3 +91,18 @@
   color-scheme: dark;
   --dialog: #0f1117;
 }
+
+:root {
+  --brand-accent: #1357a6;
+  --brand-tint: #eaf3ff;
+  --violet-accent: #6441a5;
+  --violet-tint: #f3edff;
+  --fresh-tint: #e8f7f2;
+}
+:root[data-theme="dark"] {
+  --brand-accent: #a9d0ff;
+  --brand-tint: #13263f;
+  --violet-accent: #ddc9ff;
+  --violet-tint: #2b2040;
+  --fresh-tint: #102c27;
+}

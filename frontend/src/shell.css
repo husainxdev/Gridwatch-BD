@@ -383,3 +383,97 @@ dialog.reading-panel {
     display: none;
   }
 }
+
+#gw .topbar {
+  border-block-start: 3px solid var(--brand-accent);
+}
+#gw .city-pill,
+#gw .area-picker-pill,
+#gw .services .service-switch [aria-current="page"] {
+  color: var(--brand-accent);
+  background: var(--brand-tint);
+}
+#gw .services > :is(.ui-page-title, .ui-page-banner, .panel:first-child) {
+  border-block-start: 3px solid var(--brand-accent);
+}
+#gw .services .btn-primary,
+#gw .civic-drawer .btn-primary {
+  background: var(--brand-accent);
+  border-color: var(--brand-accent);
+  color: var(--dialog);
+}
+#gw .services .btn-primary:hover:not(:disabled),
+#gw .civic-drawer .btn-primary:hover:not(:disabled) {
+  filter: brightness(0.9);
+}
+.civic-drawer nav > a {
+  min-height: 44px;
+}
+.civic-drawer-more {
+  border-block-start: 1px solid var(--border);
+  margin-block-start: 6px;
+}
+.civic-drawer-more summary {
+  cursor: pointer;
+  padding: 12px 10px;
+  font-weight: 600;
+}
+#gw .neighborhood-pill {
+  min-height: 44px;
+  color: var(--brand-accent);
+  background: var(--brand-tint);
+}
+#gw .neighborhood-pill.active {
+  color: var(--dialog);
+  background: var(--brand-accent);
+  border-color: var(--brand-accent);
+}
+#gw .neighborhood-card {
+  background: var(--brand-tint);
+  padding: clamp(16px, 3vw, 30px);
+}
+#gw .neighborhood-card::before {
+  background: var(--brand-accent);
+}
+#gw .neighborhood-card .btn {
+  min-height: 44px;
+  margin-block-start: 10px;
+}
+#gw .panel:has(#sylhet-map, .nearby-list) {
+  border-block-start: 3px solid var(--brand-accent);
+}
+#gw .bottom-grid > :first-child {
+  border-block-start: 3px solid var(--violet-accent);
+}
+#gw .neighborhood-row.selected,
+#gw .neighborhood-row:hover {
+  background: var(--brand-tint);
+}
+#gw .neighborhood-row .nearby-left svg {
+  color: var(--brand-accent);
+  flex: none;
+}
+#gw .stat-cell[data-stat="total"] {
+  background: var(--violet-tint);
+}
+#gw .stat-cell[data-stat="on"] {
+  background: var(--fresh-tint);
+}
+#gw .stat-cell[data-stat="off"] {
+  background: var(--off-bg);
+}
+.report-area-list summary {
+  padding: 12px 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+@media (max-width: 600px) {
+  #gw .neighborhood-pill,
+  #gw .area-picker-pill {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+  #gw .bottom-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,6 +1,8 @@
 "use client";
+
+import { neighborhoods, type Neighborhood } from "./neighborhoods";
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { LuCloudLightning, LuZap, LuList, LuMapPin } from "react-icons/lu";
 import { useSelectedArea } from "../selected-area";
@@ -111,7 +113,6 @@ function AreaButton({
   summary,
   select,
   pinned,
-  pill,
   revision,
   now,
 }: {
@@ -120,7 +121,6 @@ function AreaButton({
   summary?: CommunitySummary;
   select: (id: string) => void;
   pinned: boolean;
-  pill: boolean;
   revision: number;
   now: number;
 }) {
@@ -132,23 +132,12 @@ function AreaButton({
   const fresh = useCommunityFreshness(query.data, query.stale);
   const refreshRow = query.refresh;
   useEffect(() => {
-    if (revision && !selected && pill) void refreshRow();
-  }, [revision, selected, pill, refreshRow]);
+    if (revision && !selected) void refreshRow();
+  }, [revision, selected, refreshRow]);
   const s = selected ? summary : fresh ? query.data : null;
   const state = verdict(s);
   const dot = <span className={"status-dot dot-" + state} />;
   const title = (pinned ? "📌 " : "") + name(a);
-  if (pill)
-    return (
-      <button
-        className={"area-pill" + (selected ? " active" : "")}
-        aria-pressed={selected}
-        onClick={() => select(a.id)}
-      >
-        {dot}
-        {title}
-      </button>
-    );
   return (
     <button
       className={"nearby-row" + (selected ? " selected" : "")}
@@ -203,11 +192,20 @@ export default function Verdict({
   refreshing,
 }: Props) {
   const { area, choose, open } = useSelectedArea();
+  const areaPicker = useRef<HTMLButtonElement>(null);
 
   const { en, l, name, num } = useLabels();
   const [map, setMap] = useState(false),
     [now, setNow] = useState(0),
     [revision, bump] = useState(0);
+  const [locality, setLocality] = useState<{
+    place: Neighborhood;
+    forArea: string | undefined;
+  } | null>(null);
+  const neighborhood = locality?.forArea === area?.id ? locality?.place : null;
+  function selectNeighborhood(place: Neighborhood) {
+    setLocality({ place, forArea: area?.id });
+  }
   const [pins, setPins] = useState<string[]>([]),
     [saved, setSaved] = useState<Location[]>([]);
   const directory = usePolling<{ items: Location[] }>(
@@ -271,6 +269,7 @@ export default function Verdict({
   );
   const rain = forecast.flatMap((w) => (w.rain === null ? [] : [w.rain]));
   function select(id: string) {
+    setLocality(null);
     if (id !== area?.id)
       void choose(id).catch(() =>
         toast.error(l("এলাকা বদলানো যায়নি", "Could not switch areas")),
@@ -280,7 +279,7 @@ export default function Verdict({
     bump((x) => x + 1);
     await Promise.all([refresh(), directory.refresh()]);
   }
-  const list = (pill: boolean) =>
+  const reportAreas = () =>
     areas.map((a) => (
       <AreaButton
         key={a.id}
@@ -289,7 +288,6 @@ export default function Verdict({
         pinned={pins.includes(a.id)}
         summary={s}
         select={select}
-        pill={pill}
         revision={revision}
         now={now}
       />
@@ -300,9 +298,14 @@ export default function Verdict({
       refreshing={refreshing}
       status={
         <>
-          {data?.instance_mode === "demo" ? (
+          {!neighborhood && data?.instance_mode === "demo" ? (
             l("নমুনা", "Demo")
-          ) : s && total && since && age !== null && age < s.window_minutes ? (
+          ) : s &&
+            total &&
+            since &&
+            !neighborhood &&
+            age !== null &&
+            age < s.window_minutes ? (
             <>
               <span className="live-dot" />
               {l("লাইভ · ", "Live · ") + since}
@@ -325,160 +328,211 @@ export default function Verdict({
             )}
           </p>
         </div>
-        <Search select={select} />
+        <Search select={select} selectNeighborhood={selectNeighborhood} />
       </section>
       <nav
         className="area-pills"
         aria-label={l("এলাকা নির্বাচন", "Choose area")}
       >
-        {list(true)}
-        {!areas.length && (
-          <button className="area-pill" onClick={(e) => open(e.currentTarget)}>
-            {directory.loading ? "…" : l("এলাকা বেছে নিন", "Choose area")}
+        {neighborhoods.map((place) => (
+          <button
+            key={place.en}
+            className={
+              "area-pill neighborhood-pill" +
+              (neighborhood === place ? " active" : "")
+            }
+            aria-pressed={neighborhood === place}
+            onClick={() => selectNeighborhood(place)}
+          >
+            <LuMapPin size={15} aria-hidden="true" />
+            {l(place.bn, place.en)}
           </button>
-        )}
+        ))}
+        <button
+          className="area-pill area-picker-pill"
+          ref={areaPicker}
+          onClick={(event) => {
+            setLocality(null);
+            open(event.currentTarget);
+          }}
+        >
+          {l("সব এলাকা", "All areas")}
+        </button>
       </nav>
-      <section className="hero-card" data-status={state}>
-        <div className="hero-top">
-          <div className="hero-main">
-            <div className="hero-icon-wrap">
-              <span className="pulse-ring" />
-              <LuZap size={26} />
-            </div>
-            <div aria-live="polite">
-              <div className="hero-meta-row">
-                <span className={"status-chip " + state}>
-                  {state === "unknown"
-                    ? l("? নিশ্চিত তথ্য নেই", "? Unverified")
-                    : state === "on"
-                      ? l("✓ স্বাভাবিক", "✓ Power On")
-                      : l("✕ বিদ্যুৎ বিচ্ছিন্ন", "✕ Power Outage")}
-                </span>
-                <span className="meta-caption">
-                  {s && total
-                    ? (s.low_confidence
-                        ? l(
-                            "মাত্র " + num(total) + "টি রিপোর্ট",
-                            "Only " + num(total) + " reports",
-                          )
-                        : l(
-                            num(total) +
-                              " জনের মধ্যে " +
-                              num(Math.max(s.with_power, s.without_power)) +
-                              " জন একমত",
-                            num(Math.max(s.with_power, s.without_power)) +
-                              " of " +
-                              num(total) +
-                              " agreed",
-                          )) +
-                      " · " +
-                      since
-                    : l("বাসিন্দাদের রিপোর্ট", "Resident reports")}
-                </span>
-              </div>
-              <h2 className="hero-headline">
-                {loading
-                  ? l("তথ্য আসছে…", "Loading…")
-                  : !area
-                    ? l("এলাকা বেছে নিন", "Choose your area")
-                    : name(area) +
-                      " — " +
-                      (state === "unknown"
-                        ? l("নিশ্চিত তথ্য নেই", "Status Unconfirmed")
-                        : state === "on"
-                          ? l("বিদ্যুৎ আছে", "Power on")
-                          : l("বিদ্যুৎ নেই", "Power out"))}
-              </h2>
-              <p className="hero-desc">
-                {s && total
-                  ? l(
-                      "গত " +
-                        num(s.window_minutes) +
-                        " মিনিটে " +
-                        num(s.with_power) +
-                        " জন বাসিন্দা বিদ্যুৎ থাকার এবং " +
-                        num(s.without_power) +
-                        " জন না থাকার রিপোর্ট করেছেন।",
-                      num(s.window_minutes) +
-                        " min · " +
-                        num(s.with_power) +
-                        " reported power on, " +
-                        num(s.without_power) +
-                        " reported power off.",
-                    )
-                  : failed
-                    ? l(
-                        "তথ্য আনতে সমস্যা হয়েছে। রিফ্রেশ করুন।",
-                        "Update failed. Refresh to retry.",
-                      )
-                    : l(
-                        "আপনার এলাকার অবস্থা জানাতে নিচের বোতাম চাপুন।",
-                        "Use the buttons below to report your connection.",
-                      )}
-              </p>
-              <button
-                className="weather-pill"
-                onClick={() =>
-                  document
-                    .getElementById("schedule-panel")
-                    ?.scrollIntoView({ block: "center" })
-                }
-              >
-                <LuCloudLightning size={15} />
-                {forecast.some((x) => x.storm)
-                  ? l("বজ্রঝড়ের পূর্বাভাস · ", "Storm forecast · ")
-                  : ""}
-                {rain.length === 2
-                  ? l(
-                      "পরের ২ ঘণ্টায় বৃষ্টির সম্ভাবনা সর্বোচ্চ ",
-                      "Peak rain chance over two hours ",
-                    ) +
-                    num(Math.max(...rain)) +
-                    "%"
-                  : l(
-                      "সিলেটের আবহাওয়া ও সতর্কতা দেখুন",
-                      "Sylhet weather & warnings",
-                    )}
-              </button>
-            </div>
-          </div>
-          <Meter summary={s} />
-        </div>
-        <div className="hero-stats">
-          {[
-            [l("এলাকা / ওয়ার্ড", "Area / ward"), area ? name(area) : "—"],
-            [l("সংযোগ এলাকা / ফিডার", "Feeder"), l("যাচাই হয়নি", "Unverified")],
-            [
-              l("গত ২৪ ঘণ্টায় বিদ্যুৎ", "Power in last 24 hours"),
-              l("তথ্য নেই", "Unavailable"),
-            ],
-          ].map(([label, value]) => (
-            <div className="stat-cell" key={label}>
-              <div className="stat-label">{label}</div>
-              <div className="stat-value">{value}</div>
-            </div>
-          ))}
-        </div>
-        <div className="hero-action-bar">
-          <span className="report-prompt">
-            {l(
-              "আপনার বাসায় এখন কী অবস্থা? এক ট্যাপে জানান:",
-              "Report your connection with one tap:",
-            )}
+      {neighborhood ? (
+        <section
+          className="hero-card neighborhood-card"
+          data-status="unknown"
+          aria-live="polite"
+        >
+          <span className="status-chip unknown">
+            {l("নিশ্চিত তথ্য নেই", "Status unconfirmed")}
           </span>
-          <div className="report-actions">
-            <QuickReport key={area?.id} inline onReport={reload} />
-            <Actions key={"prefs-" + area?.id} pins={pins} update={setPins} />
+          <h2 className="hero-headline">
+            {l(neighborhood.bn, neighborhood.en)}
+          </h2>
+          <p className="hero-desc">
+            {l(
+              "এই পাড়ার বিদ্যুৎ তথ্য এখনো পাওয়া যায়নি। রিপোর্ট দিতে আপনার সংযোগের এলাকা বেছে নিন।",
+              "Power information for this neighborhood is unavailable. Choose your connection area to report.",
+            )}
+          </p>
+          <button
+            className="btn btn-primary"
+            onClick={() => {
+              setLocality(null);
+              if (areaPicker.current) open(areaPicker.current);
+            }}
+          >
+            {l("সংযোগের এলাকা বেছে নিন", "Choose connection area")}
+          </button>
+        </section>
+      ) : (
+        <section className="hero-card" data-status={state}>
+          <div className="hero-top">
+            <div className="hero-main">
+              <div className="hero-icon-wrap">
+                <span className="pulse-ring" />
+                <LuZap size={26} />
+              </div>
+              <div aria-live="polite">
+                <div className="hero-meta-row">
+                  <span className={"status-chip " + state}>
+                    {state === "unknown"
+                      ? l("? নিশ্চিত তথ্য নেই", "? Unverified")
+                      : state === "on"
+                        ? l("✓ স্বাভাবিক", "✓ Power On")
+                        : l("✕ বিদ্যুৎ বিচ্ছিন্ন", "✕ Power Outage")}
+                  </span>
+                  <span className="meta-caption">
+                    {s && total
+                      ? (s.low_confidence
+                          ? l(
+                              "মাত্র " + num(total) + "টি রিপোর্ট",
+                              "Only " + num(total) + " reports",
+                            )
+                          : l(
+                              num(total) +
+                                " জনের মধ্যে " +
+                                num(Math.max(s.with_power, s.without_power)) +
+                                " জন একমত",
+                              num(Math.max(s.with_power, s.without_power)) +
+                                " of " +
+                                num(total) +
+                                " agreed",
+                            )) +
+                        " · " +
+                        since
+                      : l("বাসিন্দাদের রিপোর্ট", "Resident reports")}
+                  </span>
+                </div>
+                <h2 className="hero-headline">
+                  {loading
+                    ? l("তথ্য আসছে…", "Loading…")
+                    : !area
+                      ? l("এলাকা বেছে নিন", "Choose your area")
+                      : name(area) +
+                        " — " +
+                        (state === "unknown"
+                          ? l("নিশ্চিত তথ্য নেই", "Status Unconfirmed")
+                          : state === "on"
+                            ? l("বিদ্যুৎ আছে", "Power on")
+                            : l("বিদ্যুৎ নেই", "Power out"))}
+                </h2>
+                <p className="hero-desc">
+                  {s && total
+                    ? l(
+                        "গত " +
+                          num(s.window_minutes) +
+                          " মিনিটে " +
+                          num(s.with_power) +
+                          " জন বাসিন্দা বিদ্যুৎ থাকার এবং " +
+                          num(s.without_power) +
+                          " জন না থাকার রিপোর্ট করেছেন।",
+                        num(s.window_minutes) +
+                          " min · " +
+                          num(s.with_power) +
+                          " reported power on, " +
+                          num(s.without_power) +
+                          " reported power off.",
+                      )
+                    : failed
+                      ? l(
+                          "তথ্য আনতে সমস্যা হয়েছে। রিফ্রেশ করুন।",
+                          "Update failed. Refresh to retry.",
+                        )
+                      : l(
+                          "আপনার এলাকার অবস্থা জানাতে নিচের বোতাম চাপুন।",
+                          "Use the buttons below to report your connection.",
+                        )}
+                </p>
+                <button
+                  className="weather-pill"
+                  onClick={() =>
+                    document
+                      .getElementById("schedule-panel")
+                      ?.scrollIntoView({ block: "center" })
+                  }
+                >
+                  <LuCloudLightning size={15} />
+                  {forecast.some((x) => x.storm)
+                    ? l("বজ্রঝড়ের পূর্বাভাস · ", "Storm forecast · ")
+                    : ""}
+                  {rain.length === 2
+                    ? l(
+                        "পরের ২ ঘণ্টায় বৃষ্টির সম্ভাবনা সর্বোচ্চ ",
+                        "Peak rain chance over two hours ",
+                      ) +
+                      num(Math.max(...rain)) +
+                      "%"
+                    : l(
+                        "সিলেটের আবহাওয়া ও সতর্কতা দেখুন",
+                        "Sylhet weather & warnings",
+                      )}
+                </button>
+              </div>
+            </div>
+            <Meter summary={s} />
           </div>
-        </div>
-      </section>
+          {!!total && s && (
+            <div className="hero-stats">
+              {[
+                [l("সাম্প্রতিক রিপোর্ট", "Recent reports"), total],
+                [l("বিদ্যুৎ আছে", "Power on"), s.with_power],
+                [l("বিদ্যুৎ নেই", "Power out"), s.without_power],
+              ].map(([label, value], index) => (
+                <div
+                  className="stat-cell"
+                  key={label}
+                  data-stat={["total", "on", "off"][index]}
+                >
+                  <div className="stat-label">{label}</div>
+                  <div className="stat-value">{num(Number(value))}</div>
+                </div>
+              ))}
+            </div>
+          )}
+          <div className="hero-action-bar">
+            <span className="report-prompt">
+              {l(
+                "আপনার বাসায় এখন কী অবস্থা? এক ট্যাপে জানান:",
+                "Report your connection with one tap:",
+              )}
+            </span>
+            <div className="report-actions">
+              <QuickReport key={area?.id} inline onReport={reload} />
+              <Actions key={"prefs-" + area?.id} pins={pins} update={setPins} />
+            </div>
+          </div>
+        </section>
+      )}
       <section className="bottom-grid">
         {now > 0 ? (
           <Diagram
             en={en}
             now={now}
-            data={data}
-            fresh={fresh}
+            data={neighborhood ? null : data}
+            fresh={!neighborhood && fresh}
             weather={weather}
           />
         ) : (
@@ -486,7 +540,9 @@ export default function Verdict({
         )}
         <article className="panel">
           <div className="panel-head">
-            <h3 className="panel-title">{l("পাশের এলাকা", "Nearby areas")}</h3>
+            <h3 className="panel-title">
+              {l("সিলেটের পাড়া", "Sylhet neighborhoods")}
+            </h3>
             <div className="seg-toggle">
               {[false, true].map((v) => (
                 <button
@@ -514,11 +570,31 @@ export default function Verdict({
             <ThemedMap en={en} />
           ) : (
             <div className="nearby-list">
-              {areas.length
-                ? list(false)
-                : directory.loading
-                  ? "…"
-                  : l("এলাকা খুঁজুন বা রিফ্রেশ করুন", "Search or refresh")}
+              {neighborhoods.map((place) => (
+                <button
+                  key={place.en}
+                  className={
+                    "nearby-row neighborhood-row" +
+                    (neighborhood === place ? " selected" : "")
+                  }
+                  aria-pressed={neighborhood === place}
+                  onClick={() => selectNeighborhood(place)}
+                >
+                  <span className="nearby-left">
+                    <LuMapPin size={17} aria-hidden="true" />
+                    <span className="nearby-name">{l(place.bn, place.en)}</span>
+                  </span>
+                  <span className="row-pill unknown">
+                    {l("নিশ্চিত তথ্য নেই", "Unconfirmed")}
+                  </span>
+                </button>
+              ))}
+              {!!areas.length && (
+                <details className="report-area-list">
+                  <summary>{l("রিপোর্টের এলাকা", "Report areas")}</summary>
+                  {reportAreas()}
+                </details>
+              )}
             </div>
           )}
         </article>

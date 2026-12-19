@@ -128,23 +128,18 @@ export function CivicShell({
   );
   const moreLinks = (
     <>
-      <Link to={services}>{l("সেবার তালিকা", "Service directory")}</Link>
       <NavLink to="/weather">{l("সিলেটের আবহাওয়া", "Sylhet weather")}</NavLink>
-      <NavLink to="/privacy">{t("গোপনীয়তা")}</NavLink>
-      <NavLink to="/progress">{l("অগ্রগতি", "Progress")}</NavLink>
       {user && (
         <NavLink to="/notifications">
           {l("আমার বার্তা", "Notifications")}
         </NavLink>
       )}
-      <NavLink to="/areas">
-        <LuMapPin aria-hidden="true" />
-        {t(" এলাকা খুঁজুন")}
-      </NavLink>
-      <NavLink to="/history">
-        <LuClock aria-hidden="true" />
-        {t(" আমার ইতিহাস")}
-      </NavLink>
+      {user && (
+        <NavLink to="/history">
+          <LuClock aria-hidden="true" />
+          {t(" আমার ইতিহাস")}
+        </NavLink>
+      )}
       <NavLink to="/sources">
         <LuShield aria-hidden="true" />
         {t(" উৎস ও তথ্যনীতি")}
@@ -230,6 +225,8 @@ export function CivicShell({
                         setOpenFor(null);
                     }}
                   >
+                    <Link to={services}>{l("সব সেবা", "All services")}</Link>
+                    <NavLink to="/areas">{t(" এলাকা খুঁজুন")}</NavLink>
                     {moreLinks}
                     <div
                       className="account-actions"
@@ -372,7 +369,15 @@ export function CivicShell({
                   }}
                 >
                   {primaryLinks}
-                  {moreLinks}
+                  <NavLink to="/areas">
+                    <LuMapPin aria-hidden="true" />
+                    {t(" এলাকা খুঁজুন")}
+                  </NavLink>
+                  <Link to={services}>{l("সব সেবা", "All services")}</Link>
+                  <details className="civic-drawer-more">
+                    <summary>{l("আরও", "More")}</summary>
+                    {moreLinks}
+                  </details>
                 </nav>
                 <AreaRibbon />
                 <DisplayPreferences />
@@ -435,8 +440,7 @@ export function CivicShell({
                 "তথ্য সূত্র: বিদ্যুৎ অফিসের নোটিশ, Open-Meteo ও বাসিন্দাদের রিপোর্ট",
                 "Sources: utility notices, Open-Meteo & resident reports",
               )}{" "}
-              · <a href="/design-preview">{l("নমুনা দেখুন", "View demo")}</a> ·{" "}
-              <a href={services}>{l("সব সেবা", "All services")}</a>
+              · <a href={services}>{l("সব সেবা", "All services")}</a>
             </span>
             <div className="emergency-nums">
               <a href="tel:999">
@@ -495,6 +499,10 @@ export function CivicShell({
                 <Link to="/help">{t("সাহায্য")}</Link>
                 <Link to="/sources">{t("তথ্যের উৎস")}</Link>
                 <Link to="/privacy">{t("গোপনীয়তা")}</Link>
+                <Link to="/progress">{l("অগ্রগতি", "Progress")}</Link>
+                <Link to="/design-preview">
+                  {l("নমুনা দেখুন", "View demo")}
+                </Link>
                 <a href="#emergency-contact">{t("যোগাযোগ")}</a>
                 <a className="back-to-top" href="#main">
                   <LuChevronDown aria-hidden="true" />
