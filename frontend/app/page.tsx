@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Overview } from "../src/Overview";
+import { HomeOverview } from "../src/verdict/HomeOverview";
 
 type HomeProps = {
   searchParams: Promise<{ preview?: string | string[] }>;
@@ -20,5 +20,7 @@ export default async function Page({ searchParams }: HomeProps) {
   const samplePreview =
     preview === "sample" ||
     (preview !== "live" && process.env.GRIDWATCH_REFERENCE_PREVIEW === "1");
-  return <Overview samplePreview={samplePreview} initialTime={Date.now()} />;
+  return (
+    <HomeOverview samplePreview={samplePreview} initialTime={Date.now()} />
+  );
 }

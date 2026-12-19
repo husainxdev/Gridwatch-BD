@@ -1,7 +1,7 @@
-import { Overview } from "../../src/Overview";
+import { ServiceDirectory } from "../../src/ServiceDirectory";
 import { publicMetadata } from "../site-metadata";
 export default function Page() {
-  return <Overview directory />;
+  return <ServiceDirectory />;
 }
 export const generateMetadata = () =>
   publicMetadata(
