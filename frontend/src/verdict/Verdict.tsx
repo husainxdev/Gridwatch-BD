@@ -9,7 +9,6 @@ import {
   LuActivity,
   LuCheck,
   LuCircleAlert,
-  LuCircleHelp,
   LuCloudLightning,
   LuClock,
   LuList,
@@ -195,9 +194,9 @@ export default function Verdict({
         ? l("মাঝারি", "Medium")
         : l("কম", "Low");
   const StatusIcon =
-    state === "on" ? LuZap : state === "off" ? LuZapOff : LuCircleHelp;
+    state === "on" ? LuZap : state === "off" ? LuZapOff : LuActivity;
   const BadgeIcon =
-    state === "on" ? LuCheck : state === "off" ? LuCircleAlert : LuCircleHelp;
+    state === "on" ? LuCheck : state === "off" ? LuCircleAlert : LuActivity;
   const label = (value: ReturnType<typeof verdict>) =>
     value === "on"
       ? l("বিদ্যুৎ আছে", "Power on")
@@ -334,7 +333,9 @@ export default function Verdict({
             />
             {justRefreshed && !failed
               ? l("এইমাত্র", "Just now")
-              : l("রিফ্রেশ", "Refresh")}
+              : sample
+                ? l("নমুনা রিফ্রেশ", "Refresh sample")
+                : l("লাইভ আপডেট", "Refresh live data")}
           </button>
         </div>
 
@@ -343,24 +344,26 @@ export default function Verdict({
             <StatusIcon size={32} aria-hidden />
           </div>
           <div className="hero-reading" role="status">
-            <div className="hero-meta-row">
-              <span className={"status-chip " + state}>
-                <BadgeIcon size={16} aria-hidden />
-                {state === "on"
-                  ? l("স্বাভাবিক", "Normal")
-                  : state === "off"
-                    ? l("বিভ্রাট", "Outage")
-                    : l("তথ্য কম", "Limited data")}
-              </span>
-              <span className="hero-consensus">
-                {total < 3
-                  ? l("রিপোর্ট কম", "Too few reports")
-                  : l(
-                      `${num(total)} জনের মধ্যে ${num(agreeing)} জন একমত · নির্ভরযোগ্যতা ${confidence}`,
-                      `${num(agreeing)} of ${num(total)} agree · Confidence ${confidence}`,
-                    )}
-              </span>
-            </div>
+            {(state !== "unknown" || total >= 3) && (
+              <div className="hero-meta-row">
+                <span className={"status-chip " + state}>
+                  <BadgeIcon size={16} aria-hidden />
+                  {state === "on"
+                    ? l("স্বাভাবিক", "Normal")
+                    : state === "off"
+                      ? l("বিভ্রাট", "Outage")
+                      : l("তথ্য কম", "Limited data")}
+                </span>
+                <span className="hero-consensus">
+                  {total < 3
+                    ? l("রিপোর্ট কম", "Too few reports")
+                    : l(
+                        `${num(total)} জনের মধ্যে ${num(agreeing)} জন একমত · নির্ভরযোগ্যতা ${confidence}`,
+                        `${num(agreeing)} of ${num(total)} agree · Confidence ${confidence}`,
+                      )}
+                </span>
+              </div>
+            )}
             <h2 className="hero-headline">
               {areaName} — {label(state)}
             </h2>
