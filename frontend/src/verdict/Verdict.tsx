@@ -409,7 +409,10 @@ export default function Verdict({
                   )
                 : label(state)}
             </p>
-            <p className="hero-desc" hidden={!reading && !failed && !sample}>
+            <p
+              className="hero-desc"
+              hidden={!sample && (state === "unknown" || (!reading && !failed))}
+            >
               {reading
                 ? l(
                     "গত " +
