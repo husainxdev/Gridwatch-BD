@@ -388,14 +388,11 @@ export default function Verdict({
                   {l("নমুনা তথ্য", "Sample data")}
                 </span>
               )}
-              <Link
-                className="sample-caption"
-                to={sample ? "/?preview=live" : "/?preview=sample"}
-              >
-                {sample
-                  ? l("বাস্তব তথ্য দেখুন", "View live data")
-                  : l("নমুনা দেখুন", "View sample")}
-              </Link>
+              {sample && (
+                <Link className="sample-caption" to="/?preview=live">
+                  {l("বাস্তব তথ্য দেখুন", "View live data")}
+                </Link>
+              )}
             </p>
           </div>
         </div>
