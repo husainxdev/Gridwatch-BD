@@ -206,3 +206,58 @@ test("Nearby map keeps its keyboard-selectable markers when tiles fail", async (
     "আম্বরখানা",
   );
 });
+
+test("Public sample link opens the populated dashboard without submitting real reports", async ({
+  page,
+}) => {
+  const submissions: string[] = [];
+  page.on("request", (request) => {
+    if (request.method() === "POST" && request.url().includes("/api/reports")) {
+      submissions.push(request.url());
+    }
+  });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "share", {
+      configurable: true,
+      value: async ({ url }: { url: string }) => {
+        document.body.dataset.testShareUrl = url;
+      },
+    });
+  });
+  await page.goto("/?preview=live");
+  await expect(page.locator(".hero-card")).toHaveAttribute(
+    "data-sample",
+    "false",
+  );
+  await page.getByRole("link", { name: "নমুনা দেখুন" }).click();
+  await expect(page).toHaveURL(/preview=sample/);
+  await expect(page.locator(".hero-card")).toHaveAttribute(
+    "data-sample",
+    "true",
+  );
+  await expect(page.locator(".hero-card")).toHaveAttribute("data-status", "on");
+  await expect(page.locator(".hero-headline")).toContainText("জিন্দাবাজার");
+  await expect(page.locator("[data-forecast-curve]").first()).toBeVisible();
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+    "content",
+    /noindex/,
+  );
+
+  await page.locator(".hero-action-bar .btn-share").click();
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-test-share-url",
+    /preview=sample.*neighborhood=Zindabazar/,
+  );
+  await page
+    .locator(".report-actions")
+    .getByRole("button", { name: "বিদ্যুৎ আছে", exact: true })
+    .click();
+  await expect(page.locator(".report-result")).toContainText("নমুনা রিপোর্ট");
+  expect(submissions).toEqual([]);
+
+  await page.getByRole("link", { name: "বাস্তব তথ্য দেখুন" }).click();
+  await expect(page.locator(".hero-card")).toHaveAttribute(
+    "data-sample",
+    "false",
+  );
+});

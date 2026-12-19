@@ -201,8 +201,10 @@ export function Actions({
   update,
   onChooseConnection,
   neighborhood,
+  sample,
 }: {
   neighborhood?: Neighborhood;
+  sample?: boolean;
   pins: string[];
   update: (ids: string[]) => void;
   onChooseConnection?: () => void;
@@ -216,6 +218,7 @@ export function Actions({
   const pinned = !!locationKey && pins.includes(locationKey);
   async function share() {
     const url = new URL("/", location.origin);
+    if (sample) url.searchParams.set("preview", "sample");
     if (neighborhood) url.searchParams.set("neighborhood", neighborhood.en);
     else if (area) url.searchParams.set("location_id", area.id);
     try {
