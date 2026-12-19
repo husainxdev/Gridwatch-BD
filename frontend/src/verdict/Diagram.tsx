@@ -2,17 +2,19 @@ import { useState, useEffect } from "react";
 import { LuExternalLink } from "react-icons/lu";
 import type { AreaStatus } from "../evidence-types";
 import { api } from "../client";
+import { sampleRain } from "./preview-data";
 export type Weather = { time: number; rain: number | null; storm: boolean };
 export function useSylhetWeather(revision: number) {
   return useWeatherForecast(revision).data;
 }
-export function useWeatherForecast(revision: number) {
+export function useWeatherForecast(revision: number, enabled = true) {
   const [result, setResult] = useState<{
     data: Weather[];
     received: number;
     revision: number;
   }>({ data: [], received: 0, revision: -1 });
   useEffect(() => {
+    if (!enabled) return;
     const controller = new AbortController();
     let pending = false;
     let last = 0;
@@ -51,7 +53,7 @@ export function useWeatherForecast(revision: number) {
       document.removeEventListener("visibilitychange", resume);
       controller.abort();
     };
-  }, [revision]);
+  }, [revision, enabled]);
   return { ...result, loading: result.revision !== revision };
 }
 export const hour = 3600000;
@@ -61,12 +63,20 @@ export function Diagram({
   data,
   fresh,
   weather,
+  weatherLoading,
+  sample,
+  sampleTime,
+  power,
 }: {
   en: boolean;
   now: number;
   fresh: boolean;
   data: AreaStatus | null;
   weather: Weather[];
+  weatherLoading: boolean;
+  sample: boolean;
+  sampleTime: number;
+  power: "on" | "off" | "unknown";
 }) {
   const [pick, setPick] = useState<number | null>(null);
   const l = (bn: string, eng: string) => (en ? eng : bn);
@@ -78,9 +88,21 @@ export function Diagram({
       minute: "2-digit",
       hour12: false,
     });
-  const n =
-    data?.next_notice && Date.parse(data.next_notice.starts_at) > now
-      ? data.next_notice
+  const sampleStart = Math.floor(sampleTime / 60000) * 60000 + 150 * 60000;
+  const notice = data?.next_notice;
+  const n = sample
+    ? {
+        title: l(
+          clock(sampleStart) + " · নমুনা লোডশেডিং",
+          clock(sampleStart) + " · Sample load shedding",
+        ),
+        starts_at: new Date(sampleStart).toISOString(),
+        ends_at: new Date(sampleStart + hour).toISOString(),
+        coverage_label: l("নমুনা সময়সীমা", "Example window"),
+        source_url: null,
+      }
+    : notice && Date.parse(notice.starts_at) > now
+      ? notice
       : null;
   const issue = data?.notice_source_status.state;
   const warning =
@@ -89,7 +111,9 @@ export function Diagram({
       : issue === "fetch_failed"
         ? l("নতুন তথ্য আসেনি", "Update failed")
         : "";
-  const delta = n ? Date.parse(n.starts_at) - now : 0;
+  const starts = n ? Date.parse(n.starts_at) : 0;
+  const ends = n ? Date.parse(n.ends_at) : 0;
+  const delta = Math.max(0, starts - now);
   const minutes = Math.ceil(delta / 60000);
   const source = data?.schedules.items.find(
     (x) =>
@@ -100,51 +124,44 @@ export function Diagram({
   const start = (Math.floor(now / hour) - currentHour) * hour;
   const cells = Array.from({ length: 24 }, (_, i) => {
     const t = start + i * hour;
-    const w = weather.find((r) => r.time === t);
-    const schedule = data?.schedules.items.find(
-      (r) =>
-        r.notice.verified &&
-        r.status === "announced" &&
-        Date.parse(r.starts_at) < t + hour &&
-        Date.parse(r.ends_at) > t,
-    );
-    const report =
-      i === currentHour && fresh
-        ? data?.recent_reports.find((r) => Date.parse(r.observed_at) >= t)
+    const w = sample
+      ? {
+          time: t,
+          rain: sampleRain[(i - currentHour + 13 + 24) % 24],
+          storm: false,
+        }
+      : weather.find((reading) => reading.time === t);
+    const scheduled =
+      (n && starts < t + hour && ends > t) ||
+      data?.schedules.items.some(
+        (item) =>
+          item.notice.verified &&
+          item.status === "announced" &&
+          Date.parse(item.starts_at) < t + hour &&
+          Date.parse(item.ends_at) > t,
+      );
+    const observed =
+      (sample || fresh) && i === currentHour && power !== "unknown"
+        ? power
         : null;
-    const kind = report
-      ? report.kind === "power_back"
-        ? "on"
-        : "off"
-      : schedule ||
-          (n && Date.parse(n.starts_at) < t + hour && Date.parse(n.ends_at) > t)
-        ? "warn"
-        : "unk";
-    return { t, w, kind, x: 22.75 + i * 21.5, y: 132 - (w?.rain ?? 0) * 0.7 };
+    const kind = observed ?? (scheduled ? "warn" : sample ? "on" : "unk");
+    return { t, w, kind, x: 22.75 + i * 21.5, y: 132 - (w?.rain ?? 0) * 0.67 };
   });
   const c = cells[pick ?? currentHour];
   const nowX = cells[currentHour].x;
-  const line = cells.every((p) => p.w?.rain != null)
-    ? cells.reduce(
-        (path, p, i) =>
-          i
-            ? path +
-              " C " +
-              (p.x - 10.75) +
-              " " +
-              cells[i - 1].y +
-              ", " +
-              (p.x - 10.75) +
-              " " +
-              p.y +
-              ", " +
-              p.x +
-              " " +
-              p.y
-            : "M " + p.x + " " + p.y,
-        "",
-      )
-    : "";
+  // Keep gaps where data is missing, so partial forecasts still render without
+  // turning unknown hours into a zero-percent reading.
+  const segments: (typeof cells)[] = [];
+  let segment: typeof cells = [];
+  for (const cell of cells) {
+    if (cell.w?.rain == null) {
+      if (segment.length) segments.push(segment);
+      segment = [];
+    } else {
+      segment.push(cell);
+    }
+  }
+  if (segment.length) segments.push(segment);
   return (
     <article className="panel" id="schedule-panel">
       <div className="panel-head">
@@ -152,21 +169,19 @@ export function Diagram({
           {l("এরপর কী? ও ২৪ ঘণ্টার ডায়াগ্রাম", "Next up & 24-hour outlook")}
         </h3>
         <span className="panel-sub-badge">
-          {warning || source || l("ঘোষিত সূচি", "Official schedule")}
+          {sample
+            ? l("নমুনা বিজ্ঞপ্তি #৪৮২", "Sample notice #482")
+            : warning || source || l("ঘোষিত সূচি", "Official schedule")}
         </span>
       </div>
       <div className="next-box">
         <div className="next-top">
           <div className="next-headline">
-            {n?.title ||
-              (!data
-                ? l("এলাকা বেছে নিন", "Choose an area")
-                : data.notice_source_status.state === "unchecked"
-                  ? l("নোটিশ এখনো যাচাই হয়নি", "Notices not checked yet")
-                  : l(
-                      "পরবর্তী সময়সূচি পাওয়া যায়নি",
-                      "No upcoming schedule found",
-                    ))}
+            {n?.title ??
+              l(
+                "পরবর্তী ঘোষিত সময়সূচি পাওয়া যায়নি",
+                "No upcoming schedule published",
+              )}
           </div>
           <div className="next-countdown">
             {delta > 0
@@ -178,17 +193,19 @@ export function Diagram({
               : ""}
           </div>
         </div>
-        <div className="progress-track">
-          <div
-            className="progress-bar"
-            style={{
-              width:
-                (delta > 0
-                  ? Math.max(0, 100 - (100 * delta) / (24 * hour))
-                  : 0) + "%",
-            }}
-          />
-        </div>
+        {n && (
+          <div className="progress-track">
+            <div
+              className="progress-bar"
+              style={{
+                width:
+                  (delta > 0
+                    ? Math.max(0, 100 - (100 * delta) / (24 * hour))
+                    : 0) + "%",
+              }}
+            />
+          </div>
+        )}
         <div className="next-source">
           {n ? (
             <>
@@ -197,10 +214,16 @@ export function Diagram({
                   en ? "en-GB" : "bn-BD",
                   { timeZone: "Asia/Dhaka" },
                 )}{" "}
-                · {clock(Date.parse(n.starts_at))} –{" "}
-                {clock(Date.parse(n.ends_at))} · {n.coverage_label}
+                · {clock(starts)} – {clock(ends)}
+                {(starts + 6 * hour) % (24 * hour) >
+                (ends + 6 * hour) % (24 * hour)
+                  ? l(" (পরদিন)", " (next day)")
+                  : ""}{" "}
+                · {n.coverage_label}
               </span>
-              <a href={n.source_url}>{l("মূল নোটিশ", "Source")}</a>
+              {n.source_url && (
+                <a href={n.source_url}>{l("মূল নোটিশ", "Source")}</a>
+              )}
             </>
           ) : (
             <a
@@ -225,10 +248,7 @@ export function Diagram({
             ["warn", l("বৃষ্টির ঝুঁকি", "Rain chance")],
           ].map(([k, v]) => (
             <span key={k} className="leg-item">
-              <span
-                className="leg-swatch"
-                style={{ background: "var(--" + k + "-color)" }}
-              />
+              <span className="leg-swatch" data-series={k} />
               {v}
             </span>
           ))}
@@ -262,9 +282,13 @@ export function Diagram({
           }}
         >
           <defs>
-            <linearGradient id="storm-grad" x2="0" y2="1">
-              <stop stopColor="#F59E0B" stopOpacity=".42" />
-              <stop offset="100%" stopColor="#F59E0B" stopOpacity=".02" />
+            <linearGradient id="storm-grad" x1="0" y1="0" x2="0" y2="1">
+              <stop stopColor="var(--chart-amber)" stopOpacity=".42" />
+              <stop
+                offset="100%"
+                stopColor="var(--chart-amber)"
+                stopOpacity=".02"
+              />
             </linearGradient>
             {["off", "warn"].map((kind) => (
               <pattern
@@ -278,7 +302,7 @@ export function Diagram({
                 <rect
                   width="6"
                   height="6"
-                  fill="var(--off-color)"
+                  fill="var(--chart-outage)"
                   opacity={kind === "off" ? 0.88 : 0.58}
                 />
                 <line
@@ -286,7 +310,7 @@ export function Diagram({
                   y1="0"
                   x2="0"
                   y2="6"
-                  stroke="#fff"
+                  stroke="var(--chart-hatch)"
                   strokeWidth={kind === "off" ? 1.6 : 1.8}
                   opacity={kind === "off" ? 0.55 : 0.7}
                 />
@@ -298,33 +322,49 @@ export function Diagram({
             x2="528"
             y1="90"
             y2="90"
-            stroke="var(--warn-color)"
+            stroke="var(--chart-amber)"
             opacity=".4"
             strokeDasharray="3 3"
           />
-          {line ? (
-            <>
-              <path
-                d={line + " L517.25 132 L22.75 132Z"}
-                fill="url(#storm-grad)"
-              />
-              <path
-                d={line}
-                fill="none"
-                stroke="var(--warn-color)"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-              />
-              <circle
-                cx={c.x}
-                cy={c.y}
-                r="4.5"
-                fill="var(--warn-color)"
-                stroke="var(--surface)"
-                strokeWidth="2"
-              />
-            </>
-          ) : (
+          {segments.map((points) => {
+            const first = points[0];
+            const last = points[points.length - 1];
+            const line = points.reduce((path, point, index) => {
+              if (!index) return `M ${point.x} ${point.y}`;
+              const previous = points[index - 1];
+              const midpoint = (previous.x + point.x) / 2;
+              return (
+                path +
+                ` C ${midpoint} ${previous.y}, ${midpoint} ${point.y}, ${point.x} ${point.y}`
+              );
+            }, "");
+            return (
+              <g key={first.t} data-forecast-curve>
+                <path
+                  d={`${line} L ${last.x} 132 L ${first.x} 132 Z`}
+                  fill="url(#storm-grad)"
+                />
+                <path
+                  d={line}
+                  fill="none"
+                  stroke="var(--chart-amber)"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                />
+              </g>
+            );
+          })}
+          {c.w?.rain != null && (
+            <circle
+              cx={c.x}
+              cy={c.y}
+              r="4.5"
+              fill="var(--chart-amber)"
+              stroke="var(--surface-muted)"
+              strokeWidth="2"
+            />
+          )}
+          {!segments.length && (
             <text
               x="270"
               y="99"
@@ -332,7 +372,9 @@ export function Diagram({
               fill="var(--text-muted)"
               fontSize="13"
             >
-              {l("আবহাওয়ার তথ্য পাওয়া যায়নি", "Forecast unavailable")}
+              {weatherLoading
+                ? l("আবহাওয়ার পূর্বাভাস আসছে", "Loading forecast")
+                : l("আবহাওয়ার তথ্য পাওয়া যায়নি", "Forecast unavailable")}
             </text>
           )}
           {cells.map((p, i) => (
@@ -344,18 +386,20 @@ export function Diagram({
             >
               <rect
                 x={p.x - 9.25}
-                y="18"
+                y="30"
+                data-power={p.kind}
                 width="18.5"
                 height="26"
                 rx="4"
                 fill={
                   p.kind === "off" || p.kind === "warn"
                     ? "url(#hatch-" + p.kind + ")"
-                    : "var(--" + p.kind + "-color)"
+                    : p.kind === "on"
+                      ? "var(--chart-power)"
+                      : "var(--chart-unknown)"
                 }
                 stroke={p === c ? "var(--text)" : "none"}
                 strokeWidth="1.4"
-                opacity={p.kind === "unk" ? 0.35 : p.kind === "on" ? 0.88 : 1}
               />
               {(i % 4 === 0 || i === 23) && (
                 <text

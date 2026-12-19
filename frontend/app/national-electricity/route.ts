@@ -44,11 +44,11 @@ export async function GET() {
       .filter((row) => row.kwh !== undefined)
       .sort((a, b) => b.year - a.year);
     if (series.length && series[0].year >= snapshot[0].year)
-      return Response.json(series);
+      return Response.json(series, { headers: { Vary: "Accept, RSC" } });
   } catch {
     console.warn(
       "World Bank data unavailable, using dated Bangladesh snapshot",
     );
   }
-  return Response.json(snapshot);
+  return Response.json(snapshot, { headers: { Vary: "Accept, RSC" } });
 }

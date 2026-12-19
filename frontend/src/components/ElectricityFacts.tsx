@@ -8,7 +8,11 @@ import { Button } from "./ui";
 import { LuMapPin } from "../icons";
 import snapshot from "../electricity-snapshot.json";
 
-export function ElectricityFacts() {
+export function ElectricityFacts({
+  standalone = false,
+}: {
+  standalone?: boolean;
+}) {
   const t = useTranslations();
   const [series, setSeries] = useState(snapshot);
   useEffect(() => {
@@ -35,21 +39,24 @@ export function ElectricityFacts() {
     return () => controller.abort();
   }, []);
   const latest = series[0];
+  const Heading = standalone ? "h1" : "h2";
   const kwh = (n: number) => t("{0} ইউনিট", formatNumber(Math.round(n)));
   return (
-    <section className="national-facts" aria-labelledby="national-title">
+    <section className="national-facts panel" aria-labelledby="national-title">
       <div>
         <strong className="facts-source">{t("সারা দেশ · বিশ্বব্যাংক")}</strong>
-        <h2 id="national-title">
+        <Heading id="national-title">
           {t(
             "বাংলাদেশের বিদ্যুৎ চিত্র · {0}",
             displayDigits(String(latest.year)),
           )}
-        </h2>
+        </Heading>
         <p>
-          {t(
-            "এটি সারা দেশের বছরভিত্তিক হিসাব। আপনার এলাকার আজকের খবর উপরে দেখুন।",
-          )}
+          {standalone
+            ? t("এটি সারা দেশের বছরভিত্তিক হিসাব।")
+            : t(
+                "এটি সারা দেশের বছরভিত্তিক হিসাব। আপনার এলাকার আজকের খবর উপরে দেখুন।",
+              )}
         </p>
       </div>
       <dl>
