@@ -75,9 +75,22 @@ try {
       (h) => h.key === "Strict-Transport-Security",
     ),
   );
-  assert.equal(netlifyHeaders[1].source, "/api/:path*");
+  const apiRules = netlifyHeaders.filter(
+    (rule) => rule.source === "/api/:path*",
+  );
+  assert.equal(apiRules.length, 1);
+  const preview = netlifyHeaders.find(
+    (rule) => rule.source === "/design-preview",
+  );
   assert(
-    netlifyHeaders[1].headers.some(
+    preview?.headers.some(
+      (h) =>
+        h.key === "Content-Security-Policy" &&
+        h.value.includes("connect-src 'none'"),
+    ),
+  );
+  assert(
+    apiRules[0].headers.some(
       (h) => h.key === "Cache-Control" && h.value === "no-store",
     ),
   );
