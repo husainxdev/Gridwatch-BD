@@ -83,10 +83,6 @@
   color: var(--unk-color);
 }
 
-#gw .search-input:focus-visible {
-  outline: 2px solid var(--violet-accent);
-  outline-offset: 2px;
-}
 
 /* Make the locality indicators visible without changing what each color means. */
 #gw .area-pills .neighborhood-pill .status-dot {
@@ -403,13 +399,4 @@
     opacity: 1;
     transform: translateY(0);
   }
-}
-
-#gw .page-head .search-input-box:focus-within {
-  outline: 2px solid #8a64ba;
-  outline-offset: 2px;
-}
-
-:root[data-theme="dark"] #gw .page-head .search-input-box:focus-within {
-  outline-color: #bb95ea;
 }
