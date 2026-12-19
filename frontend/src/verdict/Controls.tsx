@@ -1,7 +1,7 @@
 import { searchNeighborhoods, type Neighborhood } from "./neighborhoods";
 import { pinKey } from "./pins";
 import { useEffect, useRef, useState } from "react";
-import { LuSearch, LuShare2, LuX } from "react-icons/lu";
+import { LuSearch, LuShare2, LuX, LuPin, LuBell } from "react-icons/lu";
 import toast from "react-hot-toast";
 import { api, type Location } from "../client";
 import { usePlaceLabel, useLanguage } from "../language";
@@ -115,8 +115,8 @@ export function Search({
           id="area-search"
           autoComplete="off"
           placeholder={l(
-            "পাড়ার নাম লিখুন, যেমন জিন্দাবাজার",
-            "Search a neighborhood, e.g. Zindabazar",
+            "এলাকা, ওয়ার্ড বা ফিডার খুঁজুন…",
+            "Search neighborhoods, wards or feeders…",
           )}
           aria-label={l("এলাকা খুঁজুন", "Search areas")}
           role="combobox"
@@ -199,19 +199,25 @@ export function Search({
 export function Actions({
   pins,
   update,
+  onChooseConnection,
+  neighborhood,
 }: {
+  neighborhood?: Neighborhood;
   pins: string[];
   update: (ids: string[]) => void;
+  onChooseConnection?: () => void;
 }) {
   const { l, name } = useLabels(),
     { area, open } = useSelectedArea();
   const modal = useRef<HTMLDialogElement>(null);
   const [prefs, setPrefs] = useState([false, false]);
-  const key = "gw_alerts_" + area?.id;
-  const pinned = area && pins.includes(area.id);
+  const locationKey = neighborhood ? "place:" + neighborhood.en : area?.id;
+  const key = "gw_alerts_" + locationKey;
+  const pinned = !!locationKey && pins.includes(locationKey);
   async function share() {
     const url = new URL("/", location.origin);
-    if (area) url.searchParams.set("location_id", area.id);
+    if (neighborhood) url.searchParams.set("neighborhood", neighborhood.en);
+    else if (area) url.searchParams.set("location_id", area.id);
     try {
       if (navigator.share)
         await navigator.share({ title: "GridWatch BD", url: url.href });
@@ -231,26 +237,31 @@ export function Actions({
         className={pinned ? "btn-util active" : "btn-util"}
         aria-pressed={!!pinned}
         onClick={(e) => {
-          if (!area) return open(e.currentTarget);
+          if (!locationKey) return open(e.currentTarget);
           const ids = pinned
-            ? pins.filter((id) => id !== area.id)
-            : [area.id, ...pins];
+            ? pins.filter((id) => id !== locationKey)
+            : [locationKey, ...pins];
           update(ids);
-          store(pinKey, JSON.stringify(ids));
+          store(
+            neighborhood ? "gridwatch-place-pins" : pinKey,
+            JSON.stringify(ids),
+          );
         }}
       >
-        📌 {pinned ? l("পিন করা", "Pinned") : l("পিন করুন", "Pin")}
+        <LuPin size={16} aria-hidden />{" "}
+        {pinned ? l("পিন করা", "Pinned") : l("পিন করুন", "Pin")}
       </button>
       <button
         className="btn-util"
         id="btn-alert"
         onClick={(e) => {
-          if (!area) return open(e.currentTarget);
+          if (onChooseConnection && !neighborhood) return onChooseConnection();
+          if (!locationKey) return open(e.currentTarget);
           setPrefs([0, 1].map((i) => read(key + i) === "true"));
           modal.current?.showModal();
         }}
       >
-        🔔 {l("অ্যালার্ট", "Alerts")}
+        <LuBell size={16} aria-hidden /> {l("অ্যালার্ট", "Alerts")}
       </button>
       <button className="btn-share" onClick={share}>
         <LuShare2 size={14} />
@@ -267,7 +278,11 @@ export function Actions({
         <div className="alert-modal">
           <div className="alert-modal-head">
             <h3 id="pref-title" className="alert-modal-title">
-              🔔 {area && name(area)} — {l("অ্যালার্ট", "Alerts")}
+              <LuBell size={16} aria-hidden />{" "}
+              {neighborhood
+                ? l(neighborhood.bn, neighborhood.en)
+                : area && name(area)}{" "}
+              — {l("অ্যালার্ট", "Alerts")}
             </h3>
             <button
               className="alert-close"

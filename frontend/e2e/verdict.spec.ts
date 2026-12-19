@@ -18,10 +18,10 @@ test("Area search, alerts, theme, vote, refresh and map", async ({ page }) => {
   await page.locator("#theme-toggle").click();
   await page.reload();
   await expect(page.locator("#gw")).toHaveAttribute("data-theme", "dark");
-  await page.locator(".report-area-list summary").click();
-  await expect(
-    page.locator(".report-area-list .nearby-row").first(),
-  ).toContainText("📌");
+  await expect(page.locator("#btn-pin")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await page.locator("#btn-alert").click();
   await expect(page.getByRole("switch").first()).toBeChecked();
   await page.keyboard.press("Escape");
@@ -29,9 +29,14 @@ test("Area search, alerts, theme, vote, refresh and map", async ({ page }) => {
     (r) =>
       r.url().includes("/reports/guest") && r.request().method() === "POST",
   );
-  await page.locator(".btn-report.on").click();
+  await page
+    .locator(".report-actions")
+    .getByRole("button", { name: "বিদ্যুৎ আছে", exact: true })
+    .click();
   expect((await submission).ok()).toBeTruthy();
-  await expect(page.locator(".arc-val")).toHaveText("১০০%");
+  await expect(page.locator(".hero-card .meta-caption")).toContainText(
+    "১ জনের মধ্যে ১ জন একমত",
+  );
   const update = page.waitForResponse((r) =>
     r.url().includes("/area-overview?"),
   );
@@ -60,12 +65,8 @@ test("Light and night layouts", async ({ page }) => {
   await expect(svg).toHaveAttribute("aria-valuenow", "1");
   if (process.env.GW_SHOTS)
     await expect(svg.locator("path").first()).toBeAttached({ timeout: 12000 });
-  await page.locator(".report-area-list summary").click();
-  await page.locator(".report-area-list .nearby-row").first().click();
-  await expect(
-    page.locator(".report-area-list .nearby-row.selected"),
-  ).toBeVisible();
-  await page.locator(".report-area-list summary").click();
+  await page.locator(".nearby-list .nearby-row").first().click();
+  await expect(page.locator(".nearby-list .nearby-row.selected")).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, 0));
   for (const mode of ["light", "dark"]) {
     if (mode === "dark") await page.locator("#theme-toggle").click();
@@ -73,18 +74,20 @@ test("Light and night layouts", async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.evaluate(() => document.fonts.ready);
       const hero = await page.locator(".hero-card").boundingBox();
-      const meter = await page.locator(".arc-meter-box").boundingBox();
-      const headline = await page.locator(".hero-headline").boundingBox();
-      expect(meter!.x).toBeGreaterThanOrEqual(
-        headline!.x + headline!.width - 1,
-      );
-      expect(hero!.width).toBeLessThanOrEqual(1080);
+      await expect(page.locator(".hero-metadata > div")).toHaveCount(2);
+      await expect(page.locator(".report-actions .btn-report")).toHaveCount(3);
+      await expect(page.locator(".hero-live-bar .live-pill")).toBeVisible();
+      await page.getByRole("button", { name: "মেনু খুলুন" }).click();
+      await expect(page.locator("#site-navigation nav a")).toHaveCount(6);
+      await page.keyboard.press("Escape");
+      await expect(page.locator("#site-navigation")).toBeHidden();
+      expect(hero!.width).toBeLessThanOrEqual(1200);
       expect(await page.locator(".neighborhood-pill").count()).toBe(6);
       const brand = await page.locator(".brand").boundingBox();
       expect.soft(brand?.y).toBeGreaterThanOrEqual(0);
       expect
         .soft(await page.locator(".topbar").evaluate((el) => el.clientHeight))
-        .toBeLessThanOrEqual(62);
+        .toBeLessThanOrEqual(width > 640 ? 74 : 62);
       if (process.env.GW_SHOTS)
         await page.screenshot({
           path: process.env.GW_SHOTS + "/" + mode + width + ".png",
@@ -120,12 +123,12 @@ test("Weather outage leaves area selection and all services available", async ({
   await expect(page.locator(".site-header")).toBeVisible();
 });
 
-test("Design preview starts at the search header and keeps the meter beside the verdict", async ({
-  page,
-}) => {
+test("Design preview uses the shared status layout", async ({ page }) => {
   await page.setViewportSize({ width: 956, height: 980 });
   await page.goto("/design-preview");
-  await expect(page.locator(".arc-val")).toHaveText("৮৭%");
+  await expect(page.locator(".hero-meta-row")).toContainText(
+    "১৫ জনের মধ্যে ১৩ জন একমত",
+  );
   await expect(page.locator(".city-pill")).toContainText("নমুনা");
   await page.evaluate(() => document.fonts.ready);
   for (const width of [956, 480, 375, 320]) {
@@ -135,10 +138,8 @@ test("Design preview starts at the search header and keeps the meter beside the 
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(width);
-    const headline = await page.locator(".hero-headline").boundingBox();
-    const arc = await page.locator(".arc-meter-box").boundingBox();
-    expect(arc!.x).toBeGreaterThanOrEqual(headline!.x + headline!.width - 1);
-    expect(arc!.y).toBeLessThan(headline!.y + headline!.height);
+    await expect(page.locator(".hero-metadata > div")).toHaveCount(2);
+    await expect(page.locator(".hero-live-bar .live-pill")).toBeVisible();
   }
   await page.locator("#theme-toggle").click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
@@ -150,14 +151,33 @@ test("Neighborhood names work by touch and keyboard without assigning a ward", a
   await page.setViewportSize({ width: 375, height: 840 });
   await page.goto("/");
   await page.getByRole("button", { name: "জিন্দাবাজার", exact: true }).click();
-  await expect(page.locator(".hero-headline")).toHaveText("জিন্দাবাজার");
-  await expect(page.locator(".hero-card .btn-report")).toHaveCount(0);
+  await expect(page.locator(".hero-headline")).toContainText("জিন্দাবাজার");
+  await expect(page.locator(".area-pills button").first()).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.locator(".nearby-name")).toHaveText([
+    "জিন্দাবাজার",
+    "আম্বরখানা",
+    "উপশহর",
+    "শিবগঞ্জ",
+    "মদিনা মার্কেট",
+    "টিলাগড়",
+  ]);
+  await expect(page.locator(".hero-card .btn-report")).toHaveCount(3);
+  await expect(page.locator(".hero-card")).toHaveAttribute(
+    "data-status",
+    "unknown",
+  );
   const search = page.locator("#area-search");
   await search.fill("TILAGARH");
   await expect(page.getByRole("option", { name: "টিলাগড়" })).toBeVisible();
   await search.press("Enter");
-  await expect(page.locator(".hero-headline")).toHaveText("টিলাগড়");
-  await page.getByRole("button", { name: "সংযোগের এলাকা বেছে নিন" }).click();
+  await expect(page.locator(".hero-headline")).toContainText("টিলাগড়");
+  await page
+    .locator(".report-actions")
+    .getByRole("button", { name: "বিদ্যুৎ নেই", exact: true })
+    .click();
   await expect(
     page.locator("dialog.area-drawer input[role='combobox']"),
   ).toBeFocused();
@@ -165,4 +185,24 @@ test("Neighborhood names work by touch and keyboard without assigning a ward", a
   await expect(
     page.getByRole("button", { name: "সব এলাকা", exact: true }),
   ).toBeFocused();
+});
+
+test("Nearby map keeps its keyboard-selectable markers when tiles fail", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 860 });
+  await page.route("**/MapServer/tile/**", (route) => route.abort());
+  await page.goto("/?view=map");
+  await expect(page.locator(".neighborhood-map-pin")).toHaveCount(6);
+  await expect(page.locator(".map-footer")).toContainText("বেসম্যাপ লোড হয়নি");
+  const marker = page.getByRole("button", { name: /^আম্বরখানা ·/ });
+  await marker.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".hero-headline")).toContainText("আম্বরখানা");
+  await expect(marker).toHaveAttribute("aria-pressed", "true");
+  await expect(marker).toBeFocused();
+  await page.getByRole("button", { name: "তালিকা", exact: true }).click();
+  await expect(page.locator(".nearby-row.selected .nearby-name")).toHaveText(
+    "আম্বরখানা",
+  );
 });

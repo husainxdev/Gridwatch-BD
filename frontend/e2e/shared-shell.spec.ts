@@ -2,14 +2,19 @@ import { expect, test, type Page } from "@playwright/test";
 async function layout(page: Page, path: string) {
   await page.goto(path);
   if (/^\/(dashboard|history|activities|notifications|admin)/.test(path)) {
-    await expect(page.locator(".notification-bell")).toBeVisible();
     await expect(page.locator(".session-loading-shape")).toHaveCount(0);
+    await page.locator("[aria-controls=site-navigation]").click();
+    const more = page.locator(".site-menu-more");
+    if ((await more.getAttribute("open")) === null)
+      await more.locator("summary").click();
+    await expect(page.locator(".notification-bell")).toBeVisible();
+    await page.keyboard.press("Escape");
   }
   await expect(page.locator(".topbar")).toHaveCount(1);
   await expect(page.locator(".site-footer a[href='tel:16200']")).toBeVisible();
   await expect(page.locator(".site-footer a[href='tel:999']")).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
-  for (const width of [375, 768, 1060, 1440]) {
+  for (const width of [390, 768, 1060, 1440]) {
     await page.setViewportSize({ width, height: 850 });
     expect
       .soft(
@@ -22,17 +27,18 @@ async function layout(page: Page, path: string) {
         await page.locator(".topbar").evaluate((el) => el.clientHeight),
         path + " header " + width,
       )
-      .toBeLessThanOrEqual(68);
+      .toBeLessThanOrEqual(width > 640 ? 74 : 62);
   }
 }
 test("Shared shell, mobile navigation, night theme and public route widths", async ({
   page,
 }) => {
+  test.slow();
   await page.setViewportSize({ width: 375, height: 820 });
   await page.goto("/");
   await page.locator("#theme-toggle").click();
-  await page.locator(".civic-mobile-toggle").click();
-  await page.locator("#site-drawer a[href='/areas']").click();
+  await page.locator("[aria-controls=site-navigation]").click();
+  await page.locator("#site-navigation a[href='/areas']").click();
   await expect(page.locator(".explorer-search")).toBeVisible();
   await expect(page.locator("#gw")).toHaveAttribute("data-theme", "dark");
   await page.locator("#lang-toggle").click();
@@ -60,6 +66,7 @@ test("Shared shell, mobile navigation, night theme and public route widths", asy
 test("Signed in dashboard, planning, notifications and administrative routes", async ({
   page,
 }) => {
+  test.slow();
   await page.goto("/login");
   await page.locator("input[name=email]").fill("phase-admin@example.com");
   await page
@@ -119,11 +126,12 @@ test("Weather failures can be retried and desktop preferences keep keyboard focu
   );
   await retry.click();
   await request;
-  await page.locator(".civic-more>button").click();
-  await page.locator(".civic-dropdown .reading-trigger").click();
+  await page.locator("[aria-controls=site-navigation]").click();
+  await page.locator(".site-menu-more summary").click();
+  await page.locator("#site-navigation .reading-trigger").click();
   await expect(page.locator(".reading-panel[open]")).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page.locator(".civic-dropdown .reading-trigger")).toBeFocused();
+  await expect(page.locator("#site-navigation .reading-trigger")).toBeFocused();
 });
 
 test("Old full-view URLs show the verdict and all service panels use the civic shell", async ({

@@ -48,7 +48,15 @@ const labels: Record<string, string> = {
   no_recent_reports: "সাম্প্রতিক পর্যবেক্ষণ নেই",
 };
 
-export function Overview({ directory = false }: { directory?: boolean }) {
+export function Overview({
+  directory = false,
+  samplePreview = false,
+  initialTime = 0,
+}: {
+  directory?: boolean;
+  samplePreview?: boolean;
+  initialTime?: number;
+}) {
   const { locale } = useLanguage();
   const bn = locale === "bn";
 
@@ -163,7 +171,8 @@ export function Overview({ directory = false }: { directory?: boolean }) {
       <Verdict
         snapshot={snapshot}
         fresh={communityFresh}
-        loading={resolvingArea}
+        samplePreview={samplePreview}
+        initialTime={initialTime}
         failed={failed || board.stale}
         refresh={refresh}
         refreshing={refreshing}
