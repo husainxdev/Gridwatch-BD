@@ -52,6 +52,13 @@ export default function Providers({
           <Toaster
             position="bottom-center"
             toastOptions={{
+              style: {
+                color: "var(--text)",
+                background: "var(--dialog)",
+                border: "1px solid var(--border)",
+                borderRadius: "12px",
+                boxShadow: "var(--shadow-md)",
+              },
               success: { icon: <LuCheck aria-hidden="true" /> },
               error: { icon: <LuX aria-hidden="true" /> },
             }}

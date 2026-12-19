@@ -1,0 +1,3973 @@
+/* Responsive component geometry. Visual properties belong to the shared theme. */
+@layer layout {
+  :where(.services, .area-drawer) .language-tag span {
+    padding: 3px 6px;
+  }
+  :where(.services, .area-drawer) > main {
+    margin-inline: auto;
+  }
+  :where(.services, .area-drawer) .page-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 29px;
+  }
+  :where(.services, .area-drawer) .eyebrow {
+    margin-bottom: 9px;
+  }
+  :where(.services, .area-drawer) .page-heading p:last-child {
+    margin: 0;
+    max-width: 490px;
+  }
+  :where(.services, .area-drawer) .demo-banner {
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+  :where(.services, .area-drawer) .demo-banner > svg {
+    flex-shrink: 0;
+  }
+  :where(.services, .area-drawer) .demo-banner p {
+    margin: 4px 0 0;
+  }
+  :where(.services, .area-drawer) .demo-banner a {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+  }
+  :where(.services, .area-drawer) .location-bar {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+  }
+  :where(.services, .area-drawer) .location-bar label {
+    display: block;
+    margin-bottom: 4px;
+  }
+  :where(.services, .area-drawer) .location-bar .select {
+    height: 30px;
+    min-height: 30px;
+    padding-left: 0;
+    width: 220px;
+  }
+  :where(.services, .area-drawer) .location-note {
+    margin-left: auto;
+  }
+  :where(.services, .area-drawer) .overview-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    gap: 22px;
+    margin-bottom: 22px;
+  }
+  :where(.services, .area-drawer) .status-card {
+    padding: 25px 26px;
+    position: relative;
+    overflow: hidden;
+  }
+  :where(.services, .area-drawer) .status-card:after {
+    position: absolute;
+    right: -90px;
+    top: 70px;
+    width: 230px;
+    height: 230px;
+    pointer-events: none;
+  }
+  :where(.services, .area-drawer) .status-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  :where(.services, .area-drawer) .status-top > span:first-child {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  :where(.services, .area-drawer) .status-symbol {
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    margin-top: 28px;
+  }
+  :where(.services, .area-drawer) .status-card h2 {
+    margin: 15px 0 9px;
+  }
+  :where(.services, .area-drawer) .status-card p {
+    max-width: 300px;
+    margin-bottom: 22px;
+  }
+  :where(.services, .area-drawer) .status-meta {
+    padding-top: 16px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  :where(.services, .area-drawer) .status-meta span {
+    margin-left: auto;
+  }
+  :where(.services, .area-drawer) .schedule-card {
+    display: flex;
+    flex-direction: column;
+  }
+  :where(.services, .area-drawer) .schedule-card h2 {
+    margin-bottom: 12px;
+  }
+  :where(.services, .area-drawer) .schedule-card > .badge {
+    align-self: flex-start;
+  }
+  :where(.services, .area-drawer) .empty-state {
+    padding: 28px 10px;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    justify-content: center;
+    flex: 1;
+  }
+  :where(.services, .area-drawer) .empty-state > svg {
+    margin-bottom: 14px;
+  }
+  :where(.services, .area-drawer) .empty-state h3 {
+    margin: 0 0 6px;
+  }
+  :where(.services, .area-drawer) .empty-state p {
+    max-width: 340px;
+    margin: 0;
+  }
+  :where(.services, .area-drawer) .card-foot {
+    padding-top: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  :where(.services, .area-drawer) .section-subtitle {
+    margin-top: -7px;
+  }
+  :where(.services, .area-drawer) .evidence-list {
+    display: grid;
+    gap: 15px;
+  }
+  :where(.services, .area-drawer) .evidence-list > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+  }
+  :where(.services, .area-drawer) .evidence-list dd {
+    text-align: right;
+    margin: 0;
+  }
+  :where(.services, .area-drawer) .fine-print {
+    padding-top: 16px;
+    margin-top: 18px;
+  }
+  :where(.services, .area-drawer) .loading-state {
+    min-height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+  }
+  :where(.services, .area-drawer) .mobile-break {
+    display: none;
+  }
+  @media (max-width: 1100px) {
+    :where(.services, .area-drawer) .page-heading {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+    :where(.services, .area-drawer) .overview-grid {
+      grid-template-columns: 1fr 1.1fr;
+    }
+    :where(.services, .area-drawer) .demo-banner a {
+      display: none;
+    }
+  }
+  @media (max-width: 760px) {
+    :where(.services, .area-drawer) .page-heading {
+      gap: 17px;
+    }
+    :where(.services, .area-drawer) .overview-grid {
+      grid-template-columns: 1fr;
+    }
+    :where(.services, .area-drawer) .location-bar {
+      padding: 14px;
+      gap: 10px;
+    }
+    :where(.services, .area-drawer) .location-note {
+      display: none;
+    }
+    :where(.services, .area-drawer) .location-bar .btn {
+      margin-left: auto;
+    }
+    :where(.services, .area-drawer) .location-bar .select {
+      width: 180px;
+    }
+    :where(.services, .area-drawer) .demo-banner {
+      padding: 14px;
+    }
+    :where(.services, .area-drawer) .panel,
+    :where(.services, .area-drawer) .status-card {
+      padding: 22px;
+    }
+    :where(.services, .area-drawer) .schedule-card {
+      min-height: 300px;
+    }
+    :where(.services, .area-drawer) .alert {
+      display: flex;
+      flex-wrap: wrap;
+    }
+  }
+  :where(.services, .area-drawer) .form-stack {
+    display: grid;
+    gap: 15px;
+  }
+  :where(.services, .area-drawer) .form-stack > .btn {
+    justify-self: start;
+  }
+  :where(.services, .area-drawer) .auth-links {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 25px;
+  }
+  :where(.services, .area-drawer) .hint {
+    margin: 0 0 16px;
+  }
+  :where(.services, .area-drawer) .inline-actions {
+    display: flex;
+    gap: 9px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin: 10px 0;
+  }
+  :where(.services, .area-drawer) .record {
+    display: grid;
+  }
+  :where(.services, .area-drawer) .record:first-of-type {
+    margin-top: 15px;
+  }
+  :where(.services, .area-drawer) .record .btn {
+    justify-self: start;
+  }
+  :where(.services, .area-drawer) .toolbar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 17px 0;
+  }
+  :where(.services, .area-drawer) .toolbar .input {
+    min-width: 180px;
+  }
+  :where(.services, .area-drawer) .pager {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 25px 0;
+  }
+  :where(.services, .area-drawer) .admin-grid {
+    display: grid;
+    grid-template-columns: minmax(280px, 0.9fr) minmax(300px, 1.1fr);
+    gap: 20px;
+  }
+  :where(.services, .area-drawer) .admin-tabs {
+    margin: 20px 0;
+  }
+  :where(.services, .area-drawer) .admin-grid .panel {
+    align-self: start;
+  }
+  :where(.services, .area-drawer) .admin-grid .panel:nth-child(2) {
+    max-height: 720px;
+    overflow: auto;
+  }
+  @media (max-width: 980px) {
+    :where(.services, .area-drawer) .admin-grid {
+      grid-template-columns: 1fr;
+    }
+    :where(.services, .area-drawer) .admin-grid .panel:nth-child(2) {
+      max-height: none;
+    }
+  }
+  @media (max-width: 760px) {
+    :where(.services, .area-drawer) .toolbar .input {
+      flex: 1;
+      min-width: 130px;
+    }
+    :where(.services, .area-drawer) .admin-tabs .btn {
+      flex: 1;
+    }
+  }
+  :where(.services, .area-drawer) .dashboard-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    padding: clamp(20px, 3vw, 38px);
+    margin-bottom: 16px;
+  }
+  :where(.services, .area-drawer) .dashboard-heading .dashboard-refresh {
+    min-height: 44px;
+    height: auto;
+    white-space: normal;
+  }
+  :where(.services, .area-drawer) .dashboard-spinner {
+    flex-shrink: 0;
+  }
+  :where(.services, .area-drawer) .dashboard-view .dashboard-loading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  :where(.services, .area-drawer) .dashboard-main {
+    display: grid;
+    align-content: start;
+    gap: 16px;
+    min-width: 0;
+  }
+  :where(.services, .area-drawer) .dashboard-area-content {
+    margin-top: 16px;
+  }
+  :where(.services, .area-drawer) .dashboard-view .panel {
+    overflow-wrap: anywhere;
+  }
+  :where(.services, .area-drawer) .dashboard-view .panel h2 {
+    margin-bottom: 9px;
+  }
+  :where(.services, .area-drawer) .dashboard-summary {
+    display: grid;
+    gap: 9px;
+    margin-top: 16px;
+  }
+  :where(.services, .area-drawer) .dashboard-shortcuts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0;
+  }
+  :where(.services, .area-drawer) .dashboard-shortcuts .dashboard-shortcut {
+    position: relative;
+    display: grid;
+    align-content: start;
+    min-width: 0;
+    gap: 6px;
+    padding: clamp(10px, 1.7vw, 18px);
+    overflow-wrap: anywhere;
+  }
+  :where(.services, .area-drawer) .dashboard-shortcut .shortcut-arrow {
+    position: absolute;
+    top: 11px;
+    right: 11px;
+  }
+  :where(.services, .area-drawer) .dashboard-report-button svg {
+    flex-shrink: 0;
+  }
+  :where(.services, .area-drawer) .dashboard-view [tabindex="-1"] {
+    scroll-margin-top: 16px;
+  }
+  :where(.services, .area-drawer) .dashboard-evidence-grid {
+    display: grid;
+    gap: 16px;
+  }
+  :where(.services, .area-drawer) .dashboard-evidence-grid > .evidence-card,
+  :where(.services, .area-drawer) #dashboard-community > .evidence-card {
+    margin: 0;
+  }
+  :where(.services, .area-drawer) .evidence-card {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    margin-top: 18px;
+  }
+  :where(.services, .area-drawer) .evidence-facts {
+    margin-top: 18px;
+    padding-top: 10px;
+  }
+  :where(.services, .area-drawer) .evidence-facts > div {
+    display: grid;
+    grid-template-columns: minmax(110px, 0.65fr) minmax(0, 1fr);
+    gap: 12px;
+    padding: 6px 0;
+  }
+  :where(.services, .area-drawer) .evidence-facts dd {
+    margin: 0;
+  }
+  :where(.services, .area-drawer) .personal-state {
+    margin: 12px 0;
+  }
+  :where(.services, .area-drawer) .episode-timer {
+    padding: 14px;
+    margin: 12px 0;
+  }
+  :where(.services, .area-drawer) .dashboard-report-box {
+    padding: clamp(12px, 2vw, 18px);
+    margin-block: 14px;
+  }
+  :where(.services, .area-drawer) .dashboard-report-box h3 {
+    margin-bottom: 10px;
+  }
+  :where(.services, .area-drawer) .dashboard-report-box .input {
+    width: 100%;
+  }
+  :where(.services, .area-drawer) .report-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 12px 0;
+  }
+  :where(.services, .area-drawer) .report-actions .btn {
+    min-height: 46px;
+    height: auto;
+    padding: 8px 6px;
+    white-space: normal;
+  }
+  :where(.services, .area-drawer) .community-counts {
+    display: grid;
+    gap: 6px;
+    margin: 12px 0;
+  }
+  :where(.services, .area-drawer) .community-counts > div {
+    display: grid;
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+  }
+  :where(.services, .area-drawer) .community-counts dd {
+    display: grid;
+    grid-template-columns: minmax(2ch, auto) minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+  }
+  :where(.services, .area-drawer) .community-count-track,
+  :where(.services, .area-drawer) .community-count-track > span {
+    display: block;
+    height: 8px;
+  }
+  :where(.services, .area-drawer) .mixed-evidence,
+  :where(.services, .area-drawer) .freshness-warning {
+    padding: 12px;
+  }
+  :where(.services, .area-drawer) .freshness-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding: 10px 12px;
+  }
+  :where(.services, .area-drawer) .selected-area {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px 12px;
+    padding: 14px;
+  }
+  :where(.services, .area-drawer) .dashboard-area-icon {
+    width: 38px;
+    height: 38px;
+    padding: 9px;
+  }
+  :where(.services, .area-drawer) .dashboard-area-copy {
+    overflow-wrap: anywhere;
+  }
+  :where(.services, .area-drawer) .dashboard-area-copy p {
+    margin: 2px 0 0;
+  }
+  :where(.services, .area-drawer) .dashboard-area-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  :where(.services, .area-drawer) .dashboard-area-actions .btn {
+    min-height: 44px;
+  }
+  :where(.services, .area-drawer) .dashboard-area-actions > span {
+    padding: 5px 8px;
+  }
+  :where(.services, .area-drawer) .dashboard-history h3 {
+    margin-top: 16px;
+  }
+  :where(.services, .area-drawer) .dashboard-timeline {
+    display: grid;
+    gap: 6px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  :where(.services, .area-drawer) .dashboard-timeline li {
+    padding: 10px 12px;
+  }
+  :where(.services, .area-drawer) .dashboard-timeline-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 12px;
+  }
+  :where(.services, .area-drawer) .dashboard-timeline li p {
+    margin: 5px 0 0;
+  }
+  :where(.services, .area-drawer) .schedule-state {
+    display: block;
+    margin: 10px 0;
+  }
+  @media (max-width: 760px) {
+    :where(.services, .area-drawer) .dashboard-shortcuts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    :where(.services, .area-drawer) .selected-area {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+    :where(.services, .area-drawer) .dashboard-area-actions {
+      grid-column: 1 / -1;
+    }
+    :where(.services, .area-drawer) .evidence-facts > div {
+      grid-template-columns: 1fr;
+      gap: 3px;
+    }
+    :where(.services, .area-drawer) .report-actions .btn {
+      flex-direction: column;
+    }
+  }
+
+  :where(.services, .area-drawer) .list-controls {
+    padding-bottom: 1rem;
+    margin-bottom: 1rem;
+  }
+  :where(.services, .area-drawer) .list-controls label,
+  :where(.services, .area-drawer) .toolbar label {
+    display: grid;
+    gap: 0.3rem;
+    min-width: 0;
+  }
+  :where(.services, .area-drawer) .audit-json {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 24rem;
+    overflow-y: auto;
+  }
+  :where(.services, .area-drawer) .admin-grid > *,
+  :where(.services, .area-drawer) .record,
+  :where(.services, .area-drawer) .form-stack {
+    min-width: 0;
+  }
+  :where(.services, .area-drawer) .record {
+    overflow-wrap: anywhere;
+  }
+  :where(.services, .area-drawer) fieldset.form-stack {
+    padding: 0;
+  }
+  @media (max-width: 640px) {
+    :where(.services, .area-drawer) .list-controls .toolbar {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+    :where(.services, .area-drawer) .list-controls .input,
+    :where(.services, .area-drawer) .list-controls .select {
+      width: 100%;
+    }
+  }
+  :where(.services, .area-drawer) .audit-table {
+    overflow-x: auto;
+  }
+  :where(.services, .area-drawer) .audit-table td {
+    vertical-align: top;
+    overflow-wrap: anywhere;
+    max-width: 28rem;
+  }
+  @media (max-width: 640px) {
+    :where(.services, .area-drawer) .audit-table th,
+    :where(.services, .area-drawer) .audit-table td {
+      padding: 0.5rem;
+    }
+  }
+  @media (max-width: 640px) {
+    :where(.services, .area-drawer) .admin-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    :where(.services, .area-drawer) .admin-tabs .btn {
+      width: 100%;
+      height: auto;
+      min-height: 44px;
+      white-space: normal;
+      padding: 0.6rem;
+    }
+  }
+  @media (max-width: 640px) {
+    :where(.services, .area-drawer) .form-stack .input,
+    :where(.services, .area-drawer) .form-stack .select,
+    :where(.services, .area-drawer) .form-stack .textarea {
+      width: 100%;
+    }
+  }
+  :where(.services, .area-drawer) .home-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: 2rem;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+  }
+  :where(.services, .area-drawer) .home-hero p {
+    max-width: 42rem;
+  }
+  :where(.services, .area-drawer) .home-actions {
+    display: flex;
+    gap: 0.7rem;
+    flex-wrap: wrap;
+    margin-top: 1.4rem;
+  }
+  :where(.services, .area-drawer) .home-actions .btn {
+    height: auto;
+    min-height: 48px;
+    white-space: normal;
+    padding-block: 0.75rem;
+  }
+  :where(.services, .area-drawer) .home-principles {
+    padding: 1.5rem;
+    align-self: center;
+  }
+  :where(.services, .area-drawer) .home-principles > svg {
+    display: block;
+    margin-bottom: 0.8rem;
+  }
+  :where(.services, .area-drawer) .home-picker {
+    margin-bottom: 1.5rem;
+  }
+  :where(.services, .area-drawer) .home-picker #area-picker {
+    scroll-margin-top: 1.5rem;
+  }
+  :where(.services, .area-drawer) .home-board-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: center;
+    margin: 1.5rem 0;
+  }
+  :where(.services, .area-drawer) .home-board-heading h2 {
+    margin-bottom: 0;
+  }
+  :where(.services, .area-drawer) .home-evidence-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: 1.2rem;
+    margin-bottom: 1.2rem;
+  }
+  :where(.services, .area-drawer) .home-counts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem;
+    margin: 1rem 0;
+  }
+  :where(.services, .area-drawer) .home-counts > div {
+    padding: 0.75rem;
+  }
+  :where(.services, .area-drawer) .home-counts dd {
+    margin: 0.5rem 0 0;
+  }
+  :where(.services, .area-drawer) .home-report-list {
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.7rem;
+  }
+  :where(.services, .area-drawer) .home-report-list li {
+    display: flex;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+    padding: 0.9rem;
+  }
+  :where(.services, .area-drawer) .home-notices {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin-block: 1rem;
+  }
+  :where(.services, .area-drawer) .home-board .record {
+    overflow-wrap: anywhere;
+  }
+  :where(.services, .area-drawer) .home-board .record small {
+    display: block;
+    margin-top: 0.5rem;
+  }
+  @media (max-width: 1100px) {
+    :where(.services, .area-drawer) .home-hero,
+    :where(.services, .area-drawer) .home-evidence-grid {
+      grid-template-columns: 1fr;
+    }
+    :where(.services, .area-drawer) .home-notices {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 640px) {
+    :where(.services, .area-drawer) .home-hero {
+      padding: 1.2rem;
+      gap: 1rem;
+    }
+    :where(.services, .area-drawer) .home-board-heading {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+    :where(.services, .area-drawer) .home-counts {
+      grid-template-columns: 1fr;
+    }
+    :where(.services, .area-drawer) .home-counts > div {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    :where(.services, .area-drawer) .home-counts dd {
+      margin: 0;
+    }
+  }
+  :where(.services, .area-drawer) .home-notices .panel {
+    overflow-wrap: anywhere;
+  }
+  :where(.services, .area-drawer) .home-board-heading > div {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  :where(.services, .area-drawer) .inline-actions .btn,
+  :where(.services, .area-drawer) .form-stack ul .btn {
+    max-width: 100%;
+    height: auto;
+    min-height: 44px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: start;
+    padding-block: 0.5rem;
+  }
+  :where(.services, .area-drawer) .home-board-heading .btn-outline:disabled {
+    opacity: 1;
+  }
+  :where(.services, .area-drawer) .home-evidence-grid {
+    align-items: start;
+  }
+  :where(.services, .area-drawer) .secondary-navigation {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+  }
+  :where(.services, .area-drawer) .secondary-navigation {
+    flex-basis: 100%;
+  }
+  :where(.services, .area-drawer) .secondary-navigation a {
+    min-height: 30px;
+  }
+  :where(.services, .area-drawer) .account-name {
+    max-width: 180px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  :where(.services, .area-drawer) .account-login {
+    padding: 10px 0;
+  }
+  :where(.services, .area-drawer) .page-intro {
+    max-width: 720px;
+    margin-bottom: 30px;
+  }
+  :where(.services, .area-drawer) .home-hero {
+    position: relative;
+    padding: 40px;
+    gap: 30px;
+  }
+  :where(.services, .area-drawer) .home-picker h2 {
+    margin-bottom: 6px;
+  }
+  :where(.services, .area-drawer) .home-picker #area-picker {
+    scroll-margin-top: 20px;
+  }
+  :where(.services, .area-drawer) .location-search-results {
+    padding: 0;
+    list-style: none;
+    max-height: 300px;
+    overflow-y: auto;
+  }
+  :where(.services, .area-drawer) .location-search-results .btn {
+    width: 100%;
+    justify-content: flex-start;
+    text-align: left;
+    min-height: 52px;
+    height: auto;
+    white-space: normal;
+    padding: 14px;
+  }
+  :where(.services, .area-drawer) .location-empty {
+    padding: 14px 16px;
+  }
+  :where(.services, .area-drawer) .location-breadcrumb {
+    margin-block: 4px;
+  }
+  :where(.services, .area-drawer) .help-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+  :where(.services, .area-drawer) .help-steps .panel {
+    display: flex;
+    flex-direction: column;
+  }
+  :where(.services, .area-drawer) .help-steps p {
+    flex: 1;
+  }
+  :where(.services, .area-drawer) .help-steps .btn {
+    align-self: flex-start;
+    margin-top: 16px;
+  }
+  :where(.services, .area-drawer) .faq h2 {
+    margin-bottom: 0;
+  }
+  :where(.services, .area-drawer) .faq .panel {
+    padding: 6px 24px;
+  }
+  :where(.services, .area-drawer) .faq summary {
+    min-height: 54px;
+    display: list-item;
+    padding-block: 16px;
+  }
+  :where(.services, .area-drawer) .faq details p {
+    margin: 0 0 18px;
+  }
+  :where(.services, .area-drawer) .password-control {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+  }
+  :where(.services, .area-drawer) .password-control .input {
+    flex: 1;
+    min-width: 0;
+  }
+  :where(.services, .area-drawer) .password-control .btn {
+    flex-shrink: 0;
+    height: auto;
+    min-height: 44px;
+  }
+  :where(.services, .area-drawer) .auth-mark {
+    padding: 12px;
+    margin-bottom: 18px;
+    width: fit-content;
+  }
+  @media (max-width: 1100px) {
+    :where(.services, .area-drawer) .home-hero {
+      padding: 28px;
+    }
+    :where(.services, .area-drawer) .help-steps {
+      grid-template-columns: 1fr;
+    }
+    :where(.services, .area-drawer) .account-name {
+      max-width: 120px;
+    }
+  }
+  @media (max-width: 900px) {
+    :where(.services, .area-drawer) .secondary-navigation {
+      grid-column: 1 / -1;
+      display: none;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      padding: 6px 0 0;
+      margin-top: 4px;
+    }
+    :where(.services, .area-drawer) .secondary-navigation a {
+      min-height: 44px;
+    }
+    :where(.services, .area-drawer) .account-name {
+      display: none;
+    }
+  }
+  @media (max-width: 760px) {
+    :where(.services, .area-drawer) .home-hero {
+      padding: 24px;
+      gap: 24px;
+    }
+    :where(.services, .area-drawer) .home-hero .home-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+    :where(.services, .area-drawer) .home-principles {
+      padding: 20px;
+    }
+    :where(.services, .area-drawer) .help-steps {
+      gap: 14px;
+    }
+    :where(.services, .area-drawer) .help-steps .btn {
+      width: 100%;
+    }
+  }
+
+  :where(.services, .area-drawer) .home-start {
+    display: grid;
+    margin-bottom: clamp(22px, 3.2vw, 34px);
+  }
+  :where(.services, .area-drawer) .home-intro {
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--home-gap);
+    min-height: clamp(250px, 34vw, 360px);
+    padding-block: clamp(22px, 4.5vw, 62px) clamp(44px, 5vw, 72px);
+    padding-inline: calc(var(--home-inset) + var(--home-panel-padding));
+  }
+  @media (min-width: 900px) {
+    :where(.services, .area-drawer) .home-intro:has(.home-area-summary) {
+      grid-template-columns: minmax(0, 1fr) minmax(225px, 0.57fr);
+      column-gap: clamp(20px, 3vw, 42px);
+    }
+  }
+  :where(.services, .area-drawer) .home-intro-content {
+    max-width: 570px;
+  }
+  :where(.services, .area-drawer) .home-intro h1 {
+    margin: 0 0 14px;
+  }
+  :where(.services, .area-drawer) .home-intro h1 span {
+    display: block;
+  }
+  :where(.services, .area-drawer) .home-intro-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--home-gap);
+    margin-top: 22px;
+  }
+  :where(.services, .area-drawer) .home-intro .btn {
+    height: auto;
+    min-height: 46px;
+    white-space: normal;
+    text-align: start;
+  }
+  :where(.services, .area-drawer) .home-intro .btn svg {
+    flex-shrink: 0;
+  }
+  :where(.services, .area-drawer) .home-area-summary {
+    align-self: center;
+    min-width: 0;
+    width: min(100%, 420px);
+    padding: clamp(13px, 1.8vw, 22px);
+    overflow-wrap: anywhere;
+  }
+  :where(.services, .area-drawer) .home-area-summary-name {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    margin: 0 0 10px;
+  }
+  :where(.services, .area-drawer) .home-area-summary-name svg {
+    flex-shrink: 0;
+    margin-top: 3px;
+  }
+  :where(.services, .area-drawer) .home-area-summary-stale {
+    margin: 0 0 8px;
+  }
+  :where(.services, .area-drawer) .home-area-summary dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+  }
+  :where(.services, .area-drawer) .home-area-summary dl > div {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    gap: 3px;
+    padding: 9px;
+  }
+  :where(.services, .area-drawer) .home-area-summary dt {
+    display: flex;
+    align-items: flex-start;
+    gap: 5px;
+  }
+  :where(.services, .area-drawer) .home-area-summary dt svg {
+    flex: 0 0 auto;
+    margin-top: 2px;
+  }
+  :where(.services, .area-drawer) .home-area-summary dd {
+    margin: 0;
+  }
+  :where(.services, .area-drawer) .home-picker.panel {
+    position: relative;
+    min-width: 0;
+    margin: clamp(-30px, -2.4vw, -16px) var(--home-inset) 0;
+    padding: var(--home-panel-padding);
+  }
+  :where(.services, .area-drawer) .home-quick-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--home-gap);
+    margin: 14px 0 0;
+    padding-top: 13px;
+  }
+  :where(.services, .area-drawer) .home-quick-links a {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    min-height: 44px;
+    min-width: 0;
+    padding: 7px 12px;
+    gap: 8px;
+  }
+  :where(.services, .area-drawer) .home-quick-links svg {
+    flex-shrink: 0;
+  }
+  @media (min-width: 820px) {
+    :where(.services, .area-drawer)
+      .home-picker
+      .location-finder:has(.featured-places) {
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      column-gap: clamp(18px, 2.2vw, 28px);
+    }
+    :where(.services, .area-drawer)
+      .home-picker
+      .location-finder:has(.featured-places)
+      > * {
+      grid-column: 1 / -1;
+    }
+    :where(.services, .area-drawer)
+      .home-picker
+      .location-finder:has(.featured-places)
+      > .location-search-label,
+    :where(.services, .area-drawer)
+      .home-picker
+      .location-finder:has(.featured-places)
+      > .finder-hint {
+      grid-column: 1;
+    }
+    :where(.services, .area-drawer)
+      .home-picker
+      .location-finder
+      > .featured-places {
+      grid-row: 1;
+      grid-column: 2;
+      align-self: end;
+    }
+  }
+  :where(.services, .area-drawer) .home-picker .featured-places .btn,
+  :where(.services, .area-drawer) .home-picker .location-search-input .input {
+    min-height: var(--home-field-height);
+  }
+  :where(.services, .area-drawer) .home-picker #area-picker,
+  :where(.services, .area-drawer) .home-board {
+    scroll-margin-top: 1.5rem;
+  }
+  :where(.services, .area-drawer) .home-board-heading {
+    gap: clamp(10px, 2vw, 20px);
+    padding-bottom: 15px;
+  }
+  :where(.services, .area-drawer) .home-board-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  :where(.services, .area-drawer) .home-board-actions .btn {
+    min-height: 44px;
+  }
+  :where(.services, .area-drawer) .location-finder {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+  }
+  :where(.services, .area-drawer) .location-search-input {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+  :where(.services, .area-drawer) .location-search-input > svg {
+    position: absolute;
+    z-index: 1;
+    left: 16px;
+    pointer-events: none;
+  }
+  :where(.services, .area-drawer) .location-search-input .input {
+    width: 100%;
+    min-height: 52px;
+    padding-left: 46px;
+    padding-right: 48px;
+  }
+  :where(.services, .area-drawer) .location-search-input .btn {
+    position: absolute;
+    right: 4px;
+    top: 4px;
+    min-width: 42px;
+    min-height: 42px;
+  }
+  :where(.services, .area-drawer) .finder-hint {
+    margin: -6px 0 0;
+  }
+  :where(.services, .area-drawer) .search-feedback {
+    margin: 0;
+  }
+  :where(.services, .area-drawer) .location-finder .location-search-results {
+    margin: 0;
+    max-height: 320px;
+  }
+  :where(.services, .area-drawer) .location-result {
+    display: flex;
+    width: 100%;
+    text-align: left;
+    align-items: center;
+    padding: 14px 16px;
+    gap: 14px;
+  }
+  :where(.services, .area-drawer) .location-result > span {
+    min-width: 0;
+    flex: 1;
+    overflow-wrap: anywhere;
+  }
+  :where(.services, .area-drawer) .location-result > svg {
+    flex-shrink: 0;
+  }
+  :where(.services, .area-drawer) .location-result small {
+    display: block;
+    margin-top: 4px;
+  }
+  :where(.services, .area-drawer) .location-result[disabled] {
+    opacity: 0.6;
+  }
+  :where(.services, .area-drawer) .featured-places {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  :where(.services, .area-drawer) .featured-places .btn {
+    height: auto;
+    min-height: 46px;
+    white-space: normal;
+    padding-block: 10px;
+  }
+  :where(.services, .area-drawer) .finder-loading {
+    margin: 0;
+  }
+  :where(.services, .area-drawer) .ward-options {
+    padding: 18px;
+    min-width: 0;
+  }
+  :where(.services, .area-drawer) .ward-options h3 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 14px;
+  }
+  :where(.services, .area-drawer) .ward-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+    max-height: 320px;
+    overflow-y: auto;
+    padding: 4px;
+  }
+  :where(.services, .area-drawer) .ward-grid .btn {
+    padding: 8px;
+    min-height: 44px;
+    height: auto;
+    white-space: normal;
+  }
+  :where(.services, .area-drawer) .ward-options > p {
+    margin: 14px 0 0;
+  }
+  :where(.services, .area-drawer) .chosen-location {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+  }
+  :where(.services, .area-drawer) .chosen-location > svg {
+    margin-top: 3px;
+    flex-shrink: 0;
+  }
+  :where(.services, .area-drawer) .chosen-location small {
+    display: block;
+    margin-top: 5px;
+  }
+  :where(.services, .area-drawer) .home-trust-note {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-block: 20px;
+    margin-top: 24px;
+  }
+  :where(.services, .area-drawer) .home-trust-note svg {
+    flex-shrink: 0;
+  }
+  @media (max-width: 1100px) {
+    :where(.services, .area-drawer) .ward-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 640px) {
+    :where(.services, .area-drawer) .home-intro {
+      min-height: 236px;
+      padding-block: 22px 36px;
+    }
+    :where(.services, .area-drawer) .home-intro h1 {
+      margin-bottom: 8px;
+    }
+    :where(.services, .area-drawer) .home-intro-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-top: 14px;
+    }
+    :where(.services, .area-drawer) .home-intro .btn {
+      min-height: 44px;
+      padding-inline: 7px;
+      text-align: center;
+    }
+    :where(.services, .area-drawer) .home-quick-links {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    :where(.services, .area-drawer) .home-quick-links a {
+      padding-inline: 8px;
+      gap: 5px;
+    }
+    :where(.services, .area-drawer) .home-board-actions {
+      justify-content: flex-start;
+    }
+    :where(.services, .area-drawer) .ward-options {
+      padding: 12px;
+    }
+    :where(.services, .area-drawer) .ward-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      max-height: 280px;
+      gap: 6px;
+    }
+    :where(.services, .area-drawer) .ward-grid .btn {
+      padding: 8px 4px;
+    }
+    :where(.services, .area-drawer) .location-result {
+      padding: 12px;
+      gap: 10px;
+    }
+    :where(.services, .area-drawer) .featured-places .btn {
+      width: 100%;
+      justify-content: space-between;
+    }
+    :where(.services, .area-drawer) .chosen-location {
+      padding: 12px;
+    }
+  }
+  @media (max-width: 359px) {
+    :where(.services, .area-drawer) .home-intro-actions,
+    :where(.services, .area-drawer) .home-quick-links {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  :where(.services, .area-drawer) .directory-discovery {
+    display: inline-flex;
+    justify-self: start;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    padding-block: 8px;
+  }
+  :where(.services, .area-drawer) .directory-discovery svg {
+    flex-shrink: 0;
+  }
+  :where(.services, .area-drawer) .directory-tabs {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-block: 24px;
+  }
+  :where(.services, .area-drawer) .directory-tabs .btn {
+    height: auto;
+    min-height: 46px;
+    padding-block: 12px;
+    white-space: normal;
+  }
+  :where(.services, .area-drawer) .directory-warning {
+    margin-bottom: 24px;
+  }
+  :where(.services, .area-drawer) .directory-warning p {
+    margin-bottom: 0;
+  }
+  :where(.services, .area-drawer) .directory-search {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+  }
+  :where(.services, .area-drawer) .directory-search .field {
+    flex: 1;
+  }
+  :where(.services, .area-drawer) .directory-search .btn {
+    min-height: 44px;
+  }
+  :where(.services, .area-drawer) .directory-total {
+    margin-top: 24px;
+  }
+  :where(.services, .area-drawer) .directory-results {
+    display: grid;
+    gap: 16px;
+    list-style: none;
+    padding: 0;
+  }
+  :where(.services, .area-drawer) .directory-results li {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  :where(.services, .area-drawer) .directory-result-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+  :where(.services, .area-drawer) .directory-result-heading h2 {
+    margin: 0;
+  }
+  :where(.services, .area-drawer) .directory-result-heading > svg {
+    flex-shrink: 0;
+  }
+  :where(.services, .area-drawer) .directory-sources li {
+    margin-block: 16px;
+  }
+  :where(.services, .area-drawer) .directory-sources small {
+    display: block;
+    margin-top: 6px;
+  }
+  @media (max-width: 640px) {
+    :where(.services, .area-drawer) .directory-search {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    :where(.services, .area-drawer) .directory-search .btn {
+      width: 100%;
+    }
+    :where(.services, .area-drawer) .directory-tabs .btn {
+      width: 100%;
+    }
+    :where(.services, .area-drawer) .directory-results .inline-actions .btn {
+      width: 100%;
+    }
+  }
+  :where(.services, .area-drawer) .notice-banner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+  :where(.services, .area-drawer) .notice-banner {
+    display: grid;
+    align-content: center;
+    min-height: 132px;
+    padding: 26px 36px;
+    margin-bottom: 24px;
+  }
+  :where(.services, .area-drawer) .explorer-eyebrow {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+  }
+  :where(.services, .area-drawer) .explorer-search-panel {
+    position: relative;
+    margin: -26px 20px 28px;
+    padding: 23px 26px 18px;
+  }
+  :where(.services, .area-drawer) .explorer-search label {
+    display: block;
+    margin-bottom: 10px;
+  }
+  :where(.services, .area-drawer) .explorer-input-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 6px 6px 6px 16px;
+  }
+  :where(.services, .area-drawer) .explorer-input-row > svg {
+    flex-shrink: 0;
+  }
+  :where(.services, .area-drawer) .explorer-input-row input {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+  }
+  :where(.services, .area-drawer) .explorer-input-row input::placeholder {
+    opacity: 1;
+  }
+  :where(.services, .area-drawer) .explorer-input-row .btn {
+    min-height: 44px;
+    padding-inline: 21px;
+  }
+  :where(.services, .area-drawer) .explorer-clear {
+    display: grid;
+    place-items: center;
+    min-width: 38px;
+    height: 44px;
+  }
+  :where(.services, .area-drawer) .explorer-search > p {
+    margin: 10px 0 0;
+  }
+  :where(.services, .area-drawer) .explorer-quick {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-top: 13px;
+  }
+  :where(.services, .area-drawer) .explorer-quick > span {
+    padding-right: 4px;
+  }
+  :where(.services, .area-drawer) .explorer-quick button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    min-height: 34px;
+  }
+  :where(.services, .area-drawer) .explorer-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 220px;
+    gap: 26px;
+    align-items: start;
+  }
+  :where(.services, .area-drawer) .explorer-main {
+    min-width: 0;
+  }
+  :where(.services, .area-drawer) .explorer-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  :where(.services, .area-drawer) .explorer-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    padding: 4px;
+  }
+  :where(.services, .area-drawer) .explorer-tabs button {
+    padding: 8px 10px;
+    min-height: 40px;
+  }
+  :where(.services, .area-drawer) .explorer-kind {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  :where(.services, .area-drawer) .explorer-kind select {
+    max-width: 170px;
+    min-height: 40px;
+    padding: 7px 9px;
+  }
+  :where(.services, .area-drawer) .explorer-results-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin: 0 0 14px;
+  }
+  :where(.services, .area-drawer) .explorer-results-heading h2 {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  :where(.services, .area-drawer) .explorer-results-heading > span {
+    flex-shrink: 0;
+  }
+  :where(.services, .area-drawer) .explorer-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    margin: 0 0 18px;
+    padding: 10px 12px;
+  }
+  :where(.services, .area-drawer) .explorer-breadcrumb span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  :where(.services, .area-drawer) .explorer-breadcrumb button {
+    min-height: 30px;
+    padding: 3px;
+  }
+  :where(.services, .area-drawer) .explorer-note {
+    display: flex;
+    gap: 10px;
+    padding: 12px 14px;
+    margin: 0 0 18px;
+  }
+  :where(.services, .area-drawer) .explorer-note svg {
+    margin-top: 4px;
+    flex-shrink: 0;
+  }
+  :where(.services, .area-drawer) .directory-results.explorer-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  :where(.services, .area-drawer) .explorer-card {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  :where(.services, .area-drawer) .explorer-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  :where(.services, .area-drawer) .explorer-place-icon {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+  }
+  :where(.services, .area-drawer) .explorer-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 6px;
+  }
+  :where(.services, .area-drawer) .explorer-card h3 {
+    margin: 0 0 3px;
+  }
+  :where(.services, .area-drawer) .explorer-path {
+    margin: 12px 0 16px;
+  }
+  :where(.services, .area-drawer) .explorer-card-note {
+    margin: -2px 0 15px;
+  }
+  :where(.services, .area-drawer) .explorer-card-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: auto;
+  }
+  :where(.services, .area-drawer) .explorer-card-actions .btn {
+    min-height: 38px;
+    height: auto;
+    padding: 8px 10px;
+  }
+  :where(.services, .area-drawer) .explorer-power-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 38px;
+  }
+  :where(.services, .area-drawer) .explorer-source {
+    padding-top: 12px;
+    margin-top: 16px;
+  }
+  :where(.services, .area-drawer) .explorer-source summary {
+    min-height: 28px;
+  }
+  :where(.services, .area-drawer) .explorer-source p {
+    margin: 8px 0;
+  }
+  :where(.services, .area-drawer) .explorer-source a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 30px;
+  }
+  :where(.services, .area-drawer) .explorer-guide {
+    padding: 22px 18px;
+  }
+  :where(.services, .area-drawer) .explorer-guide-icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+  }
+  :where(.services, .area-drawer) .explorer-guide h2 {
+    margin: 14px 0 18px;
+  }
+  :where(.services, .area-drawer) .explorer-guide ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  :where(.services, .area-drawer) .explorer-guide li {
+    position: relative;
+    padding-left: 28px;
+    margin-bottom: 20px;
+  }
+  :where(.services, .area-drawer) .explorer-guide li::before {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 20px;
+    height: 20px;
+    display: grid;
+    place-items: center;
+  }
+  :where(.services, .area-drawer) .explorer-guide li p {
+    margin: 5px 0 0;
+  }
+  :where(.services, .area-drawer) .explorer-coverage {
+    display: flex;
+    align-items: start;
+    gap: 8px;
+    padding-top: 15px;
+  }
+  :where(.services, .area-drawer) .explorer-coverage svg {
+    margin-top: 3px;
+    flex-shrink: 0;
+  }
+  :where(.services, .area-drawer) .explorer-coverage p {
+    margin: 0;
+  }
+  :where(.services, .area-drawer) .explorer-guide > a {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 16px;
+    min-height: 30px;
+  }
+  :where(.services, .area-drawer) .explorer-provenance {
+    margin-top: 28px;
+    padding: 18px 20px;
+  }
+  :where(.services, .area-drawer) .explorer-provenance summary > svg {
+    display: inline;
+    margin: 0 8px -2px 3px;
+  }
+  :where(.services, .area-drawer) .explorer-provenance summary > span {
+    display: inline-block;
+    margin-left: 12px;
+  }
+  :where(.services, .area-drawer) .explorer-provenance p {
+    margin-top: 14px;
+  }
+  :where(.services, .area-drawer) .explorer-provenance ul {
+    display: grid;
+    gap: 12px;
+    padding-left: 18px;
+  }
+  :where(.services, .area-drawer) .explorer-provenance a svg {
+    display: inline;
+    margin-left: 7px;
+  }
+  :where(.services, .area-drawer) .explorer-provenance small {
+    display: block;
+    margin-top: 4px;
+    overflow-wrap: anywhere;
+  }
+  :where(.services, .area-drawer) .explorer-pager {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin: 20px 0 0;
+    padding: 0;
+  }
+  :where(.services, .area-drawer) .explorer-pager .btn {
+    height: auto;
+    min-height: 42px;
+  }
+  :where(.services, .area-drawer) .explorer-empty,
+  :where(.services, .area-drawer) .explorer-error {
+    text-align: center;
+    padding: 38px 22px;
+  }
+  :where(.services, .area-drawer) .explorer-empty > svg,
+  :where(.services, .area-drawer) .explorer-error > svg {
+    margin: 0 auto 15px;
+  }
+  :where(.services, .area-drawer) .explorer-empty h3,
+  :where(.services, .area-drawer) .explorer-error h3 {
+    margin: 0 0 12px;
+  }
+  :where(.services, .area-drawer) .explorer-empty p,
+  :where(.services, .area-drawer) .explorer-error p {
+    max-width: 440px;
+    margin: 0 auto 20px;
+  }
+  :where(.services, .area-drawer) .explorer-error > a {
+    display: inline-block;
+    margin: 12px;
+  }
+  :where(.services, .area-drawer) .explorer-error details {
+    text-align: left;
+    margin-top: 18px;
+    padding-top: 16px;
+  }
+  :where(.services, .area-drawer) .explorer-error details p {
+    margin: 12px 0 0;
+  }
+  :where(.services, .area-drawer) .explorer-skeletons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  :where(.services, .area-drawer) .explorer-skeletons > div {
+    padding: 24px;
+    min-height: 190px;
+  }
+  :where(.services, .area-drawer) .explorer-skeletons span {
+    display: block;
+    height: 16px;
+    margin-bottom: 20px;
+  }
+  :where(.services, .area-drawer) .explorer-skeletons span:first-child {
+    width: 38px;
+    height: 38px;
+  }
+  :where(.services, .area-drawer) .explorer-skeletons span:last-child {
+    width: 65%;
+  }
+  @media (max-width: 1270px) {
+    :where(.services, .area-drawer) .explorer-content {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    :where(.services, .area-drawer) .explorer-guide {
+      display: none;
+    }
+    :where(.services, .area-drawer) .explorer-card {
+      padding: 20px;
+    }
+  }
+  @media (max-width: 760px) {
+    :where(.services, .area-drawer) .notice-banner {
+      min-height: 108px;
+      padding: 24px 22px;
+    }
+    :where(.services, .area-drawer) .explorer-search-panel {
+      margin: -22px 10px 24px;
+      padding: 18px 16px;
+    }
+    :where(.services, .area-drawer) .explorer-input-row {
+      padding-left: 10px;
+      gap: 7px;
+    }
+    :where(.services, .area-drawer) .explorer-input-row .btn {
+      padding-inline: 12px;
+    }
+    :where(.services, .area-drawer) .explorer-provenance {
+      padding: 15px;
+    }
+  }
+  @media (max-width: 560px) {
+    :where(.services, .area-drawer) .directory-results.explorer-cards,
+    :where(.services, .area-drawer) .explorer-skeletons {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    :where(.services, .area-drawer) .explorer-search-panel {
+      margin-inline: 0;
+    }
+    :where(.services, .area-drawer) .explorer-input-row .btn span {
+      display: none;
+    }
+    :where(.services, .area-drawer) .explorer-input-row .btn {
+      width: 44px;
+      padding: 0;
+    }
+    :where(.services, .area-drawer) .explorer-quick {
+      gap: 5px;
+    }
+    :where(.services, .area-drawer) .explorer-quick > span {
+      width: 100%;
+    }
+    :where(.services, .area-drawer) .explorer-tabs {
+      width: 100%;
+      gap: 1px;
+    }
+    :where(.services, .area-drawer) .explorer-tabs button {
+      flex: 1;
+      padding-inline: 5px;
+    }
+    :where(.services, .area-drawer) .explorer-filters {
+      gap: 12px;
+    }
+    :where(.services, .area-drawer) .explorer-card {
+      padding: 19px;
+    }
+  }
+  :where(.services, .area-drawer) .finder-historical {
+    margin-top: 14px;
+    padding: 14px;
+  }
+  :where(.services, .area-drawer) .finder-historical h3 {
+    margin: 0;
+  }
+  :where(.services, .area-drawer) .finder-historical > p {
+    margin: 6px 0 12px;
+  }
+  :where(.services, .area-drawer) .finder-historical ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 6px;
+  }
+  :where(.services, .area-drawer) .finder-historical li a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+  }
+  :where(.services, .area-drawer) .finder-historical li a > svg {
+    flex-shrink: 0;
+  }
+  :where(.services, .area-drawer) .finder-historical li a > svg:last-child {
+    margin-left: auto;
+  }
+  :where(.services, .area-drawer) .finder-historical strong {
+    display: block;
+  }
+  :where(.services, .area-drawer) .finder-historical small {
+    display: block;
+    margin-top: 4px;
+    overflow-wrap: anywhere;
+  }
+  :where(.services, .area-drawer) .civic-home .btn,
+  :where(.services, .area-drawer) .civic-home summary {
+    min-height: 44px;
+    height: auto;
+  }
+  :where(.services, .area-drawer) .civic-home .btn {
+    white-space: normal;
+  }
+  :where(.services, .area-drawer) .civic-city-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  :where(.services, .area-drawer) .civic-city-chips .btn {
+    padding: 5px 10px;
+  }
+  :where(.services, .area-drawer) .civic-report-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    justify-self: start;
+    min-height: 44px;
+  }
+  :where(.services, .area-drawer) .civic-cascade .field {
+    min-width: 0;
+  }
+  :where(.services, .area-drawer) .civic-select {
+    position: relative;
+    display: block;
+  }
+  :where(.services, .area-drawer) .civic-select .select {
+    width: 100%;
+    min-height: 44px;
+    padding-inline-end: 28px;
+  }
+  :where(.services, .area-drawer) .civic-select .select:disabled {
+    opacity: 1;
+  }
+  :where(.services, .area-drawer) .civic-select svg {
+    position: absolute;
+    inset-inline-end: 9px;
+    top: 50%;
+    pointer-events: none;
+  }
+  :where(.services, .area-drawer) .civic-cascade p {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  :where(.services, .area-drawer) .civic-directory-link {
+    justify-self: start;
+    text-align: start;
+    padding-block: 8px;
+  }
+  :where(.services, .area-drawer) .civic-source-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    padding: 14px;
+  }
+  :where(.services, .area-drawer) .civic-source-strip > a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+  }
+  :where(.services, .area-drawer) .civic-source-strip > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  :where(.services, .area-drawer) .civic-source-strip span {
+    padding: 6px 9px;
+  }
+  :where(.services, .area-drawer) .civic-trust-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 12px 0;
+  }
+  :where(.services, .area-drawer) .civic-trust-stats > div {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 6px;
+    min-width: 0;
+    padding: clamp(12px, 2.5vw, 24px);
+  }
+  :where(.services, .area-drawer) .civic-trust-stats dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  :where(.services, .area-drawer) .civic-daily {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 18px;
+    padding: clamp(14px, 2.5vw, 24px);
+  }
+  :where(.services, .area-drawer) .civic-daily > svg,
+  :where(.services, .area-drawer) .civic-feature-icon {
+    flex-shrink: 0;
+  }
+  :where(.services, .area-drawer) .civic-daily > div {
+    flex: 1 1 230px;
+  }
+  :where(.services, .area-drawer) .civic-daily h2 {
+    margin: 0 0 4px;
+  }
+  :where(.services, .area-drawer) .civic-daily p {
+    margin: 0;
+  }
+  :where(.services, .area-drawer) .civic-quick {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-inline: 0;
+  }
+  :where(.services, .area-drawer) .civic-quick > a {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding: clamp(14px, 2.3vw, 22px);
+    align-items: center;
+    gap: 12px;
+  }
+  :where(.services, .area-drawer) .civic-quick strong {
+    display: block;
+  }
+  :where(.services, .area-drawer) .civic-quick .civic-feature-icon {
+    padding: 10px;
+  }
+  :where(.services, .area-drawer) .civic-home .home-board-actions {
+    align-items: center;
+  }
+  :where(.services, .area-drawer) .civic-empty-grid {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 0.75fr);
+    gap: 14px;
+  }
+  :where(.services, .area-drawer) .civic-empty,
+  :where(.services, .area-drawer) .civic-notice {
+    min-width: 0;
+    padding: clamp(16px, 2.5vw, 26px);
+    overflow-wrap: anywhere;
+  }
+  :where(.services, .area-drawer) .civic-empty > svg {
+    margin-bottom: 8px;
+  }
+  :where(.services, .area-drawer) .civic-empty p {
+    margin-bottom: 12px;
+  }
+  :where(.services, .area-drawer) .civic-notice p,
+  :where(.services, .area-drawer) .civic-notice a {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin: 6px 0;
+  }
+  :where(.services, .area-drawer) .civic-notice a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+  }
+  :where(.services, .area-drawer) .civic-notice p svg,
+  :where(.services, .area-drawer) .civic-notice a svg {
+    flex-shrink: 0;
+  }
+  :where(.services, .area-drawer) .civic-notice-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  :where(.services, .area-drawer)
+    .civic-schedule-meta
+    > span:not(.evidence-badge) {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 7px;
+  }
+  :where(.services, .area-drawer) .civic-schedule-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+  }
+  :where(.services, .area-drawer) .civic-schedule-verified {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-inline-start: 5px;
+  }
+  :where(.services, .area-drawer) .civic-all-notices {
+    margin-top: 16px;
+  }
+  :where(.services, .area-drawer) .civic-loading {
+    margin-top: 12px;
+  }
+  :where(.services, .area-drawer) .civic-skeleton {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 8px;
+  }
+  :where(.services, .area-drawer) .civic-skeleton i {
+    height: 130px;
+  }
+  :where(.services, .area-drawer) .civic-how ol {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    padding: 0;
+    list-style: none;
+  }
+  :where(.services, .area-drawer) .civic-how li {
+    padding: 17px;
+  }
+  :where(.services, .area-drawer) .civic-how li svg {
+    margin-bottom: 7px;
+  }
+  :where(.services, .area-drawer) .civic-how p {
+    margin: 4px 0 0;
+  }
+  :where(.services, .area-drawer) .civic-faq details {
+    margin-bottom: 8px;
+    padding: 4px 14px;
+  }
+  :where(.services, .area-drawer) .civic-faq summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-block: 8px;
+  }
+  :where(.services, .area-drawer) .civic-faq summary svg {
+    flex-shrink: 0;
+  }
+  :where(.services, .area-drawer) .civic-faq details p {
+    margin: 0 0 10px;
+  }
+  :where(.services, .area-drawer) .civic-report-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: clamp(18px, 3vw, 32px);
+  }
+  :where(.services, .area-drawer) .civic-report-banner h2,
+  :where(.services, .area-drawer) .civic-report-banner p {
+    margin: 0;
+  }
+  :where(.services, .area-drawer) .civic-emergency h2 {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    margin-bottom: 7px;
+  }
+  :where(.services, .area-drawer) .civic-emergency dl > div {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+  :where(.services, .area-drawer) .civic-emergency dd {
+    margin: 0;
+  }
+  @media (max-width: 640px) {
+    :where(.services, .area-drawer) .civic-home .home-board-actions {
+      justify-content: flex-start;
+    }
+    :where(.services, .area-drawer) .civic-emergency dl > div {
+      grid-template-columns: 1fr;
+      gap: 0;
+      margin-bottom: 6px;
+    }
+  }
+  :where(.services, .area-drawer) :where(.ui-surface) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  :where(.services, .area-drawer) .ui-page-title {
+    overflow-wrap: anywhere;
+  }
+  :where(.services, .area-drawer) .field {
+    min-width: 0;
+    display: grid;
+  }
+  :where(.services, .area-drawer) .input,
+  :where(.services, .area-drawer) .select,
+  :where(.services, .area-drawer) .textarea {
+    max-width: 100%;
+    min-width: 0;
+  }
+  :where(.services, .area-drawer) .field :is(.input, .select, .textarea) {
+    width: 100%;
+  }
+  :where(.services, .area-drawer) .textarea {
+    min-height: 100px;
+  }
+  :where(.services, .area-drawer) .btn {
+    height: auto;
+    white-space: normal;
+    text-align: center;
+  }
+  :where(.services, .area-drawer) .evidence-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 0;
+    height: auto;
+    white-space: normal;
+  }
+  :where(.services, .area-drawer) .ui-external-icon {
+    display: inline-block;
+    margin-inline-start: 0.25em;
+    vertical-align: -0.15em;
+    flex: 0 0 auto;
+  }
+  :where(.services, .area-drawer) .shared-area {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  :where(.services, .area-drawer) .shared-area .dashboard-area-copy {
+    flex: 1 1 16ch;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  :where(.services, .area-drawer) .area-drawer {
+    position: fixed;
+    inset: 0 0 0 auto;
+    margin: 0;
+    width: min(100%, 34rem);
+    height: 100dvh;
+    max-height: 100dvh;
+    padding: 0;
+    overflow: hidden;
+  }
+  :where(.services, .area-drawer) .area-drawer .civic-cascade {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  :where(.services, .area-drawer) .area-drawer-saved {
+    display: grid;
+  }
+  :where(.services, .area-drawer) .area-drawer-saved > .btn {
+    justify-self: start;
+  }
+  :where(.services, .area-drawer) .area-saved-chips,
+  :where(.services, .area-drawer) .area-saved-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  :where(.services, .area-drawer) .area-saved-actions details {
+    flex-basis: 100%;
+  }
+  @media (max-width: 640px) {
+    :where(.services, .area-drawer) .area-drawer {
+      inset: auto 0 0;
+      width: 100%;
+      max-width: 100%;
+      height: min(90dvh, 48rem);
+    }
+  }
+  :where(.services, .area-drawer) :is(.app, .area-drawer) a[href]:not(.btn) {
+    min-inline-size: 0;
+  }
+  :where(.services, .area-drawer)
+    .app
+    :is(p, dd, td, li, small, .inline-actions, .auth-links)
+    > a[href]:not(.btn) {
+    display: inline-flex;
+    align-items: center;
+    max-inline-size: 100%;
+    vertical-align: middle;
+  }
+  :where(.services, .area-drawer) .area-drawer[data-closing] {
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :where(.services, .area-drawer) .area-drawer[open]::backdrop {
+      opacity: 1;
+    }
+    :where(.services, .area-drawer) .area-drawer[open][data-closing]::backdrop {
+      opacity: 0;
+    }
+  }
+  :where(.services, .area-drawer)
+    :where(.services a[href], .area-drawer a[href]) {
+    display: inline-block;
+  }
+  :where(.services, .area-drawer) .result-region {
+    min-width: 0;
+    display: grid;
+    align-content: start;
+    overflow: auto;
+    scrollbar-gutter: stable;
+    padding: 6px;
+  }
+  :where(.services, .area-drawer) .notice-result-region {
+    block-size: 24rem;
+  }
+  :where(.services, .area-drawer) .schedule-result-region {
+    block-size: 9rem;
+  }
+  :where(.services, .area-drawer) .task-result-region,
+  :where(.services, .area-drawer) .dashboard-schedule-region {
+    block-size: 16rem;
+  }
+  :where(.services, .area-drawer) .timeline-result-region {
+    block-size: 15rem;
+  }
+  :where(.services, .area-drawer) .saved-chip-region {
+    block-size: 10rem;
+  }
+  :where(.services, .area-drawer) .notice-result-card {
+    min-block-size: 13rem;
+  }
+  :where(.services, .area-drawer) .notice-result-card p {
+    white-space: pre-wrap;
+  }
+  :where(.services, .area-drawer) .schedule-result-row {
+    margin: 0;
+    min-block-size: 72px;
+  }
+  :where(.services, .area-drawer) .result-region .record:first-of-type {
+    margin-block-start: 0;
+  }
+  :where(.services, .area-drawer) .schedule-result-row:has(.skeleton-line) {
+    display: grid;
+    align-items: center;
+  }
+  :where(.services, .area-drawer) .task-result-card {
+    min-block-size: 164px;
+  }
+  :where(.services, .area-drawer)
+    .dashboard-evidence-grid
+    > .evidence-card:first-child {
+    block-size: 36rem;
+  }
+  :where(.services, .area-drawer)
+    .dashboard-evidence-grid
+    > .evidence-card:first-child,
+  :where(.services, .area-drawer) #dashboard-community > .evidence-card,
+  :where(.services, .area-drawer)
+    .dashboard-community-placeholder
+    > .evidence-card {
+    overflow: auto;
+    scrollbar-gutter: stable;
+  }
+  :where(.services, .area-drawer) #dashboard-community > .evidence-card,
+  :where(.services, .area-drawer)
+    .dashboard-community-placeholder
+    > .evidence-card {
+    block-size: 30rem;
+    margin: 0;
+  }
+  :where(.services, .area-drawer) .dashboard-shortcuts .dashboard-shortcut {
+    min-block-size: 108px;
+  }
+  :where(.services, .area-drawer) .dashboard-timeline li {
+    min-block-size: 72px;
+  }
+
+  :where(.services, .area-drawer) .skeleton-stack {
+    display: grid;
+    align-content: start;
+  }
+  :where(.services, .area-drawer) .skeleton-line,
+  :where(.services, .area-drawer) .skeleton-field,
+  :where(.services, .area-drawer) .skeleton-chip,
+  :where(.services, .area-drawer) .skeleton-action {
+    display: inline-block;
+    vertical-align: middle;
+  }
+  :where(.services, .area-drawer) .skeleton-line {
+    block-size: 1em;
+    inline-size: 90%;
+  }
+  :where(.services, .area-drawer) .skeleton-line-medium {
+    inline-size: min(68%, 24rem);
+  }
+  :where(.services, .area-drawer) .skeleton-line-short {
+    inline-size: min(36%, 12rem);
+  }
+  :where(.services, .area-drawer) .skeleton-chip,
+  :where(.services, .area-drawer) .skeleton-action {
+    inline-size: min(9rem, 45%);
+  }
+  :where(.services, .area-drawer) .skeleton-action-short {
+    inline-size: min(5rem, 45%);
+  }
+  :where(.services, .area-drawer) .skeleton-buttons {
+    display: flex;
+  }
+  :where(.services, .area-drawer) .skeleton-buttons > .skeleton-action {
+    flex: 1 1 0;
+    max-inline-size: 10rem;
+  }
+  @media (max-width: 640px) {
+    :where(.services, .area-drawer)
+      .dashboard-evidence-grid
+      > .evidence-card:first-child {
+      block-size: 40rem;
+    }
+    :where(.services, .area-drawer) #dashboard-community > .evidence-card,
+    :where(.services, .area-drawer)
+      .dashboard-community-placeholder
+      > .evidence-card {
+      block-size: 34rem;
+    }
+  }
+  :where(.services, .area-drawer) .session-loading-shape {
+    min-block-size: 14rem;
+  }
+
+  :where(.services, .area-drawer) .notice-source-state {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 16px;
+  }
+
+  :where(.services, .area-drawer) .notice-source-state > svg {
+    flex: 0 0 20px;
+    block-size: 20px;
+    margin-block-start: 4px;
+  }
+
+  :where(.services, .area-drawer) .notice-source-state p,
+  :where(.services, .area-drawer) .notice-provenance p {
+    margin-block: 0;
+  }
+
+  :where(.services, .area-drawer) .notice-provenance {
+    margin-block: 8px;
+  }
+
+  :where(.services, .area-drawer) .community-report-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    padding: 4px 10px;
+  }
+
+  :where(.services, .area-drawer) .community-report-badge svg {
+    flex: 0 0 16px;
+  }
+
+  :where(.services, .area-drawer) .community-confidence {
+    padding: 8px 12px;
+  }
+
+  :where(.services, .area-drawer) .report-time-and-area {
+    overflow-wrap: anywhere;
+  }
+
+  :where(.services, .area-drawer) .today-status {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  :where(.services, .area-drawer) .today-upcoming,
+  :where(.services, .area-drawer) .today-status-placeholder,
+  :where(.services, .area-drawer) .today-plan {
+    padding: clamp(14px, 2.1vw, 24px);
+  }
+
+  :where(.services, .area-drawer) .today-status-placeholder {
+    display: grid;
+    align-content: center;
+    gap: 12px;
+    min-block-size: 120px;
+  }
+
+  :where(.services, .area-drawer) .today-upcoming h2,
+  :where(.services, .area-drawer) .today-plan-heading h2,
+  :where(.services, .area-drawer) .plan-alternatives h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  :where(.services, .area-drawer) .today-upcoming h2 svg,
+  :where(.services, .area-drawer) .today-plan-heading h2 svg,
+  :where(.services, .area-drawer) .plan-alternatives h3 svg {
+    flex: 0 0 20px;
+  }
+
+  :where(.services, .area-drawer) .today-upcoming p {
+    margin-block: 6px;
+  }
+
+  :where(.services, .area-drawer) .today-upcoming .badge {
+    margin-inline-start: 8px;
+  }
+
+  :where(.services, .area-drawer) .today-plan {
+    min-inline-size: 0;
+  }
+
+  :where(.services, .area-drawer) .today-plan-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  :where(.services, .area-drawer) .today-plan-heading h2,
+  :where(.services, .area-drawer) .today-plan-heading p {
+    margin: 0;
+  }
+
+  :where(.services, .area-drawer) .plan-desktop {
+    overflow-x: auto;
+    padding: 6px 8px 12px;
+  }
+
+  :where(.services, .area-drawer) .plan-chart {
+    min-inline-size: 1160px;
+  }
+
+  :where(.services, .area-drawer) .plan-axis,
+  :where(.services, .area-drawer) .plan-lane {
+    position: relative;
+  }
+
+  :where(.services, .area-drawer) .plan-axis {
+    min-block-size: 26px;
+    margin-inline: 4px;
+  }
+
+  :where(.services, .area-drawer) .plan-axis span {
+    position: absolute;
+  }
+
+  :where(.services, .area-drawer) .plan-lane h3 {
+    margin: 4px 0;
+  }
+
+  :where(.services, .area-drawer) .plan-lane-track {
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  :where(.services, .area-drawer) .plan-entry {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 5px 7px;
+    min-inline-size: 2px;
+  }
+
+  :where(.services, .area-drawer) .plan-lane-track > li {
+    position: absolute;
+  }
+
+  :where(.services, .area-drawer) .plan-desktop .plan-entry {
+    inline-size: 100%;
+    block-size: 72px;
+    text-align: start;
+    overflow: hidden;
+  }
+
+  :where(.services, .area-drawer) .plan-desktop .plan-entry > * {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  :where(.services, .area-drawer) .plan-entry-badge {
+    align-self: flex-start;
+  }
+
+  :where(.services, .area-drawer) .plan-mobile {
+    display: none;
+  }
+
+  :where(.services, .area-drawer) .plan-selected-detail {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    padding: 8px 12px;
+  }
+
+  :where(.services, .area-drawer) .plan-empty-actions p {
+    margin-block: 8px;
+  }
+
+  :where(.services, .area-drawer) .plan-alternatives {
+    padding: 12px 16px;
+  }
+
+  :where(.services, .area-drawer) .plan-alternatives ul {
+    padding-inline-start: 20px;
+  }
+
+  :where(.services, .area-drawer) .plan-alternatives li + li {
+    margin-block-start: 8px;
+  }
+
+  :where(.services, .area-drawer) .plan-alternatives p,
+  :where(.services, .area-drawer) .plan-stability {
+    margin-block: 4px;
+  }
+
+  :where(.services, .area-drawer) .today-plan-skeleton {
+    display: grid;
+    gap: 12px;
+    min-height: 240px;
+  }
+
+  :where(.services, .area-drawer) .today-plan-skeleton > div {
+    min-height: 76px;
+    padding: 12px;
+  }
+
+  @media (max-width: 700px) {
+    :where(.services, .area-drawer) .today-status {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    :where(.services, .area-drawer) .plan-desktop,
+    :where(.services, .area-drawer) .plan-selected-detail {
+      display: none;
+    }
+
+    :where(.services, .area-drawer) .plan-mobile {
+      display: grid;
+      gap: 8px;
+      padding: 0;
+      list-style: none;
+    }
+
+    :where(.services, .area-drawer) .plan-mobile .plan-entry {
+      padding: 10px 12px;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  :where(.services, .area-drawer) .notification-count {
+    position: absolute;
+    inset-block-start: 2px;
+    inset-inline-end: 0;
+    padding: 1px 4px;
+  }
+
+  :where(.services, .area-drawer) .notification-toolbar,
+  :where(.services, .area-drawer) .notification-meta,
+  :where(.services, .area-drawer) .notification-meta span {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  :where(.services, .area-drawer) .notification-toolbar {
+    margin-block-end: 16px;
+  }
+
+  :where(.services, .area-drawer) .notification-list {
+    display: grid;
+    gap: 12px;
+    list-style: none;
+    padding: 0;
+  }
+
+  :where(.services, .area-drawer) .notification-item,
+  :where(.services, .area-drawer) .notification-skeleton {
+    padding: clamp(14px, 3vw, 24px);
+  }
+
+  :where(.services, .area-drawer) .notification-item h2 {
+    margin-block: 4px;
+  }
+
+  :where(.services, .area-drawer) .notification-meta svg {
+    inline-size: 16px;
+    block-size: 16px;
+  }
+
+  :where(.services, .area-drawer) .notification-skeleton,
+  :where(.services, .area-drawer) .notification-switches {
+    display: grid;
+    gap: 12px;
+    margin-block: 12px;
+  }
+
+  :where(.services, .area-drawer) .notification-switch {
+    justify-content: space-between;
+    gap: 12px;
+    text-align: start;
+  }
+
+  :where(.services, .area-drawer) .notification-notice {
+    margin-block-start: 16px;
+  }
+
+  :where(.services, .area-drawer) .notification-notice-body {
+    white-space: pre-wrap;
+  }
+
+  :where(.services, .area-drawer) .admin-notice-verify {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+  }
+  :where(.services, .area-drawer) .btn,
+  :where(.services, .area-drawer) .area-drawer .btn {
+    align-items: center;
+    justify-content: center;
+    min-block-size: 48px;
+    min-inline-size: 48px;
+  }
+  :where(.services, .area-drawer) a.btn,
+  :where(.services, .area-drawer) .area-drawer a.btn {
+    display: inline-flex;
+  }
+  :where(.services, .area-drawer) .field,
+  :where(.services, .area-drawer) .area-drawer .field {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
+  :where(.services, .area-drawer) .field :is(.input, .select, .textarea),
+  :where(.services, .area-drawer)
+    .area-drawer
+    .field
+    :is(.input, .select, .textarea) {
+    width: 100%;
+    min-width: 0;
+    min-block-size: 48px;
+  }
+  :where(.services, .area-drawer) .bangla-date-input {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  :where(.services, .area-drawer) .bangla-calendar {
+    padding: 8px;
+  }
+  :where(.services, .area-drawer) .bangla-calendar-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  :where(.services, .area-drawer) .bangla-calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    text-align: center;
+  }
+  :where(.services, .area-drawer) .bangla-calendar-grid .btn {
+    padding-inline: 0;
+    min-inline-size: 0;
+  }
+  :where(.services, .area-drawer) .filter-row {
+    display: grid;
+    align-items: end;
+    grid-template-columns: minmax(0, 1fr) auto minmax(8rem, 0.35fr);
+    gap: 12px;
+  }
+  :where(.services, .area-drawer) .history-filters {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+  :where(.services, .area-drawer) .empty-state > .btn {
+    margin-top: 8px;
+  }
+  :where(.services, .area-drawer) .help-steps > * {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  :where(.services, .area-drawer) .help-steps > * .btn {
+    margin-top: auto;
+  }
+  @media (max-width: 600px) {
+    :where(.services, .area-drawer) .filter-row {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    :where(.services, .area-drawer) .filter-row > :last-child {
+      grid-column: 1 / -1;
+    }
+    :where(.services, .area-drawer) .history-filters {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  :where(.services, .area-drawer) .dashboard-check-time {
+    flex: 1 0 100%;
+    margin: 0;
+  }
+  :where(.services, .area-drawer) .dashboard-stat-grid,
+  :where(.services, .area-drawer) .dashboard-record-grid {
+    display: grid;
+    gap: 16px;
+  }
+  :where(.services, .area-drawer) .dashboard-stat-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  :where(.services, .area-drawer) .dashboard-record-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  :where(.services, .area-drawer) .dashboard-stat-grid > .panel,
+  :where(.services, .area-drawer) .dashboard-record-grid > .panel {
+    padding: 24px;
+    margin-block: 0;
+  }
+  :where(.services, .area-drawer)
+    .notice-result-card
+    :is(p, .inline-actions)
+    > svg {
+    display: inline-block;
+    width: 1.15em;
+    vertical-align: middle;
+  }
+  @media (max-width: 850px) {
+    :where(.services, .area-drawer) .dashboard-stat-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 600px) {
+    :where(.services, .area-drawer) .dashboard-record-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    :where(.services, .area-drawer) .dashboard-stat-grid > .panel {
+      padding: 16px;
+    }
+  }
+
+  :where(.services, .area-drawer) .activity-grid {
+    align-items: stretch;
+  }
+  :where(.services, .area-drawer) .activity-grid > .panel {
+    min-width: 0;
+  }
+  :where(.services, .area-drawer) .task-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 0;
+    list-style: none;
+  }
+  :where(.services, .area-drawer) .task-steps li {
+    padding: 8px;
+    text-align: center;
+  }
+  :where(.services, .area-drawer) .home-area-search-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 8px;
+    align-items: center;
+  }
+  :where(.services, .area-drawer) .home-area-search-form .input {
+    width: 100%;
+    min-width: 0;
+  }
+  :where(.services, .area-drawer) .home-area-search .civic-city-chips {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  @media (max-width: 600px) {
+    :where(.services, .area-drawer) .home-area-search-form {
+      gap: 6px;
+    }
+    :where(.services, .area-drawer) .home-area-search-form .btn {
+      padding-inline: 8px;
+    }
+    :where(.services, .area-drawer) .home-area-search-form .btn-primary svg {
+      display: none;
+    }
+  }
+
+  :where(.services, .area-drawer) .civic-wide-faq {
+    display: grid;
+    gap: 12px;
+    width: 100%;
+    margin-block: 24px;
+  }
+  :where(.services, .area-drawer) .civic-wide-faq > .btn {
+    justify-self: start;
+  }
+  :where(.services, .area-drawer) .civic-accordion > .btn {
+    justify-content: space-between;
+    width: 100%;
+    text-align: start;
+    white-space: normal;
+  }
+  :where(.services, .area-drawer) .civic-accordion > .btn svg {
+    flex: 0 0 20px;
+  }
+  :where(.services, .area-drawer) .civic-accordion > div {
+    padding: 0 16px 14px;
+  }
+  :where(.services, .area-drawer) .help-step > svg {
+    width: 32px;
+    height: 32px;
+  }
+  :where(.services, .area-drawer) .source-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  :where(.services, .area-drawer) .source-stat-grid .panel {
+    margin: 0;
+  }
+  :where(.services, .area-drawer) .source-stat-grid dd {
+    margin: 0 0 8px;
+  }
+  :where(.services, .area-drawer) .source-link-list {
+    list-style: none;
+    padding: 0;
+  }
+  :where(.services, .area-drawer) .source-link-list li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.5fr);
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+  }
+  @media (max-width: 640px) {
+    :where(.services, .area-drawer) .source-stat-grid,
+    :where(.services, .area-drawer) .source-link-list li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  :where(.services, .area-drawer) .report-pulse-bars {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+    max-width: 20rem;
+  }
+  :where(.services, .area-drawer) .report-pulse-bars meter {
+    width: 100%;
+  }
+
+  :where(.services, .area-drawer) .auto-task-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(7rem, 0.4fr) auto;
+    align-items: end;
+    gap: 8px;
+  }
+  @media (max-width: 600px) {
+    :where(.services, .area-drawer) .auto-task-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  :where(.services, .area-drawer) .insight-heatmap {
+    overflow: auto;
+    max-width: 100%;
+  }
+  :where(.services, .area-drawer) .insight-heatmap th,
+  :where(.services, .area-drawer) .insight-heatmap td {
+    padding: 4px 6px;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  :where(.services, .area-drawer) .offline-banner {
+    max-width: min(1196px, 100% - 32px);
+    margin: 8px auto;
+  }
+  :where(.services, .area-drawer) .offline-banner {
+    position: sticky;
+    z-index: 5;
+    inset-block-start: 60px;
+    padding: 8px 16px;
+  }
+
+  :where(.services, .area-drawer) .quick-report > .btn {
+    display: flex;
+    width: fit-content;
+    margin-block-start: 12px;
+  }
+
+  :where(.services, .area-drawer) .area-autocomplete {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
+  :where(.services, .area-drawer) .area-autocomplete .input::placeholder {
+    opacity: 1;
+  }
+  :where(.services, .area-drawer)
+    .area-autocomplete
+    .location-search-input
+    .input {
+    min-height: 56px;
+    padding-right: 56px;
+  }
+  :where(.services, .area-drawer) .area-suggestion-panel {
+    overflow: hidden;
+  }
+  :where(.services, .area-drawer) .area-suggestion-loading,
+  :where(.services, .area-drawer) .area-picker-inline {
+    padding: 12px;
+  }
+  :where(.services, .area-drawer) .area-suggestion-loading {
+    display: grid;
+    gap: 12px;
+    min-height: 68px;
+  }
+  :where(.services, .area-drawer) .area-picker-inline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  :where(.services, .area-drawer) .area-suggestion-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: min(260px, 40dvh);
+    overflow-y: auto;
+  }
+  :where(.services, .area-drawer) .area-suggestion-group {
+    margin: 0;
+    padding: 5px 12px;
+  }
+  :where(.services, .area-drawer) .area-suggestion-row {
+    min-height: 48px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 6px 12px;
+  }
+  :where(.services, .area-drawer) .area-suggestion-row > svg {
+    flex: 0 0 16px;
+    width: 16px;
+  }
+  :where(.services, .area-drawer) .area-suggestion-row span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  :where(.services, .area-drawer) .area-suggestion-row small {
+    display: block;
+  }
+  :where(.services, .area-drawer) .area-drawer-recents h3 {
+    margin: 0 0 6px;
+  }
+  :where(.services, .area-drawer) .civic-daily {
+    align-items: flex-start;
+  }
+  :where(.services, .area-drawer) .civic-daily > div {
+    min-width: 0;
+  }
+
+  :where(.services, .area-drawer) .civic-trust {
+    display: grid;
+    gap: clamp(24px, 3vw, 32px);
+  }
+  :where(.services, .area-drawer) .civic-trust .civic-trust-stats,
+  :where(.services, .area-drawer) .civic-trust .civic-daily,
+  :where(.services, .area-drawer) .civic-cached-summary {
+    margin: 0;
+  }
+  :where(.services, .area-drawer) .civic-cached-summary {
+    margin-block-start: -16px;
+  }
+  :where(.services, .area-drawer) .civic-daily h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  :where(.services, .area-drawer) .civic-daily h2 svg {
+    flex: 0 0 1em;
+  }
+  :where(.services, .area-drawer) .civic-home .notice-source-state .btn {
+    margin-block-start: 16px;
+  }
+  :where(.services, .area-drawer) .civic-home .civic-all-notices {
+    margin-block-start: 24px;
+  }
+  :where(.services, .area-drawer) .civic-home .civic-report-link {
+    margin-block-start: 18px;
+  }
+  :where(.services, .area-drawer) .civic-home .quick-report {
+    padding-block-end: 16px;
+  }
+  :where(.services, .area-drawer) .civic-quick > a {
+    min-height: 108px;
+  }
+  :where(.services, .area-drawer) .civic-home .btn,
+  :where(.services, .area-drawer) .civic-home summary,
+  :where(.services, .area-drawer) .civic-source-strip > a {
+    min-height: 48px;
+  }
+
+  :where(.services, .area-drawer) .home-section-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  :where(.services, .area-drawer) .home-section-nav a {
+    display: flex;
+    align-items: center;
+    min-height: var(--hero-control);
+    padding-block: 4px;
+  }
+
+  :where(.services, .area-drawer) .home-section-nav a > svg {
+    flex: 0 0 16px;
+  }
+
+  @media (max-width: 600px) {
+    :where(.services, .area-drawer) .home-section-nav {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  :where(.services, .area-drawer) .civic-quick > a::after {
+    grid-column: 1 / -1;
+    align-self: end;
+    height: 2px;
+  }
+  :where(.services, .area-drawer) .civic-quick {
+    gap: 24px;
+  }
+  :where(.services, .area-drawer) .civic-quick > a {
+    padding: clamp(20px, 2.5vw, 28px);
+  }
+  :where(.services, .area-drawer) .civic-quick strong {
+    margin-bottom: 6px;
+  }
+  :where(.services, .area-drawer) .civic-source-strip {
+    padding: 16px 20px;
+  }
+  :where(.services, .area-drawer) .civic-daily {
+    padding: clamp(20px, 3vw, 32px);
+  }
+  :where(.services, .area-drawer) .civic-home :is(.civic-how, .civic-faq) > h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  :where(.services, .area-drawer)
+    .civic-home
+    :is(.civic-how, .civic-faq)
+    > h2::before {
+    flex: 0 0 4px;
+    height: 28px;
+  }
+  :where(.services, .area-drawer) .civic-how ol {
+    gap: 24px;
+    margin-block-start: 24px;
+  }
+  :where(.services, .area-drawer) .civic-how li {
+    position: relative;
+    padding: 24px;
+  }
+  :where(.services, .area-drawer) .civic-how li > svg {
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  :where(.services, .area-drawer) .civic-step-number {
+    position: absolute;
+    inset-inline-end: 24px;
+    top: 24px;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+  }
+  :where(.services, .area-drawer) .civic-how h3 {
+    margin: 0 0 8px;
+  }
+  :where(.services, .area-drawer) .civic-faq details {
+    padding: 8px 20px;
+    margin-bottom: 12px;
+  }
+  :where(.services, .area-drawer) .civic-faq summary {
+    min-height: 56px;
+  }
+  :where(.services, .area-drawer) .civic-faq details p {
+    max-width: 72ch;
+    padding-block: 8px;
+  }
+  :where(.services, .area-drawer) .civic-report-banner {
+    gap: 24px;
+  }
+  @media (max-width: 480px) {
+    :where(.services, .area-drawer) .civic-quick > a {
+      gap: 10px;
+      padding: 20px 16px;
+    }
+    :where(.services, .area-drawer) .civic-quick .civic-feature-icon {
+      padding: 9px;
+    }
+    :where(.services, .area-drawer) .civic-faq details {
+      padding-inline: 16px;
+    }
+  }
+
+  :where(.services, .area-drawer) .hero-title-cycle > span {
+    grid-area: 1 / 1;
+  }
+
+  :where(.services, .area-drawer) .hero-title-cycle > span:not(:first-child) {
+    visibility: hidden;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-low-data="true"]) .hero-title-cycle > span {
+      visibility: visible;
+    }
+
+    html[data-pause-heading="true"] .hero-title-cycle > span:not(:first-child) {
+      visibility: hidden;
+    }
+  }
+
+  :where(.services, .area-drawer) .hero-secondary-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  :where(.services, .area-drawer) .civic-emergency .electricity-contacts > div {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  :where(.services, .area-drawer) .civic-emergency a {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  :where(.services, .area-drawer) .electricity-contact-sources {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 0;
+    list-style: none;
+  }
+
+  :where(.services, .area-drawer) .civic-home .civic-area-status .shared-area {
+    margin-block: 0;
+  }
+
+  :where(.services, .area-drawer) .civic-area-status .area-report-summary,
+  :where(.services, .area-drawer) .civic-area-status .area-report-actions {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  :where(.services, .area-drawer) .civic-area-status :is(h3, p) {
+    margin: 0;
+  }
+
+  :where(.services, .area-drawer) .civic-area-status .area-report-actions {
+    padding-block-start: 0.875rem;
+  }
+
+  :where(.services, .area-drawer) .area-pulse-details summary {
+    padding-block: 0.5rem;
+  }
+
+  :where(.services, .area-drawer) .civic-notice-unchecked {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.8rem 0;
+  }
+
+  :where(.services, .area-drawer) .civic-notice-unchecked svg,
+  :where(.services, .area-drawer) .civic-plan-link svg,
+  :where(.services, .area-drawer) .electricity-call svg {
+    inline-size: 1.15rem;
+    block-size: 1.15rem;
+    flex: none;
+  }
+
+  :where(.services, .area-drawer) .civic-plan-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: 44px;
+    margin-inline-start: 1rem;
+  }
+
+  :where(.services, .area-drawer) .civic-how ol > li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.2rem 0.75rem;
+    align-items: start;
+    padding: 0.8rem 1rem;
+  }
+
+  :where(.services, .area-drawer) .civic-how .civic-step-number {
+    grid-row: 1 / 3;
+    margin: 0;
+  }
+
+  :where(.services, .area-drawer) .civic-how li :is(h3, p) {
+    grid-column: 2;
+    margin: 0;
+  }
+
+  :where(.services, .area-drawer) .civic-emergency h3 {
+    margin: 0;
+  }
+
+  :where(.services, .area-drawer) .civic-emergency .electricity-danger {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.75rem;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    margin-block: 0.75rem 1rem;
+  }
+
+  :where(.services, .area-drawer) .electricity-danger > svg {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+  }
+
+  :where(.services, .area-drawer) .electricity-danger p {
+    margin: 0.2rem 0 0;
+  }
+
+  :where(.services, .area-drawer) .civic-emergency .electricity-call {
+    gap: 0.35rem;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 600px) {
+    :where(.services, .area-drawer) .civic-plan-link {
+      display: flex;
+      margin-inline-start: 0;
+    }
+
+    :where(.services, .area-drawer) .civic-emergency .electricity-danger {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    :where(.services, .area-drawer) .electricity-danger .electricity-call {
+      grid-column: 2;
+      justify-self: start;
+    }
+  }
+
+  :where(.services, .area-drawer) .civic-area-brief {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.2rem 0.85rem;
+    margin-block: 0.75rem;
+    padding: 0.65rem 0.95rem;
+  }
+  :where(.services, .area-drawer) .area-report-office-link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    justify-self: start;
+  }
+  :where(.services, .area-drawer) .city-map-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  :where(.services, .area-drawer) .city-map-heading h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+  }
+  :where(.services, .area-drawer) .city-map-placeholder {
+    min-height: 180px;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 12px;
+    text-align: center;
+    padding: 16px;
+    margin-block: 12px;
+  }
+  :where(.services, .area-drawer) .city-map-placeholder > svg {
+    width: 30px;
+    height: 30px;
+  }
+  :where(.services, .area-drawer) .city-map-frame {
+    display: grid;
+    gap: 8px;
+    margin-block: 12px;
+  }
+  :where(.services, .area-drawer) .city-map-frame iframe {
+    display: block;
+    width: 100%;
+    height: clamp(260px, 40vw, 430px);
+  }
+  :where(.services, .area-drawer) .city-map-frame .btn {
+    justify-self: start;
+  }
+  :where(.services, .area-drawer) .btn,
+  :where(.services, .area-drawer) :is(.input, .select, .textarea) {
+    min-block-size: 44px;
+  }
+  :where(.services, .area-drawer) .empty-state {
+    flex: initial;
+    padding: 16px;
+    min-height: 0;
+    gap: 4px;
+    align-items: flex-start;
+    text-align: start;
+  }
+  :where(.services, .area-drawer) .empty-state p {
+    max-width: none;
+  }
+  :where(.services, .area-drawer) .empty-state > svg {
+    margin-bottom: 4px;
+  }
+  :where(.services, .area-drawer) .civic-how ol {
+    gap: 12px;
+  }
+  :where(.services, .area-drawer) .civic-how ol > li {
+    grid-template-columns: 36px minmax(0, 1fr);
+    align-items: start;
+  }
+  :where(.services, .area-drawer) .civic-how .civic-step-number {
+    position: static;
+    grid-column: 1;
+    grid-row: 1 / 3;
+    inset: auto;
+    margin: 0;
+    align-self: start;
+  }
+  :where(.services, .area-drawer) .civic-city-map {
+    padding: 16px;
+  }
+  :where(.services, .area-drawer) .civic-city-map p {
+    margin-block: 8px;
+  }
+  :where(.services, .area-drawer) .city-map-frame iframe {
+    height: clamp(200px, 28vw, 280px);
+  }
+  :where(.services, .area-drawer) .city-map-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  :where(.services, .area-drawer) .civic-city-map small {
+    display: block;
+  }
+  :where(.services, .area-drawer) .civic-city-map small a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  @media (max-width: 700px) {
+    :where(.services, .area-drawer) .civic-how ol {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  :where(.services, .area-drawer) .civic-city-map {
+    padding: clamp(14px, 2vw, 24px);
+  }
+  :where(.services, .area-drawer) .city-map-heading {
+    gap: 12px;
+  }
+  :where(.services, .area-drawer) .city-map-title-group {
+    display: flex;
+    flex: 1 1 230px;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  :where(.services, .area-drawer) .city-map-icon {
+    display: grid;
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+    place-items: center;
+  }
+  :where(.services, .area-drawer) .city-map-icon svg {
+    width: 24px;
+    height: 24px;
+  }
+  :where(.services, .area-drawer) .city-map-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+  }
+  :where(.services, .area-drawer) .city-map-toggle svg {
+    width: 18px;
+    height: 18px;
+  }
+  :where(.services, .area-drawer) .city-map-description {
+    max-width: 76ch;
+    margin-block: 12px;
+  }
+  :where(.services, .area-drawer) .city-map-frame {
+    display: block;
+    margin: 14px 0 0;
+    overflow: hidden;
+  }
+  :where(.services, .area-drawer) .city-map-frame iframe {
+    display: block;
+    width: 100%;
+    height: clamp(220px, 28vw, 320px);
+  }
+  :where(.services, .area-drawer) .city-map-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0 12px;
+    margin-top: 4px;
+  }
+  :where(.services, .area-drawer) .city-map-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+  }
+  :where(.services, .area-drawer) .city-map-links svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+  }
+  @media (max-width: 600px) {
+    :where(.services, .area-drawer) .city-map-heading .city-map-toggle {
+      width: 100%;
+    }
+    :where(.services, .area-drawer) .city-map-frame iframe {
+      height: 240px;
+    }
+  }
+  :where(.services, .area-drawer) .one-tap-report-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-block: 8px;
+  }
+  :where(.services, .area-drawer) .one-tap-report-buttons > button {
+    min-width: 0;
+    min-height: 56px;
+    height: auto;
+    padding: 12px 8px;
+    white-space: normal;
+  }
+  :where(.services, .area-drawer) .one-tap-report-buttons > button svg {
+    flex: none;
+    width: 22px;
+    height: 22px;
+  }
+  :where(.services, .area-drawer) .quick-report .area-report-actions {
+    padding-block-start: 0;
+  }
+  :where(.services, .area-drawer) .quick-report .area-report-summary {
+    padding-block-start: 12px;
+  }
+  :where(.services, .area-drawer) .report-feedback:empty {
+    display: none;
+  }
+  :where(.services, .area-drawer) .report-feedback:not(:empty) {
+    padding: 10px 12px;
+    overflow-wrap: anywhere;
+  }
+  :where(.services, .area-drawer) .report-error {
+    overflow-wrap: anywhere;
+  }
+  :where(.services, .area-drawer) .live-area-status {
+    display: grid;
+    gap: 8px;
+    padding: 16px;
+  }
+  :where(.services, .area-drawer) .live-area-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  :where(.services, .area-drawer) .live-area-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+  }
+  :where(.services, .area-drawer) .live-area-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+  :where(.services, .area-drawer) .live-area-status h3 {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  :where(.services, .area-drawer) .live-area-status p {
+    margin: 0;
+  }
+  :where(.services, .area-drawer) .live-area-disclaimer {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  :where(.services, .area-drawer) .live-area-disclaimer svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+  }
+  :where(.services, .area-drawer) .saved-area-switcher {
+    flex: 1 0 100%;
+    min-width: 0;
+    display: grid;
+    gap: 10px;
+    padding-top: 12px;
+  }
+  :where(.services, .area-drawer) .saved-area-switcher-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  :where(.services, .area-drawer) .saved-area-switcher-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  :where(.services, .area-drawer) .saved-area-switcher-items .btn {
+    min-height: 48px;
+    max-width: 100%;
+    height: auto;
+    padding: 8px 12px;
+    text-align: start;
+    white-space: normal;
+    justify-content: flex-start;
+  }
+  :where(.services, .area-drawer) .saved-area-switcher-items .btn > span {
+    display: grid;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  :where(.services, .area-drawer) .saved-area-switcher-items svg {
+    flex: none;
+  }
+  :where(.services, .area-drawer) .saved-area-switcher p {
+    margin: 0;
+  }
+  :where(.services, .area-drawer) .saved-area-add {
+    justify-self: start;
+    max-width: 100%;
+    white-space: normal;
+  }
+  @media (max-width: 480px) {
+    :where(.services, .area-drawer) .notice-explainer {
+      min-block-size: 2lh;
+    }
+  }
+  @media (max-width: 480px) {
+    :where(.services, .area-drawer)
+      .notice-banner
+      + .shared-area
+      .dashboard-area-copy {
+      flex-basis: 0;
+    }
+    :where(.services, .area-drawer) .notice-banner + .shared-area > .btn {
+      flex-basis: 100%;
+    }
+  }
+  @media (max-width: 900px) {
+    :where(.services, .area-drawer) .filter-row > .btn-primary {
+      inline-size: 6em;
+    }
+  }
+
+  :where(.services, .area-drawer) .national-facts {
+    margin-block-start: 24px;
+    padding: 18px 20px 4px;
+    display: grid;
+    gap: 12px;
+  }
+  :where(.services, .area-drawer) .national-facts h2 {
+    margin: 0;
+  }
+  :where(.services, .area-drawer) .national-facts p {
+    margin: 4px 0;
+  }
+  :where(.services, .area-drawer) .national-facts dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+  }
+  :where(.services, .area-drawer) .national-facts dl div {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-inline-start: 10px;
+  }
+  :where(.services, .area-drawer) .national-facts dd {
+    margin: 2px 0;
+  }
+  :where(.services, .area-drawer) .national-facts details {
+    grid-column: 1/-1;
+  }
+  :where(.services, .area-drawer) .national-facts :is(summary, a) {
+    min-height: 48px;
+    padding-block: 12px;
+  }
+  :where(.services, .area-drawer) .national-facts a {
+    display: inline-block;
+    margin-inline-end: 16px;
+  }
+  :where(.services, .area-drawer) .national-facts table {
+    width: 100%;
+    text-align: start;
+  }
+  :where(.services, .area-drawer) .national-facts :is(td, th) {
+    text-align: start;
+    padding: 6px 2px;
+  }
+  :where(.services, .area-drawer) .ward-shortcuts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-block-start: 16px;
+  }
+  :where(.services, .area-drawer) .ward-shortcuts strong {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-inline-end: auto;
+  }
+  :where(.services, .area-drawer) .ward-shortcuts .btn {
+    min-height: 48px;
+    padding-inline: 10px;
+  }
+  @media (min-width: 820px) {
+    :where(.services, .area-drawer) .national-facts {
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 8px 24px;
+      padding-inline: 24px;
+    }
+  }
+  @media (max-width: 760px) {
+    :where(.services, .area-drawer) .ward-shortcuts {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    :where(.services, .area-drawer) .ward-shortcuts strong,
+    :where(.services, .area-drawer) .ward-shortcuts p {
+      grid-column: 1/-1;
+    }
+    :where(.services, .area-drawer) .ward-shortcuts .btn {
+      padding-inline: 4px;
+    }
+  }
+  @media (max-width: 380px) {
+    :where(.services, .area-drawer) .ward-shortcuts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  :where(.services, .area-drawer) .ward-placeholder {
+    inline-size: min(100%, 6.5rem);
+    min-height: 48px;
+    display: grid;
+    align-items: center;
+  }
+  :where(.services, .area-drawer) .ward-shortcuts[aria-hidden] strong {
+    width: 11rem;
+  }
+
+  :where(.services, .area-drawer) .area-overview-primary {
+    margin-block: 16px;
+    overflow-wrap: anywhere;
+  }
+
+  :where(.services, .area-drawer) .area-at-a-glance {
+    display: grid;
+    gap: 14px;
+    padding: clamp(16px, 3vw, 24px);
+  }
+
+  :where(.services, .area-drawer) .area-at-a-glance h3,
+  :where(.services, .area-drawer) .area-at-a-glance p,
+  :where(.services, .area-drawer) .area-at-a-glance dl,
+  :where(.services, .area-drawer) .area-at-a-glance dd {
+    margin: 0;
+  }
+
+  :where(.services, .area-drawer) .area-at-a-glance dl {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  :where(.services, .area-drawer) .area-at-a-glance dl > div + div {
+    padding-inline-start: 16px;
+  }
+
+  :where(.services, .area-drawer) .area-at-a-glance dt {
+    margin-bottom: 6px;
+  }
+
+  :where(.services, .area-drawer) .area-at-a-glance dd > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+  }
+
+  :where(.services, .area-drawer) .area-at-a-glance .live-area-compact {
+    padding: 0;
+    gap: 4px;
+  }
+
+  :where(.services, .area-drawer) .area-overview-primary .quick-report-compact {
+    margin: 0;
+    padding: clamp(16px, 3vw, 24px);
+  }
+
+  :where(.services, .area-drawer) .quick-report-compact .shared-area {
+    margin: 0;
+  }
+
+  :where(.services, .area-drawer) .quick-report-compact .one-tap-report-buttons,
+  :where(.services, .area-drawer) .quick-report-compact .area-pulse-details {
+    max-width: 36rem;
+  }
+
+  :where(.services, .area-drawer) .homepage-evidence-details {
+    min-width: 0;
+  }
+
+  :where(.services, .area-drawer) .homepage-evidence-details > summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    padding: 10px 14px;
+  }
+
+  :where(.services, .area-drawer)
+    .homepage-evidence-details
+    > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  :where(.services, .area-drawer) .homepage-evidence-details > summary svg {
+    flex: 0 0 18px;
+  }
+
+  :where(.services, .area-drawer) .homepage-evidence-content {
+    display: grid;
+    gap: 12px;
+    padding: 14px;
+  }
+
+  :where(.services, .area-drawer)
+    .homepage-evidence-content
+    .community-report-history {
+    padding: 0;
+  }
+
+  :where(.services, .area-drawer) .civic-home .city-map-toggle,
+  :where(.services, .area-drawer) .civic-home .home-board-actions .btn {
+    min-height: 48px;
+  }
+
+  :where(.services, .area-drawer) .civic-home .city-map-frame iframe {
+    height: clamp(210px, 26vw, 280px);
+  }
+
+  @media (max-width: 680px) {
+    :where(.services, .area-drawer) .area-at-a-glance dl {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    :where(.services, .area-drawer) .area-at-a-glance dl > div + div {
+      padding-inline-start: 0;
+      padding-block-start: 12px;
+    }
+  }
+
+  :where(.services, .area-drawer) .home-board-selected .home-board-heading {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    padding-block-end: 10px;
+  }
+
+  :where(.services, .area-drawer) .home-board-selected .civic-all-notices {
+    margin-block-start: 12px;
+  }
+
+  :where(.services, .area-drawer) .quick-report-compact .shared-area {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  :where(.services, .area-drawer) .quick-report-compact .dashboard-area-icon {
+    display: none;
+  }
+
+  :where(.services, .area-drawer)
+    .quick-report-compact
+    .shared-area
+    .dashboard-area-copy {
+    flex: 1 1 8rem;
+  }
+
+  :where(.services, .area-drawer) .quick-report-compact .shared-area > .btn {
+    min-height: 48px;
+  }
+
+  @media (min-width: 900px) {
+    :where(.services, .area-drawer)
+      .area-overview-primary
+      .quick-report-compact {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: clamp(20px, 4vw, 48px);
+      row-gap: 12px;
+      align-items: start;
+    }
+
+    :where(.services, .area-drawer) .quick-report-compact > h2 {
+      grid-column: 1 / -1;
+    }
+
+    :where(.services, .area-drawer) .quick-report-compact .area-report-actions {
+      grid-column: 2;
+      grid-row: 2 / span 2;
+    }
+  }
+  :where(.services, .area-drawer) .map-selection {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    flex-wrap: wrap;
+    padding: 12px;
+    overflow-wrap: anywhere;
+  }
+  :where(.services, .area-drawer) .map-selection > div {
+    min-width: 0;
+  }
+  :where(.services, .area-drawer) .map-selection strong {
+    display: block;
+  }
+  :where(.services, .area-drawer) .map-selection a {
+    min-height: 48px;
+    display: inline-flex;
+    align-items: center;
+  }
+  :where(.services, .area-drawer) .city-map-frame iframe {
+    height: clamp(230px, 33vw, 340px);
+  }
+
+  :where(.services, .area-drawer) .map-scale {
+    display: grid;
+    gap: 8px;
+    margin-block: 12px;
+  }
+  :where(.services, .area-drawer) .map-scale select {
+    min-height: 48px;
+    width: 100%;
+    padding-inline: 12px;
+  }
+  :where(.services, .area-drawer) .civic-home {
+    max-width: none;
+    margin: 0;
+    gap: 40px;
+  }
+  :where(.services, .area-drawer) .search-icon {
+    position: absolute;
+    top: 50%;
+    z-index: 1;
+  }
+  :where(.services, .area-drawer) .search-icon {
+    left: 18px;
+    width: 22px;
+    height: 22px;
+  }
+  :where(.services, .area-drawer) .chosen-location strong {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  @media (max-width: 760px) {
+    :where(.services, .area-drawer) .search-icon {
+      left: 9px;
+      width: 18px;
+    }
+  }
+
+  :where(.services, .area-drawer) .dashboard-view {
+    display: grid;
+    gap: 24px;
+  }
+  :where(.services, .area-drawer) .dashboard-view .dashboard-heading {
+    padding: 32px;
+    min-height: 180px;
+  }
+  :where(.services, .area-drawer) .dashboard-empty-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 24px;
+    padding: 16px;
+  }
+  :where(.services, .area-drawer) .dashboard-view :is(.btn, input, select) {
+    min-height: 48px;
+  }
+  :where(.services, .area-drawer) .dashboard-view .dashboard-stat-grid {
+    gap: 16px;
+  }
+  :where(.services, .area-drawer) .dashboard-view .dashboard-stat-grid .panel {
+    padding: 16px;
+    margin: 0;
+  }
+  :where(.services, .area-drawer) .dashboard-view .dashboard-report-button {
+    min-height: 56px;
+  }
+  @media (max-width: 600px) {
+    :where(.services, .area-drawer) .dashboard-view {
+      gap: 20px;
+    }
+    :where(.services, .area-drawer) .dashboard-view .dashboard-heading {
+      padding: 24px 16px;
+    }
+    :where(.services, .area-drawer) .dashboard-view .dashboard-stat-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+}

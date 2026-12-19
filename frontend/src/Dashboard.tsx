@@ -1,4 +1,3 @@
-import "./dashboard-refinement.css";
 import { usePlaceLabel, useTranslations } from "./language";
 import type { Activity, NoticePage } from "./evidence-types";
 import { SavedAreaSwitcher } from "./components/SavedAreaSwitcher";
@@ -161,10 +160,11 @@ export function DashboardView({
     data?.community,
     dashboard.stale || data?.available === false,
   );
+  const refreshSelection = selection.refresh;
   useEffect(() => {
     if (selected && (dashboard.status === 404 || data?.available === false))
-      selection.refresh();
-  }, [selected, dashboard.status, data?.available, selection.refresh]);
+      refreshSelection();
+  }, [selected, dashboard.status, data?.available, refreshSelection]);
   const available = !!selected && data?.available === true && !dashboard.error;
   type Payload = {
     location_id: string;

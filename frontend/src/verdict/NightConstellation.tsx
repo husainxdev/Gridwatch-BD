@@ -2,12 +2,7 @@ import { useRef, useEffect } from "react";
 export default function NightConstellation({ dark }: { dark: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    if (
-      !dark ||
-      !ref.current ||
-      document.documentElement.dataset.lowData === "true"
-    )
-      return;
+    if (!dark || !ref.current) return;
     const canvas = ref.current,
       ctx = canvas.getContext("2d")!;
     if (!ctx) return;
@@ -91,14 +86,25 @@ export default function NightConstellation({ dark }: { dark: boolean }) {
 
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const sync = () => {
-      if (document.hidden || motion.matches) stopConstellation();
+      if (
+        document.hidden ||
+        motion.matches ||
+        document.documentElement.dataset.lowData === "true"
+      )
+        stopConstellation();
       else startConstellation();
     };
+    const observer = new MutationObserver(sync);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-low-data"],
+    });
     sync();
     document.addEventListener("visibilitychange", sync);
     motion.addEventListener("change", sync);
     window.addEventListener("resize", initNodes);
     return () => {
+      observer.disconnect();
       stopConstellation();
       document.removeEventListener("visibilitychange", sync);
       motion.removeEventListener("change", sync);

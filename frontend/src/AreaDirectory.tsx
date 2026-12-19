@@ -23,6 +23,7 @@ import {
   LuCircleCheck,
 } from "./icons";
 import { api, ApiError, type Page } from "./client";
+import { usePageRevision } from "./navigation";
 import { Link, useSearchParams } from "./navigation";
 
 export type DirectoryPlace = {
@@ -88,6 +89,7 @@ export function AreaDirectory() {
   const [loading, setLoading] = useState(true);
   const [loadedKey, setLoadedKey] = useState("");
   const [attempt, setAttempt] = useState(0);
+  const revision = usePageRevision();
   const requestKey = JSON.stringify([
     branch,
     parent,
@@ -126,7 +128,7 @@ export function AreaDirectory() {
       })
       .catch(() => {}); // The required list request below owns visible error/retry.
     return () => controller.abort();
-  }, [attempt]);
+  }, [attempt, revision]);
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
@@ -169,7 +171,17 @@ export function AreaDirectory() {
         }
       });
     return () => controller.abort();
-  }, [branch, parent, search, kind, page, attempt, browsing, requestKey]);
+  }, [
+    branch,
+    parent,
+    search,
+    kind,
+    page,
+    attempt,
+    revision,
+    browsing,
+    requestKey,
+  ]);
   function searchFor(value: string) {
     setQuery(value);
     setParams({

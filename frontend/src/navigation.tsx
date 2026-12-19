@@ -8,7 +8,13 @@ import {
   useRouter,
   useSearchParams as useNextSearchParams,
 } from "next/navigation";
-import { useCallback, useEffect, useMemo, type ComponentProps } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ComponentProps,
+} from "react";
 
 // Keep the existing component contracts while all navigation uses Next App Router.
 type LinkProps = Omit<ComponentProps<typeof NextLink>, "href"> & { to: string };
@@ -136,4 +142,15 @@ export function useCurrentPath() {
   const pathname = usePathname();
   const params = useNextSearchParams().toString();
   return pathname + (params ? `?${params}` : "");
+}
+
+// User-requested refresh for lists that do not use an interval.
+export function usePageRevision() {
+  const [revision, setRevision] = useState(0);
+  useEffect(() => {
+    const reload = () => setRevision((value) => value + 1);
+    window.addEventListener("gridwatch-refresh", reload);
+    return () => window.removeEventListener("gridwatch-refresh", reload);
+  }, []);
+  return revision;
 }

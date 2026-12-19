@@ -17,6 +17,7 @@ import { api, ApiError, type Location } from "./client";
 import { usePathname } from "next/navigation";
 import { useSearchParams } from "./navigation";
 import { useSession } from "./session";
+import { pinnedAreas } from "./verdict/pins";
 import { AreaDrawer } from "./components/AreaDrawer";
 
 type Preference = {
@@ -82,6 +83,10 @@ function AreaStore({
 }) {
   const t = useTranslations();
   useSyncExternalStore(subscribeNumerals, getNumeralStyle, () => "bangla");
+  const translate = useRef(t);
+  useEffect(() => {
+    translate.current = t;
+  }, [t]);
   const path = usePathname();
   const scope = checking ? "checking" : (account ?? "guest");
   const [owner, setOwner] = useState(scope);
@@ -107,6 +112,7 @@ function AreaStore({
   const channel = useRef<BroadcastChannel | null>(null);
   const active = useRef(true);
   const writes = useRef<Promise<void>>(Promise.resolve());
+  const initialVisit = useRef(true);
   const stateVersion = useRef(0);
   const sessionEpoch = useRef(0);
   const currentScope = useRef(scope);
@@ -114,10 +120,11 @@ function AreaStore({
   const areaId = scoped ? preference.area?.id || "" : "";
 
   useEffect(() => {
+    const version = stateVersion;
     active.current = true;
     return () => {
       active.current = false;
-      stateVersion.current++;
+      version.current++;
     };
   }, []);
 
@@ -150,6 +157,14 @@ function AreaStore({
     async function restore() {
       try {
         let result = empty;
+        const url = new URL(window.location.href);
+        const firstPin =
+          initialVisit.current &&
+          url.pathname === "/" &&
+          !url.searchParams.has("location_id") &&
+          url.searchParams.get("view") !== "full"
+            ? pinnedAreas()[0]
+            : undefined;
         if (account) {
           result = await api<Preference>(accountPath, {
             signal: controller.signal,
@@ -162,10 +177,21 @@ function AreaStore({
               unavailable: null,
             };
         }
+        // A pin is a local opening preference. Do not write to the user's account.
+        if (firstPin && firstPin !== result.area?.id) {
+          try {
+            const pinned = await verifiedArea(firstPin, controller.signal);
+            if (window.location.href === url.href)
+              result = { area: pinned, unavailable: null };
+          } catch {
+            /* Keep the restored preference when the pin is unavailable. */
+          }
+        }
         if (
           !controller.signal.aborted &&
           previousVersion === stateVersion.current
         ) {
+          initialVisit.current = false;
           setPreference(result);
           setMessage("");
           setRestoreFailed(false);
@@ -183,7 +209,11 @@ function AreaStore({
             setPreference({ area: null, unavailable: "selected" });
           else {
             setRestoreFailed(true);
-            setMessage(t("নির্বাচিত এলাকার তথ্য লোড হয়নি। আবার চেষ্টা করুন।"));
+            setMessage(
+              translate.current(
+                "নির্বাচিত এলাকার তথ্য লোড হয়নি। আবার চেষ্টা করুন।",
+              ),
+            );
           }
         }
       } finally {
@@ -251,7 +281,7 @@ function AreaStore({
       writes.current = request.catch(() => {});
       return request;
     },
-    [account, scope],
+    [account, scope, t],
   );
 
   useEffect(() => {
@@ -312,6 +342,7 @@ function AreaStore({
     areaId,
     scope,
     scoped,
+    t,
     save,
   ]);
 

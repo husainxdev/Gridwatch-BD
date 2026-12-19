@@ -5,7 +5,6 @@ import { usePlaceLabel, useTranslations } from "../language";
 import { LuMapPin } from "../icons";
 import { useSelectedArea } from "../selected-area";
 import { useSession } from "../session";
-import { useTilt } from "../tilt";
 import { SavedAreaSwitcher } from "./SavedAreaSwitcher";
 import { PageBanner, Button } from "./ui";
 import { SkeletonLine } from "./Skeleton";
@@ -19,14 +18,8 @@ export function AreaControl({
   const { user, checking } = useSession();
   const { area, loading, message, restoreFailed, refresh, open } =
     useSelectedArea();
-  const tilt = useTilt<HTMLDivElement>(4);
   return (
-    <div
-      ref={tilt}
-      className="selected-area shared-area"
-      aria-label={t("বর্তমান এলাকা")}
-    >
-      <span className="glass-pod-glare" aria-hidden="true" />
+    <div className="selected-area shared-area" aria-label={t("বর্তমান এলাকা")}>
       <LuMapPin className="dashboard-area-icon" aria-hidden="true" />
       <div className="dashboard-area-copy">
         <strong>
