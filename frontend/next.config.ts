@@ -33,6 +33,7 @@ if (
 if (
   hosted &&
   (process.env.NEXT_PUBLIC_E2E_TEST === "1" ||
+    process.env.GRIDWATCH_REFERENCE_PREVIEW === "1" ||
     process.env.GRIDWATCH_LOCAL_DEMO === "1" ||
     process.env.NEXT_PUBLIC_DEMO_INSTANCE === "true" ||
     process.env.GRIDWATCH_TEST_BUILD === "1" ||
@@ -69,7 +70,24 @@ const config: NextConfig = {
           : ".next",
   turbopack: { root: path.resolve(process.cwd()) },
   async rewrites() {
-    return [{ source: "/api/:path*", destination: `${url.origin}/api/:path*` }];
+    return {
+      // Keep JSON at these URLs for API clients and serve themed pages to browsers.
+      beforeFiles: ["/national-electricity", "/release-info"].flatMap(
+        (source) =>
+          [
+            { type: "header" as const, key: "accept", value: ".*text/html.*" },
+            { type: "header" as const, key: "rsc", value: "1" },
+          ].map((header) => ({
+            source,
+            has: [header],
+            destination: source + "/view",
+          })),
+      ),
+      afterFiles: [
+        { source: "/api/:path*", destination: `${url.origin}/api/:path*` },
+      ],
+      fallback: [],
+    };
   },
   async headers() {
     return [

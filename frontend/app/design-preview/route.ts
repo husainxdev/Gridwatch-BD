@@ -9,12 +9,17 @@ const asset = (file: string) =>
 const text = (file: string) => asset(file).toString("utf8");
 function previewFonts() {
   let css = "";
-  for (const family of ["hind-siliguri", "inter"]) {
+  for (const family of ["anek-bangla", "hind-siliguri", "inter"]) {
     const root = "@fontsource/" + family + "/";
-    for (const weight of [400, 500, 600, 700]) {
-      for (const subset of family === "inter"
+    const weights = family === "anek-bangla" ? [800] : [400, 500, 600, 700];
+    const subsets =
+      family === "inter"
         ? ["latin"]
-        : ["bengali", "latin"]) {
+        : family === "anek-bangla"
+          ? ["bengali"]
+          : ["bengali", "latin"];
+    for (const weight of weights) {
+      for (const subset of subsets) {
         css += text(root + subset + "-" + weight + ".css").replace(
           /url\(\.\/(.*?woff2)\).*?;/g,
           (_, path: string) =>
@@ -44,18 +49,22 @@ export function GET() {
     "/*" +
     text("leaflet/LICENSE") +
     "*/</style>";
-  const mobile = readFileSync(
-    join(process.cwd(), "src/verdict/compact.css"),
-    "utf8",
-  );
+  const sharedCSS = [
+    "design-tokens.css",
+    "layout.css",
+    "styles.css",
+    "final-theme.css",
+  ]
+    .map((file) => readFileSync(join(process.cwd(), "src", file), "utf8"))
+    .join("\n")
+    .replace(/^@(import|source) .*;$/gm, "");
   const html = readFileSync(
     join(process.cwd(), "design-reference.html"),
     "utf8",
   )
-    .replace("<body>", '<body id="gw">')
     .replace(
-      /<link rel="preconnect"[\s\S]*?<style>/,
-      () => styles + libraries + "<style>",
+      /<link rel="preconnect"[\s\S]*?(?=<\/head>)/,
+      () => styles + libraries + "<style>" + sharedCSS + "</style>",
     )
     .replace(
       "<title>",
@@ -65,11 +74,8 @@ export function GET() {
       '<span class="city-pill"',
       '<a class="city-pill" style="text-decoration:none" href="/" aria-label="মূল সাইটে ফিরুন"',
     )
-    .replace('id="city-pill">সিলেট</span>', 'id="city-pill">নমুনা · ফিরুন</a>')
-    .replace(
-      "isBn ? 'সিলেট' : 'Sylhet'",
-      "isBn ? 'নমুনা · ফিরুন' : 'Demo · Back'",
-    )
+    .replace('id="city-pill">সিলেট</span>', 'id="city-pill">নমুনা</a>')
+    .replace("isBn ? 'সিলেট' : 'Sylhet'", "isBn ? 'নমুনা' : 'Demo'")
     .replaceAll("লাইভ ·", "নমুনা ·")
     .replaceAll("Live ·", "Demo ·")
     .replaceAll("GridWatch BD (", "[নমুনা / Demo] GridWatch BD (")
@@ -81,8 +87,7 @@ export function GET() {
     .replace(
       "Sources: BPDB Sylhet schedules, Open-Meteo weather & local resident reports",
       "Design preview only. All votes, locations, weather and notices are examples.",
-    )
-    .replace("</head>", () => "<style>" + mobile + "</style></head>");
+    );
   return new Response(html, {
     headers: { "Content-Type": "text/html; charset=utf-8" },
   });

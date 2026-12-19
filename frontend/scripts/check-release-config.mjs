@@ -17,6 +17,7 @@ const keys = [
   "RELEASE_REVISION",
   "VERCEL_GIT_COMMIT_SHA",
   "GRIDWATCH_LOCAL_DEMO",
+  "GRIDWATCH_REFERENCE_PREVIEW",
   "NEXT_PUBLIC_DEMO_INSTANCE",
   "GRIDWATCH_TEST_BUILD",
   "GRIDWATCH_LOCAL_WEBSITE",
@@ -41,17 +42,36 @@ try {
   const good = await config(base);
   const headers = await good.headers();
   assert(headers[0].headers.some((h) => h.key === "Strict-Transport-Security"));
-  assert.deepEqual(await good.rewrites(), [
+  const rewrites = await good.rewrites();
+  assert.deepEqual(rewrites.afterFiles, [
     {
       source: "/api/:path*",
       destination: "https://backend.example.com/api/:path*",
     },
   ]);
+  for (const source of ["/national-electricity", "/release-info"]) {
+    assert.deepEqual(
+      rewrites.beforeFiles.filter((rule) => rule.source === source),
+      [
+        {
+          source,
+          has: [{ type: "header", key: "accept", value: ".*text/html.*" }],
+          destination: source + "/view",
+        },
+        {
+          source,
+          has: [{ type: "header", key: "rsc", value: "1" }],
+          destination: source + "/view",
+        },
+      ],
+    );
+  }
   for (const invalid of [
     { GRIDWATCH_API_TARGET: "" },
     { GRIDWATCH_API_TARGET: "http://backend.example.com" },
     { GRIDWATCH_API_TARGET: "https://user:secret@backend.example.com" },
     { NEXT_PUBLIC_E2E_TEST: "1" },
+    { GRIDWATCH_REFERENCE_PREVIEW: "1" },
     { GRIDWATCH_LOCAL_DEMO: "1" },
     { NEXT_PUBLIC_DEMO_INSTANCE: "true" },
     { GRIDWATCH_TEST_BUILD: "1" },
@@ -100,6 +120,7 @@ try {
     { GRIDWATCH_API_TARGET: "https://backend.example.com/api" },
     { GRIDWATCH_API_TARGET: "https://user:secret@backend.example.com" },
     { NEXT_PUBLIC_E2E_TEST: "1" },
+    { GRIDWATCH_REFERENCE_PREVIEW: "1" },
     { GRIDWATCH_LOCAL_DEMO: "1" },
     { NEXT_PUBLIC_DEMO_INSTANCE: "true" },
     { GRIDWATCH_TEST_BUILD: "1" },

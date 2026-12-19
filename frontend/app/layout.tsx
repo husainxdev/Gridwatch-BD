@@ -3,6 +3,7 @@ import { translate } from "../src/locale";
 import { getSiteLocale, shareMetadata, siteOrigin } from "./site-metadata";
 import type { ReactNode } from "react";
 import Providers from "./providers";
+import "@fontsource/anek-bangla/bengali-800.css";
 import "@fontsource/hind-siliguri/400.css";
 import "@fontsource/hind-siliguri/500.css";
 import "@fontsource/hind-siliguri/600.css";
@@ -12,10 +13,8 @@ import "@fontsource/inter/latin-500.css";
 import "@fontsource/inter/latin-600.css";
 import "@fontsource/inter/latin-700.css";
 import "../src/design-tokens.css";
-import "../src/verdict/verdict.css";
-import "../src/verdict/compact.css";
 import "../src/styles.css";
-import "../src/shell.css";
+import "../src/final-theme.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getSiteLocale();
@@ -60,6 +59,9 @@ export default async function RootLayout({
         />
       </head>
       <body>
+        <div className="site-backdrop" aria-hidden="true">
+          <div className="mist-shimmer" />
+        </div>
         <Providers initialLocale={locale}>{children}</Providers>
       </body>
     </html>

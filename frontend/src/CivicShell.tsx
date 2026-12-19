@@ -5,7 +5,7 @@ import {
   DisplayPreferences,
   OfflineBanner,
 } from "./components/DisplayPreferences";
-import { Button, ButtonLink, SectionHeading } from "./components/ui";
+import { Button, ButtonLink } from "./components/ui";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, useCurrentPath } from "./navigation";
 import {
@@ -20,14 +20,13 @@ import {
   LuMenu,
   LuMapPin,
   LuShield,
-  LuX,
   LuZap,
 } from "./icons";
 import toast from "react-hot-toast";
 import { useSession } from "./session";
 import { NotificationBell } from "./Notifications";
 
-import { LuMoon, LuSun, LuRefreshCw } from "react-icons/lu";
+import { LuCloudSun, LuLogIn, LuMoon, LuSun } from "react-icons/lu";
 import { useLabels, read, store } from "./verdict/Controls";
 import NightConstellation from "./verdict/NightConstellation";
 import { createContext, useContext } from "react";
@@ -59,17 +58,7 @@ function AreaRibbon() {
   );
 }
 
-export function CivicShell({
-  children,
-  status,
-  onRefresh,
-  refreshing,
-}: {
-  children: ReactNode;
-  status: ReactNode;
-  onRefresh: () => Promise<void>;
-  refreshing: boolean;
-}) {
+export function CivicShell({ children }: { children: ReactNode }) {
   const lang = useLanguage();
   const { locale, t } = lang;
   const { en, l } = useLabels();
@@ -79,20 +68,25 @@ export function CivicShell({
   useEffect(() => setDark(read("gw_v2_theme") === "dark"), []);
   const { user, checking, signOut } = useSession();
   const menuToggle = useRef<HTMLButtonElement>(null);
-  const desktopToggle = useRef<HTMLButtonElement>(null);
-  const drawer = useRef<HTMLDialogElement>(null);
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  useEffect(() => {
-    const desktop = matchMedia("(min-width: 1060px)");
-    const close = () => {
-      if (desktop.matches) drawer.current?.close();
-    };
-    desktop.addEventListener("change", close);
-    return () => desktop.removeEventListener("change", close);
-  }, []);
-  const [openFor, setOpenFor] = useState<string | null>(null);
+  const menu = useRef<HTMLDivElement>(null);
   const currentPath = useCurrentPath();
+  const [openFor, setOpenFor] = useState<string | null>(null);
   const menuOpen = openFor === currentPath;
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    function dismiss(event: PointerEvent) {
+      if (
+        event.target instanceof Node &&
+        !menu.current?.contains(event.target) &&
+        !document.querySelector("dialog[open]")
+      ) {
+        setOpenFor(null);
+      }
+    }
+    document.addEventListener("pointerdown", dismiss);
+    return () => document.removeEventListener("pointerdown", dismiss);
+  }, [menuOpen]);
   const [signingOut, setSigningOut] = useState(false);
   async function logout() {
     if (signingOut) return;
@@ -106,60 +100,14 @@ export function CivicShell({
       setSigningOut(false);
     }
   }
-  const primaryLinks = (
-    <>
-      <NavLink to="/" end>
-        <LuLayoutGrid aria-hidden="true" />
-        {t(" এলাকার তথ্য")}
-      </NavLink>
-      <NavLink to="/notices">
-        <LuBookOpen aria-hidden="true" />
-        {t(" নোটিশ")}
-      </NavLink>
-      <NavLink to="/activities">
-        <LuCalendar aria-hidden="true" />
-        {t(" কাজের সময়")}
-      </NavLink>
-      <NavLink to="/dashboard">
-        <LuActivity aria-hidden="true" />
-        {t(" ড্যাশবোর্ড")}
-      </NavLink>
-    </>
-  );
-  const moreLinks = (
-    <>
-      <NavLink to="/weather">{l("সিলেটের আবহাওয়া", "Sylhet weather")}</NavLink>
-      {user && (
-        <NavLink to="/notifications">
-          {l("আমার বার্তা", "Notifications")}
-        </NavLink>
-      )}
-      {user && (
-        <NavLink to="/history">
-          <LuClock aria-hidden="true" />
-          {t(" আমার ইতিহাস")}
-        </NavLink>
-      )}
-      <NavLink to="/sources">
-        <LuShield aria-hidden="true" />
-        {t(" উৎস ও তথ্যনীতি")}
-      </NavLink>
-      <NavLink to="/help">
-        <LuCircleHelp aria-hidden="true" />
-        {t(" ব্যবহার নির্দেশনা")}
-      </NavLink>
-      <NavLink to="/tools">
-        <LuZap aria-hidden="true" />
-        {t(" বিদ্যুৎ ও পরিকল্পনার সরঞ্জাম")}
-      </NavLink>
-      {user?.role === "admin" && (
-        <NavLink to="/admin">
-          <LuShield aria-hidden="true" />
-          {t(" অ্যাডমিন")}
-        </NavLink>
-      )}
-    </>
-  );
+  const routes = [
+    { to: "/", label: l("পরিস্থিতি", "Overview"), Icon: LuLayoutGrid },
+    { to: "/areas", label: l("এলাকা", "Areas"), Icon: LuMapPin },
+    { to: "/notices", label: l("বিজ্ঞপ্তি", "Notices"), Icon: LuBookOpen },
+    { to: "/weather", label: l("আবহাওয়া", "Weather"), Icon: LuCloudSun },
+    { to: "/login", label: l("লগইন", "Log in"), Icon: LuLogIn },
+    { to: "/admin", label: l("অ্যাডমিন", "Admin"), Icon: LuShield },
+  ];
   const home = currentPath.split("?")[0] === "/";
   return (
     <Night.Provider value={dark}>
@@ -183,118 +131,11 @@ export function CivicShell({
                 <span className="brand-name">GridWatch BD</span>
                 <span className="city-pill">{l("সিলেট", "Sylhet")}</span>
               </Link>
-              <nav className="civic-main-nav" aria-label={t("প্রধান নেভিগেশন")}>
-                {primaryLinks}
-                <div
-                  className="civic-more"
-                  onBlur={(event) => {
-                    if (
-                      !event.currentTarget.contains(event.relatedTarget) &&
-                      !event.currentTarget.querySelector("dialog[open]")
-                    )
-                      setOpenFor(null);
-                  }}
-                  onKeyDown={(event) => {
-                    if (
-                      event.key === "Escape" &&
-                      menuOpen &&
-                      !event.currentTarget.querySelector("dialog[open]")
-                    ) {
-                      setOpenFor(null);
-                      desktopToggle.current?.focus();
-                    }
-                  }}
-                >
-                  <Button
-                    ref={desktopToggle}
-                    className="btn-ghost"
-                    type="button"
-                    aria-expanded={menuOpen}
-                    aria-controls="secondary-navigation"
-                    onClick={() => setOpenFor(menuOpen ? null : currentPath)}
-                  >
-                    {t("আরও ")}
-                    <LuChevronDown aria-hidden="true" />
-                  </Button>
-                  <div
-                    id="secondary-navigation"
-                    className="civic-dropdown"
-                    hidden={!menuOpen}
-                    onClick={(e) => {
-                      if ((e.target as HTMLElement).closest("a"))
-                        setOpenFor(null);
-                    }}
-                  >
-                    <Link to={services}>{l("সব সেবা", "All services")}</Link>
-                    <NavLink to="/areas">{t(" এলাকা খুঁজুন")}</NavLink>
-                    {moreLinks}
-                    <div
-                      className="account-actions"
-                      data-checking={checking || undefined}
-                    >
-                      {user ? (
-                        <>
-                          <span
-                            className="account-name"
-                            title={user.display_name}
-                          >
-                            {user.display_name.trim().split(/\s+/)[0]}
-                          </span>
-
-                          <Button
-                            className="btn-sm btn-outline"
-                            disabled={signingOut}
-                            onClick={() => void logout()}
-                          >
-                            {signingOut ? t("লগআউট হচ্ছে…") : t("লগআউট")}
-                          </Button>
-                        </>
-                      ) : (
-                        <>
-                          <Link className="account-login" to="/login">
-                            {locale === "bn" ? "প্রবেশ" : t("প্রবেশ")}
-                          </Link>
-                          <ButtonLink
-                            className="btn-sm btn-primary"
-                            to="/register"
-                          >
-                            {t("অ্যাকাউন্ট খুলুন")}
-                          </ButtonLink>
-                        </>
-                      )}
-                    </div>
-
-                    <div className="extra-controls">
-                      <AreaRibbon />
-                      <DisplayPreferences />
-                      <a href="#emergency-contact">
-                        <LuPhone aria-hidden="true" />
-                        {t("জরুরি কল")}
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              </nav>
-
-              {checking && (
-                <span className="sr-only" role="status">
-                  {t("সেশন যাচাই হচ্ছে…")}
-                </span>
-              )}
               <div className="top-actions">
-                <span className="live-pill">{status}</span>
-                <button
-                  className={"btn-refresh" + (refreshing ? " spinning" : "")}
-                  aria-label={l("রিফ্রেশ", "Refresh")}
-                  disabled={refreshing}
-                  onClick={onRefresh}
-                >
-                  <LuRefreshCw size={14} />
-                  <span>{l("রিফ্রেশ", "Refresh")}</span>
-                </button>
                 <button
                   className="icon-btn"
                   id="lang-toggle"
+                  aria-label={l("Change language to English", "বাংলায় দেখুন")}
                   onClick={() => lang.choose(en ? "bn" : "en")}
                 >
                   {en ? "বাং" : "EN"}
@@ -312,111 +153,114 @@ export function CivicShell({
                     store("gw_v2_theme", dark ? "light" : "dark");
                   }}
                 >
-                  {dark ? <LuSun size={16} /> : <LuMoon size={16} />}
+                  {dark ? (
+                    <LuSun aria-hidden size={19} />
+                  ) : (
+                    <LuMoon aria-hidden size={19} />
+                  )}
                 </button>
-
-                {user && <NotificationBell userId={user.id} />}
-                <Button
-                  className="btn-ghost civic-mobile-toggle"
-                  type="button"
-                  ref={menuToggle}
-                  aria-label={t("মেনু খুলুন")}
-                  aria-haspopup="dialog"
-                  aria-expanded={drawerOpen}
-                  aria-controls="site-drawer"
-                  onClick={() => {
-                    drawer.current?.showModal();
-                    setDrawerOpen(true);
+                <div
+                  className="site-menu"
+                  ref={menu}
+                  onKeyDown={(event) => {
+                    if (
+                      event.key === "Escape" &&
+                      menuOpen &&
+                      !(event.target as HTMLElement).closest("dialog")
+                    ) {
+                      setOpenFor(null);
+                      menuToggle.current?.focus();
+                    }
                   }}
                 >
-                  <LuMenu aria-hidden="true" />
-                </Button>
+                  <button
+                    className="icon-btn"
+                    type="button"
+                    ref={menuToggle}
+                    aria-label={
+                      menuOpen ? t("মেনু বন্ধ করুন") : t("মেনু খুলুন")
+                    }
+                    aria-expanded={menuOpen}
+                    aria-controls="site-navigation"
+                    onClick={() => setOpenFor(menuOpen ? null : currentPath)}
+                  >
+                    <LuMenu aria-hidden size={22} />
+                  </button>
+                  <div
+                    id="site-navigation"
+                    className="site-menu-popup"
+                    hidden={!menuOpen}
+                    onClick={(event) => {
+                      const link = (event.target as HTMLElement).closest("a");
+                      if (link && !link.closest("dialog")) {
+                        setOpenFor(null);
+                        menuToggle.current?.focus();
+                      }
+                    }}
+                  >
+                    <nav aria-label={t("প্রধান নেভিগেশন")}>
+                      {routes.map(({ to, label, Icon }) => (
+                        <NavLink to={to} key={to} end={to === "/"}>
+                          <Icon aria-hidden size={18} /> {label}
+                        </NavLink>
+                      ))}
+                    </nav>
+                    <details className="site-menu-more">
+                      <summary>
+                        {l("আরও সেবা ও সেটিংস", "More services and settings")}
+                      </summary>
+                      <Link to={services}>{l("সব সেবা", "All services")}</Link>
+                      <NavLink to="/dashboard">
+                        <LuActivity aria-hidden /> {t(" ড্যাশবোর্ড")}
+                      </NavLink>
+                      <NavLink to="/activities">
+                        <LuCalendar aria-hidden /> {t(" কাজের সময়")}
+                      </NavLink>
+                      <NavLink to="/tools">
+                        <LuZap aria-hidden /> {l("সরঞ্জাম", "Tools")}
+                      </NavLink>
+                      <NavLink to="/sources">
+                        <LuShield aria-hidden /> {t(" উৎস ও তথ্যনীতি")}
+                      </NavLink>
+                      <NavLink to="/help">
+                        <LuCircleHelp aria-hidden /> {t(" ব্যবহার নির্দেশনা")}
+                      </NavLink>
+                      <AreaRibbon />
+                      <DisplayPreferences />
+                      {checking ? (
+                        <span role="status">{t("সেশন যাচাই হচ্ছে…")}</span>
+                      ) : user ? (
+                        <>
+                          <NavLink to="/history">
+                            <LuClock aria-hidden /> {t(" আমার ইতিহাস")}
+                          </NavLink>
+                          <NotificationBell userId={user.id} />
+                          <Button
+                            className="btn-outline"
+                            disabled={signingOut}
+                            onClick={() => void logout()}
+                          >
+                            {signingOut ? t("লগআউট হচ্ছে…") : t("লগআউট")}
+                          </Button>
+                        </>
+                      ) : (
+                        <ButtonLink className="btn-primary" to="/register">
+                          {t("অ্যাকাউন্ট খুলুন")}
+                        </ButtonLink>
+                      )}
+                    </details>
+                    <div className="site-menu-emergency">
+                      <LuPhone aria-hidden size={16} />
+                      <a href="tel:999">{l("জরুরি ৯৯৯", "Emergency 999")}</a>
+                      <span aria-hidden>·</span>
+                      <a href="tel:16200">
+                        {l("অভিযোগ ১৬২০০", "Complaints 16200")}
+                      </a>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
-            <dialog
-              ref={drawer}
-              id="site-drawer"
-              className="civic-drawer"
-              aria-labelledby="drawer-title"
-              onClose={() => {
-                setDrawerOpen(false);
-                menuToggle.current?.focus();
-              }}
-              onClick={(event) => {
-                if (event.target === event.currentTarget)
-                  event.currentTarget.close();
-              }}
-            >
-              <div className="civic-drawer-content">
-                <div className="civic-drawer-heading">
-                  <SectionHeading id="drawer-title">{t("মেনু")}</SectionHeading>
-                  <Button
-                    className="btn-ghost"
-                    type="button"
-                    aria-label={t("মেনু বন্ধ করুন")}
-                    aria-expanded="true"
-                    aria-controls="site-drawer"
-                    onClick={() => drawer.current?.close()}
-                  >
-                    <LuX aria-hidden="true" />
-                  </Button>
-                </div>
-                <nav
-                  aria-label={t("প্রধান নেভিগেশন")}
-                  onClick={(event) => {
-                    if ((event.target as HTMLElement).closest("a"))
-                      drawer.current?.close();
-                  }}
-                >
-                  {primaryLinks}
-                  <NavLink to="/areas">
-                    <LuMapPin aria-hidden="true" />
-                    {t(" এলাকা খুঁজুন")}
-                  </NavLink>
-                  <Link to={services}>{l("সব সেবা", "All services")}</Link>
-                  <details className="civic-drawer-more">
-                    <summary>{l("আরও", "More")}</summary>
-                    {moreLinks}
-                  </details>
-                </nav>
-                <AreaRibbon />
-                <DisplayPreferences />
-                <div className="mobile-account-menu">
-                  {user ? (
-                    <>
-                      <p className="mobile-account-name">{user.display_name}</p>
-                      <Button
-                        className="btn-outline"
-                        disabled={signingOut}
-                        onClick={() => {
-                          drawer.current?.close();
-                          void logout();
-                        }}
-                      >
-                        {signingOut ? t("লগআউট হচ্ছে…") : t("লগআউট")}
-                      </Button>
-                    </>
-                  ) : (
-                    <>
-                      <ButtonLink
-                        className="btn-primary"
-                        to="/register"
-                        onClick={() => drawer.current?.close()}
-                      >
-                        {t("অ্যাকাউন্ট খুলুন")}
-                      </ButtonLink>
-                      <ButtonLink
-                        className="btn-outline"
-                        to="/login"
-                        onClick={() => drawer.current?.close()}
-                      >
-                        {t("প্রবেশ")}
-                      </ButtonLink>
-                    </>
-                  )}
-                </div>
-              </div>
-            </dialog>
           </header>
           <OfflineBanner />
           {process.env.NEXT_PUBLIC_DEMO_INSTANCE === "true" && (
