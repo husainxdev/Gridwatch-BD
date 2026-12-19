@@ -72,7 +72,7 @@ test("Light and night layouts", async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.evaluate(() => document.fonts.ready);
       const hero = await page.locator(".hero-card").boundingBox();
-      await expect(page.locator(".hero-info")).toBeVisible();
+      await expect(page.locator(".hero-metadata > div")).toHaveCount(2);
       await expect(page.locator(".report-actions .btn-report")).toHaveCount(3);
       await expect(page.locator(".hero-live-bar .live-pill")).toBeVisible();
       await page.getByRole("button", { name: "মেনু খুলুন" }).click();
@@ -240,12 +240,26 @@ test("Public sample link opens the populated dashboard without submitting real r
     /noindex/,
   );
 
-  await expect(page.locator(".btn-share")).toHaveCount(0);
-  await page
-    .locator(".report-actions")
+  await expect(page.locator(".btn-share")).toBeVisible();
+  const reports = page.locator(".report-actions");
+  await reports
     .getByRole("button", { name: "বিদ্যুৎ আছে", exact: true })
     .click();
   await expect(page.locator(".report-result")).toContainText("নমুনা রিপোর্ট");
+  await expect(page.locator(".nearby-votes").first()).toHaveText("১৪/১৬ একমত");
+  await reports.getByRole("button", { name: "বারবার যাচ্ছে-আসছে" }).click();
+  await expect(page.locator(".nearby-votes").first()).toHaveText("১৪/১৬ একমত");
+  await page
+    .locator(".area-pills")
+    .getByRole("button", { name: "আম্বরখানা" })
+    .click();
+  await expect(page.locator(".hero-card")).toHaveAttribute(
+    "data-status",
+    "off",
+  );
+  await expect(
+    reports.getByRole("button", { name: "এখনো আসেনি" }),
+  ).toBeVisible();
   expect(submissions).toEqual([]);
 
   await page.getByRole("link", { name: "বাস্তব তথ্য দেখুন" }).click();
