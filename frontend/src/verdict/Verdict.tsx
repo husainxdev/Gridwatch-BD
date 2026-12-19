@@ -252,12 +252,12 @@ export default function Verdict({
       <section className="page-head">
         <div>
           <h1 className="page-title">
-            {l("বিদ্যুৎ সরবরাহ পরিস্থিতি", "Electricity supply status")}
+            {l("আপনার এলাকায় বিদ্যুৎ আছে?", "Is there power in your area?")}
           </h1>
           <p className="page-sub">
             {l(
-              "ঘোষিত শিডিউল ও বাসিন্দাদের জমা দেওয়া রিপোর্টের ভিত্তিতে হালনাগাদ",
-              "Based on announced schedules and resident reports",
+              "এলাকা খুঁজে সর্বশেষ অবস্থা ও ঘোষিত সময়সূচি দেখুন।",
+              "Search for an area to see its latest status and announced schedules.",
             )}
           </p>
         </div>
