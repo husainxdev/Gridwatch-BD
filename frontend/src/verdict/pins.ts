@@ -1,7 +1,13 @@
 const key = "gw_v2_pinned";
-export function pinnedAreas(): string[] {
+export const pinKey = (account?: string) =>
+  account ? key + ":" + account : key;
+export const placePinKey = (account?: string) =>
+  account ? "gridwatch-place-pins:" + account : "gridwatch-place-pins";
+export function pinnedAreas(account?: string): string[] {
   try {
-    const ids: unknown = JSON.parse(localStorage.getItem(key) ?? "[]");
+    const ids: unknown = JSON.parse(
+      localStorage.getItem(pinKey(account)) ?? "[]",
+    );
     return Array.isArray(ids)
       ? [
           ...new Set(
@@ -17,4 +23,3 @@ export function pinnedAreas(): string[] {
     return [];
   }
 }
-export const pinKey = key;

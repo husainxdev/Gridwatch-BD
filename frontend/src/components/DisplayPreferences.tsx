@@ -50,7 +50,14 @@ export function DisplayPreferences() {
       const preference = window.localStorage.getItem("gridwatch-font-size");
       if (preference === "large" || preference === "larger")
         setSize(preference);
-      setLowData(window.localStorage.getItem("gridwatch-low-data") === "1");
+      const dataPreference = localStorage.getItem("gridwatch-low-data");
+      const connection = (
+        navigator as Navigator & { connection?: { saveData?: boolean } }
+      ).connection;
+      setLowData(
+        dataPreference === "1" ||
+          (dataPreference === null && connection?.saveData === true),
+      );
       setPauseHeading(
         window.localStorage.getItem("gridwatch-pause-heading") === "1",
       );
@@ -232,8 +239,10 @@ export function DisplayPreferences() {
         </div>
         <div className="reading-settings-row">
           <div>
-            <span id={`${id}-data`}>{t("কম ডেটা")}</span>
-            <small id={`${id}-data-help`}>{t("ছবি ও অ্যানিমেশন কমান")}</small>
+            <span id={`${id}-data`}>{t("লাইট মোড")}</span>
+            <small id={`${id}-data-help`}>
+              {t("কাচের প্রভাব ও অ্যানিমেশন বন্ধ রাখুন")}
+            </small>
           </div>
           <Button
             type="button"

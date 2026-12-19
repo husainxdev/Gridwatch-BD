@@ -163,7 +163,7 @@ function AreaStore({
           initialVisit.current &&
           url.pathname === "/" &&
           !url.searchParams.has("location_id")
-            ? pinnedAreas()[0]
+            ? pinnedAreas(account)[0]
             : undefined;
         if (account) {
           result = await api<Preference>(accountPath, {

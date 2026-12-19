@@ -210,7 +210,7 @@ export async function api<T>(
   const timeoutId = setTimeout(() => {
     timedOut = true;
     timeoutController.abort();
-  }, 12000);
+  }, 8000);
   let response: Response;
   try {
     response = await fetch(base + path, {
