@@ -212,3 +212,21 @@
   font-weight: 650;
   line-height: 1.45;
 }
+
+#gw .hero-card {
+  padding: clamp(14px, 2.4vw, 22px);
+}
+
+#gw .hero-card .hero-live-bar {
+  margin-bottom: 10px;
+}
+
+#gw .hero-card .hero-icon-wrap {
+  width: clamp(40px, 7vw, 52px);
+  height: clamp(40px, 7vw, 52px);
+}
+
+#gw .hero-card .hero-action-bar {
+  margin-top: 14px;
+  padding-top: 10px;
+}

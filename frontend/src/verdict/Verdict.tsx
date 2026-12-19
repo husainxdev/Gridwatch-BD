@@ -444,23 +444,6 @@ export default function Verdict({
           </a>
         )}
 
-        <dl className="hero-metadata">
-          <div>
-            <dt>{l("এলাকা / ওয়ার্ড", "Area / ward")}</dt>
-            <dd>{neighborhood ? wardFor(neighborhood) : areaName}</dd>
-          </div>
-          <div>
-            <dt>{l("সংযোগ এলাকা / ফিডার", "Connection area / feeder")}</dt>
-            <dd>
-              {sample
-                ? l("বিভাগ-১ · ফিডার-০৪", "Division 1 · Feeder 04")
-                : area?.kind === "feeder" && hasConnection
-                  ? name(area)
-                  : l("ফিডার নিশ্চিত নয়", "Feeder unconfirmed")}
-            </dd>
-          </div>
-        </dl>
-
         <div className="hero-action-bar">
           <p className="report-prompt">
             {l(
