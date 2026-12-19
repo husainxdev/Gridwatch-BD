@@ -19,9 +19,10 @@ test("Next routes support direct loads, client navigation and real 404 status", 
     ).nextNavigationMarker = value;
     return value;
   });
+  await page.getByRole("button", { name: "মেনু খুলুন" }).click();
   await page
     .getByRole("navigation", { name: "প্রধান নেভিগেশন" })
-    .getByRole("link", { name: "নোটিশ", exact: true })
+    .getByRole("link", { name: "বিজ্ঞপ্তি", exact: true })
     .click();
   await expect(page).toHaveURL(/\/notices$/);
   await expect(page.locator("main h1")).toBeVisible();
