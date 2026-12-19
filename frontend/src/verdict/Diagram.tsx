@@ -123,7 +123,9 @@ export function Diagram({
       x.starts_at === n?.starts_at && x.notice.source_url === n?.source_url,
   )?.notice.source_name;
   // Bangladesh standard time is UTC+6 year-round.
-  const currentHour = new Date(now + 6 * hour).getUTCHours();
+  const localHour = new Date(now + 6 * hour).getUTCHours();
+  // Keep the labeled sample outage inside the visible window late at night.
+  const currentHour = sample ? Math.min(20, localHour) : localHour;
   const start = (Math.floor(now / hour) - currentHour) * hour;
   const cells = Array.from({ length: 24 }, (_, i) => {
     const t = start + i * hour;

@@ -1,7 +1,7 @@
 import { searchNeighborhoods, type Neighborhood } from "./neighborhoods";
 import { pinKey, placePinKey } from "./pins";
 import { useEffect, useRef, useState } from "react";
-import { LuSearch, LuX, LuPin, LuBell } from "react-icons/lu";
+import { LuSearch, LuShare2, LuX, LuPin, LuBell } from "react-icons/lu";
 import toast from "react-hot-toast";
 import { api, type Location } from "../client";
 import { usePlaceLabel, useLanguage } from "../language";
@@ -108,7 +108,7 @@ export function Search({
     <div className="search-wrap">
       <div className="search-input-box">
         <span className="search-icon">
-          <LuSearch size={16} />
+          <LuSearch size={18} aria-hidden />
         </span>
         <input
           ref={input}
@@ -201,8 +201,10 @@ export function Actions({
   pins,
   update,
   neighborhood,
+  sample,
 }: {
   neighborhood?: Neighborhood;
+  sample: boolean;
   pins: string[];
   update: (ids: string[]) => void;
 }) {
@@ -214,6 +216,23 @@ export function Actions({
   const locationKey = neighborhood ? "place:" + neighborhood.en : area?.id;
   const key = "gw_alerts_" + (user?.id ?? "guest") + ":" + locationKey;
   const pinned = !!locationKey && pins.includes(locationKey);
+  async function share() {
+    const url = new URL("/", window.location.origin);
+    if (sample) url.searchParams.set("preview", "sample");
+    if (neighborhood) url.searchParams.set("neighborhood", neighborhood.en);
+    else if (area) url.searchParams.set("location_id", area.id);
+    try {
+      if (navigator.share)
+        await navigator.share({ title: "GridWatch BD", url: url.href });
+      else {
+        await navigator.clipboard.writeText(url.href);
+        toast.success(l("লিংক কপি হয়েছে", "Link copied"));
+      }
+    } catch (error) {
+      if (!(error instanceof Error && error.name === "AbortError"))
+        toast.error(l("শেয়ার করা যায়নি", "Could not share"));
+    }
+  }
   return (
     <>
       <button
@@ -245,6 +264,9 @@ export function Actions({
         }}
       >
         <LuBell size={16} aria-hidden /> {l("অ্যালার্ট", "Alerts")}
+      </button>
+      <button className="btn-share" type="button" onClick={() => void share()}>
+        <LuShare2 size={16} aria-hidden /> {l("শেয়ার", "Share")}
       </button>
       <dialog
         ref={modal}

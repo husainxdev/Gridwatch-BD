@@ -3,6 +3,7 @@
   --bg: #f1f2f4;
   --surface: rgba(255, 255, 255, 0.82);
   --surface-muted: #eef0f3;
+  --surface-solid: #ffffff;
   --dialog: #fafafa;
   --border: rgba(15, 23, 42, 0.1);
   --border-strong: rgba(15, 23, 42, 0.23);
@@ -65,6 +66,7 @@
   --bg: #14161a;
   --surface: rgba(24, 26, 32, 0.8);
   --surface-muted: #24262c;
+  --surface-solid: #181a20;
   --dialog: #1c1e24;
   --border: rgba(255, 255, 255, 0.12);
   --border-strong: rgba(255, 255, 255, 0.26);
@@ -72,7 +74,7 @@
   --text-secondary: #cbd5e1;
   --pill-active-bg: #f8fafc;
   --pill-active-text: #09090b;
-  --progress: #18181b;
+  --progress: #e2e8f0;
   --topbar: rgba(18, 20, 24, 0.82);
   --topbar-border: rgba(255, 255, 255, 0.1);
   --backdrop: linear-gradient(180deg, #1e2024 0%, #14161a 45%, #090a0c 100%);

@@ -29,7 +29,7 @@ export default function NightConstellation({ dark }: { dark: boolean }) {
         rafId = null;
         return;
       }
-      const minDelta = window.innerWidth < 768 ? 1000 / 30 : 1000 / 60; // ~30fps mobile cap
+      const minDelta = window.innerWidth < 768 ? 1000 / 15 : 1000 / 24;
       if (ts - lastFrame >= minDelta) {
         lastFrame = ts;
         ctx.clearRect(0, 0, canvas.width, canvas.height);

@@ -1878,6 +1878,9 @@ dialog.reading-panel {
   z-index: -1;
   isolation: isolate;
 }
+.mist-shimmer {
+  position: absolute;
+}
 #gw .topbar-inner {
   flex-wrap: nowrap;
   min-height: 62px;
@@ -2080,12 +2083,15 @@ dialog.reading-panel {
 #gw .hero-card .hero-icon-wrap {
   margin-top: 3px;
 }
-#gw .hero-main .hero-weather {
+#gw .hero-card .hero-weather {
   display: inline-flex;
   align-items: center;
   gap: 7px;
   margin-top: 11px;
   padding: 4px 12px;
+}
+#gw .hero-weather > svg {
+  flex-shrink: 0;
 }
 #gw .nearby-list .nearby-row {
   min-height: 59px;
@@ -2114,7 +2120,7 @@ dialog.reading-panel {
 
 /* Overview spacing measured from the supplied desktop reference. */
 #gw .topbar-inner {
-  min-height: 74px;
+  min-height: 64px;
   padding-inline: 24px;
 }
 #gw .top-actions .icon-btn {
@@ -2174,7 +2180,7 @@ dialog.reading-panel {
   display: inline-block;
   margin-inline-start: 8px;
 }
-#gw .hero-main .hero-weather {
+#gw .hero-card .hero-weather {
   min-height: 38px;
   margin-top: 14px;
 }
@@ -2231,6 +2237,75 @@ dialog.reading-panel {
 #gw .map-caveat {
   margin-top: 3px;
 }
+#gw .site-footer {
+  width: calc(100% - 48px);
+  max-width: 1152px;
+  margin-inline: auto;
+  margin-block-end: 16px;
+  padding: 16px 20px;
+}
+#gw .footer-sources p {
+  margin: 0;
+}
+#gw .diagram-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+#gw .power-legend {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  margin-block: 8px;
+}
+#gw .schedule-progress-label {
+  display: block;
+  margin-block-start: 8px;
+}
+#gw .diagram-canvas {
+  position: relative;
+  padding-top: 6px;
+}
+#gw .diagram-svg.power-plot {
+  height: 100px;
+}
+#gw .chart-now-label {
+  position: absolute;
+  inset-block-start: 0;
+  transform: translateX(-50%);
+  padding: 1px 7px;
+  pointer-events: none;
+}
+#gw .chart-time-ticks {
+  display: flex;
+  justify-content: space-between;
+  gap: 2px;
+}
+#gw .services .auth-portal {
+  margin: 0 auto;
+  width: 100%;
+  max-width: 920px;
+  align-items: start;
+}
+#gw .auth-methods {
+  display: flex;
+  gap: 8px;
+  margin-block: 12px;
+}
+#gw .auth-methods .btn {
+  min-height: 48px;
+  flex: 1;
+}
+#gw .auth-guest {
+  min-height: 48px;
+  margin-top: 12px;
+  text-align: center;
+  justify-content: center;
+}
+#gw .auth-portal :is(.input, .form-stack > button, .password-control > button) {
+  min-height: 48px;
+}
 
 @media (max-width: 860px) {
   #gw .search-wrap {
@@ -2243,7 +2318,7 @@ dialog.reading-panel {
 
 @media (max-width: 640px) {
   #gw .topbar-inner {
-    min-height: 62px;
+    min-height: 64px;
     padding-inline: 10px;
   }
   #gw .top-actions .icon-btn {
@@ -2328,6 +2403,13 @@ dialog.reading-panel {
   #gw .bottom-grid .seg-btn {
     padding-inline: 8px;
   }
+  #gw .site-footer {
+    width: calc(100% - 24px);
+    padding: 12px;
+  }
+  #gw .services .auth-showcase {
+    display: none;
+  }
 }
 
 @media (max-width: 350px) {
@@ -2345,4 +2427,10 @@ dialog.reading-panel {
   gap: 8px;
   flex-wrap: wrap;
   flex-basis: 100%;
+}
+
+@media (pointer: coarse) {
+  #gw .search-kbd {
+    display: none;
+  }
 }

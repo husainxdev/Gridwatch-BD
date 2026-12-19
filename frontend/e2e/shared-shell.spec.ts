@@ -11,9 +11,7 @@ async function layout(page: Page, path: string) {
     await page.keyboard.press("Escape");
   }
   await expect(page.locator(".topbar")).toHaveCount(1);
-  await expect(page.locator(".site-footer")).toContainText(
-    /নম্বর যাচাই বাকি|number pending confirmation/,
-  );
+  await expect(page.locator(".site-footer a[href='tel:16200']")).toBeVisible();
   await expect(page.locator(".site-footer a[href='tel:999']")).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   for (const width of [390, 768, 1060, 1440]) {
@@ -76,18 +74,22 @@ test("Signed in dashboard, planning, notifications and administrative routes", a
     .fill(process.env.BROWSER_TEST_PASSWORD!);
   await page.locator("form .btn-primary").click();
   await expect(page.locator(".dashboard-view")).toBeVisible();
-  for (const path of [
-    "/dashboard",
-    "/history",
-    "/activities",
-    "/notifications",
-    "/notifications/settings",
-    "/admin",
-    "/admin?tab=notices",
-    "/admin?tab=offices",
-  ]) {
-    await layout(page, path);
-    await expect(page).not.toHaveURL(/login/);
+  for (const theme of ["light", "dark"]) {
+    if (theme === "dark") await page.locator("#theme-toggle").click();
+    for (const path of [
+      "/dashboard",
+      "/history",
+      "/activities",
+      "/notifications",
+      "/notifications/settings",
+      "/admin",
+      "/admin?tab=notices",
+      "/admin?tab=offices",
+    ]) {
+      await layout(page, path);
+      await expect(page.locator("#gw")).toHaveAttribute("data-theme", theme);
+      await expect(page).not.toHaveURL(/login/);
+    }
   }
 });
 test("Opening the homepage restores a verified pin without overriding a direct area link", async ({

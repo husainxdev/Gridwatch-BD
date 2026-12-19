@@ -3,20 +3,42 @@ import { expect, test } from "@playwright/test";
 test("the responsive overview keeps navigation and reading preferences usable", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/?preview=sample");
-  await expect(page.locator(".desktop-nav")).toBeVisible();
+  await expect(page.locator(".topbar-inner > nav")).toHaveCount(0);
   await expect(page.locator(".hero-headline")).toContainText("জিন্দাবাজার");
   await expect(page.locator(".hero-consensus")).toContainText(
     "নির্ভরযোগ্যতা উচ্চ",
   );
-  await expect(page.locator(".hero-card .btn-share")).toHaveCount(0);
-  await page.setViewportSize({ width: 360, height: 800 });
-  await expect(page.locator(".desktop-nav")).toBeHidden();
+  await expect(page.locator(".hero-card .btn-share")).toBeVisible();
+  await expect(page.locator(".hero-metadata > div")).toHaveCount(2);
+  await expect(page.locator(".search-icon")).toBeVisible();
+  await expect(page.locator(".nearby-votes").first()).toHaveText("১৩/১৫ একমত");
+  await expect(page.locator(".progress-bar")).toHaveCSS(
+    "background-color",
+    "rgb(24, 24, 27)",
+  );
+  await page.locator("#theme-toggle").click();
+  await expect(page.locator(".progress-bar")).toHaveCSS(
+    "background-color",
+    "rgb(226, 232, 240)",
+  );
+  await expect(page.locator(".area-pill.active")).toHaveCSS(
+    "background-color",
+    "rgb(248, 250, 252)",
+  );
+  await page.setViewportSize({ width: 390, height: 800 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
-    360,
+    390,
   );
   await page.getByRole("button", { name: "মেনু খুলুন" }).click();
+  await expect(page.locator("#site-navigation nav a")).toHaveCount(6);
+  await expect(
+    page.locator("#site-navigation nav a[aria-current=page]"),
+  ).toHaveAttribute("href", "/");
+  await expect(
+    page.locator('#site-navigation a[href="tel:16200"]'),
+  ).toBeVisible();
   await page.locator(".site-menu-more summary").click();
   await page.getByRole("button", { name: "পড়ার সুবিধা" }).click();
   await page.getByRole("switch", { name: "লাইট মোড" }).click();
