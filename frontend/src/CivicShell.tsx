@@ -335,9 +335,6 @@ export function CivicShell({ children }: { children: ReactNode }) {
                 <Link to="/sources">{t("তথ্যের উৎস")}</Link>
                 <Link to="/privacy">{t("গোপনীয়তা")}</Link>
                 <Link to="/progress">{l("অগ্রগতি", "Progress")}</Link>
-                <Link to="/?preview=sample">
-                  {l("নমুনা দেখুন", "View demo")}
-                </Link>
                 <a href="#emergency-contact">{t("যোগাযোগ")}</a>
                 <a className="back-to-top" href="#main">
                   <LuChevronDown aria-hidden="true" />

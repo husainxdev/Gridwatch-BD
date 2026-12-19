@@ -1,0 +1,401 @@
+/* Restores the reference palette without changing the current layout or data. */
+:root {
+  --bg: #f1eaff;
+  --backdrop-base: #e2efff;
+  --backdrop: linear-gradient(145deg, #fce5f0, #f3e9fb 52%, #e2efff);
+  --surface: rgb(255 255 255 / 0.8);
+  --surface-muted: #f1eaf8;
+  --surface-solid: #fcf9ff;
+  --dialog: #fcf9ff;
+  --border: rgb(76 48 106 / 0.14);
+  --border-strong: rgb(76 48 106 / 0.32);
+  --topbar: rgb(255 255 255 / 0.72);
+  --topbar-border: rgb(76 48 106 / 0.11);
+  --control-border: rgb(76 48 106 / 0.16);
+  --brand-accent: #793669;
+  --brand-tint: #fce4ef;
+  --violet-accent: #623a88;
+  --violet-tint: #eee4fb;
+  --fresh-tint: #def2e9;
+  --on-hero-bg: linear-gradient(180deg, #d4efea, #fcf9ff 58%);
+  --off-hero-bg: linear-gradient(180deg, #f7d9e5, #fcf9ff 58%);
+  --unk-hero-bg: linear-gradient(180deg, #ebe7f6, #fcf9ff 58%);
+  --warn-color: #803707;
+  --warn-bg: #fff0d6;
+  --warn-border: #e9c098;
+  --progress: linear-gradient(90deg, #db3478, #087d9d);
+}
+
+:root[data-theme="dark"] {
+  --bg: #17152e;
+  --backdrop-base: #13253c;
+  --backdrop: linear-gradient(145deg, #321d40, #23203f 55%, #13253c);
+  --surface: rgb(24 24 48 / 0.86);
+  --surface-muted: #302a4b;
+  --surface-solid: #231f3d;
+  --dialog: #231f3d;
+  --border: rgb(214 205 255 / 0.2);
+  --border-strong: rgb(214 205 255 / 0.35);
+  --topbar: rgb(25 22 48 / 0.95);
+  --topbar-border: rgb(214 205 255 / 0.13);
+  --text: #f4f0fc;
+  --text-secondary: #c7c4da;
+  --brand-accent: #ffadd0;
+  --brand-tint: #512b48;
+  --violet-accent: #dcc3fa;
+  --violet-tint: #43335d;
+  --fresh-tint: #173c38;
+  --on-hero-bg: linear-gradient(180deg, #153c3a, #231f3d 63%);
+  --off-hero-bg: linear-gradient(180deg, #50283e, #231f3d 63%);
+  --unk-hero-bg: linear-gradient(180deg, #34304d, #231f3d 63%);
+  --warn-color: #ffd09b;
+  --warn-bg: #412a18;
+  --warn-border: #8a6447;
+  --progress: linear-gradient(90deg, #ff72b5, #59d5ed);
+}
+
+#gw .brand-icon,
+#gw[data-theme="dark"] .brand-icon {
+  color: #39253e;
+  background: linear-gradient(140deg, #ff80ae, #ffbd71);
+  box-shadow: 0 4px 14px rgb(255 79 144 / 0.24);
+}
+
+#gw .site-footer {
+  background: transparent;
+}
+
+#gw :is(.status-chip, .row-pill).on {
+  background-color: var(--on-bg);
+  border-color: var(--on-border);
+  color: var(--on-color);
+}
+
+#gw :is(.status-chip, .row-pill).off {
+  background-color: var(--off-bg);
+  border-color: var(--off-border);
+  color: var(--off-color);
+}
+
+#gw :is(.status-chip, .row-pill).unknown {
+  background-color: var(--unk-bg);
+  border-color: var(--unk-border);
+  color: var(--unk-color);
+}
+
+/* Make the locality indicators visible without changing what each color means. */
+#gw .area-pills .neighborhood-pill .status-dot {
+  inline-size: 10px;
+  block-size: 10px;
+  flex: 0 0 10px;
+  box-shadow: 0 0 0 2px var(--surface-solid);
+}
+
+#gw .area-pills .neighborhood-pill.active .status-dot {
+  box-shadow: 0 0 0 2px
+    color-mix(in srgb, var(--pill-active-text) 65%, transparent);
+}
+
+/* Decorative Keane Bridge-inspired steelwork, separate from live status indicators. */
+.keane-bridge-glow {
+  position: absolute;
+  inset: auto 0 clamp(6px, 2vh, 24px);
+  inline-size: min(96vw, 1040px);
+  block-size: auto;
+  margin-inline: auto;
+  opacity: 0.48;
+  pointer-events: none;
+}
+
+.keane-bridge-span {
+  stroke: #946f99;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.keane-bridge-river {
+  stroke: #8f9ed2;
+  stroke-width: 1;
+  opacity: 0.48;
+}
+
+.keane-bridge-lamps {
+  stroke: #a65134;
+  stroke-width: 4.5;
+  stroke-dasharray: 0 9.5;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 4px #ffbd78);
+}
+
+:root[data-theme="dark"] .keane-bridge-glow {
+  opacity: 0.64;
+}
+
+:root[data-theme="dark"] .keane-bridge-span {
+  stroke: #ad8ac3;
+}
+
+:root[data-theme="dark"] .keane-bridge-lamps {
+  stroke: #ffd59f;
+}
+
+:root[data-low-data="true"] .keane-bridge-lamps {
+  filter: none;
+}
+
+.verdict-status-heading {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+.verdict-live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: #be2345;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+:root[data-theme="dark"] .verdict-live-badge {
+  color: #ff92a5;
+}
+
+.verdict-live-badge svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.verdict-live-wave {
+  transform-origin: center;
+  animation: verdict-signal-wave 1.8s ease-out infinite;
+}
+
+.verdict-live-wave-outer {
+  animation-delay: 240ms;
+}
+
+@keyframes verdict-signal-wave {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scaleX(0.94);
+  }
+  45% {
+    opacity: 1;
+    transform: scaleX(1.05);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .verdict-live-wave {
+    animation: none;
+  }
+}
+
+:root[data-low-data="true"] .verdict-live-wave {
+  animation: none;
+}
+
+#gw .verdict-status-line {
+  margin: 4px 0 0;
+  font-size: clamp(0.95rem, 2vw, 1.2rem);
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+#gw .hero-card {
+  padding: clamp(14px, 2.4vw, 22px);
+}
+
+#gw .hero-card .hero-live-bar {
+  margin-bottom: 10px;
+}
+
+#gw .hero-card .hero-icon-wrap {
+  width: clamp(40px, 7vw, 52px);
+  height: clamp(40px, 7vw, 52px);
+}
+
+#gw .hero-card .hero-action-bar {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 0;
+}
+
+#gw .hero-card {
+  isolation: isolate;
+}
+
+#gw .hero-card > :not(.verdict-bridge-backdrop) {
+  position: relative;
+  z-index: 1;
+}
+
+#gw .verdict-bridge-backdrop {
+  position: absolute;
+  top: 4px;
+  right: 0;
+  width: min(81%, 690px);
+  height: calc(100% - 8px);
+  pointer-events: none;
+  color: #8257ac;
+  opacity: 0.17;
+  filter: blur(0.75px);
+  mask-image: linear-gradient(90deg, transparent 14%, #000 66%);
+}
+
+.verdict-bridge-silhouette {
+  fill: currentColor;
+  opacity: 0.12;
+}
+
+.verdict-bridge-truss {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.55;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.verdict-bridge-glint {
+  fill: none;
+  stroke: #ad663d;
+  stroke-width: 3;
+  stroke-dasharray: 0 15;
+  stroke-linecap: round;
+}
+
+:root[data-theme="dark"] #gw .verdict-bridge-backdrop {
+  color: #caa6e6;
+}
+
+@media (max-width: 640px) {
+  #gw .verdict-bridge-backdrop {
+    width: 92%;
+    opacity: 0.11;
+  }
+}
+
+#gw .hero-icon-wrap .verdict-sylhet-clock {
+  color: var(--text-secondary, #69547f);
+}
+
+#gw .verdict-clock-second {
+  stroke: #b0476c;
+}
+
+:root[data-theme="dark"] #gw .verdict-clock-second {
+  stroke: #ff9bbb;
+}
+
+#gw .hero-card[data-status="unknown"] .hero-icon-wrap:has(.verdict-clock-tile) {
+  width: clamp(54px, 9vw, 68px);
+  height: auto;
+  padding: 5px 5px 4px;
+  border-color: #ad8ac555;
+}
+
+.verdict-clock-tile {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+}
+
+#gw .hero-icon-wrap .verdict-sylhet-clock {
+  width: clamp(33px, 6vw, 41px);
+  height: auto;
+}
+
+.verdict-clock-time {
+  min-height: 1.18em;
+  color: var(--text-secondary, #514365);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.18;
+  font-variant-numeric: tabular-nums;
+}
+
+.verdict-bridge-sweep {
+  fill: none;
+  stroke: #bf7135;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 12 110;
+  stroke-dashoffset: 13;
+  opacity: 0;
+  animation: verdict-bridge-light 12s linear infinite;
+}
+
+:root[data-theme="dark"] .verdict-bridge-sweep {
+  stroke: #ffd59f;
+}
+
+@keyframes verdict-bridge-light {
+  0% {
+    stroke-dashoffset: 13;
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 0.85;
+  }
+  62%,
+  100% {
+    stroke-dashoffset: -102;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .verdict-bridge-sweep {
+    animation: none;
+  }
+}
+
+:root[data-low-data="true"] .verdict-bridge-sweep {
+  animation: none;
+}
+
+#gw .hero-card .report-actions .btn-report {
+  min-height: 44px;
+  padding: 5px 8px;
+  gap: 4px;
+}
+
+@media (max-width: 640px) {
+  #gw .hero-card .report-actions .btn-report {
+    min-height: 48px;
+    padding: 4px;
+    gap: 3px;
+  }
+
+  #gw .hero-card .report-actions .btn-report svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-low-data="true"]) #gw .page-head .page-title {
+    animation: gridwatch-heading-in 420ms ease-out both;
+  }
+}
+
+@keyframes gridwatch-heading-in {
+  from {
+    opacity: 0.6;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

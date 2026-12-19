@@ -9,7 +9,6 @@ import {
   LuActivity,
   LuCheck,
   LuCircleAlert,
-  LuCircleHelp,
   LuCloudLightning,
   LuClock,
   LuList,
@@ -25,6 +24,7 @@ import { shortTime } from "../client";
 import { Link, useSearchParams } from "../navigation";
 import type { AreaStatus } from "../evidence-types";
 import { QuickReport } from "../components/QuickReport";
+import { SylhetClock } from "./SylhetClock";
 import { Diagram, hour, useWeatherForecast } from "./Diagram";
 import { Actions, read, Search, useLabels } from "./Controls";
 import { pinnedAreas, placePinKey } from "./pins";
@@ -194,10 +194,9 @@ export default function Verdict({
       : ratio >= 0.6 && total >= 5
         ? l("মাঝারি", "Medium")
         : l("কম", "Low");
-  const StatusIcon =
-    state === "on" ? LuZap : state === "off" ? LuZapOff : LuCircleHelp;
+  const StatusIcon = state === "on" ? LuZap : LuZapOff;
   const BadgeIcon =
-    state === "on" ? LuCheck : state === "off" ? LuCircleAlert : LuCircleHelp;
+    state === "on" ? LuCheck : state === "off" ? LuCircleAlert : LuActivity;
   const label = (value: ReturnType<typeof verdict>) =>
     value === "on"
       ? l("বিদ্যুৎ আছে", "Power on")
@@ -253,12 +252,12 @@ export default function Verdict({
       <section className="page-head">
         <div>
           <h1 className="page-title">
-            {l("বিদ্যুৎ সরবরাহ পরিস্থিতি", "Electricity supply status")}
+            {l("আপনার এলাকায় বিদ্যুৎ আছে?", "Is there power in your area?")}
           </h1>
           <p className="page-sub">
             {l(
-              "ঘোষিত শিডিউল ও বাসিন্দাদের জমা দেওয়া রিপোর্টের ভিত্তিতে হালনাগাদ",
-              "Based on announced schedules and resident reports",
+              "এলাকা খুঁজে সর্বশেষ অবস্থা ও ঘোষিত সময়সূচি দেখুন।",
+              "Search for an area to see its latest status and announced schedules.",
             )}
           </p>
         </div>
@@ -304,22 +303,63 @@ export default function Verdict({
       </nav>
 
       <section className="hero-card" data-status={state} data-sample={!!sample}>
+        <svg
+          className="verdict-bridge-backdrop"
+          viewBox="0 0 560 145"
+          preserveAspectRatio="xMaxYMid meet"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            className="verdict-bridge-silhouette"
+            d="M12 109h536v8H12zM32 108C90 42 177 20 280 20s190 22 248 88z"
+          />
+          <g className="verdict-bridge-truss">
+            <path d="M12 109h536M32 108C90 42 177 20 280 20s190 22 248 88M56 91h448M106 57v51m58-72v72m58-83v83m58-88v88m58-83v83m58-72v72m58-51v51M56 91l50 17 58-72 58 72 58-88 58 88 58-72 58 72 50-17M96 108v19m368-19v19" />
+            <path d="M58 132c32-7 61-7 91 0s59 7 89 0 60-7 89 0 60 7 89 0 60-7 89 0" />
+          </g>
+          <path className="verdict-bridge-glint" d="M61 91h438" />
+          <path
+            className="verdict-bridge-sweep"
+            d="M61 91h438"
+            pathLength="100"
+          />
+        </svg>
         <div className="hero-live-bar">
-          <div className="live-pill">
-            {reading?.age !== undefined ? (
-              <>
-                <span className="live-dot" aria-hidden />
-                {sample || data?.instance_mode === "demo"
-                  ? l("নমুনা", "Sample")
-                  : l("লাইভ", "Live")}
-                {" · "}
-                {ageLabel(reading.age)}
-              </>
-            ) : !fresh && data?.retrieved_at && !sample ? (
-              l("শেষ আপডেট ", "Last update ") + shortTime(data.retrieved_at)
+          <div className="live-pill verdict-status-heading">
+            {sample || data?.instance_mode === "demo" ? (
+              <span>{l("নমুনা", "Sample")}</span>
             ) : (
-              l("এলাকার পরিস্থিতি", "Neighborhood status")
+              <span className="verdict-live-badge">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4.35" fill="currentColor" />
+                  <path d="M10.75 9.6v4.8l3.75-2.4Z" fill="white" />
+                  <g
+                    fill="none"
+                    stroke="currentColor"
+                    strokeLinecap="round"
+                    strokeWidth="1.6"
+                  >
+                    <path
+                      className="verdict-live-wave"
+                      d="M6.7 7.1a7.5 7.5 0 0 0 0 9.8m10.6-9.8a7.5 7.5 0 0 1 0 9.8"
+                    />
+                    <path
+                      className="verdict-live-wave verdict-live-wave-outer"
+                      d="M3.9 4.6a11.3 11.3 0 0 0 0 14.8m16.2-14.8a11.3 11.3 0 0 1 0 14.8"
+                    />
+                  </g>
+                </svg>
+                LIVE
+              </span>
             )}
+            {reading?.age !== undefined ? (
+              <span>{ageLabel(reading.age)}</span>
+            ) : !fresh && data?.retrieved_at && !sample ? (
+              <span>
+                {l("শেষ আপডেট ", "Last update ") + shortTime(data.retrieved_at)}
+              </span>
+            ) : null}
           </div>
           <button
             className="btn-refresh"
@@ -334,37 +374,54 @@ export default function Verdict({
             />
             {justRefreshed && !failed
               ? l("এইমাত্র", "Just now")
-              : l("রিফ্রেশ", "Refresh")}
+              : sample
+                ? l("নমুনা রিফ্রেশ", "Refresh sample")
+                : l("রিফ্রেশ", "Refresh")}
           </button>
         </div>
 
         <div className="hero-main">
           <div className="hero-icon-wrap">
-            <StatusIcon size={32} aria-hidden />
+            {state === "unknown" ? (
+              <SylhetClock english={en} />
+            ) : (
+              <StatusIcon size={32} aria-hidden />
+            )}
           </div>
           <div className="hero-reading" role="status">
-            <div className="hero-meta-row">
-              <span className={"status-chip " + state}>
-                <BadgeIcon size={16} aria-hidden />
-                {state === "on"
-                  ? l("স্বাভাবিক", "Normal")
-                  : state === "off"
-                    ? l("বিভ্রাট", "Outage")
-                    : l("তথ্য কম", "Limited data")}
-              </span>
-              <span className="hero-consensus">
-                {total < 3
-                  ? l("রিপোর্ট কম", "Too few reports")
-                  : l(
-                      `${num(total)} জনের মধ্যে ${num(agreeing)} জন একমত · নির্ভরযোগ্যতা ${confidence}`,
-                      `${num(agreeing)} of ${num(total)} agree · Confidence ${confidence}`,
-                    )}
-              </span>
-            </div>
-            <h2 className="hero-headline">
-              {areaName} — {label(state)}
-            </h2>
-            <p className="hero-desc">
+            {(state !== "unknown" || total >= 3) && (
+              <div className="hero-meta-row">
+                <span className={"status-chip " + state}>
+                  <BadgeIcon size={16} aria-hidden />
+                  {state === "on"
+                    ? l("স্বাভাবিক", "Normal")
+                    : state === "off"
+                      ? l("বিভ্রাট", "Outage")
+                      : l("তথ্য কম", "Limited data")}
+                </span>
+                <span className="hero-consensus">
+                  {total < 3
+                    ? l("রিপোর্ট কম", "Too few reports")
+                    : l(
+                        `${num(total)} জনের মধ্যে ${num(agreeing)} জন একমত · নির্ভরযোগ্যতা ${confidence}`,
+                        `${num(agreeing)} of ${num(total)} agree · Confidence ${confidence}`,
+                      )}
+                </span>
+              </div>
+            )}
+            <h2 className="hero-headline">{areaName}</h2>
+            <p className="verdict-status-line">
+              {state === "unknown"
+                ? l(
+                    "বিদ্যুতের অবস্থা এখনো নিশ্চিত নয়",
+                    "Electricity status is not yet confirmed",
+                  )
+                : label(state)}
+            </p>
+            <p
+              className="hero-desc"
+              hidden={!sample && (state === "unknown" || (!reading && !failed))}
+            >
               {reading
                 ? l(
                     "গত " +
@@ -379,23 +436,17 @@ export default function Verdict({
                       "তথ্য আনতে সমস্যা হয়েছে। আবার চেষ্টা করুন।",
                       "Update failed. Try refreshing.",
                     )
-                  : l(
-                      "যাচাইকৃত এলাকার রিপোর্ট পেলে এখানে দেখা যাবে।",
-                      "Reports from a verified area will appear here.",
-                    )}
+                  : null}
               {sample && (
                 <span className="sample-caption">
                   {l("নমুনা তথ্য", "Sample data")}
                 </span>
               )}
-              <Link
-                className="sample-caption"
-                to={sample ? "/?preview=live" : "/?preview=sample"}
-              >
-                {sample
-                  ? l("বাস্তব তথ্য দেখুন", "View live data")
-                  : l("নমুনা দেখুন", "View sample")}
-              </Link>
+              {sample && (
+                <Link className="sample-caption" to="/?preview=live">
+                  {l("বাস্তব তথ্য দেখুন", "View live data")}
+                </Link>
+              )}
             </p>
           </div>
         </div>
@@ -421,23 +472,6 @@ export default function Verdict({
             </span>
           </a>
         )}
-
-        <dl className="hero-metadata">
-          <div>
-            <dt>{l("এলাকা / ওয়ার্ড", "Area / ward")}</dt>
-            <dd>{neighborhood ? wardFor(neighborhood) : areaName}</dd>
-          </div>
-          <div>
-            <dt>{l("সংযোগ এলাকা / ফিডার", "Connection area / feeder")}</dt>
-            <dd>
-              {sample
-                ? l("বিভাগ-১ · ফিডার-০৪", "Division 1 · Feeder 04")
-                : area?.kind === "feeder" && hasConnection
-                  ? name(area)
-                  : l("ফিডার নিশ্চিত নয়", "Feeder unconfirmed")}
-            </dd>
-          </div>
-        </dl>
 
         <div className="hero-action-bar">
           <p className="report-prompt">
