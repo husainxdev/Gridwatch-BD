@@ -10,7 +10,6 @@ import "@fontsource/hind-siliguri/bengali-700.css";
 import "../src/design-tokens.css";
 import "../src/styles.css";
 import "../src/final-theme.css";
-import "../src/liquid-interface.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getSiteLocale();

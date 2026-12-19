@@ -27,6 +27,7 @@ import { NotificationBell } from "./Notifications";
 
 import { LuCloudSun, LuLogIn, LuMoon, LuSun } from "react-icons/lu";
 import { useLabels, read, store } from "./verdict/Controls";
+import NightConstellation from "./verdict/NightConstellation";
 import { createContext, useContext } from "react";
 const Night = createContext(false);
 export const useNight = () => useContext(Night);
@@ -110,6 +111,7 @@ export function CivicShell({ children }: { children: ReactNode }) {
   return (
     <Night.Provider value={dark}>
       <div id="gw" data-theme={dark ? "dark" : "light"} lang={locale}>
+        {dark && <NightConstellation dark={dark} />}
         <div className="app-shell">
           <a className="skip-link" href="#main">
             {t("মূল তথ্যে যান")}
@@ -127,19 +129,7 @@ export function CivicShell({ children }: { children: ReactNode }) {
                 <span className="brand-name">GridWatch BD</span>
                 <span className="city-pill">{l("সিলেট", "Sylhet")}</span>
               </Link>
-              <nav className="desktop-nav" aria-label={t("সরাসরি নেভিগেশন")}>
-                {routes.slice(0, 4).map(({ to, label }) => (
-                  <NavLink key={to} to={to} end={to === "/"}>
-                    {label}
-                  </NavLink>
-                ))}
-              </nav>
               <div className="top-actions">
-                {!user && (
-                  <Link className="desktop-login" to="/login">
-                    {l("লগইন", "Log in")}
-                  </Link>
-                )}
                 <button
                   className="icon-btn"
                   id="lang-toggle"
@@ -259,12 +249,9 @@ export function CivicShell({ children }: { children: ReactNode }) {
                       <LuPhone aria-hidden size={16} />
                       <a href="tel:999">{l("জরুরি ৯৯৯", "Emergency 999")}</a>
                       <span aria-hidden>·</span>
-                      <span>
-                        {l(
-                          "অভিযোগ: নম্বর যাচাই বাকি",
-                          "Complaints: number pending confirmation",
-                        )}
-                      </span>
+                      <a href="tel:16200">
+                        {l("অভিযোগ ১৬২০০", "Complaints 16200")}
+                      </a>
                     </div>
                   </div>
                 </div>
@@ -305,12 +292,9 @@ export function CivicShell({ children }: { children: ReactNode }) {
             </div>
             <div className="emergency-nums">
               <a href="tel:999">{l("জরুরি ৯৯৯", "Emergency 999")}</a>
-              <span>
-                {l(
-                  "অভিযোগ: নম্বর যাচাই বাকি",
-                  "Complaints: number pending confirmation",
-                )}
-              </span>
+              <a href="tel:16200">
+                {l("অভিযোগ ১৬২০০ (বিপিডিবি)", "Complaints 16200 (BPDB)")}
+              </a>
             </div>
 
             <details>

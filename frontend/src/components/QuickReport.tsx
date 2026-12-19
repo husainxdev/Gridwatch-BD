@@ -7,7 +7,7 @@ import { ApiError, api, shortTime, type Location, type Page } from "../client";
 import { formatNumber } from "../bangla";
 import type { CommunitySummary, Report } from "../evidence-types";
 import { LuCheck, LuLoaderCircle, LuX } from "../icons";
-import { LuActivity, LuZap, LuZapOff } from "react-icons/lu";
+import { LuActivity, LuClock, LuZap, LuZapOff } from "react-icons/lu";
 import { usePolling } from "../polling";
 import { useSelectedArea } from "../selected-area";
 import { useSession } from "../session";
@@ -25,11 +25,13 @@ export function QuickReport({
   onReport,
   compact = false,
   inline = false,
+  heroStatus,
   onChooseConnection,
 }: {
   onReport: () => Promise<void>;
   compact?: boolean;
   inline?: boolean;
+  heroStatus?: "on" | "off" | "unknown";
   onChooseConnection?: () => void;
 }) {
   const { user, checking } = useSession();
@@ -39,6 +41,7 @@ export function QuickReport({
       onReport={onReport}
       compact={compact}
       inline={inline}
+      heroStatus={heroStatus}
       onChooseConnection={onChooseConnection}
     />
   );
@@ -48,11 +51,13 @@ function ReportPanel({
   onReport,
   compact,
   inline,
+  heroStatus,
   onChooseConnection,
 }: {
   onReport: () => Promise<void>;
   compact: boolean;
   inline: boolean;
+  heroStatus?: "on" | "off" | "unknown";
   onChooseConnection?: () => void;
 }) {
   const t = useTranslations();
@@ -173,6 +178,7 @@ function ReportPanel({
   const buckets = pulse.data?.without_power_by_interval ?? [];
 
   if (inline) {
+    const fluctuating = heroStatus === "on";
     const disabled = loading || checking || busy !== null;
     const feedback =
       error || localReport || (receipt && t("রিপোর্ট জমা হয়েছে"));
@@ -208,6 +214,10 @@ function ReportPanel({
           onClick={(e) => {
             if (onChooseConnection) return onChooseConnection();
             if (!area) return open(e.currentTarget);
+            if (!fluctuating) {
+              void send(user ? "still_off" : "power_off", "still_off");
+              return;
+            }
             setReceipt(null);
             setError("");
             try {
@@ -229,8 +239,20 @@ function ReportPanel({
             }
           }}
         >
-          <LuActivity size={19} aria-hidden />
-          {locale === "bn" ? "বারবার যাচ্ছে-আসছে" : "Power fluctuating"}
+          {fluctuating ? (
+            <LuActivity size={19} aria-hidden />
+          ) : (
+            <LuClock size={19} aria-hidden />
+          )}
+          {busy === "still_off"
+            ? "…"
+            : fluctuating
+              ? locale === "bn"
+                ? "বারবার যাচ্ছে-আসছে"
+                : "Power fluctuating"
+              : locale === "bn"
+                ? "এখনো আসেনি"
+                : "Still out"}
         </button>
         {feedback && (
           <p className="report-result" role="status">
