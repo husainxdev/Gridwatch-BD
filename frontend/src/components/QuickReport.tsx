@@ -7,7 +7,7 @@ import { ApiError, api, shortTime, type Location, type Page } from "../client";
 import { formatNumber } from "../bangla";
 import type { CommunitySummary, Report } from "../evidence-types";
 import { LuCheck, LuLoaderCircle, LuX } from "../icons";
-import { LuActivity, LuClock, LuZap, LuZapOff } from "react-icons/lu";
+import { LuActivity, LuZap, LuZapOff } from "react-icons/lu";
 import { usePolling } from "../polling";
 import { useSelectedArea } from "../selected-area";
 import { useSession } from "../session";
@@ -17,7 +17,6 @@ import { SkeletonLine } from "./Skeleton";
 import { AreaControl } from "./AreaControl";
 import { useCommunityFreshness } from "./LiveAreaStatus";
 
-type HeroStatus = "on" | "off" | "unknown";
 type ReportKind = "power_off" | "power_back" | "still_off";
 
 type Pulse = { recent: CommunitySummary; without_power_by_interval: number[] };
@@ -26,13 +25,11 @@ export function QuickReport({
   onReport,
   compact = false,
   inline = false,
-  heroStatus,
   onChooseConnection,
 }: {
   onReport: () => Promise<void>;
   compact?: boolean;
   inline?: boolean;
-  heroStatus?: HeroStatus;
   onChooseConnection?: () => void;
 }) {
   const { user, checking } = useSession();
@@ -42,7 +39,6 @@ export function QuickReport({
       onReport={onReport}
       compact={compact}
       inline={inline}
-      heroStatus={heroStatus}
       onChooseConnection={onChooseConnection}
     />
   );
@@ -52,13 +48,11 @@ function ReportPanel({
   onReport,
   compact,
   inline,
-  heroStatus,
   onChooseConnection,
 }: {
   onReport: () => Promise<void>;
   compact: boolean;
   inline: boolean;
-  heroStatus?: HeroStatus;
   onChooseConnection?: () => void;
 }) {
   const t = useTranslations();
@@ -69,7 +63,7 @@ function ReportPanel({
   const [quickAreas, setQuickAreas] = useState<Location[]>([]);
   const [choosingArea, setChoosingArea] = useState(false);
   useEffect(() => {
-    if (area) return;
+    if (inline || area) return;
     const controller = new AbortController();
     api<Page<Location>>(
       "/api/locations?status=verified&page_size=50",
@@ -83,7 +77,7 @@ function ReportPanel({
       })
       .catch(() => {});
     return () => controller.abort();
-  }, [area]);
+  }, [area, inline]);
   const inFlight = useRef(false);
   const [busy, setBusy] = useState<ReportKind | null>(null);
   const [receipt, setReceipt] = useState<Report | null>(null);
@@ -108,7 +102,7 @@ function ReportPanel({
   const activeArea = useRef(area?.id);
   activeArea.current = area?.id;
   const pulse = usePolling<Pulse>(
-    area && (autoPulse || showPulse)
+    !inline && area && (autoPulse || showPulse)
       ? `/api/reports/pulse?location_id=${area.id}`
       : null,
     "public",
@@ -179,12 +173,9 @@ function ReportPanel({
   const buckets = pulse.data?.without_power_by_interval ?? [];
 
   if (inline) {
-    const fluctuating = heroStatus === "on";
     const disabled = loading || checking || busy !== null;
     const feedback =
-      error ||
-      localReport ||
-      (receipt && t("ধন্যবাদ, আপনার সংযোগের রিপোর্ট জমা হয়েছে।"));
+      error || localReport || (receipt && t("রিপোর্ট জমা হয়েছে"));
     return (
       <>
         {(
@@ -217,11 +208,6 @@ function ReportPanel({
           onClick={(e) => {
             if (onChooseConnection) return onChooseConnection();
             if (!area) return open(e.currentTarget);
-            if (!fluctuating) {
-              // Guest reports accept an outage as a current observation.
-              void send(user ? "still_off" : "power_off", "still_off");
-              return;
-            }
             setReceipt(null);
             setError("");
             try {
@@ -243,20 +229,8 @@ function ReportPanel({
             }
           }}
         >
-          {fluctuating ? (
-            <LuActivity size={19} aria-hidden />
-          ) : (
-            <LuClock size={19} aria-hidden />
-          )}
-          {busy === "still_off"
-            ? "…"
-            : fluctuating
-              ? locale === "bn"
-                ? "বারবার যাচ্ছে-আসছে"
-                : "Power fluctuating"
-              : locale === "bn"
-                ? "এখনো আসেনি"
-                : "Still out"}
+          <LuActivity size={19} aria-hidden />
+          {locale === "bn" ? "বারবার যাচ্ছে-আসছে" : "Power fluctuating"}
         </button>
         {feedback && (
           <p className="report-result" role="status">

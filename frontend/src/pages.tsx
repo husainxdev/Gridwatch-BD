@@ -13,16 +13,7 @@ import {
 import { AreaPageBanner } from "./components/AreaControl";
 import { useSelectedArea } from "./selected-area";
 import { formatNumber, uiLabel } from "./bangla";
-import {
-  LuBell,
-  LuCalendar,
-  LuEye,
-  LuEyeOff,
-  LuLock,
-  LuMapPin,
-  LuShield,
-  LuZap,
-} from "./icons";
+import { LuBell, LuEye, LuEyeOff, LuMapPin } from "./icons";
 import { RegistryWorkspace } from "./Registry";
 import {
   NoticeSelector,
@@ -217,7 +208,7 @@ export function AuthPage({
   mode: "login" | "register" | "forgot" | "reset";
 }) {
   const t = useTranslations();
-  const { user, checking, signIn, signUp } = useSession();
+  const { user, signIn, signUp } = useSession();
   const initialArea = useSelectedArea().area;
   const nav = useNavigate(),
     [params] = useSearchParams();
@@ -226,6 +217,7 @@ export function AuthPage({
     ? `?next=${encodeURIComponent(returnPath)}`
     : "";
   const [showPassword, setShowPassword] = useState(false);
+  const [loginMethod, setLoginMethod] = useState<"email" | "phone">("email");
   const [resetToken, setResetToken] = useState(params.get("token"));
   useEffect(() => {
     if (mode === "reset") {
@@ -297,44 +289,20 @@ export function AuthPage({
       setBusy(false);
     }
   }
-  if (checking && (mode === "login" || mode === "register"))
-    return <div className="loading-state">{t("সেশন যাচাই হচ্ছে…")}</div>;
   if (user && (mode === "login" || mode === "register"))
     return <Navigate to={returnPath} replace />;
   return (
     <div className="auth-wrap auth-portal">
       <aside className="auth-showcase" aria-label={t("অ্যাকাউন্টের সুবিধা")}>
-        <span className="auth-showcase-pill">
-          <LuZap aria-hidden="true" />
-          GridWatch BD
-        </span>
-        <h2>{t("আপনার এলাকার বিদ্যুতের সব তথ্য এক জায়গায়")}</h2>
-        <p>
-          {t(
-            "অ্যাকাউন্ট থাকলে একাধিক এলাকা সংরক্ষণ, কাজের সময়ের সংঘাত যাচাই এবং ব্যক্তিগত রিপোর্টের ইতিহাস সহজেই দেখতে পারবেন।",
-          )}
-        </p>
+        <h2>{t("অ্যাকাউন্টের সুবিধা")}</h2>
         <ul className="auth-feature-list">
           <li>
             <span className="auth-feature-icon" aria-hidden="true">
               <LuMapPin />
             </span>
             <div>
-              <strong>{t("একাধিক সংরক্ষিত এলাকা")}</strong>
-              <span>
-                {t("বাসা, অফিস বা পরিবারের এলাকা এক ক্লিকে বদলে দেখুন।")}
-              </span>
-            </div>
-          </li>
-          <li>
-            <span className="auth-feature-icon" aria-hidden="true">
-              <LuCalendar />
-            </span>
-            <div>
-              <strong>{t("কাজের সময় ও নোটিশ মেলানো")}</strong>
-              <span>
-                {t("ঘোষিত লোডশেডিংয়ের সঙ্গে আপনার কাজের সংঘাত আগেই জানুন।")}
-              </span>
+              <strong>{t("সংরক্ষিত এলাকা ও নোটিশ")}</strong>
+              <span>{t("পরিচিত এলাকার ঘোষিত সময়সূচি দেখুন।")}</span>
             </div>
           </li>
           <li>
@@ -342,138 +310,159 @@ export function AuthPage({
               <LuBell />
             </span>
             <div>
-              <strong>{t("ব্যক্তিগত ইতিহাস ও বার্তা")}</strong>
-              <span>
-                {t("আপনার সংযোগের রিপোর্ট ও এলাকার নতুন নোটিশের খবর পান।")}
-              </span>
+              <strong>{t("অ্যালার্ট ও রিপোর্টের ইতিহাস")}</strong>
+              <span>{t("এলাকার নতুন বার্তা ও নিজের রিপোর্ট দেখুন।")}</span>
             </div>
           </li>
         </ul>
-        <p className="auth-showcase-note">
-          <LuShield aria-hidden="true" />
-          <span>
-            {t(
-              "পাসওয়ার্ড সুরক্ষিত হ্যাশে রাখা হয় · যেকোনো সময় লগআউট সুবিধা",
-            )}
-          </span>
-        </p>
       </aside>
       <Card
         headingLevel={1}
         title={
           {
-            login: t("লগইন করুন / নিবন্ধন"),
+            login: t("লগইন"),
             register: t("নতুন অ্যাকাউন্ট"),
             forgot: t("পাসওয়ার্ড পুনরুদ্ধার"),
             reset: t("নতুন পাসওয়ার্ড"),
           }[mode]
         }
       >
-        <div className="account-security">
-          <LuLock aria-hidden="true" />
-          {t("নিরাপদ প্রবেশ · ব্যক্তিগত অ্যাকাউন্ট")}
-        </div>
-        <form onSubmit={submit} className="form-stack">
-          {mode === "register" && (
-            <Field label={t("নাম")}>
-              <TextInput
-                className="input-bordered"
-                name="name"
-                autoComplete="name"
-                required
-                minLength={2}
-                maxLength={100}
-              />
-            </Field>
-          )}
-          {(mode === "login" || mode === "register" || mode === "forgot") && (
-            <Field label={t("ইমেইল")}>
-              <TextInput
-                className="input-bordered"
-                type="email"
-                name="email"
-                placeholder="citizen@example.com"
-                autoComplete="email"
-                inputMode="email"
-                autoCapitalize="none"
-                spellCheck={false}
-                required
-              />
-            </Field>
-          )}
-          {mode !== "forgot" && (
-            <div className="field">
-              <label htmlFor="account-password">{t("পাসওয়ার্ড")}</label>
-              <div className="password-control">
-                <TextInput
-                  id="account-password"
-                  className="input-bordered"
-                  type={showPassword ? "text" : "password"}
-                  placeholder="••••••••"
-                  name="password"
-                  required
-                  autoComplete={
-                    mode === "login" ? "current-password" : "new-password"
-                  }
-                  maxLength={72}
-                  aria-describedby={
-                    mode === "register" || mode === "reset"
-                      ? "password-help"
-                      : undefined
-                  }
-                />
-                <Button
-                  type="button"
-                  className="btn-outline"
-                  aria-label={
-                    showPassword ? t("পাসওয়ার্ড লুকান") : t("পাসওয়ার্ড দেখুন")
-                  }
-                  aria-pressed={showPassword}
-                  onClick={() => setShowPassword(!showPassword)}
-                >
-                  {showPassword ? (
-                    <LuEyeOff aria-hidden="true" />
-                  ) : (
-                    <LuEye aria-hidden="true" />
-                  )}
-                </Button>
-              </div>
-              {(mode === "register" || mode === "reset") && (
-                <small id="password-help" className="hint">
-                  {t("৮–৭২ UTF-8 বাইট। বাংলা অক্ষর সাধারণত একাধিক বাইট নেয়।")}
-                </small>
+        {mode === "login" && (
+          <div
+            className="auth-methods"
+            role="group"
+            aria-label={t("লগইন পদ্ধতি")}
+          >
+            <Button
+              type="button"
+              aria-pressed={loginMethod === "phone"}
+              onClick={() => setLoginMethod("phone")}
+            >
+              {t("ফোন ও ওটিপি")}
+            </Button>
+            <Button
+              type="button"
+              aria-pressed={loginMethod === "email"}
+              onClick={() => setLoginMethod("email")}
+            >
+              {t("ইমেইল")}
+            </Button>
+          </div>
+        )}
+        {mode === "login" && loginMethod === "phone" ? (
+          <div className="form-stack">
+            <p role="status">
+              {t(
+                "ফোনে ওটিপি পাঠানোর সেবা এখনো চালু হয়নি। ইমেইল দিয়ে লগইন করুন।",
               )}
-            </div>
-          )}
-          <ErrorBox message={error} />
-          {success && (
-            <div role="status" className="alert alert-success">
-              {success}
-            </div>
-          )}
-          <Submit busy={busy}>
-            {mode === "login"
-              ? t("প্রবেশ করুন")
-              : mode === "register"
-                ? t("অ্যাকাউন্ট খুলুন")
-                : mode === "forgot"
-                  ? t("রিসেট লিংক পাঠান")
-                  : t("পাসওয়ার্ড বদলান")}
-          </Submit>
-        </form>
+            </p>
+            <Button type="button" className="btn-primary" disabled>
+              {t("ওটিপি পাঠান")}
+            </Button>
+          </div>
+        ) : (
+          <form onSubmit={submit} className="form-stack">
+            {mode === "register" && (
+              <Field label={t("নাম")}>
+                <TextInput
+                  className="input-bordered"
+                  name="name"
+                  autoComplete="name"
+                  required
+                  minLength={2}
+                  maxLength={100}
+                />
+              </Field>
+            )}
+            {(mode === "login" || mode === "register" || mode === "forgot") && (
+              <Field label={t("ইমেইল")}>
+                <TextInput
+                  className="input-bordered"
+                  type="email"
+                  name="email"
+                  placeholder={t("আপনার ইমেইল লিখুন")}
+                  autoComplete="email"
+                  inputMode="email"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  required
+                />
+              </Field>
+            )}
+            {mode !== "forgot" && (
+              <div className="field">
+                <label htmlFor="account-password">{t("পাসওয়ার্ড")}</label>
+                <div className="password-control">
+                  <TextInput
+                    id="account-password"
+                    className="input-bordered"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="••••••••"
+                    name="password"
+                    required
+                    autoComplete={
+                      mode === "login" ? "current-password" : "new-password"
+                    }
+                    maxLength={72}
+                    aria-describedby={
+                      mode === "register" || mode === "reset"
+                        ? "password-help"
+                        : undefined
+                    }
+                  />
+                  <Button
+                    type="button"
+                    className="btn-outline"
+                    aria-label={
+                      showPassword
+                        ? t("পাসওয়ার্ড লুকান")
+                        : t("পাসওয়ার্ড দেখুন")
+                    }
+                    aria-pressed={showPassword}
+                    onClick={() => setShowPassword(!showPassword)}
+                  >
+                    {showPassword ? (
+                      <LuEyeOff aria-hidden="true" />
+                    ) : (
+                      <LuEye aria-hidden="true" />
+                    )}
+                  </Button>
+                </div>
+                {(mode === "register" || mode === "reset") && (
+                  <small id="password-help" className="hint">
+                    {t(
+                      "৮–৭২ UTF-8 বাইট। বাংলা অক্ষর সাধারণত একাধিক বাইট নেয়।",
+                    )}
+                  </small>
+                )}
+              </div>
+            )}
+            <ErrorBox message={error} />
+            {success && (
+              <div role="status" className="alert alert-success">
+                {success}
+              </div>
+            )}
+            <Submit busy={busy}>
+              {mode === "login"
+                ? t("প্রবেশ করুন")
+                : mode === "register"
+                  ? t("অ্যাকাউন্ট খুলুন")
+                  : mode === "forgot"
+                    ? t("রিসেট লিংক পাঠান")
+                    : t("পাসওয়ার্ড বদলান")}
+            </Submit>
+          </form>
+        )}
+        {mode === "login" && (
+          <ButtonLink className="btn-outline auth-guest" to="/">
+            {t("লগইন ছাড়াই দেখুন →")}
+          </ButtonLink>
+        )}
         <div className="auth-links">
-          <Link
-            aria-current={mode === "login" ? "page" : undefined}
-            to={`/login${authSuffix}`}
-          >
-            {t("প্রবেশ")}
-          </Link>
-          <Link
-            aria-current={mode === "register" ? "page" : undefined}
-            to={`/register${authSuffix}`}
-          >
-            {t("নিবন্ধন")}
-          </Link>
+          {mode !== "login" && (
+            <Link to={`/login${authSuffix}`}>{t("প্রবেশ")}</Link>
+          )}
           <Link to="/forgot">{t("পাসওয়ার্ড ভুলে গেছেন?")}</Link>
         </div>
       </Card>

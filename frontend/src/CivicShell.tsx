@@ -1,4 +1,3 @@
-import { PageMotion } from "./components/PageMotion";
 import { useSelectedArea } from "./selected-area";
 import { useLanguage, usePlaceLabel } from "./language";
 import {
@@ -28,7 +27,6 @@ import { NotificationBell } from "./Notifications";
 
 import { LuCloudSun, LuLogIn, LuMoon, LuSun } from "react-icons/lu";
 import { useLabels, read, store } from "./verdict/Controls";
-import NightConstellation from "./verdict/NightConstellation";
 import { createContext, useContext } from "react";
 const Night = createContext(false);
 export const useNight = () => useContext(Night);
@@ -104,7 +102,7 @@ export function CivicShell({ children }: { children: ReactNode }) {
     { to: "/", label: l("পরিস্থিতি", "Overview"), Icon: LuLayoutGrid },
     { to: "/areas", label: l("এলাকা", "Areas"), Icon: LuMapPin },
     { to: "/notices", label: l("বিজ্ঞপ্তি", "Notices"), Icon: LuBookOpen },
-    { to: "/weather", label: l("আবহাওয়া", "Weather"), Icon: LuCloudSun },
+    { to: "/weather", label: l("আবহাওয়া", "Weather"), Icon: LuCloudSun },
     { to: "/login", label: l("লগইন", "Log in"), Icon: LuLogIn },
     { to: "/admin", label: l("অ্যাডমিন", "Admin"), Icon: LuShield },
   ];
@@ -112,9 +110,7 @@ export function CivicShell({ children }: { children: ReactNode }) {
   return (
     <Night.Provider value={dark}>
       <div id="gw" data-theme={dark ? "dark" : "light"} lang={locale}>
-        <NightConstellation dark={dark} />
         <div className="app-shell">
-          <PageMotion />
           <a className="skip-link" href="#main">
             {t("মূল তথ্যে যান")}
           </a>
@@ -131,7 +127,19 @@ export function CivicShell({ children }: { children: ReactNode }) {
                 <span className="brand-name">GridWatch BD</span>
                 <span className="city-pill">{l("সিলেট", "Sylhet")}</span>
               </Link>
+              <nav className="desktop-nav" aria-label={t("সরাসরি নেভিগেশন")}>
+                {routes.slice(0, 4).map(({ to, label }) => (
+                  <NavLink key={to} to={to} end={to === "/"}>
+                    {label}
+                  </NavLink>
+                ))}
+              </nav>
               <div className="top-actions">
+                {!user && (
+                  <Link className="desktop-login" to="/login">
+                    {l("লগইন", "Log in")}
+                  </Link>
+                )}
                 <button
                   className="icon-btn"
                   id="lang-toggle"
@@ -227,9 +235,7 @@ export function CivicShell({ children }: { children: ReactNode }) {
                       </NavLink>
                       <AreaRibbon />
                       <DisplayPreferences />
-                      {checking ? (
-                        <span role="status">{t("সেশন যাচাই হচ্ছে…")}</span>
-                      ) : user ? (
+                      {checking ? null : user ? (
                         <>
                           <NavLink to="/history">
                             <LuClock aria-hidden /> {t(" আমার ইতিহাস")}
@@ -253,9 +259,12 @@ export function CivicShell({ children }: { children: ReactNode }) {
                       <LuPhone aria-hidden size={16} />
                       <a href="tel:999">{l("জরুরি ৯৯৯", "Emergency 999")}</a>
                       <span aria-hidden>·</span>
-                      <a href="tel:16200">
-                        {l("অভিযোগ ১৬২০০", "Complaints 16200")}
-                      </a>
+                      <span>
+                        {l(
+                          "অভিযোগ: নম্বর যাচাই বাকি",
+                          "Complaints: number pending confirmation",
+                        )}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -279,24 +288,29 @@ export function CivicShell({ children }: { children: ReactNode }) {
             {children}
           </main>
           <footer className="site-footer" id="emergency-contact">
-            <span>
-              {l(
-                "তথ্য সূত্র: বিদ্যুৎ অফিসের নোটিশ, Open-Meteo ও বাসিন্দাদের রিপোর্ট",
-                "Sources: utility notices, Open-Meteo & resident reports",
-              )}{" "}
-              · <a href={services}>{l("সব সেবা", "All services")}</a>
-            </span>
+            <div className="footer-sources">
+              <p>
+                {l(
+                  "আবহাওয়া: Open-Meteo, সতর্কতা: BMD, নোটিশ: বিদ্যুৎ অফিস",
+                  "Weather: Open-Meteo, warnings: BMD, notices: power office",
+                )}
+              </p>
+              <p>
+                {l(
+                  "মানুষের রিপোর্ট সরকারি তথ্য নয়।",
+                  "Community reports are unofficial.",
+                )}{" "}
+                · <Link to={services}>{l("সব সেবা", "All services")}</Link>
+              </p>
+            </div>
             <div className="emergency-nums">
-              <a href="tel:999">
-                {l("জরুরি ", "Emergency ")}
-                <strong>{l("৯৯৯", "999")}</strong>
-              </a>{" "}
-              ·{" "}
-              <a href="tel:16200">
-                {l("অভিযোগ নম্বর: ", "Complaints: ")}
-                <strong>{l("১৬২০০", "16200")}</strong>{" "}
-                {l("(বিপিডিবি)", "(BPDB)")}
-              </a>
+              <a href="tel:999">{l("জরুরি ৯৯৯", "Emergency 999")}</a>
+              <span>
+                {l(
+                  "অভিযোগ: নম্বর যাচাই বাকি",
+                  "Complaints: number pending confirmation",
+                )}
+              </span>
             </div>
 
             <details>
@@ -307,13 +321,6 @@ export function CivicShell({ children }: { children: ReactNode }) {
                   "বিলে লেখা সংস্থার নাম দেখে কল করুন। গ্রাহক নম্বর ও ঠিকানা কাছে রাখুন।",
                 )}
               </p>
-              <a href="tel:16899">
-                {t("পল্লী বিদ্যুৎ")} {l("১৬৮৯৯", "16899")}
-              </a>{" "}
-              ·{" "}
-              <a href="tel:16999">
-                {t("বিদ্যুৎ বিভাগ")} {l("১৬৯৯৯", "16999")}
-              </a>
               <div className="emergency-official">
                 <h3 id="emergency-official-title">{t("অফিসিয়াল পেজ")}</h3>
                 <ul aria-labelledby="emergency-official-title">
@@ -344,7 +351,7 @@ export function CivicShell({ children }: { children: ReactNode }) {
                 <Link to="/sources">{t("তথ্যের উৎস")}</Link>
                 <Link to="/privacy">{t("গোপনীয়তা")}</Link>
                 <Link to="/progress">{l("অগ্রগতি", "Progress")}</Link>
-                <Link to="/design-preview">
+                <Link to="/?preview=sample">
                   {l("নমুনা দেখুন", "View demo")}
                 </Link>
                 <a href="#emergency-contact">{t("যোগাযোগ")}</a>

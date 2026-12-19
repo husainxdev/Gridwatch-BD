@@ -37,8 +37,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     window.addEventListener("gridwatch-session-updated", updated);
     window.addEventListener("gridwatch-session-ended", clear);
     // Cookie refresh requires a double-submit token. A first visit has neither cookie.
-    if (!csrf()) setChecking(false);
-    else
+    const timer = window.setTimeout(() => setChecking(false), 5000);
+    if (!csrf()) {
+      window.clearTimeout(timer);
+      setChecking(false);
+    } else
       renewToken()
         .then((result) => {
           if (active) {
@@ -47,10 +50,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         })
         .catch(() => {})
         .finally(() => {
+          window.clearTimeout(timer);
           if (active) setChecking(false);
         });
     return () => {
       active = false;
+      window.clearTimeout(timer);
       window.removeEventListener("gridwatch-session-ended", clear);
       window.removeEventListener("gridwatch-session-updated", updated);
     };
