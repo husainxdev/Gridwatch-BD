@@ -98,6 +98,8 @@ test("two tabs coordinate refresh and logout without persisting tokens", async (
   expect(new URL(other.url()).searchParams.get("next")).toBe(
     intended.pathname + intended.search,
   );
-  await expect(other.getByRole("heading", { name: "লগইন করুন" })).toBeVisible();
+  await expect(
+    other.getByRole("heading", { name: "লগইন", exact: true }),
+  ).toBeVisible();
   await other.close();
 });

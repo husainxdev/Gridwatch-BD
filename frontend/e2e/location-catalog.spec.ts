@@ -41,7 +41,9 @@ test("source-reviewed Sylhet wards can be found, selected and saved through the 
   );
   await page.getByRole("button", { name: "মেনু খুলুন" }).click();
   await page.getByRole("link", { name: "লগইন", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "লগইন করুন" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "লগইন", exact: true }),
+  ).toBeVisible();
   await page.getByRole("link", { name: "নিবন্ধন", exact: true }).click();
   await page
     .getByLabel("নাম", { exact: true })
@@ -93,7 +95,9 @@ test("source-reviewed Sylhet wards can be found, selected and saved through the 
   await expect(page.locator(".selected-area")).toContainText("২ নম্বর ওয়ার্ড");
   await page.getByRole("button", { name: "মেনু খুলুন" }).click();
   await page.getByRole("button", { name: "লগআউট", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "লগইন করুন" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "লগইন", exact: true }),
+  ).toBeVisible();
   expect(errors).toEqual([]);
 });
 
