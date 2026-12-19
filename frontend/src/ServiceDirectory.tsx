@@ -10,26 +10,18 @@ import {
   NoticeSourcePanel,
 } from "./components/NoticeEvidence";
 import { formatNumber } from "./bangla";
-import type { AreaStatus, NoticePage } from "./evidence-types";
-import { useState } from "react";
 import { LuArrowRight, LuCalendar, LuChevronDown, LuRefreshCw } from "./icons";
 import { shortTime } from "./client";
-import Verdict from "./verdict/Verdict";
 import { AreaFinder } from "./components/AreaFinder";
 import { NeighborhoodPulseStory } from "./components/NeighborhoodPulseStory";
 import { RegionalMap } from "./components/RegionalMap";
 import { AreaAtAGlance } from "./components/AreaAtAGlance";
 import { QuickReport } from "./components/QuickReport";
-import {
-  LiveAreaStatus,
-  useCommunityFreshness,
-} from "./components/LiveAreaStatus";
-import { useSelectedArea } from "./selected-area";
+import { LiveAreaStatus } from "./components/LiveAreaStatus";
 import {
   CivicTrust,
   CivicNoticeCard,
   CivicHowAndFaq,
-  type HomeSummary,
 } from "./components/CivicHomeSections";
 import {
   EvidenceBadge,
@@ -39,7 +31,7 @@ import {
   RecordCard,
 } from "./components/ui";
 import { Link, useSearchParams } from "./navigation";
-import { usePolling } from "./polling";
+import { useOverviewData } from "./overview-data";
 
 const labels: Record<string, string> = {
   mixed: "মিশ্র রিপোর্ট",
@@ -48,53 +40,31 @@ const labels: Record<string, string> = {
   no_recent_reports: "সাম্প্রতিক পর্যবেক্ষণ নেই",
 };
 
-export function Overview({
-  directory = false,
-  samplePreview = false,
-  initialTime = 0,
-}: {
-  directory?: boolean;
-  samplePreview?: boolean;
-  initialTime?: number;
-}) {
+export function ServiceDirectory() {
   const { locale } = useLanguage();
   const bn = locale === "bn";
 
   const placeLabel = usePlaceLabel();
   const t = useTranslations();
   const [params, setParams] = useSearchParams();
-  const selection = useSelectedArea();
-
-  const selected = selection.loading ? "" : (selection.area?.id ?? "");
-  const requestedPage = Number(params.get("page") || 1);
-  const page =
-    Number.isSafeInteger(requestedPage) && requestedPage >= 1
-      ? requestedPage
-      : 1;
-  const [refreshing, setRefreshing] = useState(false);
-  const demo = process.env.NEXT_PUBLIC_DEMO_INSTANCE === "true";
-  const board = usePolling<AreaStatus>(
-    selected
-      ? `/api/area-overview?location_id=${encodeURIComponent(selected)}&page=${page}`
-      : null,
-    "public",
-  );
-  const notices = usePolling<NoticePage>(
-    selected ? null : "/api/notices?page_size=3&include_schedule=true",
-    "public",
-  );
-  const summary = usePolling<HomeSummary>("/api/home-summary", "public");
-  const snapshot = board.data;
-  const communityFresh = useCommunityFreshness(
-    snapshot?.community,
-    board.stale || snapshot?.available === false,
-  );
-  const fictional = demo || snapshot?.instance_mode === "demo";
-  const target = selected ? board : notices;
-  const source = selected
-    ? snapshot?.notice_source_status
-    : notices.data?.source_status;
-  const failed = Boolean(target.error) || source?.state === "fetch_failed";
+  const {
+    selection,
+    selected,
+    page,
+    refreshing,
+    board,
+    notices,
+    summary,
+    snapshot,
+    communityFresh,
+    target,
+    source,
+    failed,
+    refresh,
+  } = useOverviewData(params);
+  const fictional =
+    process.env.NEXT_PUBLIC_DEMO_INSTANCE === "true" ||
+    snapshot?.instance_mode === "demo";
   const hasNoticeDetails = Boolean(
     snapshot?.schedules.total || source?.checked_at,
   );
@@ -123,14 +93,6 @@ export function Overview({
     !hasNotices &&
     !source?.checked_at &&
     !snapshot?.community.unique_reporters;
-  async function refresh() {
-    setRefreshing(true);
-    try {
-      await Promise.all([target.refresh(), summary.refresh()]);
-    } finally {
-      setRefreshing(false);
-    }
-  }
   const activities = selected
     ? `/activities?location_id=${encodeURIComponent(selected)}`
     : "/activities";
@@ -166,18 +128,6 @@ export function Overview({
       snapshot.recent_reports.length > 0),
   );
 
-  if (!directory)
-    return (
-      <Verdict
-        snapshot={snapshot}
-        fresh={communityFresh}
-        samplePreview={samplePreview}
-        initialTime={initialTime}
-        failed={failed || board.stale}
-        refresh={refresh}
-        refreshing={refreshing}
-      />
-    );
   const sections = [
     ["find", bn ? "এলাকা খুঁজুন" : "Find an area"],
     ["reports", bn ? "রিপোর্ট" : "Reports"],

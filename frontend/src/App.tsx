@@ -5,7 +5,6 @@ import { CivicShell } from "./CivicShell";
 import { useLabels } from "./verdict/Controls";
 import { LuRefreshCw } from "react-icons/lu";
 import { refreshVisible } from "./polling";
-export { Overview } from "./Overview";
 export { Sources, Help as Roadmap } from "./SitePages";
 
 function Services({ children }: { children: ReactNode }) {
