@@ -297,3 +297,30 @@
 :root[data-theme="dark"] #gw .verdict-clock-second {
   stroke: #ff9bbb;
 }
+
+#gw .hero-card[data-status="unknown"] .hero-icon-wrap:has(.verdict-clock-tile) {
+  width: clamp(54px, 9vw, 68px);
+  height: auto;
+  padding: 5px 5px 4px;
+  border-color: #ad8ac555;
+}
+
+.verdict-clock-tile {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+}
+
+#gw .hero-icon-wrap .verdict-sylhet-clock {
+  width: clamp(33px, 6vw, 41px);
+  height: auto;
+}
+
+.verdict-clock-time {
+  min-height: 1.18em;
+  color: var(--text-secondary, #514365);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.18;
+  font-variant-numeric: tabular-nums;
+}
