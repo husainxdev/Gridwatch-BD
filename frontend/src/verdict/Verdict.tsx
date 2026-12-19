@@ -11,6 +11,7 @@ import {
   LuCircleAlert,
   LuCircleHelp,
   LuCloudLightning,
+  LuClock,
   LuList,
   LuMapPin,
   LuPin,
@@ -41,7 +42,7 @@ type Reading = {
   age?: number;
   lowConfidence: boolean;
 };
-type Vote = "on" | "off" | "fluctuating";
+type Vote = "on" | "off";
 function verdict(reading?: Reading) {
   if (!reading || reading.lowConfidence || reading.on === reading.off)
     return "unknown";
@@ -218,7 +219,6 @@ export default function Verdict({
       point.time < now + 2 * hour,
   );
   const showWeather = sample || upcomingWeather.some(({ storm }) => storm);
-  const weatherAge = Math.max(0, Math.floor((now - forecast.received) / 60000));
   const justRefreshed = lastRefresh > 0 && now - lastRefresh < 3000;
 
   async function select(id: string) {
@@ -315,6 +315,8 @@ export default function Verdict({
                 {" · "}
                 {ageLabel(reading.age)}
               </>
+            ) : !fresh && data?.retrieved_at && !sample ? (
+              l("শেষ আপডেট ", "Last update ") + shortTime(data.retrieved_at)
             ) : (
               l("এলাকার পরিস্থিতি", "Neighborhood status")
             )}
@@ -341,33 +343,27 @@ export default function Verdict({
             <StatusIcon size={32} aria-hidden />
           </div>
           <div className="hero-reading" role="status">
-            <span className={"status-chip " + state}>
-              <BadgeIcon size={16} aria-hidden />
-              {state === "on"
-                ? l("স্বাভাবিক", "Normal")
-                : state === "off"
-                  ? l("বিভ্রাট", "Outage")
-                  : l("তথ্য কম", "Limited data")}
-            </span>
+            <div className="hero-meta-row">
+              <span className={"status-chip " + state}>
+                <BadgeIcon size={16} aria-hidden />
+                {state === "on"
+                  ? l("স্বাভাবিক", "Normal")
+                  : state === "off"
+                    ? l("বিভ্রাট", "Outage")
+                    : l("তথ্য কম", "Limited data")}
+              </span>
+              <span className="hero-consensus">
+                {total < 3
+                  ? l("রিপোর্ট কম", "Too few reports")
+                  : l(
+                      `${num(total)} জনের মধ্যে ${num(agreeing)} জন একমত · নির্ভরযোগ্যতা ${confidence}`,
+                      `${num(agreeing)} of ${num(total)} agree · Confidence ${confidence}`,
+                    )}
+              </span>
+            </div>
             <h2 className="hero-headline">
               {areaName} — {label(state)}
             </h2>
-            <p className="hero-consensus">
-              {total < 3
-                ? l("রিপোর্ট কম", "Too few reports")
-                : l(
-                    num(total) +
-                      " জনের মধ্যে " +
-                      num(agreeing) +
-                      " জন একমত · নির্ভরযোগ্যতা " +
-                      confidence,
-                    num(agreeing) +
-                      " of " +
-                      num(total) +
-                      " agree · Confidence " +
-                      confidence,
-                  )}
-            </p>
             <p className="hero-desc">
               {reading
                 ? l(
@@ -387,12 +383,6 @@ export default function Verdict({
                       "যাচাইকৃত এলাকার রিপোর্ট পেলে এখানে দেখা যাবে।",
                       "Reports from a verified area will appear here.",
                     )}
-              {!fresh && data?.retrieved_at && !sample && (
-                <small className="hero-last-update">
-                  {l("শেষ আপডেট ", "Last update ") +
-                    shortTime(data.retrieved_at)}
-                </small>
-              )}
               {sample && (
                 <span className="sample-caption">
                   {l("নমুনা তথ্য", "Sample data")}
@@ -418,44 +408,52 @@ export default function Verdict({
             rel="noreferrer"
           >
             <LuCloudLightning size={18} aria-hidden />
-            {l(
-              "পরের ২ ঘণ্টায় ঝড়ের সম্ভাবনা। ফোন চার্জ দিয়ে রাখুন।",
-              "Storms are possible in the next two hours. Keep your phone charged.",
-            )}
-            <small>
-              {sample
-                ? l("(নমুনা · BMD সতর্কতা)", "(Sample · BMD warning)")
-                : l(
-                    "(Open-Meteo · " + ageLabel(weatherAge) + ")",
-                    "(Open-Meteo · " + ageLabel(weatherAge) + ")",
-                  )}
-            </small>
+            <span>
+              {l(
+                "পরের ২ ঘণ্টায় ঝড়ের সম্ভাবনা। ফোন চার্জ দিয়ে রাখুন।",
+                "Storms are possible in the next two hours. Keep your phone charged.",
+              )}{" "}
+              <small>
+                {sample
+                  ? l("(নমুনা · BMD সতর্কতা)", "(Sample · BMD warning)")
+                  : "(Open-Meteo)"}
+              </small>
+            </span>
           </a>
         )}
 
-        <p className="hero-info">
-          {sample
-            ? l("ওয়ার্ড ", "Ward ") +
-              num(sample.ward) +
-              l(" · বিভাগ-১ · ফিডার-০৪", " · Division 1 · Feeder 04")
-            : (neighborhood ? wardFor(neighborhood) : areaName) +
-              l(" · ফিডার নিশ্চিত নয়", " · Feeder unconfirmed")}
-        </p>
+        <dl className="hero-metadata">
+          <div>
+            <dt>{l("এলাকা / ওয়ার্ড", "Area / ward")}</dt>
+            <dd>{neighborhood ? wardFor(neighborhood) : areaName}</dd>
+          </div>
+          <div>
+            <dt>{l("সংযোগ এলাকা / ফিডার", "Connection area / feeder")}</dt>
+            <dd>
+              {sample
+                ? l("বিভাগ-১ · ফিডার-০৪", "Division 1 · Feeder 04")
+                : area?.kind === "feeder" && hasConnection
+                  ? name(area)
+                  : l("ফিডার নিশ্চিত নয়", "Feeder unconfirmed")}
+            </dd>
+          </div>
+        </dl>
 
-        <div className="hero-utilities">
+        <div className="hero-action-bar">
+          <p className="report-prompt">
+            {l(
+              "আপনার বাসায় এখন কী অবস্থা? এক ট্যাপে জানান:",
+              "How is your connection? Report with one tap:",
+            )}
+          </p>
           <Actions
             neighborhood={neighborhood ?? undefined}
+            sample={!!sample}
             key={neighborhood?.en ?? area?.id}
             pins={neighborhood ? placePins : pins}
             update={neighborhood ? setPlacePins : setPins}
           />
         </div>
-        <p className="report-prompt">
-          {l(
-            "আপনার বাসায় এখন কী অবস্থা? এক ট্যাপে জানান",
-            "Report your connection with one tap",
-          )}
-        </p>
         <div className="report-actions">
           {sample && neighborhood ? (
             <>
@@ -463,11 +461,13 @@ export default function Verdict({
                 [
                   ["on", LuZap, l("বিদ্যুৎ আছে", "Power on")],
                   ["off", LuZapOff, l("বিদ্যুৎ নেই", "Power out")],
-                  [
-                    "fluctuating",
-                    LuActivity,
-                    l("বারবার যাচ্ছে-আসছে", "Power fluctuating"),
-                  ],
+                  state === "on"
+                    ? ([
+                        null,
+                        LuActivity,
+                        l("বারবার যাচ্ছে-আসছে", "Power fluctuating"),
+                      ] as const)
+                    : (["off", LuClock, l("এখনো আসেনি", "Still out")] as const),
                 ] as const
               ).map(([vote, Icon, text], index) => (
                 <button
@@ -476,10 +476,11 @@ export default function Verdict({
                   key={text}
                   data-report={["on", "off", "other"][index]}
                   onClick={() => {
-                    setVotes((previous) => ({
-                      ...previous,
-                      [neighborhood.en]: vote,
-                    }));
+                    if (vote)
+                      setVotes((previous) => ({
+                        ...previous,
+                        [neighborhood.en]: vote,
+                      }));
                     setReceipt(neighborhood.en);
                   }}
                 >
@@ -499,6 +500,7 @@ export default function Verdict({
             <QuickReport
               key={neighborhood?.en ?? area?.id}
               inline
+              heroStatus={state}
               onReport={reload}
               onChooseConnection={
                 !hasConnection
