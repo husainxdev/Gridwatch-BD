@@ -305,7 +305,6 @@ export default function Verdict({
       <section className="hero-card" data-status={state} data-sample={!!sample}>
         <div className="hero-live-bar">
           <div className="live-pill verdict-status-heading">
-            <span>{l("এলাকার পরিস্থিতি", "Neighborhood status")}</span>
             {sample || data?.instance_mode === "demo" ? (
               <span>{l("নমুনা", "Sample")}</span>
             ) : (
