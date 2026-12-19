@@ -1,3 +1,4 @@
+import { searchNeighborhoods, type Neighborhood } from "./neighborhoods";
 import { pinKey } from "./pins";
 import { useEffect, useRef, useState } from "react";
 import { LuSearch, LuShare2, LuX } from "react-icons/lu";
@@ -31,7 +32,13 @@ export function read(key: string) {
     return null;
   }
 }
-export function Search({ select }: { select: (id: string) => void }) {
+export function Search({
+  select,
+  selectNeighborhood,
+}: {
+  select: (id: string) => void;
+  selectNeighborhood: (place: Neighborhood) => void;
+}) {
   const { l, name } = useLabels();
   const input = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState(""),
@@ -40,6 +47,18 @@ export function Search({ select }: { select: (id: string) => void }) {
   const [items, setItems] = useState<Location[] | null>(null);
   const [failed, setFailed] = useState(false);
   const term = query.trim();
+  const matches = [
+    ...searchNeighborhoods(term).map((place) => ({
+      key: place.en,
+      label: l(place.bn, place.en),
+      pick: () => selectNeighborhood(place),
+    })),
+    ...(items ?? []).map((area) => ({
+      key: area.id,
+      label: name(area),
+      pick: () => select(area.id),
+    })),
+  ];
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (
@@ -77,8 +96,8 @@ export function Search({ select }: { select: (id: string) => void }) {
       c.abort();
     };
   }, [term, open]);
-  function pick(id: string) {
-    select(id);
+  function pick(index: number) {
+    matches[index]?.pick();
     setQuery("");
     setOpen(false);
     setItems(null);
@@ -96,15 +115,15 @@ export function Search({ select }: { select: (id: string) => void }) {
           id="area-search"
           autoComplete="off"
           placeholder={l(
-            "এলাকা বা ওয়ার্ড খুঁজুন...",
-            "Search an area or ward...",
+            "পাড়ার নাম লিখুন, যেমন জিন্দাবাজার",
+            "Search a neighborhood, e.g. Zindabazar",
           )}
           aria-label={l("এলাকা খুঁজুন", "Search areas")}
           role="combobox"
           aria-expanded={shown}
           aria-controls="matches"
           aria-activedescendant={
-            shown && items?.[active] ? "match" + active : undefined
+            shown && matches[active] ? "match" + active : undefined
           }
           value={query}
           onFocus={() => setOpen(true)}
@@ -121,16 +140,16 @@ export function Search({ select }: { select: (id: string) => void }) {
               setOpen(false);
               return;
             }
-            if (!items?.length || !shown) return;
+            if (!matches.length || !shown) return;
             if (e.key === "Enter") {
               e.preventDefault();
-              pick(items[active].id);
+              pick(active);
             }
             if (["ArrowDown", "ArrowUp"].includes(e.key)) {
               e.preventDefault();
               const i =
-                (active + items.length + (e.key === "ArrowUp" ? -1 : 1)) %
-                items.length;
+                (active + matches.length + (e.key === "ArrowUp" ? -1 : 1)) %
+                matches.length;
               setActive(i);
               document
                 .getElementById("match" + i)
@@ -145,19 +164,19 @@ export function Search({ select }: { select: (id: string) => void }) {
         id="matches"
         className={"search-dropdown" + (shown ? " open" : "")}
       >
-        {items?.length ? (
-          items.map((a, i) => (
+        {matches.length ? (
+          matches.map((match, i) => (
             <button
-              key={a.id}
+              key={match.key}
               role="option"
               aria-selected={active === i}
               id={"match" + i}
               tabIndex={-1}
               className={"search-item" + (active === i ? " focused" : "")}
               onMouseDown={(e) => e.preventDefault()}
-              onClick={() => pick(a.id)}
+              onClick={() => pick(i)}
             >
-              {name(a)}
+              {match.label}
             </button>
           ))
         ) : (
