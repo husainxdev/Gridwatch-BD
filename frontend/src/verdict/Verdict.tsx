@@ -319,6 +319,11 @@ export default function Verdict({
             <path d="M58 132c32-7 61-7 91 0s59 7 89 0 60-7 89 0 60 7 89 0 60-7 89 0" />
           </g>
           <path className="verdict-bridge-glint" d="M61 91h438" />
+          <path
+            className="verdict-bridge-sweep"
+            d="M61 91h438"
+            pathLength="100"
+          />
         </svg>
         <div className="hero-live-bar">
           <div className="live-pill verdict-status-heading">
