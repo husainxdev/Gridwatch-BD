@@ -16,8 +16,8 @@ test("normal website has no demo branding and mobile menu is keyboard usable", a
   );
   await expect(page.locator("body")).not.toContainText("প্রদর্শনী সংস্করণ");
   await expect(page.locator("body")).not.toContainText("PILOT ·");
-  const primary = page.getByRole("navigation", { name: "প্রধান নেভিগেশন" });
-  const help = primary.getByRole("link", { name: "কীভাবে ব্যবহার করবেন" });
+  const more = page.locator("#site-navigation .site-menu-more");
+  const help = more.getByRole("link", { name: "কীভাবে ব্যবহার করবেন" });
   await expect(help).not.toBeVisible();
   const menu = page.getByRole("button", { name: "মেনু খুলুন", exact: true });
   await menu.focus();
@@ -25,6 +25,9 @@ test("normal website has no demo branding and mobile menu is keyboard usable", a
   await expect(
     page.getByRole("button", { name: "মেনু বন্ধ করুন" }),
   ).toHaveAttribute("aria-expanded", "true");
+  const moreToggle = more.locator("summary");
+  await moreToggle.focus();
+  await page.keyboard.press("Enter");
   await expect(help).toBeVisible();
   await help.click();
   await expect(

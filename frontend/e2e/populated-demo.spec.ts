@@ -104,7 +104,7 @@ for (const width of [390, 1440]) {
     ).toBeVisible();
     await page.getByRole("button", { name: "লগআউট", exact: true }).click();
     await expect(
-      page.getByRole("heading", { name: "লগইন করুন" }),
+      page.getByRole("heading", { name: "লগইন", exact: true }),
     ).toBeVisible();
     expect(await page.evaluate(() => "__gridwatchTest" in window)).toBe(false);
     expect(errors).toEqual([]);
