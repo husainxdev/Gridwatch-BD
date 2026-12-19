@@ -1734,3 +1734,11 @@ body {
     line-height: 1.25;
   }
 }
+
+#gw a.sample-caption {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+#gw a.sample-caption:hover {
+  background: var(--surface);
+}

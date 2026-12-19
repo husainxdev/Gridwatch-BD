@@ -20,7 +20,7 @@ import {
   LuZapOff,
 } from "react-icons/lu";
 import { useSelectedArea } from "../selected-area";
-import { useSearchParams } from "../navigation";
+import { Link, useSearchParams } from "../navigation";
 import type { AreaStatus } from "../evidence-types";
 import { QuickReport } from "../components/QuickReport";
 import { Diagram, hour, useWeatherForecast } from "./Diagram";
@@ -83,6 +83,7 @@ export default function Verdict({
   } | null>(null);
 
   const deepLink = params.get("location_id");
+  const sampleMode = samplePreview && !deepLink;
   const sharedPlace = !deepLink
     ? neighborhoods.find((place) => place.en === params.get("neighborhood"))
     : undefined;
@@ -90,9 +91,9 @@ export default function Verdict({
     locality && locality.locationId === deepLink
       ? locality.place
       : (sharedPlace ??
-        (!deepLink && (samplePreview || !area) ? neighborhoods[0] : null));
+        (!deepLink && (sampleMode || !area) ? neighborhoods[0] : null));
   const sample =
-    neighborhood && samplePreview ? sampleAreas[neighborhood.en] : null;
+    neighborhood && sampleMode ? sampleAreas[neighborhood.en] : null;
   const forecast = useWeatherForecast(revision, !sample);
   const data = snapshot && snapshot.area.id === area?.id ? snapshot : null;
   const community = fresh ? data?.community : undefined;
@@ -144,7 +145,7 @@ export default function Verdict({
   }, []);
 
   function readingFor(place: Neighborhood): Reading | undefined {
-    if (!samplePreview)
+    if (!sampleMode)
       return place === verifiedPlace ? verifiedReading : undefined;
     const entry = sampleAreas[place.en];
     const vote = votes[place.en];
@@ -217,7 +218,7 @@ export default function Verdict({
   }
 
   function wardFor(place: Neighborhood) {
-    if (samplePreview)
+    if (sampleMode)
       return l("ওয়ার্ড ", "Ward ") + num(sampleAreas[place.en].ward);
     return place === verifiedPlace && area?.ancestor_names?.length
       ? area.ancestor_names[area.ancestor_names.length - 1]
@@ -363,6 +364,14 @@ export default function Verdict({
                   {l("নমুনা তথ্য", "Sample data")}
                 </span>
               )}
+              <Link
+                className="sample-caption"
+                to={sample ? "/?preview=live" : "/?preview=sample"}
+              >
+                {sample
+                  ? l("বাস্তব তথ্য দেখুন", "View live data")
+                  : l("নমুনা দেখুন", "View sample")}
+              </Link>
             </p>
             {showWeather && (
               <a className="hero-weather" href="#schedule-panel">
@@ -403,6 +412,7 @@ export default function Verdict({
             )}
           </span>
           <Actions
+            sample={!!sample}
             neighborhood={neighborhood ?? undefined}
             key={neighborhood?.en ?? area?.id}
             pins={neighborhood ? placePins : pins}
