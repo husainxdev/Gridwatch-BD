@@ -34,9 +34,7 @@ test("Area search, alerts, theme, vote, refresh and map", async ({ page }) => {
     .getByRole("button", { name: "বিদ্যুৎ আছে", exact: true })
     .click();
   expect((await submission).ok()).toBeTruthy();
-  await expect(page.locator(".hero-card .meta-caption")).toContainText(
-    "১ জনের মধ্যে ১ জন একমত",
-  );
+  await expect(page.locator(".hero-consensus")).toHaveText("রিপোর্ট কম");
   const update = page.waitForResponse((r) =>
     r.url().includes("/area-overview?"),
   );
@@ -74,7 +72,7 @@ test("Light and night layouts", async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.evaluate(() => document.fonts.ready);
       const hero = await page.locator(".hero-card").boundingBox();
-      await expect(page.locator(".hero-metadata > div")).toHaveCount(2);
+      await expect(page.locator(".hero-info")).toBeVisible();
       await expect(page.locator(".report-actions .btn-report")).toHaveCount(3);
       await expect(page.locator(".hero-live-bar .live-pill")).toBeVisible();
       await page.getByRole("button", { name: "মেনু খুলুন" }).click();
@@ -87,7 +85,7 @@ test("Light and night layouts", async ({ page }) => {
       expect.soft(brand?.y).toBeGreaterThanOrEqual(0);
       expect
         .soft(await page.locator(".topbar").evaluate((el) => el.clientHeight))
-        .toBeLessThanOrEqual(width > 640 ? 74 : 62);
+        .toBeLessThanOrEqual(64);
       if (process.env.GW_SHOTS)
         await page.screenshot({
           path: process.env.GW_SHOTS + "/" + mode + width + ".png",
@@ -111,6 +109,9 @@ test("Weather outage leaves area selection and all services available", async ({
     route.fulfill({ status: 503, json: [] }),
   );
   await page.goto("/");
+  await page
+    .getByRole("button", { name: "বৃষ্টির ঝুঁকি", exact: true })
+    .click();
   await expect(page.locator(".diagram-svg")).toContainText(
     "আবহাওয়ার তথ্য পাওয়া যায়নি",
   );
@@ -216,14 +217,6 @@ test("Public sample link opens the populated dashboard without submitting real r
       submissions.push(request.url());
     }
   });
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, "share", {
-      configurable: true,
-      value: async ({ url }: { url: string }) => {
-        document.body.dataset.testShareUrl = url;
-      },
-    });
-  });
   await page.goto("/?preview=live");
   await expect(page.locator(".hero-card")).toHaveAttribute(
     "data-sample",
@@ -237,17 +230,17 @@ test("Public sample link opens the populated dashboard without submitting real r
   );
   await expect(page.locator(".hero-card")).toHaveAttribute("data-status", "on");
   await expect(page.locator(".hero-headline")).toContainText("জিন্দাবাজার");
+  await expect(page.locator("[data-forecast-curve]")).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "বৃষ্টির ঝুঁকি", exact: true })
+    .click();
   await expect(page.locator("[data-forecast-curve]").first()).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
     "content",
     /noindex/,
   );
 
-  await page.locator(".hero-action-bar .btn-share").click();
-  await expect(page.locator("body")).toHaveAttribute(
-    "data-test-share-url",
-    /preview=sample.*neighborhood=Zindabazar/,
-  );
+  await expect(page.locator(".btn-share")).toHaveCount(0);
   await page
     .locator(".report-actions")
     .getByRole("button", { name: "বিদ্যুৎ আছে", exact: true })

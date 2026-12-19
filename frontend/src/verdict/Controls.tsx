@@ -1,11 +1,12 @@
 import { searchNeighborhoods, type Neighborhood } from "./neighborhoods";
-import { pinKey } from "./pins";
+import { pinKey, placePinKey } from "./pins";
 import { useEffect, useRef, useState } from "react";
-import { LuSearch, LuShare2, LuX, LuPin, LuBell } from "react-icons/lu";
+import { LuSearch, LuX, LuPin, LuBell } from "react-icons/lu";
 import toast from "react-hot-toast";
 import { api, type Location } from "../client";
 import { usePlaceLabel, useLanguage } from "../language";
 import { useSelectedArea } from "../selected-area";
+import { useSession } from "../session";
 
 export function useLabels() {
   const { locale } = useLanguage(),
@@ -115,7 +116,7 @@ export function Search({
           id="area-search"
           autoComplete="off"
           placeholder={l(
-            "এলাকা, ওয়ার্ড বা ফিডার খুঁজুন…",
+            "এলাকা, ওয়ার্ড বা ফিডার খুঁজুন…",
             "Search neighborhoods, wards or feeders…",
           )}
           aria-label={l("এলাকা খুঁজুন", "Search areas")}
@@ -199,40 +200,20 @@ export function Search({
 export function Actions({
   pins,
   update,
-  onChooseConnection,
   neighborhood,
-  sample,
 }: {
   neighborhood?: Neighborhood;
-  sample?: boolean;
   pins: string[];
   update: (ids: string[]) => void;
-  onChooseConnection?: () => void;
 }) {
   const { l, name } = useLabels(),
     { area, open } = useSelectedArea();
+  const { user } = useSession();
   const modal = useRef<HTMLDialogElement>(null);
   const [prefs, setPrefs] = useState([false, false]);
   const locationKey = neighborhood ? "place:" + neighborhood.en : area?.id;
-  const key = "gw_alerts_" + locationKey;
+  const key = "gw_alerts_" + (user?.id ?? "guest") + ":" + locationKey;
   const pinned = !!locationKey && pins.includes(locationKey);
-  async function share() {
-    const url = new URL("/", location.origin);
-    if (sample) url.searchParams.set("preview", "sample");
-    if (neighborhood) url.searchParams.set("neighborhood", neighborhood.en);
-    else if (area) url.searchParams.set("location_id", area.id);
-    try {
-      if (navigator.share)
-        await navigator.share({ title: "GridWatch BD", url: url.href });
-      else {
-        await navigator.clipboard.writeText(url.href);
-        toast.success(l("লিংক কপি হয়েছে", "Link copied"));
-      }
-    } catch (e) {
-      if (!(e instanceof Error && e.name === "AbortError"))
-        toast.error(l("শেয়ার করা যায়নি", "Could not share"));
-    }
-  }
   return (
     <>
       <button
@@ -246,29 +227,24 @@ export function Actions({
             : [locationKey, ...pins];
           update(ids);
           store(
-            neighborhood ? "gridwatch-place-pins" : pinKey,
+            neighborhood ? placePinKey(user?.id) : pinKey(user?.id),
             JSON.stringify(ids),
           );
         }}
       >
         <LuPin size={16} aria-hidden />{" "}
-        {pinned ? l("পিন করা", "Pinned") : l("পিন করুন", "Pin")}
+        {pinned ? l("পিন করা আছে", "Pinned") : l("পিন করুন", "Pin")}
       </button>
       <button
         className="btn-util"
         id="btn-alert"
         onClick={(e) => {
-          if (onChooseConnection && !neighborhood) return onChooseConnection();
           if (!locationKey) return open(e.currentTarget);
           setPrefs([0, 1].map((i) => read(key + i) === "true"));
           modal.current?.showModal();
         }}
       >
         <LuBell size={16} aria-hidden /> {l("অ্যালার্ট", "Alerts")}
-      </button>
-      <button className="btn-share" onClick={share}>
-        <LuShare2 size={14} />
-        {l("শেয়ার", "Share")}
       </button>
       <dialog
         ref={modal}
@@ -296,8 +272,8 @@ export function Actions({
             </button>
           </div>
           {[
-            l("এলে জানান", "When power returns"),
-            l("গেলে জানান", "When power goes out"),
+            l("বিদ্যুৎ এলে জানান", "When power returns"),
+            l("বিদ্যুৎ গেলে জানান", "When power goes out"),
           ].map((label, i) => (
             <div className="alert-row" key={label}>
               <div>
@@ -329,8 +305,8 @@ export function Actions({
           ))}
           <p className="alert-demo-note">
             {l(
-              "ডেমো · পছন্দ শুধু এই ব্রাউজারে সেভ হয়। সার্ভার থেকে বার্তা পাঠানো হয় না।",
-              "Demo · Saved in this browser only. No server alerts are sent.",
+              "পছন্দ এই ব্রাউজারে রাখা হয়। পুশ অ্যালার্ট এখনো চালু হয়নি।",
+              "Preferences are stored in this browser. Push alerts are unavailable.",
             )}
           </p>
         </div>

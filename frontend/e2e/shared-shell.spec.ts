@@ -11,7 +11,9 @@ async function layout(page: Page, path: string) {
     await page.keyboard.press("Escape");
   }
   await expect(page.locator(".topbar")).toHaveCount(1);
-  await expect(page.locator(".site-footer a[href='tel:16200']")).toBeVisible();
+  await expect(page.locator(".site-footer")).toContainText(
+    /নম্বর যাচাই বাকি|number pending confirmation/,
+  );
   await expect(page.locator(".site-footer a[href='tel:999']")).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   for (const width of [390, 768, 1060, 1440]) {
@@ -27,7 +29,7 @@ async function layout(page: Page, path: string) {
         await page.locator(".topbar").evaluate((el) => el.clientHeight),
         path + " header " + width,
       )
-      .toBeLessThanOrEqual(width > 640 ? 74 : 62);
+      .toBe(64);
   }
 }
 test("Shared shell, mobile navigation, night theme and public route widths", async ({
@@ -93,8 +95,10 @@ test("Opening the homepage restores a verified pin without overriding a direct a
 }) => {
   await page.goto("/");
   const search = page.locator("#area-search");
-  await page.keyboard.press("/");
-  await expect(search).toBeFocused();
+  await expect(async () => {
+    await page.keyboard.press("/");
+    await expect(search).toBeFocused({ timeout: 400 });
+  }).toPass({ timeout: 5000 });
   await search.fill("Browser district alias");
   await page.getByRole("option").first().click();
   await expect(page.locator(".hero-headline")).toContainText(

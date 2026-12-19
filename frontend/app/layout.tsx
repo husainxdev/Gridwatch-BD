@@ -4,17 +4,13 @@ import { getSiteLocale, shareMetadata, siteOrigin } from "./site-metadata";
 import type { ReactNode } from "react";
 import Providers from "./providers";
 import "@fontsource/anek-bangla/bengali-800.css";
-import "@fontsource/hind-siliguri/400.css";
-import "@fontsource/hind-siliguri/500.css";
-import "@fontsource/hind-siliguri/600.css";
-import "@fontsource/hind-siliguri/700.css";
-import "@fontsource/inter/latin-400.css";
-import "@fontsource/inter/latin-500.css";
-import "@fontsource/inter/latin-600.css";
-import "@fontsource/inter/latin-700.css";
+import "@fontsource/hind-siliguri/bengali-400.css";
+import "@fontsource/hind-siliguri/bengali-500.css";
+import "@fontsource/hind-siliguri/bengali-700.css";
 import "../src/design-tokens.css";
 import "../src/styles.css";
 import "../src/final-theme.css";
+import "../src/liquid-interface.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getSiteLocale();
@@ -51,7 +47,8 @@ export default async function RootLayout({
               if(localStorage.getItem("gw_v2_theme")==="dark") root.dataset.theme="dark";
               const size = localStorage.getItem("gridwatch-font-size");
               if (size === "large" || size === "larger") root.dataset.fontSize = size;
-              if (localStorage.getItem("gridwatch-low-data") === "1") {
+              if (localStorage.getItem("gridwatch-low-data") === "1" ||
+                  (localStorage.getItem("gridwatch-low-data") === null && navigator.connection?.saveData)) {
                 root.dataset.lowData = "true";
               }
             } catch {}`,
