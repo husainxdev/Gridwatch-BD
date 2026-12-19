@@ -304,46 +304,58 @@ export default function Verdict({
 
       <section className="hero-card" data-status={state} data-sample={!!sample}>
         <div className="hero-live-bar">
-          <div className="live-pill">
-            {reading?.age !== undefined ? (
-              <>
-                <span className="live-dot" aria-hidden />
-                {sample || data?.instance_mode === "demo"
-                  ? l("নমুনা", "Sample")
-                  : l("লাইভ", "Live")}
-                {" · "}
-                {ageLabel(reading.age)}
-              </>
-            ) : !fresh && data?.retrieved_at && !sample ? (
-              l("শেষ আপডেট ", "Last update ") + shortTime(data.retrieved_at)
+          <div className="live-pill verdict-status-heading">
+            <span>{l("এলাকার পরিস্থিতি", "Neighborhood status")}</span>
+            {sample || data?.instance_mode === "demo" ? (
+              <span>{l("নমুনা", "Sample")}</span>
             ) : (
-              l("এলাকার পরিস্থিতি", "Neighborhood status")
+              <span className="verdict-live-badge">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4.35" fill="currentColor" />
+                  <path d="M10.75 9.6v4.8l3.75-2.4Z" fill="white" />
+                  <g
+                    fill="none"
+                    stroke="currentColor"
+                    strokeLinecap="round"
+                    strokeWidth="1.6"
+                  >
+                    <path
+                      className="verdict-live-wave"
+                      d="M6.7 7.1a7.5 7.5 0 0 0 0 9.8m10.6-9.8a7.5 7.5 0 0 1 0 9.8"
+                    />
+                    <path
+                      className="verdict-live-wave verdict-live-wave-outer"
+                      d="M3.9 4.6a11.3 11.3 0 0 0 0 14.8m16.2-14.8a11.3 11.3 0 0 1 0 14.8"
+                    />
+                  </g>
+                </svg>
+                LIVE
+              </span>
             )}
+            {reading?.age !== undefined ? (
+              <span>{ageLabel(reading.age)}</span>
+            ) : !fresh && data?.retrieved_at && !sample ? (
+              <span>
+                {l("শেষ আপডেট ", "Last update ") + shortTime(data.retrieved_at)}
+              </span>
+            ) : null}
           </div>
           <button
             className="btn-refresh"
             type="button"
             disabled={!sample && refreshing}
-            aria-label={
-              sample
-                ? undefined
-                : l("লাইভ: তথ্য রিফ্রেশ করুন", "Live: refresh data")
-            }
             onClick={() => void reload()}
           >
-            {sample ? (
-              <>
-                <LuRefreshCw size={18} aria-hidden />
-                {justRefreshed && !failed
-                  ? l("এইমাত্র", "Just now")
-                  : l("নমুনা রিফ্রেশ", "Refresh sample")}
-              </>
-            ) : (
-              <>
-                <span className="verdict-live-dot" aria-hidden="true" />
-                {l("লাইভ", "Live")}
-              </>
-            )}
+            <LuRefreshCw
+              size={18}
+              aria-hidden
+              className={refreshing ? "refreshing" : undefined}
+            />
+            {justRefreshed && !failed
+              ? l("এইমাত্র", "Just now")
+              : sample
+                ? l("নমুনা রিফ্রেশ", "Refresh sample")
+                : l("রিফ্রেশ", "Refresh")}
           </button>
         </div>
 
