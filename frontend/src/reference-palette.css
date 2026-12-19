@@ -230,3 +230,56 @@
   margin-top: 14px;
   padding-top: 10px;
 }
+
+#gw .hero-card {
+  isolation: isolate;
+}
+
+#gw .hero-card > :not(.verdict-bridge-backdrop) {
+  position: relative;
+  z-index: 1;
+}
+
+#gw .verdict-bridge-backdrop {
+  position: absolute;
+  top: 4px;
+  right: 0;
+  width: min(81%, 690px);
+  height: calc(100% - 8px);
+  pointer-events: none;
+  color: #8257ac;
+  opacity: 0.3;
+  mask-image: linear-gradient(90deg, transparent, #000 50%);
+}
+
+.verdict-bridge-silhouette {
+  fill: currentColor;
+  opacity: 0.12;
+}
+
+.verdict-bridge-truss {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.55;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.verdict-bridge-glint {
+  fill: none;
+  stroke: #ad663d;
+  stroke-width: 3;
+  stroke-dasharray: 0 15;
+  stroke-linecap: round;
+}
+
+:root[data-theme="dark"] #gw .verdict-bridge-backdrop {
+  color: #caa6e6;
+}
+
+@media (max-width: 640px) {
+  #gw .verdict-bridge-backdrop {
+    width: 92%;
+    opacity: 0.17;
+  }
+}
