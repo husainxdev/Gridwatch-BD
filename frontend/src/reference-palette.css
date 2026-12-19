@@ -324,3 +324,46 @@
   line-height: 1.18;
   font-variant-numeric: tabular-nums;
 }
+
+.verdict-bridge-sweep {
+  fill: none;
+  stroke: #bf7135;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 12 110;
+  stroke-dashoffset: 13;
+  opacity: 0;
+  animation: verdict-bridge-light 12s linear infinite;
+}
+
+:root[data-theme="dark"] .verdict-bridge-sweep {
+  stroke: #ffd59f;
+}
+
+@keyframes verdict-bridge-light {
+  0% {
+    stroke-dashoffset: 13;
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 0.85;
+  }
+  62%,
+  100% {
+    stroke-dashoffset: -102;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .verdict-bridge-sweep {
+    animation: none;
+  }
+}
+
+:root[data-low-data="true"] .verdict-bridge-sweep {
+  animation: none;
+}
