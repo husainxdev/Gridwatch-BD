@@ -205,3 +205,10 @@
 :root[data-low-data="true"] .verdict-live-wave {
   animation: none;
 }
+
+#gw .verdict-status-line {
+  margin: 4px 0 0;
+  font-size: clamp(0.95rem, 2vw, 1.2rem);
+  font-weight: 650;
+  line-height: 1.45;
+}

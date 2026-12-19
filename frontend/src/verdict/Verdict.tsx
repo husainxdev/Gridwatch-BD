@@ -383,10 +383,16 @@ export default function Verdict({
                 </span>
               </div>
             )}
-            <h2 className="hero-headline">
-              {areaName} — {label(state)}
-            </h2>
-            <p className="hero-desc">
+            <h2 className="hero-headline">{areaName}</h2>
+            <p className="verdict-status-line">
+              {state === "unknown"
+                ? l(
+                    "বিদ্যুতের অবস্থা এখনো নিশ্চিত নয়",
+                    "Electricity status is not yet confirmed",
+                  )
+                : label(state)}
+            </p>
+            <p className="hero-desc" hidden={!reading && !failed && !sample}>
               {reading
                 ? l(
                     "গত " +
@@ -401,10 +407,7 @@ export default function Verdict({
                       "তথ্য আনতে সমস্যা হয়েছে। আবার চেষ্টা করুন।",
                       "Update failed. Try refreshing.",
                     )
-                  : l(
-                      "যাচাইকৃত এলাকার রিপোর্ট পেলে এখানে দেখা যাবে।",
-                      "Reports from a verified area will appear here.",
-                    )}
+                  : null}
               {sample && (
                 <span className="sample-caption">
                   {l("নমুনা তথ্য", "Sample data")}
