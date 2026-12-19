@@ -386,3 +386,30 @@
     height: 16px;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-low-data="true"]) #gw .page-head .page-title {
+    animation: gridwatch-heading-in 420ms ease-out both;
+  }
+}
+
+@keyframes gridwatch-heading-in {
+  from {
+    opacity: 0.6;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+#gw .page-head .search-input-box:focus-within {
+  outline: 2px solid #8a64ba;
+  outline-offset: 2px;
+}
+
+:root[data-theme="dark"] #gw .page-head .search-input-box:focus-within {
+  outline-color: #bb95ea;
+}
