@@ -1,0 +1,199 @@
+{
+  "checkedAt": "2026-12-19T23:26:04.132882+00:00",
+  "offices": [
+    {
+      "id": "pdb",
+      "name": "District BPDB office, Sylhet",
+      "archive": "https://pdb.sylhet.gov.bd/pages/notices",
+      "pages": 1,
+      "listedPages": 1,
+      "items": [],
+      "available": true,
+      "complete": true
+    },
+    {
+      "id": "pdb1",
+      "name": "BPDB Sylhet Division 1",
+      "archive": "https://pdb1.sylhet.gov.bd/pages/notices",
+      "pages": 1,
+      "listedPages": 1,
+      "items": [],
+      "available": true,
+      "complete": true
+    },
+    {
+      "id": "pdb2",
+      "name": "BPDB Sylhet Division 2",
+      "archive": "https://pdb2.sylhet.gov.bd/pages/notices",
+      "pages": 1,
+      "listedPages": 1,
+      "items": [
+        {
+          "title": "জনস্বার্থে বিজ্ঞপ্তি (টেলিফোন নম্বর ও দপ্তরের ঠিকানা পরিবর্তন)",
+          "date": "১৯-১০-২০২২",
+          "url": "https://pdb2.sylhet.gov.bd/pages/notices/জনস্বার্থে-বিজ্ঞপ্তি-টেলিফোন-নম্বর-ও-দপ্তরের-ঠিকানা-পরিবর্তন-08806c-696ca2d3a31054345f12f860"
+        }
+      ],
+      "available": true,
+      "complete": true
+    },
+    {
+      "id": "pdb3",
+      "name": "BPDB Sylhet Division 3",
+      "archive": "https://pdb3.sylhet.gov.bd/pages/notices",
+      "pages": 1,
+      "listedPages": 1,
+      "items": [],
+      "available": true,
+      "complete": true
+    },
+    {
+      "id": "pdb4",
+      "name": "BPDB Sylhet Division 4",
+      "archive": "https://pdb4.sylhet.gov.bd/pages/notices",
+      "pages": 1,
+      "listedPages": 1,
+      "items": [],
+      "available": true,
+      "complete": true
+    },
+    {
+      "id": "pdb5",
+      "name": "BPDB Sylhet Division 5",
+      "archive": "https://pdb5.sylhet.gov.bd/pages/notices",
+      "pages": 1,
+      "listedPages": 1,
+      "items": [
+        {
+          "title": "বিদ্যুৎ সরবরাহ বন্ধের বিজ্ঞপ্তি",
+          "date": "30-01-2025",
+          "url": "https://pdb5.sylhet.gov.bd/pages/notices/বিদ্যুৎ-সরবরাহ-বন্ধের-বিজ্ঞপ্তি-30-01-2025-86b83f-696ca424a31054345f135894"
+        },
+        {
+          "title": "বিদ্যুৎ সরবরাহ বন্ধের বিজ্ঞপ্তি।",
+          "date": "০২-০১-২০২৫",
+          "url": "https://pdb5.sylhet.gov.bd/pages/notices/বিদ্যুৎ-সরবরাহ-বন্ধের-বিজ্ঞপ্তি-a9a601-696ca174a31054345f12799c"
+        },
+        {
+          "title": "পাসপোর্ট করণের জন্য মোঃ মশিউর রহমান প্রধান, উপ-সহকারী প্রকৌশলীকে NOC প্রদান।",
+          "date": "৩০-১০-২০২৪",
+          "url": "https://pdb5.sylhet.gov.bd/pages/notices/পাসপোর্ট-করণের-জন্য-মোঃ-মশিউর-রহমান-প্রধান-উপ-সহকারী-প্রকৌশলীকে-noc-6a0165-696ca26ba31054345f12e104"
+        }
+      ],
+      "available": true,
+      "complete": true
+    },
+    {
+      "id": "pbs1",
+      "name": "Sylhet PBS 1",
+      "archive": "https://pbs1.sylhet.gov.bd/pages/notices",
+      "pages": 1,
+      "listedPages": 1,
+      "items": [
+        {
+          "title": "লাইনম্যান গ্রেড-১ জনাব মোঃ নজরুল ইসলাম এর পাসপোর্ট করার জন্য অনাপত্তির সনদ.",
+          "date": "১৬-১১-২০২৬",
+          "url": "https://pbs1.sylhet.gov.bd/pages/notices/লাইনম্যান-গ্রেড-১-জনাব-মোঃ-নজরুল-ইসলাম-এর-পাসপোর্ট-করার-জন্য-অনাপত্তির-সনদির-সনদ-oap161-6afd5283ab933af2b0e39734"
+        },
+        {
+          "title": "অত্র পবিসের ০১ টি সিঙ্গেল কেবিন পিক-আপ , ০২ টি ডাবল কেবিন পিক-আপ এবং ০৪ (চার) টি মোটর সাইকেল এর বীমাকরণের জন্য অনুরোধ জ্ঞাপন পদ্ধতিতে (RFQ) দরপত্র বিজ্ঞপ্তি",
+          "date": "১১-১১-২০২৬",
+          "url": "https://pbs1.sylhet.gov.bd/pages/notices/অত্র-পবিসের-০১-টি-সিঙ্গেল-কেবিন-পিক-আপ-০২-টি-ডাবল-কেবিন-পিক-আপ-এবং-০৪-চার-টি-মোটর-সাইকেল-এর-বীমাকরণের-জন্য-অনুরোধ-জ্ঞাপন-পদ্ধতিতে-rfq-দরপত্র-বিজ্ঞপ্তি-1xjz8d-6af53bed05b08a529907ff62"
+        },
+        {
+          "title": "এলাকা পরিচালক নির্বাচন বিজ্ঞপ্তি",
+          "date": "২৮-১০-২০২৬",
+          "url": "https://pbs1.sylhet.gov.bd/pages/notices/এলাকা-পরিচালক-নির্বাচন-বিজ্ঞপ্তি-j8lnik-6ae1da21693754e6a6900ca1"
+        },
+        {
+          "title": "৩১তম বার্ষিক সাধারন সভা ও এলাকা পরিচালক নির্বাচন বিজ্ঞপ্তি",
+          "date": "১৯-১০-২০২৬",
+          "url": "https://pbs1.sylhet.gov.bd/pages/notices/৩১তম-বার্ষিক-সাধারন-সভা-ও-এলাকা-পরিচালক-নির্বাচন-বিজ্ঞপ্তি-q2895d-6ad5d72e582bde01e1b148b4"
+        },
+        {
+          "title": "“জাতীয় নবায়নযোগ্য জ্বালানি উন্নয়ন কৌশলপত্র ২০২৬-২০৩০” বাস্তবায়নের লক্ষ্যে জেলা পর্যায়ে রুফটপ সোলার সিস্টেম স্থাপনের জন্য বেসরকারি Service Provider’ নির্বাচন/ তালিকাভুক্তির বিজ্ঞপ্তি",
+          "date": "২৯-০৮-২০২৬",
+          "url": "https://pbs1.sylhet.gov.bd/pages/notices/service-provider-নির্বাচন-তালিকাভুক্তির-বিজ্ঞপ্তি-9fdwc1-6a93dbd4ee91f75135ebd2e3"
+        },
+        {
+          "title": "লাইনম্যান গ্রেড-২ জনাব গোপাল চন্দ্র সরকার এর পাসপোর্ট করার জন্য অনাপত্তির সনদির সনদ.pdf",
+          "date": "০২-০৭-২০২৬",
+          "url": "https://pbs1.sylhet.gov.bd/pages/notices/লাইনম্যান-গ্রেড-২-জনাব-গোপাল-চন্দ্র-সরকার-এর-পাসপোর্ট-করার-জন্য-অনাপত্তির-সনদির-সনদpdf-z2h6ir-6a462207fd5aae08967f3cf4"
+        },
+        {
+          "title": "নতুন বিদ্যুৎ সংযোগ প্রদানকালে নেট মিটারসহ রুফটপ সোলার সিস্টেম স্থাপন এর নির্দেশনা",
+          "date": "২৪-১২-২০২৫",
+          "url": "https://pbs1.sylhet.gov.bd/pages/notices/নতুন-বিদ্যুৎ-সংযোগ-প্রদানকালে-নেট-মিটারসহ-রুফটপ-সোলার-সিস্টেম-8348dd-696ca25ca31054345f12dbb9"
+        },
+        {
+          "title": "নতুন বিদ্যুৎ সংযোগের ক্ষেত্রে প্রয়োজনীয় কাগজপত্রসমূহের তালিকা",
+          "date": "১১-১২-২০২৫",
+          "url": "https://pbs1.sylhet.gov.bd/pages/notices/নতুন-বিদ্যুৎ-সংযোগের-ক্ষেত্রে-প্রয়োজনীয়-কাগজপত্রসমূহের-তালিকা-5d8d38-696ca269a31054345f12e058"
+        },
+        {
+          "title": "নতুন বিদ্যুৎ সংযোগ প্রদানের ক্ষেত্রে বিদ্যুৎ বিভাগের নির্দেশনা।",
+          "date": "২৫-১১-২০২৫",
+          "url": "https://pbs1.sylhet.gov.bd/pages/notices/নতুন-বিদ্যুৎ-সংযোগ-প্রদানের-ক্ষেত্রে-বিদ্যুৎ-বিভাগের-নির্দেশনা-f735ba-696ca445a31054345f1361c0"
+        }
+      ],
+      "available": true,
+      "complete": true
+    },
+    {
+      "id": "pbs2",
+      "name": "Sylhet PBS 2",
+      "archive": "https://pbs2.sylhet.gov.bd/pages/notices",
+      "pages": 1,
+      "listedPages": 1,
+      "items": [
+        {
+          "title": "গুরুত্বপূর্ণ নোটিশ আইসিবিএস সফটওয়্যার বন্ধ থাকবে ডাটা সেন্টার রক্ষণাবেক্ষণ কাজের জন্য",
+          "date": "১০-১২-২০২৬",
+          "url": "https://pbs2.sylhet.gov.bd/pages/notices/গুরুত্বপূর্ণ-নোটিশ-আইসিবিএস-সফটওয়্যার-বন্ধ-থাকবে-ডাটা-সেন্টার-রক্ষণাবেক্ষণ-কাজের-জন্য-6b1a47c9bdbc4998c46e6206"
+        },
+        {
+          "title": "শীতের পোষাক সরবরাহের দরপত্র (RFQ) বিজ্ঞপ্তি।ই-জিপি",
+          "date": "০৮-১২-২০২৬",
+          "url": "https://pbs2.sylhet.gov.bd/pages/notices/শীতের-পোষাক-সরবরাহের-দরপত্র-rfq-বিজ্ঞপ্তিই-জিপি-8sgohw-6b1f8b02a2afcdae2699813c"
+        },
+        {
+          "title": "ষ্টোরের ২২-২৩ অর্থ বছরের নষ্ট ব্যবহার অযোগ্য কনডেম ঘোষিত হার্ডওয়্যার ও লৌহ জাতীয় মালামাল নিলামে বিক্রয়ের জন্য নিলাম দরপত্র (ই-অকশন) বিজ্ঞপ্তি।",
+          "date": "০৭-১২-২০২৬",
+          "url": "https://pbs2.sylhet.gov.bd/pages/notices/ষ্টোরের-২২-২৩-অর্থ-বছরের-নষ্ট-ব্যবহার-অযোগ্য-কনডেম-ঘোষিত-হার্ডওয়্যার-ও-লৌহ-জাতীয়-মালামাল-নিলামে-বিক্রয়ের-জন্য-নিলাম-দরপত্র-ই-অকশন-বিজ্ঞপ্তি-tojswv-6b1657cb48165b9764d21c1d"
+        },
+        {
+          "title": "Line Construction, Upgradation and Shifting Works of 5.00 km Overhead Electrical Distribution Facilities of Sylhet PBS-2 Under Deposite Work (100-42). Package No.-W-26-27-058-08.",
+          "date": "২৫-১১-২০২৬",
+          "url": "https://pbs2.sylhet.gov.bd/pages/notices/line-construction-upgradation-and-shifting-works-of-500-km-overhead-electrical-distribution-facilities-of-sylhet-pbs-2-under-deposite-work-100-42-package-no-w-26-27-058-08-oaw9ff-6b067d4f1fa7480db9552215"
+        },
+        {
+          "title": "Line Construction, Upgradation and Shifting Works of 5.00 km Overhead Electrical Distribution Facilities of Sylhet PBS-2 Under Maintenance Work (100-41). Package No.-W-26-27-058-07",
+          "date": "২৫-১১-২০২৬",
+          "url": "https://pbs2.sylhet.gov.bd/pages/notices/line-construction-upgradation-and-shifting-works-of-500-km-overhead-electrical-distribution-facilities-of-sylhet-pbs-2-under-maintenance-work-100-41-package-no-w-26-27-058-07-4wigyv-6b067bb944ec1af971215fd3"
+        },
+        {
+          "title": "কাঠের পোল ও ক্রস আর্ম পুণঃ নিলাম (ই-অকশন) বিজ্ঞপ্তি।",
+          "date": "২২-১১-২০২৬",
+          "url": "https://pbs2.sylhet.gov.bd/pages/notices/কাঠের-পোল-ও-ক্রস-আর্ম-পুণঃ-নিলাম-ই-অকশন-বিজ্ঞপ্তি-tz5yeq-6b067af92395180813b1db29"
+        },
+        {
+          "title": "জনাব মোঃ ইনজামুল ইসলাম সহকারী জুনিয়র ইঞ্জিনিয়ার এর পাসপোর্টের অনাপত্তি পত্র (NOC)।",
+          "date": "১৭-১১-২০২৬",
+          "url": "https://pbs2.sylhet.gov.bd/pages/notices/জনাব-মোঃ-ইনজামুল-ইসলাম-জুনিয়র-ইঞ্জিনিয়ার-এর-পাসপোর্টের-অনাপত্তি-পত্র-noc-dxuha2-6afbeccbab933af2b0e2cf06"
+        },
+        {
+          "title": "এলাকা পরিচালক নির্বাচন ও বার্ষিক সদস্য সভা বিজ্ঞপ্তি",
+          "date": "১৭-১০-২০২৬",
+          "url": "https://pbs2.sylhet.gov.bd/pages/notices/এলাকা-পরিচালক-নির্বাচন-ও-বার্ষিক-সদস্য-সভা-বিজ্ঞপ্তি-b74yjr-6ad314c7ba7fabe195e31d85"
+        },
+        {
+          "title": "সিলেট পল্লী বিদ্যুৎ সমিতি-২ এঁর ভিলেজ ইলেকট্রিশিয়ানের নামের তালিকা",
+          "date": "০৮-০৪-২০২৬",
+          "url": "https://pbs2.sylhet.gov.bd/pages/notices/সিলেট-পল্লী-বিদ্যুৎ-সমিতি-২-এঁর-ভিলেজ-ইলেকট্রিশিয়ানের-নামের-তালিকা-mqelvt-69d5ebc28e1b33330b2ff11d"
+        }
+      ],
+      "available": true,
+      "complete": true
+    }
+  ]
+}

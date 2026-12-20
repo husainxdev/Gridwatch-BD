@@ -27,7 +27,6 @@ import { NotificationBell } from "./Notifications";
 
 import { LuCloudSun, LuLogIn, LuMoon, LuSun } from "react-icons/lu";
 import { useLabels, read, store } from "./verdict/Controls";
-import NightConstellation from "./verdict/NightConstellation";
 import { createContext, useContext } from "react";
 const Night = createContext(false);
 export const useNight = () => useContext(Night);
@@ -111,7 +110,6 @@ export function CivicShell({ children }: { children: ReactNode }) {
   return (
     <Night.Provider value={dark}>
       <div id="gw" data-theme={dark ? "dark" : "light"} lang={locale}>
-        {dark && <NightConstellation dark={dark} />}
         <div className="app-shell">
           <a className="skip-link" href="#main">
             {t("মূল তথ্যে যান")}
@@ -123,11 +121,51 @@ export function CivicShell({ children }: { children: ReactNode }) {
                 to="/"
                 aria-label={t("GridWatch BD — হোম")}
               >
-                <span className="brand-icon">
-                  <LuZap size={18} />
+                <svg
+                  className="topbar-gridwatch-mark"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <g transform="translate(2.1 0) skewX(-10)">
+                    <path
+                      className="topbar-gridwatch-g"
+                      d="M18.7 6.9a7.1 7.1 0 1 0 .4 9.6v-4.2h-5.6"
+                      stroke="currentColor"
+                      strokeWidth="3.05"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      className="topbar-gridwatch-accent"
+                      d="M13.5 12.3h3.5"
+                      stroke="currentColor"
+                      strokeWidth="3.05"
+                      strokeLinecap="round"
+                    />
+                  </g>
+                </svg>
+                <span className="brand-name topbar-gridwatch-wordmark">
+                  <span className="topbar-gridwatch-grid">
+                    GRID
+                    <svg
+                      className="topbar-gridwatch-circuit"
+                      viewBox="0 0 48 9"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M1 2h7l4 5h9l4-4h13"
+                        stroke="currentColor"
+                        strokeWidth="1.4"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                      <circle cx="41" cy="3" r="2" stroke="currentColor" />
+                    </svg>
+                  </span>
+                  WATCH <span className="topbar-gridwatch-country">BD</span>
                 </span>
-                <span className="brand-name">GridWatch BD</span>
-                <span className="city-pill">{l("সিলেট", "Sylhet")}</span>
               </Link>
               <div className="top-actions">
                 <button
@@ -182,7 +220,7 @@ export function CivicShell({ children }: { children: ReactNode }) {
                     aria-controls="site-navigation"
                     onClick={() => setOpenFor(menuOpen ? null : currentPath)}
                   >
-                    <LuMenu aria-hidden size={22} />
+                    <LuMenu aria-hidden size={17} />
                   </button>
                   <div
                     id="site-navigation"

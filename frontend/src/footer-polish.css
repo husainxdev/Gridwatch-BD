@@ -820,14 +820,38 @@
   display: none;
 }
 
+:root[data-theme="dark"] {
+  --night-footer-base: #070409;
+  --night-footer-bloom: 45 22 57;
+}
+:root[data-theme="dark"] .site-backdrop {
+  --night-grid-ink: rgb(150 124 177 / 0.105);
+  --night-grid-step: clamp(56px, 10vw, 144px);
+  background:
+    linear-gradient(90deg, var(--night-grid-ink) 1px, transparent 1px) 0 0 /
+      var(--night-grid-step) var(--night-grid-step),
+    linear-gradient(180deg, var(--night-grid-ink) 1px, transparent 1px) 0 0 /
+      var(--night-grid-step) var(--night-grid-step),
+    radial-gradient(
+      ellipse at 84% 8%,
+      rgb(var(--night-footer-bloom) / 0.12),
+      transparent 64%
+    ),
+    radial-gradient(
+      ellipse at 12% 78%,
+      rgb(var(--night-footer-bloom) / 0.12),
+      transparent 57%
+    ),
+    var(--night-footer-base);
+}
 :root[data-theme="dark"] #gw #emergency-contact.site-footer {
   background:
     radial-gradient(
       ellipse at 84% 2%,
-      rgb(123 49 140 / 0.075),
+      rgb(var(--night-footer-bloom) / 0.12),
       transparent 64%
     ),
-    #0b070f;
+    var(--night-footer-base);
 }
 
 :root[data-theme="dark"] #gw #emergency-contact .footer-outline-brand {
@@ -839,7 +863,7 @@
   margin: 0;
   padding-block: clamp(4px, 1vw, 14px);
   white-space: nowrap;
-  color: rgb(218 180 237 / 0.33);
+  color: rgb(218 180 237 / 0.72);
   font-family: Inter, "Segoe UI", sans-serif;
   font-size: clamp(1.75rem, 8.7vw, 7.25rem);
   font-weight: 800;

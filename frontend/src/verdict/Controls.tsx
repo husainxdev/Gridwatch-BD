@@ -1,4 +1,8 @@
-import { searchNeighborhoods, type Neighborhood } from "./neighborhoods";
+import {
+  neighborhoods,
+  searchNeighborhoods,
+  type Neighborhood,
+} from "./neighborhoods";
 import { pinKey, placePinKey } from "./pins";
 import { useEffect, useRef, useState } from "react";
 import { LuSearch, LuShare2, LuX, LuPin, LuBell } from "react-icons/lu";
@@ -33,33 +37,225 @@ export function read(key: string) {
     return null;
   }
 }
-export function Search({
-  select,
-  selectNeighborhood,
-}: {
-  select: (id: string) => void;
-  selectNeighborhood: (place: Neighborhood) => void;
-}) {
-  const { l, name } = useLabels();
+
+function areaSearchKey(name: string | null | undefined) {
+  return (name ?? "")
+    .normalize("NFKC")
+    .toLocaleLowerCase()
+    .replace(/[^\p{L}\p{N}\p{M}]/gu, "");
+}
+function spellingDistance(left: string, right: string) {
+  const a = Array.from(left),
+    b = Array.from(right);
+  const dp = Array.from({ length: a.length + 1 }, (_, i) =>
+    Array.from({ length: b.length + 1 }, (_, j) =>
+      i === 0 ? j : j === 0 ? i : 0,
+    ),
+  );
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++) {
+      dp[i][j] = Math.min(
+        dp[i - 1][j] + 1,
+        dp[i][j - 1] + 1,
+        dp[i - 1][j - 1] + Number(a[i - 1] !== b[j - 1]),
+      );
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1])
+        dp[i][j] = Math.min(dp[i][j], dp[i - 2][j - 2] + 1);
+    }
+  return dp[a.length][b.length];
+}
+
+export function Search({ select }: { select: (id: string) => void }) {
+  const { l, name, en } = useLabels();
   const input = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState(""),
-    [active, setActive] = useState(0),
+    [active, setActive] = useState(-1),
     [open, setOpen] = useState(false);
   const [items, setItems] = useState<Location[] | null>(null);
   const [failed, setFailed] = useState(false);
+  type VillageMatch = { id: string; name_en: string; upazila: string | null };
+  type WardMatch = { id: string; name_bn: string; name_en: string | null };
+  const [villages, setVillages] = useState<VillageMatch[]>([]);
+  const [wards, setWards] = useState<WardMatch[]>([]);
+  const [villageReady, setVillageReady] = useState(false);
+  const [villageTotal, setVillageTotal] = useState(0);
   const term = query.trim();
-  const matches = [
-    ...searchNeighborhoods(term).map((place) => ({
-      key: place.en,
-      label: l(place.bn, place.en),
-      pick: () => selectNeighborhood(place),
-    })),
-    ...(items ?? []).map((area) => ({
-      key: area.id,
-      label: name(area),
-      pick: () => select(area.id),
-    })),
+  const prefix = term.normalize("NFKC").toLocaleLowerCase();
+  const includes = (v: string | null | undefined) =>
+    v?.normalize("NFKC").toLocaleLowerCase().includes(prefix);
+  const starts = (v: string | null | undefined) =>
+    v?.normalize("NFKC").toLocaleLowerCase().startsWith(prefix);
+  const showPower = () => {
+    document
+      .querySelector("#gw .hero-card")
+      ?.scrollIntoView({ block: "start", behavior: "auto" });
+  };
+  const jumpVillage = (v?: VillageMatch) => {
+    if (v) {
+      window.location.assign("/villages/" + encodeURIComponent(v.id));
+      return;
+    }
+    const url = new URL(window.location.href);
+    url.searchParams.set("village", term);
+    url.hash = "nearby-village-directory";
+    window.location.assign(url.toString());
+  };
+  type Choice = {
+    key: string;
+    label: string;
+    detail: string;
+    kind: string;
+    pick: () => void;
+  };
+  const inputKey = areaSearchKey(term);
+  const townKey = (place: Neighborhood) =>
+    [place.bn, place.en, ...place.aliases].map(areaSearchKey);
+  const exactTown = neighborhoods.find((place) =>
+    townKey(place).includes(inputKey),
+  );
+  const shortlist = searchNeighborhoods(term).filter(
+    (place) =>
+      Array.from(term).length !== 1 ||
+      [place.bn, place.en, ...place.aliases].some(starts),
+  );
+  const scored =
+    !exactTown && inputKey.length >= 4
+      ? neighborhoods
+          .map((place) => ({
+            place,
+            distance: Math.min(
+              ...townKey(place).map((key) => spellingDistance(inputKey, key)),
+            ),
+          }))
+          .filter((item) => item.distance <= (inputKey.length >= 7 ? 2 : 1))
+          .sort((a, b) => a.distance - b.distance)
+      : [];
+  const closest =
+    scored[0] && (!scored[1] || scored[1].distance > scored[0].distance)
+      ? scored[0].place
+      : undefined;
+  const townOrder = [
+    ...new Set([
+      ...(exactTown ? [exactTown] : []),
+      ...(closest ? [closest] : []),
+      ...shortlist,
+      ...scored.map((item) => item.place),
+    ]),
   ];
+  const towns: Choice[] = townOrder.map((place) => ({
+    key: place.en,
+    label: l(place.bn, place.en),
+    detail: l("সিলেট শহর", "Sylhet city"),
+    kind: l("পাড়া", "Neighborhood"),
+    pick: () => {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("location_id");
+      url.searchParams.delete("village");
+      url.searchParams.delete("village_id");
+      url.searchParams.set("neighborhood", place.en);
+      url.hash = "area-status-view";
+      window.location.assign(url.toString());
+    },
+  }));
+  const verified: Choice[] = term
+    ? [
+        ...wards
+          .filter((ward) =>
+            Array.from(term).length === 1
+              ? [ward.name_bn, ward.name_en].some(starts)
+              : [ward.name_bn, ward.name_en].some(includes),
+          )
+          .map((ward) => ({
+            key: ward.id,
+            label: en ? (ward.name_en ?? ward.name_bn) : ward.name_bn,
+            detail: l("সিলেট সিটি", "Sylhet city"),
+            kind: l("ওয়ার্ড", "Ward"),
+            pick: () => {
+              select(ward.id);
+              showPower();
+            },
+          })),
+        ...(items ?? [])
+          .filter(
+            (area) =>
+              Array.from(term).length !== 1 ||
+              [area.name_bn, area.name_en, ...area.aliases].some(starts),
+          )
+          .map((area) => ({
+            key: area.id,
+            label: name(area),
+            detail: "",
+            kind: l("এলাকা", "Area"),
+            pick: () => {
+              select(area.id);
+              showPower();
+            },
+          })),
+      ]
+    : [];
+  const villageChoices: Choice[] = villages.map((v) => ({
+    key: v.id,
+    label: v.name_en,
+    detail:
+      v.upazila?.replace(/ Upazila$/, "") ?? l("সিলেট জেলা", "Sylhet district"),
+    kind: l("গ্রাম", "Village"),
+    pick: () => jumpVillage(v),
+  }));
+  const matches: Choice[] = term
+    ? [
+        ...towns,
+        ...new Map(verified.map((item) => [item.key, item])).values(),
+        ...villageChoices,
+        ...(villageTotal > villageChoices.length
+          ? [
+              {
+                key: "all-village-matches",
+                label: l("গ্রামের সব মিল দেখুন", "See all matching villages"),
+                kind: l("গ্রাম", "Village"),
+                detail: "",
+                pick: () => jumpVillage(),
+              },
+            ]
+          : []),
+      ]
+    : [];
+  useEffect(() => {
+    if (!open || wards.length) return;
+    const c = new AbortController();
+    void fetch("/nearby-evidence", { signal: c.signal })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!c.signal.aborted && data?.wards) setWards(data.wards);
+      })
+      .catch(() => {});
+    return () => c.abort();
+  }, [open, wards.length]);
+  useEffect(() => {
+    if (!term || !open) return;
+    const c = new AbortController();
+    const timer = setTimeout(() => {
+      void fetch(
+        "/nearby-evidence?" +
+          new URLSearchParams({ view: "villages", search: term }),
+        { signal: c.signal },
+      )
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (!c.signal.aborted) {
+            setVillages(data?.items ?? []);
+            setVillageTotal(data?.total ?? 0);
+            setVillageReady(true);
+          }
+        })
+        .catch(() => {
+          if (!c.signal.aborted) setVillageReady(true);
+        });
+    }, 75);
+    return () => {
+      clearTimeout(timer);
+      c.abort();
+    };
+  }, [term, open]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (
@@ -88,7 +284,10 @@ export function Search({
             if (!c.signal.aborted) setItems(r.items.map((s) => s.area));
           })
           .catch(() => {
-            if (!c.signal.aborted) setFailed(true);
+            if (!c.signal.aborted) {
+              setFailed(true);
+              setItems([]);
+            }
           }),
       250,
     );
@@ -128,13 +327,17 @@ export function Search({
           }
           value={query}
           onFocus={() => setOpen(true)}
+          onClick={() => setOpen(true)}
           onBlur={() => setOpen(false)}
           onChange={(e) => {
             setQuery(e.target.value);
             setItems(null);
+            setVillages([]);
+            setVillageTotal(0);
+            setVillageReady(false);
             setFailed(false);
             setOpen(true);
-            setActive(0);
+            setActive(-1);
           }}
           onKeyDown={(e) => {
             if (e.key === "Escape") {
@@ -144,13 +347,35 @@ export function Search({
             if (!matches.length || !shown) return;
             if (e.key === "Enter") {
               e.preventDefault();
-              pick(active);
+              const directTown = exactTown ?? closest;
+              const exactWard = wards.find((ward) =>
+                [ward.name_bn, ward.name_en].some(
+                  (value) => areaSearchKey(value) === inputKey,
+                ),
+              );
+              const exact = matches.findIndex(
+                (item) => item.key === (directTown?.en ?? exactWard?.id),
+              );
+              const index =
+                active >= 0
+                  ? active
+                  : exact >= 0
+                    ? exact
+                    : matches.length === 1
+                      ? 0
+                      : -1;
+              if (index >= 0) pick(index);
+              else setActive(0);
             }
             if (["ArrowDown", "ArrowUp"].includes(e.key)) {
               e.preventDefault();
               const i =
-                (active + matches.length + (e.key === "ArrowUp" ? -1 : 1)) %
-                matches.length;
+                active < 0
+                  ? e.key === "ArrowUp"
+                    ? matches.length - 1
+                    : 0
+                  : (active + matches.length + (e.key === "ArrowUp" ? -1 : 1)) %
+                    matches.length;
               setActive(i);
               document
                 .getElementById("match" + i)
@@ -163,7 +388,7 @@ export function Search({
       <div
         role="listbox"
         id="matches"
-        className={"search-dropdown" + (shown ? " open" : "")}
+        className={"search-dropdown search-place-menu" + (shown ? " open" : "")}
       >
         {matches.length ? (
           matches.map((match, i) => (
@@ -177,14 +402,18 @@ export function Search({
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => pick(i)}
             >
-              {match.label}
+              <span>
+                <strong>{match.label}</strong>
+                {match.detail && <small>{match.detail}</small>}
+              </span>
+              <i>{match.kind}</i>
             </button>
           ))
         ) : (
           <div className="search-item">
-            {failed
+            {failed && villageReady
               ? l("খোঁজা যায়নি। আবার চেষ্টা করুন", "Search failed. Try again")
-              : items
+              : items && villageReady
                 ? l(
                     "এলাকা পাওয়া যায়নি। বানান বদলে দেখুন",
                     "No results. Try another spelling",
