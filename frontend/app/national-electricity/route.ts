@@ -31,6 +31,8 @@ async function indicator(code: string, max: number) {
 }
 
 export async function GET() {
+  if (process.env.GRIDWATCH_TEST_BUILD === "1")
+    return Response.json(snapshot, { headers: { Vary: "Accept, RSC" } });
   try {
     const [access, usage] = await Promise.all([
       indicator("EG.ELC.ACCS.ZS", 100),
