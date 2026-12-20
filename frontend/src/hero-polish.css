@@ -2568,56 +2568,74 @@
   box-shadow: none;
 }
 
-#gw #outage-help {
-  grid-column: 1 / -1;
+#gw #electricity-overview {
+  grid-column: 1/-1;
+  min-width: 0;
+  scroll-margin-top: 96px;
+}
+#gw #electricity-overview .panel {
+  display: grid;
   padding: clamp(18px, 2vw, 28px);
   gap: 18px;
-  display: grid;
 }
-#gw #outage-help .outage-help-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 22px;
-}
-#gw #outage-help article {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
-}
-#gw #outage-help article + article {
-  border-inline-start: 1px solid var(--border);
-  padding-inline-start: 22px;
-}
-#gw #outage-help h3 {
-  display: flex;
+#gw #electricity-overview .national-facts {
+  grid-template-columns: 1fr 1.2fr;
   align-items: center;
-  gap: 9px;
-  font-size: 1.08rem;
+}
+#gw #electricity-overview h2 {
+  font-size: 1.25rem;
   font-weight: 700;
+  margin: 5px 0;
+}
+#gw #electricity-overview :is(.facts-source, p, dt) {
+  color: var(--text-muted);
+  font-size: 0.92rem;
   margin: 0;
 }
-#gw #outage-help p {
-  margin: 0 0 4px;
-  line-height: 1.65;
-  color: var(--text-muted);
+#gw #electricity-overview dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
 }
-#gw #outage-help a {
-  padding-inline: 18px;
-  border-radius: 999px;
-  margin-top: auto;
-  min-height: 44px;
-  text-decoration: none;
+#gw #electricity-overview dl div {
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+}
+#gw #electricity-overview dd {
+  font-size: clamp(1.2rem, 2vw, 1.65rem);
+  font-weight: 700;
+  margin: 6px 0 0;
+}
+#gw #electricity-overview :is(details, article) {
+  grid-column: 1/-1;
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+#gw #electricity-overview :is(summary, a) {
+  cursor: pointer;
+  font-weight: 600;
+  margin-inline-end: 12px;
+}
+#gw #electricity-overview table {
+  width: 100%;
+  text-align: start;
+  margin: 12px 0;
+}
+#gw #electricity-overview :is(th, td) {
+  text-align: start;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
 }
 @media (max-width: 800px) {
-  #gw #outage-help .outage-help-grid {
+  #gw #electricity-overview .national-facts {
     grid-template-columns: 1fr;
-    gap: 16px;
   }
-  #gw #outage-help article + article {
-    border-inline-start: 0;
-    padding-inline-start: 0;
-    border-top: 1px solid var(--border);
-    padding-top: 16px;
+  #gw #electricity-overview dl div {
+    padding: 10px;
+  }
+  #gw #electricity-overview dl {
+    gap: 8px;
   }
 }
