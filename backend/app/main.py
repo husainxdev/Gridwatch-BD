@@ -23,6 +23,7 @@ from .managed_notices import router as managed_notices_router
 from .models import DemoArea
 from .notifications import router as notifications_router
 from .planning import router as planning_router
+from .registry import public_router as public_registry_router
 from .registry import router as registry_router
 from .schema_version import SCHEMA_HEAD, can_serve
 from .security import secret_key
@@ -136,6 +137,7 @@ app.include_router(planning_router)
 app.include_router(notifications_router)
 app.include_router(managed_notices_router)
 app.include_router(registry_router)
+app.include_router(public_registry_router)
 
 # Do not reflect Pydantic's raw input (passwords/reset tokens) in API responses.
 

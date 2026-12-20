@@ -432,6 +432,7 @@ def report_json(
             "power_off": "বিদ্যুৎ নেই",
             "power_back": "বিদ্যুৎ আছে",
             "still_off": "আমার এখনো আসেনি",
+            "fluctuating": "বারবার যাচ্ছে-আসছে",
         }[report.kind],
         "moderation_label": {
             "accepted": "গৃহীত ব্যক্তিগত পর্যবেক্ষণ",
