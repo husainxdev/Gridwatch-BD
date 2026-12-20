@@ -2,7 +2,7 @@
 
 import unicodedata
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from hashlib import sha256
 from typing import Literal
 
@@ -16,7 +16,7 @@ from pydantic import (
     field_validator,
     model_validator,
 )
-from sqlalchemy import String, func, literal, or_, select, true
+from sqlalchemy import String, func, literal, or_, select, text, true
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session, joinedload
 
@@ -45,6 +45,7 @@ from .evidence_service import (
     area_coverage,
     build_location_coverage,
     category_label,
+    effective_window,
     escape_like,
     load_shedding_schedule,
     notice_json,
@@ -77,6 +78,8 @@ from .notification_service import (
     record_schedule_cancellation,
     remember_published_schedule,
 )
+from .planned_week import dhaka_day, planned_week
+from .schema_version import FLUCTUATION_SCHEMA
 from .security import admin_user, current_user, now
 
 router = APIRouter(prefix="/api", tags=["notices and observations"])
@@ -297,6 +300,9 @@ def notice_list(
     page_size: int = Query(20, ge=1, le=100),
     sort: Literal["newest", "oldest"] = "newest",
     include_schedule: bool = False,
+    schedule_view: Literal["upcoming", "in_window", "announced", "cancelled"]
+    | None = None,
+    schedule_day: date | None = None,
 ):
     # Public filters only inspect schedules that are themselves public.
     instant = now()
@@ -305,14 +311,52 @@ def notice_list(
     area = db.get(Location, location_id) if location_id else None
     coverage = area_coverage(db, area) if area else None
     if location_id:
-        schedule_filters.append(coverage.candidates() if coverage else False)
+        schedule_filters.append(
+            (
+                coverage.confirmed_candidates()
+                if schedule_view == "announced"
+                else coverage.candidates()
+            )
+            if coverage
+            else False
+        )
     if category:
         schedule_filters.append(Schedule.category == category)
+    starts = func.greatest(Schedule.starts_at, Notice.valid_from)
+    ends = func.least(Schedule.ends_at, Notice.valid_to)
+    if schedule_day:
+        if not date(2000, 1, 1) <= schedule_day <= date(2100, 12, 31):
+            raise HTTPException(422, "Schedule date is outside the supported range")
+        day_start, day_end = dhaka_day(schedule_day)
+        schedule_filters.extend((starts < ends, starts < day_end, ends > day_start))
+    if schedule_view == "cancelled":
+        schedule_filters.append(Schedule.status == "cancelled")
+    elif schedule_view:
+        schedule_filters.extend(
+            (
+                Schedule.status == "announced",
+                starts < ends,
+                ends > instant,
+            )
+        )
+        if schedule_view == "announced":
+            schedule_filters.extend(
+                (Notice.published_at <= instant, Notice.verified_at <= instant)
+            )
+        if schedule_view == "upcoming":
+            schedule_filters.append(starts > instant)
+        elif schedule_view == "in_window":
+            schedule_filters.append(starts <= instant)
     if schedule_filters:
-        covered = select(Schedule.notice_id).where(
-            Schedule.lifecycle == "published",
-            evidence_visibility(Schedule),
-            *schedule_filters,
+        covered = (
+            select(Schedule.notice_id)
+            .where(
+                Schedule.notice_id == Notice.id,
+                Schedule.lifecycle == "published",
+                evidence_visibility(Schedule),
+                *schedule_filters,
+            )
+            .correlate(Notice)
         )
         stmt = stmt.where(Notice.id.in_(covered))
     if feeder:
@@ -388,6 +432,15 @@ def notice_list(
                 items.append(entry.snapshot | {"changed_at": entry.created_at})
         by_notice = {
             schedule.notice_id: {
+                "id": schedule.id,
+                "scope_confirmed": bool(
+                    area
+                    and area.verification_status == "verified"
+                    and coverage
+                    and coverage.confirms(coverage.match(schedule))
+                ),
+                "effective_starts_at": effective_window(schedule, notice)[0],
+                "effective_ends_at": effective_window(schedule, notice)[1],
                 "location_name": name,
                 "coverage": schedule.coverage,
                 "category": schedule.category,
@@ -426,6 +479,16 @@ def notice_list(
         }
     )
     return result
+
+
+@router.get("/notices/planned-week")
+def notice_planned_week(location_id: uuid.UUID, db: Session = Depends(get_db)):
+    area = db.get(Location, location_id)
+    if area is None or area.verification_status != "verified":
+        raise HTTPException(404, "Verified area not found")
+    instant = now()
+    coverage = area_coverage(db, area)
+    return planned_week(db, area, coverage, instant)
 
 
 @router.get(
@@ -929,6 +992,17 @@ def report_retry(seconds):
     return {"Retry-After": str(max(1, seconds))}
 
 
+def fluctuation_reports_supported(db: Session) -> bool:
+    return db.scalar(text("SELECT version_num FROM alembic_version")) == (
+        FLUCTUATION_SCHEMA
+    )
+
+
+@router.get("/reports/capabilities", response_model=public_out.ReportCapabilities)
+def report_capabilities(db: Session = Depends(get_db)):
+    return {"fluctuating": fluctuation_reports_supported(db)}
+
+
 @router.post(
     "/reports",
     response_model=ReportResponse,
@@ -956,6 +1030,8 @@ def submit_guest_report(body: Observation, db: Session = Depends(get_db)):
 
 
 def save_observation(body, db, user):
+    if body.kind == "fluctuating" and not fluctuation_reports_supported(db):
+        raise HTTPException(503, "ওঠানামার রিপোর্ট নেওয়া এখনো চালু হয়নি।")
     user_id = user.id if user else None
     device_hash = sha256(body.device_id.bytes).hexdigest() if body.device_id else None
     if user:
@@ -1044,7 +1120,9 @@ def save_observation(body, db, user):
         moderation="accepted",
         is_demo=config.demo_instance,
     )
-    if not user:
+    if body.kind == "fluctuating" and observed_at > instant:
+        item.moderation = "pending"
+    if not user or body.kind == "fluctuating":
         db.add(item)
         db.commit()
         return report_json(item, instant, location_name=loc.name_bn)
@@ -1053,6 +1131,7 @@ def save_observation(body, db, user):
         .where(
             Report.user_id == user_id,
             Report.location_id == loc.id,
+            Report.kind != "fluctuating",
             Report.moderation == "accepted",
         )
         .order_by(Report.observed_at.desc(), Report.id.desc())
@@ -1117,6 +1196,7 @@ def community_cutoff(instant):
 def public_report_filter(location_id, instant):
     return (
         Report.location_id == location_id,
+        Report.kind != "fluctuating",
         Report.observed_at <= instant,
         Report.moderation == "accepted",
         evidence_visibility(Report),
@@ -1537,7 +1617,8 @@ def rebuild_episodes(db, user_id, location_id):
     last_closed = None
     for r in rows:
         if (
-            r.moderation != "accepted"
+            r.kind == "fluctuating"
+            or r.moderation != "accepted"
             or (r.is_demo and not get_settings().demo_instance)
             or r.observed_at > now()
         ):

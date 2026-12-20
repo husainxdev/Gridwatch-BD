@@ -28,6 +28,11 @@ export type NoticePage = Page<Notice> & { source_status: NoticeSourceStatus };
 type Coverage = { id: string; name_bn: string };
 
 export type SchedulePreview = {
+  id?: string | null;
+  scope_confirmed?: boolean;
+  window_state?: string | null;
+  effective_starts_at?: string | null;
+  effective_ends_at?: string | null;
   location_name: string;
   coverage: Coverage[];
   category: string;
