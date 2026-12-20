@@ -598,6 +598,15 @@ export function Diagram({
             </figure>
 
             <div aria-live="polite" className="power-evidence-result">
+              {!sample && issue === "fetch_failed" && (
+                <p className="power-notice-error">
+                  <strong>{warning}</strong>{" "}
+                  {l(
+                    "বিদ্যুৎ অফিসের তথ্য এই মুহূর্তে যাচাই করা যাচ্ছে না।",
+                    "The utility source could not be checked right now.",
+                  )}
+                </p>
+              )}
               {evidenceWindows.length > 0 && (
                 <small className="power-evidence-key">
                   {l(
@@ -663,12 +672,14 @@ export function Diagram({
                         )}
                   </p>
                 )}
-              {!!powerCell.official.length && warning && (
-                <small>
-                  {warning} ·{" "}
-                  {l("মূল উৎস মিলিয়ে দেখুন", "Check the original source")}
-                </small>
-              )}
+              {!!powerCell.official.length &&
+                warning &&
+                issue !== "fetch_failed" && (
+                  <small>
+                    {warning} ·{" "}
+                    {l("মূল উৎস মিলিয়ে দেখুন", "Check the original source")}
+                  </small>
+                )}
             </div>
             <div className="power-source-actions">
               <a
