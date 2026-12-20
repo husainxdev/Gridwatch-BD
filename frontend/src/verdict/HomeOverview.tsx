@@ -12,8 +12,15 @@ export function HomeOverview({
   initialTime: number;
 }) {
   const [params] = useSearchParams();
-  const { snapshot, communityFresh, failed, board, refresh, refreshing } =
-    useOverviewData(params);
+  const {
+    selected,
+    snapshot,
+    communityFresh,
+    failed,
+    board,
+    refresh,
+    refreshing,
+  } = useOverviewData(params);
 
   return (
     <Verdict
@@ -22,6 +29,7 @@ export function HomeOverview({
       samplePreview={samplePreview}
       initialTime={initialTime}
       failed={failed || board.stale}
+      unselectedNoticeFailed={!selected && failed}
       refresh={refresh}
       refreshing={refreshing}
     />
