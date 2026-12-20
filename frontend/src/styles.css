@@ -1772,6 +1772,9 @@ dialog.reading-panel {
   top: clamp(12px, var(--settings-top, 80px), 100dvh - 450px);
   margin: 0;
 }
+.reading-panel button {
+  min-height: 48px;
+}
 .reading-settings-row {
   min-height: 62px;
   padding: 7px 0;

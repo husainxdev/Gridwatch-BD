@@ -34,7 +34,9 @@ test("Area search, alerts, theme, vote, refresh and map", async ({ page }) => {
     .getByRole("button", { name: "বিদ্যুৎ আছে", exact: true })
     .click();
   expect((await submission).ok()).toBeTruthy();
-  await expect(page.locator(".hero-consensus")).toHaveText("রিপোর্ট কম");
+  await expect(page.locator(".report-result")).toContainText(
+    "রিপোর্ট জমা হয়েছে",
+  );
   const update = page.waitForResponse((r) =>
     r.url().includes("/area-overview?"),
   );
@@ -50,7 +52,7 @@ test("Area search, alerts, theme, vote, refresh and map", async ({ page }) => {
   ).toBeAttached();
   await page.locator("#lang-toggle").click();
   await expect(page.locator(".page-title")).toHaveText(
-    "Electricity supply status",
+    "Is there power in your area?",
   );
   expect(errors).toEqual([]);
 });
@@ -72,7 +74,7 @@ test("Light and night layouts", async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.evaluate(() => document.fonts.ready);
       const hero = await page.locator(".hero-card").boundingBox();
-      await expect(page.locator(".hero-metadata > div")).toHaveCount(2);
+      await expect(page.locator(".verdict-status-line")).toBeVisible();
       await expect(page.locator(".report-actions .btn-report")).toHaveCount(3);
       await expect(page.locator(".hero-live-bar .live-pill")).toBeVisible();
       await page.getByRole("button", { name: "মেনু খুলুন" }).click();
@@ -222,6 +224,7 @@ test("Public sample link opens the populated dashboard without submitting real r
     "data-sample",
     "false",
   );
+  await page.locator(".site-footer details > summary").click();
   await page.getByRole("link", { name: "নমুনা দেখুন" }).click();
   await expect(page).toHaveURL(/preview=sample/);
   await expect(page.locator(".hero-card")).toHaveAttribute(
