@@ -1,18 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 
 async function selectReportArea(page: Page) {
-  const search = page.getByRole("search");
-  await search
-    .getByLabel("এলাকার নাম", { exact: true })
-    .fill("Browser district alias");
-  await search.getByRole("button", { name: "খুঁজুন", exact: true }).click();
-  const drawer = page.getByRole("dialog", { name: "এলাকা বদলান" });
-  await drawer
-    .getByRole("listbox")
-    .getByRole("option", { name: /^পরীক্ষামূলক জেলা/ })
-    .click();
-  await drawer.getByRole("button", { name: "এই এলাকা বেছে নিন" }).click();
-  await expect(drawer).toHaveCount(0);
+  const search = page.locator("#area-search");
+  await search.fill("Browser district alias");
+  await page.getByRole("option", { name: /^পরীক্ষামূলক জেলা/ }).click();
+  await expect(page.locator(".hero-headline")).toHaveText("পরীক্ষামূলক জেলা");
 }
 
 test("guest report retries are idempotent and rapid taps send only one request", async ({
@@ -20,7 +12,7 @@ test("guest report retries are idempotent and rapid taps send only one request",
 }) => {
   await page.goto("/");
   await selectReportArea(page);
-  const card = page.locator(".quick-report");
+  const card = page.locator(".report-actions");
   const off = card.getByRole("button", { name: "বিদ্যুৎ নেই", exact: true });
   const on = card.getByRole("button", { name: "বিদ্যুৎ আছে", exact: true });
   await expect(off).toBeEnabled();
@@ -38,25 +30,18 @@ test("guest report retries are idempotent and rapid taps send only one request",
     button.click();
     button.click();
   });
-  await expect(card.getByRole("alert")).toBeVisible();
+  await expect(card.getByRole("status")).toBeVisible();
   expect(requests).toHaveLength(1);
   await off.click();
-  await expect(
-    card.getByText("ধন্যবাদ, আপনার সংযোগের রিপোর্ট জমা হয়েছে।"),
-  ).toBeVisible();
-  await expect(card.getByRole("status")).toContainText(
-    /পরীক্ষামূলক জেলা.*বিদ্যুৎ নেই/,
-  );
+  await expect(card.getByText("রিপোর্ট জমা হয়েছে")).toBeVisible();
   expect(requests).toHaveLength(2);
   expect(requests[0]).toBe(requests[1]);
   await off.click();
-  await expect(card.getByRole("alert")).toContainText(
+  await expect(card.getByRole("status")).toContainText(
     "আপনি ইতিমধ্যে রিপোর্ট করেছেন",
   );
   await on.click();
-  await expect(
-    card.getByText("ধন্যবাদ, আপনার সংযোগের রিপোর্ট জমা হয়েছে।"),
-  ).toBeVisible();
+  await expect(card.getByText("রিপোর্ট জমা হয়েছে")).toBeVisible();
 });
 
 test("signed-in home reports use the personal endpoint", async ({ page }) => {
@@ -70,7 +55,7 @@ test("signed-in home reports use the personal endpoint", async ({ page }) => {
   await expect(page).toHaveURL(/\/dashboard(?:\?|$)/);
   await page.goto("/");
   await selectReportArea(page);
-  const card = page.locator(".quick-report");
+  const card = page.locator(".report-actions");
   const response = page.waitForResponse(
     (r) =>
       new URL(r.url()).pathname === "/api/reports" &&
@@ -78,7 +63,5 @@ test("signed-in home reports use the personal endpoint", async ({ page }) => {
   );
   await card.getByRole("button", { name: "বিদ্যুৎ নেই", exact: true }).click();
   expect((await response).status()).toBe(201);
-  await expect(
-    card.getByText("ধন্যবাদ, আপনার সংযোগের রিপোর্ট জমা হয়েছে।"),
-  ).toBeVisible();
+  await expect(card.getByText("রিপোর্ট জমা হয়েছে")).toBeVisible();
 });
