@@ -25,6 +25,7 @@ def test_core_response_models_are_documented():
         "/api/activities/{key}/reminder",
         "/api/areas/suggest",
         "/api/area-insights",
+        "/api/notices/planned-week",
         "/api/directory",
         "/api/directory/{place_id}",
     ):
