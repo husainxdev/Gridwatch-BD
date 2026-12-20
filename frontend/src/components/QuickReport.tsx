@@ -17,7 +17,7 @@ import { SkeletonLine } from "./Skeleton";
 import { AreaControl } from "./AreaControl";
 import { useCommunityFreshness } from "./LiveAreaStatus";
 
-type ReportKind = "power_off" | "power_back" | "still_off";
+type ReportKind = "power_off" | "power_back" | "still_off" | "fluctuating";
 
 type Pulse = { recent: CommunitySummary; without_power_by_interval: number[] };
 
@@ -101,6 +101,11 @@ function ReportPanel({
     });
     return () => observer.disconnect();
   }, []);
+  const support = usePolling<{ fluctuating: boolean }>(
+    !inline && area ? "/api/reports/capabilities" : null,
+    "public",
+  );
+  const supportsFluctuation = support.data?.fluctuating === true;
   const pending = useRef<{ key: string; area: string; kind: string } | null>(
     null,
   );
@@ -353,6 +358,17 @@ function ReportPanel({
                 )}
                 {t("বিদ্যুৎ নেই")}
               </Button>
+              {supportsFluctuation && (
+                <Button
+                  type="button"
+                  className="btn-outline"
+                  disabled={busy !== null}
+                  onClick={() => void send("fluctuating")}
+                >
+                  <LuActivity aria-hidden="true" />
+                  {locale === "bn" ? "বারবার যাচ্ছে-আসছে" : "Power fluctuating"}
+                </Button>
+              )}
             </div>
             <a className="area-report-office-link" href="#emergency-contact">
               {t("বিদ্যুৎ অফিসে যোগাযোগ")}
@@ -365,11 +381,9 @@ function ReportPanel({
                     {t(
                       "{0} · {1} · {2}",
                       placeLabel(area.name_bn, area.name_en),
-                      t(
-                        receipt.kind === "power_off"
-                          ? "বিদ্যুৎ নেই"
-                          : "বিদ্যুৎ আছে",
-                      ),
+                      receipt.kind === "fluctuating" && locale === "en"
+                        ? "Power fluctuating"
+                        : t(receipt.kind_label),
                       shortTime(receipt.observed_at),
                     )}
                   </p>
@@ -399,9 +413,22 @@ function ReportPanel({
               ) : (
                 recent && (
                   <>
-                    {!pulseFresh && (
+                    {(!pulseFresh || recent.low_confidence) && (
                       <p className="hint">
-                        {t("আগের সংগৃহীত রিপোর্টের হিসাব")}
+                        {locale === "bn"
+                          ? "নিশ্চিত তথ্য নেই"
+                          : "Status unconfirmed"}
+                        {!pulseFresh && (
+                          <> · {t("আগের সংগৃহীত রিপোর্টের হিসাব")}</>
+                        )}
+                      </p>
+                    )}
+                    {recent.latest_observed_at && (
+                      <p className="hint">
+                        {locale === "bn" ? "শেষ রিপোর্ট" : "Latest report"} ·{" "}
+                        <time dateTime={recent.latest_observed_at}>
+                          {shortTime(recent.latest_observed_at)}
+                        </time>
                       </p>
                     )}
                     {buckets.some((count) => count > 0) ? (
@@ -464,6 +491,16 @@ function ReportPanel({
                 )}
               </p>
             )}
+            {recent &&
+              pulseFresh &&
+              !recent.low_confidence &&
+              recent.with_power !== recent.without_power && (
+                <p>
+                  {locale === "bn"
+                    ? `${formatNumber(Math.max(recent.with_power, recent.without_power))}/${formatNumber(recent.unique_reporters)} একমত`
+                    : `${formatNumber(Math.max(recent.with_power, recent.without_power))}/${formatNumber(recent.unique_reporters)} agree`}
+                </p>
+              )}
           </details>
         </>
       )}

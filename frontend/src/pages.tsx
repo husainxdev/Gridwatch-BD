@@ -1,9 +1,12 @@
-import { usePlaceLabel, useTranslations } from "./language";
+import { useLanguage, usePlaceLabel, useTranslations } from "./language";
 import { AdminNotices } from "./AdminNotices";
-import { NoticeSourcePanel } from "./components/NoticeEvidence";
+import {
+  NoticeSourcePanel,
+  SourceCheckTime,
+} from "./components/NoticeEvidence";
 import { NoticeCard } from "./components/NoticeCard";
 import { BanglaDatePicker } from "./components/BanglaDatePicker";
-import type { NoticePage } from "./evidence-types";
+import type { AreaStatus, NoticePage } from "./evidence-types";
 import { usePolling } from "./polling";
 import {
   ResultRegion,
@@ -575,6 +578,75 @@ export function NoticeBoard() {
   );
 }
 
+function UpcomingAreaNotice({ area }: { area: string }) {
+  const { locale } = useLanguage();
+  const copy = (bn: string, en: string) => (locale === "bn" ? bn : en);
+  const overview = usePolling<AreaStatus>(
+    `/api/area-overview?location_id=${encodeURIComponent(area)}&page=1`,
+    "public",
+  );
+  const source = overview.data?.notice_source_status;
+  const notice = overview.data?.next_notice;
+  const unavailable =
+    overview.stale ||
+    overview.data?.available === false ||
+    source?.state === "fetch_failed" ||
+    source?.state === "stale";
+
+  return (
+    <Card title={copy("পরবর্তী ঘোষিত সময়সূচি", "Next announced schedule")}>
+      {overview.loading ? (
+        <SkeletonMessage>
+          {copy("সময়সূচি খোঁজা হচ্ছে…", "Loading schedule…")}
+        </SkeletonMessage>
+      ) : unavailable ? (
+        <>
+          <p role="status">
+            {copy(
+              "বর্তমান সময়সূচি যাচাই করা যায়নি।",
+              "The current schedule could not be verified.",
+            )}
+          </p>
+          <Button
+            type="button"
+            className="btn-outline"
+            onClick={() => void overview.refresh()}
+          >
+            {copy("আবার চেষ্টা করুন", "Retry")}
+          </Button>
+        </>
+      ) : notice && overview.data?.instance_mode !== "demo" ? (
+        <>
+          <p>
+            <strong>{notice.title}</strong>
+          </p>
+          <p>
+            <time dateTime={notice.starts_at}>
+              {shortTime(notice.starts_at)}
+            </time>{" "}
+            — <time dateTime={notice.ends_at}>{shortTime(notice.ends_at)}</time>
+          </p>
+          <p>{notice.coverage_label}</p>
+          <a href={notice.source_url} target="_blank" rel="noreferrer">
+            {copy("মূল নোটিশ খুলুন", "Open original notice")}
+          </a>
+        </>
+      ) : (
+        <p>
+          {copy(
+            "এই এলাকার পরবর্তী যাচাইকৃত ঘোষণা পাওয়া যায়নি।",
+            "No verified upcoming announcement was found for this area.",
+          )}
+        </p>
+      )}
+      <p className="hint">
+        {copy("নোটিশের উৎস সর্বশেষ খোঁজা হয়েছে", "Notice source last checked")}{" "}
+        · <SourceCheckTime value={source?.checked_at} />
+      </p>
+    </Card>
+  );
+}
+
 function NoticeResults({ area, waiting }: { area: string; waiting: boolean }) {
   const t = useTranslations();
   const [search, setSearch] = useState(""),
@@ -593,6 +665,7 @@ function NoticeResults({ area, waiting }: { area: string; waiting: boolean }) {
     notices.data.source_status.state === "unchecked";
   return (
     <>
+      {!!area && !waiting && <UpcomingAreaNotice area={area} />}
       <section className="notice-filters">
         <p className="hint notice-explainer">
           {t("ঘোষিত সময়সূচি বাস্তব বিদ্যুৎ বন্ধ বা ফেরার প্রমাণ নয়।")}
