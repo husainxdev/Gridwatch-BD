@@ -67,7 +67,6 @@ export function Diagram({
   weatherLoading,
   sample,
   sampleTime,
-  power,
   onRetry,
 }: {
   en: boolean;
@@ -79,11 +78,11 @@ export function Diagram({
   weatherLoading: boolean;
   sample: boolean;
   sampleTime: number;
-  power: "on" | "off" | "unknown";
   onRetry: () => void;
 }) {
-  const [pick, setPick] = useState<number | null>(null);
-  const [showRain, setShowRain] = useState(false);
+  const [powerPick, setPowerPick] = useState<number | null>(null);
+  const [orbitPaused, setOrbitPaused] = useState(false);
+  const [rainPick, setRainPick] = useState<number | null>(null);
   const l = (bn: string, eng: string) => (en ? eng : bn);
   const num = (v: number) => v.toLocaleString(en ? "en" : "bn");
   const clock = (time: number) =>
@@ -120,443 +119,595 @@ export function Diagram({
         : "";
   const starts = n ? Date.parse(n.starts_at) : 0;
   const ends = n ? Date.parse(n.ends_at) : 0;
-  const delta = Math.max(0, starts - now);
-  const minutes = Math.ceil(delta / 60000);
-  const source = data?.schedules.items.find(
-    (x) =>
-      x.starts_at === n?.starts_at && x.notice.source_url === n?.source_url,
-  )?.notice.source_name;
-  // Bangladesh standard time is UTC+6 year-round.
-  const localHour = new Date(now + 6 * hour).getUTCHours();
-  // Keep the labeled sample outage inside the visible window late at night.
-  const currentHour = sample ? Math.min(20, localHour) : localHour;
-  const start = (Math.floor(now / hour) - currentHour) * hour;
-  const cells = Array.from({ length: 24 }, (_, i) => {
-    const t = start + i * hour;
-    const w = sample
-      ? {
-          time: t,
-          rain: sampleRain[(i - currentHour + 13 + 24) % 24],
-          storm: sampleRain[(i - currentHour + 13 + 24) % 24] >= 60,
-        }
-      : weather.find((reading) => reading.time === t);
-    const scheduled =
-      (n && starts < t + hour && ends > t) ||
-      data?.schedules.items.some(
-        (item) =>
-          item.notice.verified &&
-          item.status === "announced" &&
-          Date.parse(item.starts_at) < t + hour &&
-          Date.parse(item.ends_at) > t,
+  const todayHour = new Date(now + 6 * hour).getUTCHours();
+  const dayStart = Math.floor(now / hour) * hour - todayHour * hour;
+  const safeSource = (url: string | null | undefined) =>
+    /^https?:\/\//i.test(url ?? "") ? url : null;
+  const reportRows = sample
+    ? []
+    : (data?.recent_reports ?? []).filter(
+        (r) =>
+          !r.is_demo &&
+          r.location_id === data?.area.id &&
+          Date.parse(r.observed_at) <= now,
       );
-    const observed =
-      (sample || fresh) && i === currentHour && power !== "unknown"
-        ? power
-        : null;
-    const kind = observed ?? (scheduled ? "warn" : sample ? "on" : "unk");
-    return { t, w, kind, x: 22.75 + i * 21.5, y: 132 - (w?.rain ?? 0) * 0.67 };
+  const cells = Array.from({ length: 24 }, (_, i) => {
+    const t = dayStart + i * hour;
+    const official = !sample
+      ? (data?.schedules.items ?? []).filter(
+          (item) =>
+            item.notice.verified &&
+            !item.is_demo &&
+            !item.notice.is_demo &&
+            item.status === "announced" &&
+            Date.parse(item.starts_at) < t + hour &&
+            Date.parse(item.ends_at) > t,
+        )
+      : [];
+    const reports = reportRows
+      .filter((r) => {
+        const observed = Date.parse(r.observed_at);
+        return observed >= t && observed < t + hour;
+      })
+      .sort((a, b) => Date.parse(b.observed_at) - Date.parse(a.observed_at));
+    const example = Boolean(sample && n && starts < t + hour && ends > t);
+    return { t, official, reports, example };
   });
-  const c = cells[pick ?? currentHour];
-  const nowX = cells[currentHour].x;
-  // Keep gaps where data is missing, so partial forecasts still render without
-  // turning unknown hours into a zero-percent reading.
-  const segments: (typeof cells)[] = [];
-  let segment: typeof cells = [];
-  for (const cell of cells) {
-    if (cell.w?.rain == null) {
-      if (segment.length) segments.push(segment);
-      segment = [];
-    } else {
-      segment.push(cell);
-    }
-  }
-  if (segment.length) segments.push(segment);
+  const choice = powerPick ?? todayHour;
+  const powerCell = cells[choice];
+  const evidence = (cell: typeof powerCell) =>
+    cell.example
+      ? l("নমুনা নোটিশ", "Sample notice")
+      : cell.official.length
+        ? l("সরকারি নোটিশ", "Official notice")
+        : cell.reports.length
+          ? l("এলাকার রিপোর্ট", "Local report")
+          : l("তথ্য নেই", "No evidence");
+  const localReportLabel = (kind: string, fallback: string) =>
+    kind === "power_back"
+      ? l("বিদ্যুৎ ফেরার রিপোর্ট", "Power restored report")
+      : kind === "power_off" || kind === "still_off"
+        ? l("বিদ্যুৎ না থাকার রিপোর্ট", "Power-off report")
+        : l(fallback, "Local electricity report");
+
+  const evidenceWindows = [
+    ...new Map(
+      cells
+        .flatMap((cell) => cell.official)
+        .map((item) => [
+          item.id,
+          {
+            id: item.id,
+            start: Date.parse(item.starts_at),
+            end: Date.parse(item.ends_at),
+            selected: powerCell.official.some((x) => x.id === item.id),
+          },
+        ]),
+    ).values(),
+    ...(sample && n
+      ? [
+          {
+            id: "sample",
+            start: starts,
+            end: ends,
+            selected: powerCell.example,
+          },
+        ]
+      : []),
+  ].flatMap((window) => {
+    const first = Math.max(window.start, dayStart);
+    const last = Math.min(window.end, dayStart + 24 * hour);
+    return last > first
+      ? [
+          {
+            ...window,
+            offset: (first - dayStart) / hour,
+            length: (last - first) / hour,
+          },
+        ]
+      : [];
+  });
+
+  // Open-Meteo's hourly precipitation probability describes the hour ending at the timestamp.
+  const rainStart = Math.floor(now / hour) * hour;
+  const rainHours = Array.from({ length: 6 }, (_, i) => {
+    const t = rainStart + i * hour;
+    const entry = sample
+      ? { rain: sampleRain[(i + 13) % sampleRain.length], storm: false }
+      : weather.find((reading) => reading.time === t + hour);
+    const value = entry?.rain;
+    return {
+      t,
+      value:
+        typeof value === "number" &&
+        Number.isFinite(value) &&
+        value >= 0 &&
+        value <= 100
+          ? Math.round(value)
+          : null,
+      storm: entry?.storm === true,
+    };
+  });
+  const chosenRain =
+    rainHours.find((reading) => reading.t === rainPick) ?? rainHours[0];
+  const knownRain = rainHours.filter(
+    (row): row is typeof row & { value: number } => row.value !== null,
+  );
+  const lowestRain = knownRain.reduce<(typeof knownRain)[number] | null>(
+    (best, row) => (!best || row.value < best.value ? row : best),
+    null,
+  );
+  const sameRain =
+    knownRain.length === rainHours.length &&
+    knownRain.every((row) => row.value === knownRain[0].value);
+  const rainInterval = (t: number) => clock(t) + "–" + clock(t + hour);
+  const percent = (value: number) =>
+    new Intl.NumberFormat(en ? "en-GB" : "bn-BD", {
+      style: "percent",
+      maximumFractionDigits: 0,
+    }).format(value / 100);
   return (
-    <article className="panel" id="schedule-panel">
-      <div className="panel-head">
-        <h3 className="panel-title">{l("এরপর কী?", "Next up")}</h3>
-        <span className="panel-sub-badge">
-          {sample
-            ? l("নমুনা বিজ্ঞপ্তি", "Sample notice")
-            : warning || source || l("সময়সূচি", "Schedule")}
-        </span>
-      </div>
-      <div className="next-box">
-        <div className="next-top">
-          <div className="next-headline">
-            {n?.title ??
-              (issue === "fetch_failed"
-                ? l("নোটিশ আনা যায়নি", "Notices unavailable")
-                : power === "off"
-                  ? l("ফেরার সময় জানা নেই", "Restoration time unknown")
-                  : issue === "no_notices"
-                    ? l(
-                        "আজ আর কোনো শিডিউল নেই",
-                        "No more scheduled outages today",
-                      )
-                    : l(
-                        "যাচাইকৃত সময়সূচি পাওয়া যায়নি",
-                        "No verified schedule available",
-                      ))}
-          </div>
-          <div className="next-countdown">
-            {delta > 0
-              ? (minutes >= 60
-                  ? num(Math.floor(minutes / 60)) + l(" ঘণ্টা ", " h ")
-                  : "") +
-                num(minutes % 60) +
-                l(" মিনিট বাকি", " min left")
-              : ""}
-          </div>
-        </div>
-        {n && (
-          <>
-            <small className="schedule-progress-label">
-              {l(
-                "শুরুর অপেক্ষা · শেষ ২৪ ঘণ্টা",
-                "Time to start · final 24 hours",
-              )}
-            </small>
-            <div className="progress-track">
-              <div
-                className="progress-bar"
-                style={{
-                  width:
-                    (delta > 0
-                      ? Math.max(0, 100 - (100 * delta) / (24 * hour))
-                      : 0) + "%",
-                }}
-              />
-            </div>
-          </>
-        )}
-        <div className="next-source">
-          {n ? (
-            <>
-              <span>
-                {l("সম্ভাব্য সময়সীমা: ", "Expected window: ")}
-                {new Date(n.starts_at).toLocaleDateString(
-                  en ? "en-GB" : "bn-BD",
-                  { timeZone: "Asia/Dhaka" },
-                )}{" "}
-                · {clock(starts)} – {clock(ends)}
-                {(starts + 6 * hour) % (24 * hour) >
-                (ends + 6 * hour) % (24 * hour)
-                  ? l(" (পরদিন)", " (next day)")
-                  : ""}{" "}
-                · {n.coverage_label}
+    <div className="sylhet-schedule-column" id="schedule-panel">
+      <div className="sylhet-info-pair">
+        <div className="sylhet-schedule-views">
+          <section
+            className="sylhet-schedule-view rain rain-hourly"
+            id="rain-hourly"
+            aria-labelledby="sylhet-rain-title"
+          >
+            <header>
+              <div>
+                <h4 id="sylhet-rain-title">
+                  {l("বৃষ্টির ঝুঁকি", "Rain risk")}
+                </h4>
+                <small>
+                  {sample
+                    ? l("নমুনা পূর্বাভাস", "Sample forecast")
+                    : l("সিলেট · আগামী ৬ ঘণ্টা", "Sylhet · Next 6 hours")}
+                </small>
+              </div>
+
+              <span
+                className="rain-weather-symbol"
+                aria-hidden="true"
+                data-weather={
+                  chosenRain.storm
+                    ? "storm"
+                    : chosenRain.value == null
+                      ? "unknown"
+                      : chosenRain.value > 0
+                        ? "possible"
+                        : "dry"
+                }
+              >
+                <svg
+                  viewBox="0 0 54 36"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.65"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M13 23h27a6 6 0 0 0 0-12h-2a9 9 0 0 0-17-2 7 7 0 0 0-8 4 5 5 0 0 0 0 10Z" />
+                  {chosenRain.value != null && chosenRain.value > 0 && (
+                    <path
+                      className="rain-symbol-drops"
+                      d="m19 27-2 4m11-4-2 4m11-4-2 4"
+                    />
+                  )}
+                </svg>
               </span>
-              {n.source_url && (
-                <a href={n.source_url}>{l("মূল নোটিশ", "Source")}</a>
-              )}
-            </>
-          ) : issue === "fetch_failed" ? (
-            <div className="schedule-retry">
+            </header>
+            <div
+              className="rain-hourly-reading"
+              aria-live="polite"
+              aria-atomic="true"
+            >
+              <strong key={chosenRain.t} className="rain-hourly-percent">
+                {chosenRain.value == null ? "—" : percent(chosenRain.value)}
+              </strong>
+              <div>
+                <time>{rainInterval(chosenRain.t)}</time>
+                <span>
+                  {chosenRain.value != null
+                    ? l("বৃষ্টির সম্ভাবনা", "Chance of rain")
+                    : weatherLoading && !sample
+                      ? l("পূর্বাভাস লোড হচ্ছে", "Loading forecast")
+                      : l("পূর্বাভাস পাওয়া যায়নি", "Forecast unavailable")}
+                </span>
+              </div>
+            </div>
+            <div
+              className="rain-hourly-bars"
+              role="group"
+              aria-label={l("ঘণ্টা বেছে নাও", "Select a forecast hour")}
+            >
+              {rainHours.map(({ t, value }) => (
+                <button
+                  key={t}
+                  type="button"
+                  className="rain-hourly-button"
+                  aria-pressed={chosenRain.t === t}
+                  aria-label={
+                    rainInterval(t) +
+                    ": " +
+                    (value == null
+                      ? l("পূর্বাভাস নেই", "Forecast unavailable")
+                      : percent(value))
+                  }
+                  onClick={() => setRainPick(t)}
+                  data-missing={value == null}
+                >
+                  <span className="rain-hourly-slot" aria-hidden="true">
+                    <i
+                      style={{
+                        height: value == null ? "100%" : `max(3px, ${value}%)`,
+                      }}
+                    />
+                  </span>
+                  <span className="rain-hourly-tick" aria-hidden="true">
+                    {clock(t)}
+                  </span>
+                </button>
+              ))}
+            </div>
+            {chosenRain.storm && (
               <p>
                 {l(
-                  "বিদ্যুৎ অফিসের তথ্য এই মুহূর্তে যাচাই করা যাচ্ছে না।",
-                  "The utility source could not be checked right now.",
+                  "এই সময়ে বজ্রঝড়ের পূর্বাভাস আছে",
+                  "Thunderstorm forecast for this hour",
                 )}
               </p>
+            )}
+
+            {lowestRain && !sameRain && (
               <button
                 type="button"
-                className="btn btn-outline"
-                onClick={onRetry}
+                className="rain-best-window"
+                onClick={() => setRainPick(lowestRain.t)}
               >
-                {l("আবার চেষ্টা করুন", "Retry")}
+                <span>{l("কম সম্ভাবনার সময়", "Lowest chance in view")}</span>
+                <strong>
+                  {rainInterval(lowestRain.t)} · {percent(lowestRain.value)}
+                </strong>
               </button>
-            </div>
-          ) : (
-            <a
-              href={data ? "/notices?location_id=" + data.area.id : "/notices"}
-            >
-              {l("বিদ্যুৎ অফিসের নোটিশ দেখুন", "Check official notices")} →
-            </a>
-          )}
-        </div>
-      </div>
-      <div className="diagram-head">
-        <span className="diagram-title">
-          {l("২৪ ঘণ্টার চিত্র", "24-hour outlook")}
-        </span>
-        <div
-          className="seg-toggle"
-          role="group"
-          aria-label={l("চার্ট নির্বাচন", "Chart view")}
-        >
-          <button
-            className="seg-btn"
-            type="button"
-            aria-pressed={!showRain}
-            onClick={() => setShowRain(false)}
-          >
-            {l("বিদ্যুৎ", "Power")}
-          </button>
-          <button
-            className="seg-btn"
-            type="button"
-            aria-pressed={showRain}
-            onClick={() => setShowRain(true)}
-          >
-            {l("বৃষ্টির ঝুঁকি", "Rain risk")}
-          </button>
-        </div>
-      </div>
-      {!showRain && (
-        <div className="diagram-legend power-legend">
-          {[
-            ["on", l("আগের তথ্য", "Earlier reports")],
-            ["future", l("পূর্বাভাস", "Forecast")],
-            ["off", l("বিভ্রাট", "Outage")],
-          ].map(([k, v]) => (
-            <span key={k} className="leg-item">
-              <span className="leg-swatch" data-series={k} />
-              {v}
-            </span>
-          ))}
-        </div>
-      )}
-      <div className="diagram-wrap">
-        <div className="diagram-canvas">
-          <span
-            className="chart-now-label"
-            aria-hidden="true"
-            style={{ left: (nowX / 540) * 100 + "%" }}
-          >
-            {l("এখন", "Now")}
-          </span>
-          <svg
-            className={
-              "diagram-svg" + (showRain ? " rain-plot" : " power-plot")
-            }
-            viewBox={showRain ? "0 0 540 158" : "0 0 540 100"}
-            preserveAspectRatio="none"
-            tabIndex={0}
-            role="slider"
-            aria-label={l("ঘণ্টা", "Hour")}
-            aria-valuemin={0}
-            aria-valuemax={23}
-            aria-valuenow={pick ?? currentHour}
-            aria-valuetext={clock(c.t)}
-            onKeyDown={(e) => {
-              if (["ArrowRight", "ArrowLeft"].includes(e.key)) {
-                e.preventDefault();
-                setPick(
-                  Math.max(
-                    0,
-                    Math.min(
-                      23,
-                      (pick ?? currentHour) + (e.key === "ArrowLeft" ? -1 : 1),
-                    ),
-                  ),
-                );
-              }
-            }}
-          >
-            <defs>
-              <linearGradient id="storm-grad" x1="0" y1="0" x2="0" y2="1">
-                <stop stopColor="var(--chart-amber)" stopOpacity=".42" />
-                <stop
-                  offset="100%"
-                  stopColor="var(--chart-amber)"
-                  stopOpacity=".02"
-                />
-              </linearGradient>
-              {["off", "warn"].map((kind) => (
-                <pattern
-                  key={kind}
-                  id={"hatch-" + kind}
-                  width="6"
-                  height="6"
-                  patternUnits="userSpaceOnUse"
-                  patternTransform={
-                    kind === "off" ? "rotate(45)" : "rotate(-45)"
-                  }
+            )}
+            {sameRain && (
+              <p className="rain-even-note">
+                {l(
+                  "ছয় ঘণ্টাতেই সম্ভাবনা একই",
+                  "Same chance across all six hours",
+                )}
+              </p>
+            )}
+
+            <div className="rain-hourly-sources">
+              {!sample && (
+                <a
+                  href="https://open-meteo.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
                 >
-                  <rect
-                    width="6"
-                    height="6"
-                    fill="var(--chart-outage)"
-                    opacity={kind === "off" ? 0.88 : 0.58}
+                  Open-Meteo
+                </a>
+              )}
+              <a
+                className="bmd-link"
+                href="https://www.bmd.gov.bd/web/en/warning"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                BMD {l("সতর্কতা", "warnings")} <LuExternalLink size={12} />
+              </a>
+            </div>
+          </section>
+        </div>
+
+        <section
+          className="sylhet-power-orbit power-evidence-clock"
+          id="power-orbit"
+          aria-labelledby="sylhet-power-title"
+          data-paused={orbitPaused}
+        >
+          <div className="power-orbit-dial evidence-dial">
+            <svg viewBox="0 0 180 180" aria-hidden="true">
+              <defs>
+                <linearGradient
+                  id="sylhet-clock-glow"
+                  x1="0%"
+                  y1="0%"
+                  x2="100%"
+                  y2="100%"
+                >
+                  <stop stopColor="#b790da" stopOpacity=".15" />
+                  <stop offset=".55" stopColor="#9b9cdb" />
+                  <stop offset="1" stopColor="#83c8df" />
+                </linearGradient>
+              </defs>
+              <circle className="orbit-guide" cx="90" cy="90" r="68" />
+              <circle
+                className="orbit-guide orbit-inner"
+                cx="90"
+                cy="90"
+                r="55"
+              />
+
+              <g className="clock-evidence-windows">
+                {evidenceWindows.map((window) => (
+                  <circle
+                    key={window.id}
+                    cx="90"
+                    cy="90"
+                    r="74"
+                    pathLength="24"
+                    strokeDasharray={window.length + " " + (24 - window.length)}
+                    transform={`rotate(${window.offset * 15 - 90} 90 90)`}
+                    data-selected={window.selected}
                   />
-                  <line
-                    x1="0"
-                    y1="0"
-                    x2="0"
-                    y2="6"
-                    stroke="var(--chart-hatch)"
-                    strokeWidth={kind === "off" ? 1.6 : 1.8}
-                    opacity={kind === "off" ? 0.55 : 0.7}
-                  />
-                </pattern>
-              ))}
-            </defs>
-            {showRain && (
-              <>
-                <line
-                  x1="12"
-                  x2="528"
-                  y1="90"
-                  y2="90"
-                  stroke="var(--chart-amber)"
-                  opacity=".4"
-                  strokeDasharray="3 3"
+                ))}
+              </g>
+
+              <g className="orbit-sweep">
+                <path className="orbit-veil" d="M90 22A68 68 0 0 1 158 90" />
+                <path d="M90 22A68 68 0 0 1 158 90" />
+                <circle cx="158" cy="90" r="3.4" />
+              </g>
+              <g
+                className="evidence-clock-hand"
+                style={{ transform: `rotate(${choice * 15}deg)` }}
+              >
+                <path d="M90 13l-3.2 7h6.4Z" />
+              </g>
+            </svg>
+            <div className="power-orbit-center" aria-live="polite">
+              <h4 id="sylhet-power-title">{l("বিদ্যুৎ ঘড়ি", "Power clock")}</h4>
+              <time>{clock(powerCell.t)}</time>
+              <span>
+                {!fresh &&
+                powerCell.reports.length &&
+                !powerCell.official.length
+                  ? l("শেষ পাওয়া রিপোর্ট", "Last available report")
+                  : evidence(powerCell)}
+              </span>
+            </div>
+            <div
+              role="group"
+              aria-label={l("আজকের ২৪ ঘণ্টা", "Today’s 24 hours")}
+              className="evidence-dial-hours"
+            >
+              {cells.map((cell, i) => {
+                const theta = (i / 24) * Math.PI * 2;
+                return (
+                  <button
+                    key={cell.t}
+                    type="button"
+                    style={{
+                      left: 50 + 43 * Math.sin(theta) + "%",
+                      top: 50 - 43 * Math.cos(theta) + "%",
+                    }}
+                    className="evidence-hour"
+                    data-evidence={
+                      cell.official.length || cell.example
+                        ? "notice"
+                        : cell.reports.length
+                          ? "report"
+                          : "none"
+                    }
+                    aria-label={clock(cell.t) + ": " + evidence(cell)}
+                    aria-pressed={choice === i}
+                    onClick={() => setPowerPick(i)}
+                  >
+                    {i % 3 === 0 ? num(i) : <span aria-hidden="true">·</span>}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div className="power-orbit-controls power-evidence-details">
+            {data && (
+              <span className="power-evidence-area">
+                {en
+                  ? (data.area.name_en ?? data.area.name_bn)
+                  : data.area.name_bn}
+              </span>
+            )}
+            <label htmlFor="power-orbit-hour">
+              {l("ঘণ্টা বাছুন", "Choose an hour")}
+            </label>
+            <input
+              id="power-orbit-hour"
+              type="range"
+              min={0}
+              max={23}
+              value={choice}
+              onChange={(event) => setPowerPick(Number(event.target.value))}
+              aria-valuetext={clock(powerCell.t)}
+            />
+
+            <figure
+              className="power-signal"
+              aria-label={l(
+                "ঘণ্টাভিত্তিক নোটিশ ও রিপোর্টের সিগন্যাল",
+                "Hourly notice and report signal",
+              )}
+            >
+              <svg
+                viewBox="0 0 252 44"
+                aria-hidden="true"
+                preserveAspectRatio="none"
+              >
+                <defs>
+                  <linearGradient id="evidence-signal-sheen">
+                    <stop stopColor="#98a9d7" stopOpacity=".12" />
+                    <stop offset=".61" stopColor="#8c81c8" />
+                    <stop offset="1" stopColor="#86c5da" stopOpacity=".48" />
+                  </linearGradient>
+                </defs>
+                <path
+                  className="power-signal-line"
+                  d={cells
+                    .map((_, i) => `M${6 + i * 10} 24q2.5-5 5 0t5 0`)
+                    .join("")}
                 />
-                {segments.map((points) => {
-                  const first = points[0];
-                  const last = points[points.length - 1];
-                  const line = points.reduce((path, point, index) => {
-                    if (!index) return `M ${point.x} ${point.y}`;
-                    const previous = points[index - 1];
-                    const midpoint = (previous.x + point.x) / 2;
-                    return (
-                      path +
-                      ` C ${midpoint} ${previous.y}, ${midpoint} ${point.y}, ${point.x} ${point.y}`
-                    );
-                  }, "");
+                {cells.map((cell, i) => {
+                  const x = 11 + i * 10,
+                    notice = cell.official.length > 0 || cell.example,
+                    report = cell.reports.length > 0;
                   return (
-                    <g key={first.t} data-forecast-curve>
-                      <path
-                        d={`${line} L ${last.x} 132 L ${first.x} 132 Z`}
-                        fill="url(#storm-grad)"
-                      />
-                      <path
-                        d={line}
-                        fill="none"
-                        stroke="var(--chart-amber)"
-                        strokeWidth="2.2"
-                        strokeLinecap="round"
-                      />
+                    <g key={cell.t} data-chosen={choice === i}>
+                      {notice && (
+                        <path
+                          className="signal-notice"
+                          d={`M${x - 4} 23h1l1-5 2 10 2-6h2`}
+                        />
+                      )}
+                      {report && (
+                        <circle
+                          className="signal-report"
+                          cx={x}
+                          cy="34"
+                          r="2.5"
+                        />
+                      )}
                     </g>
                   );
                 })}
-                {c.w?.rain != null && (
-                  <circle
-                    cx={c.x}
-                    cy={c.y}
-                    r="4.5"
-                    fill="var(--chart-amber)"
-                    stroke="var(--surface-muted)"
-                    strokeWidth="2"
-                  />
-                )}
-                {!segments.length && (
-                  <text
-                    x="270"
-                    y="99"
-                    textAnchor="middle"
-                    fill="var(--text-muted)"
-                    fontSize="13"
-                  >
-                    {weatherLoading
-                      ? l("আবহাওয়ার পূর্বাভাস আসছে", "Loading forecast")
-                      : l("আবহাওয়ার তথ্য পাওয়া যায়নি", "Forecast unavailable")}
-                  </text>
-                )}
-              </>
-            )}
-            {cells.map((p, i) => (
-              <g
-                key={i}
-                className="hour-hit"
-                onPointerEnter={() => setPick(i)}
-                onClick={() => setPick(i)}
-              >
-                {!showRain && (
-                  <rect
-                    x={p.x - 9.25}
-                    y="30"
-                    data-power={p.kind}
-                    width="18.5"
-                    height="26"
-                    rx="4"
-                    fill={
-                      p.kind === "off" || p.kind === "warn"
-                        ? "url(#hatch-" + p.kind + ")"
-                        : i > currentHour
-                          ? "transparent"
-                          : p.kind === "on"
-                            ? "var(--chart-power)"
-                            : "var(--chart-unknown)"
-                    }
-                    stroke={
-                      i > currentHour
-                        ? "var(--chart-unknown)"
-                        : p === c
-                          ? "var(--text)"
-                          : "none"
-                    }
-                    strokeDasharray={i > currentHour ? "3 2" : undefined}
-                    strokeWidth="1.4"
-                  />
-                )}
-                {!showRain && p.w?.storm && (
-                  <path
-                    d={`M ${p.x} 63 l 3 4 -3 4 -3 -4 Z`}
-                    fill="var(--chart-amber)"
-                  />
-                )}
-                <rect
-                  x={p.x - 10.75}
-                  y="10"
-                  width="21.5"
-                  height={showRain ? 128 : 65}
-                  rx="4"
-                  fill={p === c ? "rgba(148,163,184,.14)" : "transparent"}
+                <line
+                  className="signal-pick"
+                  x1={11 + choice * 10}
+                  x2={11 + choice * 10}
+                  y1="5"
+                  y2="37"
                 />
-              </g>
-            ))}
-            <g pointerEvents="none">
-              <line
-                x1={nowX}
-                x2={nowX}
-                y1="10"
-                y2={showRain ? 132 : 75}
-                stroke="var(--text)"
-                strokeWidth="1.4"
-                strokeDasharray="3 2"
-                opacity=".85"
-              />
-            </g>
-          </svg>
-        </div>
-        <div className="chart-time-ticks" aria-hidden="true">
-          {[0, 6, 12, 18, 23].map((index) => (
-            <span key={index}>{clock(cells[index].t)}</span>
-          ))}
-        </div>
-        <div className="diagram-inspector">
-          <span aria-live="polite">
-            {clock(c.t)} ·{" "}
-            {
-              {
-                unk: l("অজানা", "Unknown"),
-                warn: l("ঘোষিত বন্ধ", "Scheduled"),
-                on: l("আছে বলে রিপোর্ট", "On report"),
-                off: l("নেই বলে রিপোর্ট", "Off report"),
-              }[c.kind]
-            }{" "}
-            {c.w?.storm && l(" · ঝড়ের ঝুঁকি", " · Storm risk")}
-            {showRain && (
-              <>
-                {" "}
-                · Open-Meteo · {l("বৃষ্টি ", "Rain ")}
-                {c.w?.rain != null
-                  ? num(c.w.rain) + "%"
-                  : l("তথ্য নেই", "Unconfirmed")}
-              </>
-            )}
-          </span>
-          <a
-            className="bmd-link"
-            href="https://www.bmd.gov.bd/web/en/warning"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            BMD {l("সতর্কতা", "warnings")} <LuExternalLink size={12} />
-          </a>
-        </div>
+              </svg>
+              <div className="power-signal-ticks" aria-hidden="true">
+                {[0, 6, 12, 18, 23].map((h) => (
+                  <span key={h}>{num(h)}</span>
+                ))}
+              </div>
+              <figcaption>
+                <span>
+                  <i className="signal-notice-dot" />
+                  {l("নোটিশ", "Notice")}
+                </span>
+                <span>
+                  <i className="signal-report-dot" />
+                  {l("এলাকার রিপোর্ট", "Local report")}
+                </span>
+              </figcaption>
+            </figure>
+
+            <div aria-live="polite" className="power-evidence-result">
+              {!sample && issue === "fetch_failed" && (
+                <p className="power-notice-error">
+                  <strong>{warning}</strong>{" "}
+                  {l(
+                    "বিদ্যুৎ অফিসের তথ্য এই মুহূর্তে যাচাই করা যাচ্ছে না।",
+                    "The utility source could not be checked right now.",
+                  )}
+                </p>
+              )}
+              {evidenceWindows.length > 0 && (
+                <small className="power-evidence-key">
+                  {l(
+                    "রঙিন রেখা: নোটিশের সময়সীমা",
+                    "Colored arc: notice period",
+                  )}
+                </small>
+              )}
+              <strong>
+                {clock(powerCell.t)}–{clock(powerCell.t + hour)}
+              </strong>
+              {powerCell.example && n && (
+                <p>
+                  {l("নমুনা, বাস্তব নোটিশ নয়", "Example, not a real notice")}:{" "}
+                  {clock(starts)}–{clock(ends)}
+                </p>
+              )}
+              {powerCell.official.map((item) => {
+                const href = safeSource(item.notice.source_url);
+                return (
+                  <div key={item.id}>
+                    <p>
+                      {item.notice.title} · {clock(Date.parse(item.starts_at))}–
+                      {clock(Date.parse(item.ends_at))}
+                    </p>
+                    {item.coverage_label && (
+                      <small>{item.coverage_label}</small>
+                    )}
+                    {href && (
+                      <a href={href} target="_blank" rel="noopener noreferrer">
+                        {item.notice.source_name ||
+                          l("মূল নোটিশ", "Original notice")}
+                      </a>
+                    )}
+                  </div>
+                );
+              })}
+              {powerCell.reports.length > 0 && (
+                <p>
+                  {localReportLabel(
+                    powerCell.reports[0].kind,
+                    powerCell.reports[0].kind_label,
+                  )}{" "}
+                  · {clock(Date.parse(powerCell.reports[0].observed_at))} ·{" "}
+                  {l(
+                    "ব্যক্তিগত সংযোগের রিপোর্ট",
+                    "Individual connection report",
+                  )}
+                </p>
+              )}
+              {!powerCell.official.length &&
+                !powerCell.reports.length &&
+                !powerCell.example && (
+                  <p>
+                    {!data && !sample
+                      ? l(
+                          "এলাকা বেছে নিলে নোটিশ ও রিপোর্ট দেখা যাবে।",
+                          "Choose an area to see notices and reports.",
+                        )
+                      : l(
+                          "এই ঘণ্টায় যাচাই করা নোটিশ বা এলাকার রিপোর্ট নেই। বিদ্যুৎ থাকবে কি না নিশ্চিত নয়।",
+                          "No verified notice or local report for this hour. Power availability is unknown.",
+                        )}
+                  </p>
+                )}
+              {!!powerCell.official.length &&
+                warning &&
+                issue !== "fetch_failed" && (
+                  <small>
+                    {warning} ·{" "}
+                    {l("মূল উৎস মিলিয়ে দেখুন", "Check the original source")}
+                  </small>
+                )}
+            </div>
+            <div className="power-source-actions">
+              <a
+                href={
+                  data ? "/notices?location_id=" + data.area.id : "/notices"
+                }
+              >
+                {l("বিদ্যুৎ অফিসের নোটিশ", "Utility notices")}
+              </a>
+              {issue === "fetch_failed" && (
+                <button type="button" onClick={onRetry}>
+                  {l("আবার চেষ্টা করুন", "Retry")}
+                </button>
+              )}
+            </div>
+            <button
+              type="button"
+              className="orbit-motion-toggle"
+              aria-pressed={orbitPaused}
+              onClick={() => setOrbitPaused((v) => !v)}
+            >
+              {orbitPaused
+                ? l("অ্যানিমেশন চালু করুন", "Resume animation")
+                : l("অ্যানিমেশন থামান", "Pause animation")}
+            </button>
+          </div>
+        </section>
       </div>
-    </article>
+    </div>
   );
 }

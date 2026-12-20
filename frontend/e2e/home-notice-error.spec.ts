@@ -14,7 +14,9 @@ test("homepage shows one localized retry state on notice failure", async ({
   );
   await page.goto("/");
   const board = page.locator("#schedule-panel");
-  await expect(board.locator(".next-headline")).toHaveText("নোটিশ আনা যায়নি");
+  await expect(board.locator(".power-notice-error strong")).toHaveText(
+    "নোটিশ আনা যায়নি",
+  );
   await expect(
     board.getByRole("button", { name: "আবার চেষ্টা করুন" }),
   ).toBeVisible();

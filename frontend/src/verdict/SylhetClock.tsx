@@ -33,7 +33,7 @@ export function SylhetClock({ english }: { english: boolean }) {
     <span className="verdict-clock-tile">
       <svg
         className="verdict-sylhet-clock"
-        viewBox="0 0 32 32"
+        viewBox="0 0 32 47"
         role="img"
         aria-label={label}
         focusable="false"
@@ -43,7 +43,20 @@ export function SylhetClock({ english }: { english: boolean }) {
         strokeLinejoin="round"
       >
         <title>{label}</title>
-        <path d="M16 1.5v3M7.5 10.5 16 4l8.5 6.5H7.5Zm2.5 0v17m12-17v17M7.5 28h17m-19 2h21M13 27v-3a3 3 0 0 1 6 0v3" />
+        <rect
+          className="verdict-clock-perimeter"
+          x="0.65"
+          y="0.65"
+          width="30.7"
+          height="45.7"
+          rx="6"
+          pathLength="100"
+          aria-hidden="true"
+        />
+        <path
+          className="verdict-clock-tower"
+          d="M16 1.5V5M6 11 16 4.5 26 11H6Zm3.5 0v14m13-14v14M7 25h18M5 28h22M5 28v11m22-11v11M5 39h22M3.5 42h25M2 45h28"
+        />
         <circle cx="16" cy="16" r="5.7" fill="var(--surface, white)" />
         <path
           d="M16 16v-2.6"
@@ -55,16 +68,30 @@ export function SylhetClock({ english }: { english: boolean }) {
           strokeWidth="1.15"
           transform={`rotate(${minute * 6 + second / 10} 16 16)`}
         />
-        <path
-          className="verdict-clock-second"
-          d="M16 17v-5.2"
-          strokeWidth=".8"
+        <g
+          className="verdict-clock-seconds"
           transform={`rotate(${second * 6} 16 16)`}
-        />
+        >
+          <path
+            className="verdict-clock-second"
+            d="M16 17v-5.2"
+            strokeWidth=".8"
+          />
+          <g className="verdict-clock-orbit" aria-hidden="true">
+            <path d="M12.2 10.6A6.6 6.6 0 0 1 16 9.4" strokeWidth=".75" />
+            <circle cx="16" cy="9.4" r=".9" stroke="none" />
+          </g>
+        </g>
+        <text
+          className="verdict-clock-time"
+          x="16"
+          y="35"
+          textAnchor="middle"
+          aria-hidden="true"
+        >
+          {displayTime}
+        </text>
       </svg>
-      <span className="verdict-clock-time" aria-hidden="true">
-        {displayTime}
-      </span>
     </span>
   );
 }
