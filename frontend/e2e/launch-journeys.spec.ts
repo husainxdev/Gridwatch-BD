@@ -86,17 +86,39 @@ class Controls {
     await this.page.keyboard.insertText(value);
   }
 
+  async openMore() {
+    const menu = this.page.locator("#site-navigation");
+    if (!(await menu.isVisible()))
+      await this.activate(
+        this.page.getByRole("button", { name: "মেনু খুলুন" }),
+      );
+    const more = menu.locator(".site-menu-more");
+    if ((await more.getAttribute("open")) === null)
+      await this.activate(more.locator("summary"));
+    return more;
+  }
+
+  async checkInbox(label: string) {
+    const more = await this.openMore();
+    await expect(
+      more.getByRole("link", { name: label, exact: true }),
+    ).toBeVisible();
+    await this.page.keyboard.press("Escape");
+    await expect(this.page.locator("#site-navigation")).toBeHidden();
+  }
+
   async menu(label: "নোটিশ" | "কাজের সময়" | "ড্যাশবোর্ড" | "এলাকার তথ্য") {
     await this.activate(this.page.getByRole("button", { name: "মেনু খুলুন" }));
-    const drawer = this.page.getByRole("dialog", { name: "মেনু", exact: true });
-    await this.activate(drawer.getByRole("link", { name: label, exact: true }));
-    await expect(drawer).toBeHidden();
+    const menu = this.page.locator("#site-navigation");
     const paths = {
       নোটিশ: "/notices",
       "কাজের সময়": "/activities",
       ড্যাশবোর্ড: "/dashboard",
       "এলাকার তথ্য": "/",
     };
+    if (label === "কাজের সময়" || label === "ড্যাশবোর্ড") await this.openMore();
+    await this.activate(menu.locator(`a[href="${paths[label]}"]`));
+    await expect(menu).toBeHidden();
     await expect(this.page).toHaveURL((url) => url.pathname === paths[label]);
   }
 }
@@ -370,11 +392,9 @@ async function startJourney(
   } finally {
     release?.();
   }
-  await controls.activate(page.getByRole("button", { name: "মেনু খুলুন" }));
+  const more = await controls.openMore();
   await controls.activate(
-    page
-      .getByRole("dialog", { name: "মেনু", exact: true })
-      .getByRole("link", { name: "অ্যাকাউন্ট খুলুন", exact: true }),
+    more.getByRole("link", { name: "অ্যাকাউন্ট খুলুন", exact: true }),
   );
   await controls.enter(
     page.getByLabel("নাম", { exact: true }),
@@ -568,24 +588,20 @@ for (const [index, mode] of modes.entries()) {
       );
       let current = await revise(request, headers, first.notice, first.fields);
       await ui.activate(
-        page.getByRole("banner").getByRole("link", { name: /^নোটিফিকেশন/ }),
+        (await ui.openMore()).getByRole("link", { name: /^নোটিফিকেশন/ }),
       );
       let cards = page.getByRole("article").filter({ hasText: title });
       await expect(cards).toHaveCount(1);
       await expect(
         cards.getByText("নতুন যাচাইকৃত নোটিশ", { exact: true }),
       ).toBeVisible();
-      await expect(
-        page
-          .getByRole("banner")
-          .getByRole("link", { name: "নোটিফিকেশন, ১টি অপঠিত" }),
-      ).toBeVisible();
+      await ui.checkInbox("নোটিফিকেশন, ১টি অপঠিত");
       const changed = { ...first.fields, ends_at: publishedAt(165) };
       current = await revise(request, headers, current, changed);
       await revise(request, headers, current, changed);
       await ui.menu("ড্যাশবোর্ড");
       await ui.activate(
-        page.getByRole("banner").getByRole("link", { name: /^নোটিফিকেশন/ }),
+        (await ui.openMore()).getByRole("link", { name: /^নোটিফিকেশন/ }),
       );
       cards = page.getByRole("article").filter({ hasText: title });
       await expect(cards).toHaveCount(2, { timeout: 45_000 });
@@ -595,19 +611,11 @@ for (const [index, mode] of modes.entries()) {
       await expect(
         cards.getByText("নতুন যাচাইকৃত নোটিশ", { exact: true }),
       ).toHaveCount(1);
-      await expect(
-        page
-          .getByRole("banner")
-          .getByRole("link", { name: "নোটিফিকেশন, ২টি অপঠিত" }),
-      ).toBeVisible();
+      await ui.checkInbox("নোটিফিকেশন, ২টি অপঠিত");
       await ui.activate(
         page.getByRole("button", { name: "সব নোটিফিকেশন পড়া হয়েছে দেখান" }),
       );
-      await expect(
-        page
-          .getByRole("banner")
-          .getByRole("link", { name: "নোটিফিকেশন", exact: true }),
-      ).toBeVisible();
+      await ui.checkInbox("নোটিফিকেশন");
     });
   });
 }
