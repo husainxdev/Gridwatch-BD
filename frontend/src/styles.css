@@ -2285,6 +2285,10 @@ dialog.reading-panel {
   justify-content: space-between;
   gap: 2px;
 }
+#gw .services .auth-portal > .panel {
+  width: min(100%, 550px);
+  justify-self: center;
+}
 #gw .services .auth-portal {
   margin: 0 auto;
   width: 100%;

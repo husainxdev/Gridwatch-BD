@@ -460,6 +460,9 @@ export function AuthPage({
           </ButtonLink>
         )}
         <div className="auth-links">
+          {mode === "login" && (
+            <Link to={`/register${authSuffix}`}>{t("নিবন্ধন")}</Link>
+          )}
           {mode !== "login" && (
             <Link to={`/login${authSuffix}`}>{t("প্রবেশ")}</Link>
           )}

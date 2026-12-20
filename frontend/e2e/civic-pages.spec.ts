@@ -26,7 +26,7 @@ test("seven civic pages use one selected area and fit a 375px viewport", async (
     .locator("form")
     .getByRole("button", { name: "অ্যাকাউন্ট খুলুন" })
     .click();
-  await expect(page.locator(".account-name")).toHaveText("হোসেন");
+  await expect(page.getByRole("heading", { name: /, হোসেন$/ })).toBeVisible();
   await page.goto("/notices");
   await expect(
     page.getByRole("heading", { name: "আগে এলাকা বেছে নিন" }),

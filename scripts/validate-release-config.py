@@ -35,6 +35,7 @@ assert (
 )
 assert provider["backend"]["workers"] == provider["backend"]["instances"] == 1
 assert provider["backend"]["auto_deploy"] is False
+assert provider["backend"]["build_command"] == "sh scripts/render-build.sh"
 frontend = provider["frontend"]
 assert frontend["config_file"] == "frontend/vercel.json"
 vercel = json.loads((root / frontend["config_file"]).read_text())

@@ -193,9 +193,7 @@ export function SylhetDistrictMap() {
                   city ? "sylhet-district-city" : "sylhet-district-place"
                 }
               >
-                <title>
-                  {l(bn, en)}: {miles(areaKm2)} {l("বর্গমাইল", "sq mi")}
-                </title>
+                <title>{`${l(bn, en)}: ${amount}`}</title>
                 <g transform={`translate(${x} ${y})`}>
                   <circle className="sylhet-map-halo" r={city ? 18 : 10} />
                   {!city && <circle className="sylhet-map-pin" r={2} />}

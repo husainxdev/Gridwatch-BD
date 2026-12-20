@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "next dev --hostname 0.0.0.0 --port 5173",
+    "prebuild": "node scripts/production-build.mjs",
     "build": "next build",
     "format:check": "prettier --check src app e2e playwright.config.ts next.config.ts postcss.config.mjs tsconfig.json scripts",
     "lint": "next typegen && tsc --noEmit --noUnusedLocals --noUnusedParameters",
