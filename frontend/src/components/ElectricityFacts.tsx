@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, type Location, type Page } from "../client";
 import { displayDigits, formatNumber } from "../bangla";
-import { useTranslations, usePlaceLabel } from "../language";
+import { useLanguage, useTranslations, usePlaceLabel } from "../language";
 import { useSelectedArea } from "../selected-area";
 import { SkeletonLine } from "./Skeleton";
 import { Button } from "./ui";
@@ -10,8 +10,10 @@ import snapshot from "../electricity-snapshot.json";
 
 export function ElectricityFacts({
   standalone = false,
+  showTrend = false,
 }: {
   standalone?: boolean;
+  showTrend?: boolean;
 }) {
   const t = useTranslations();
   const [series, setSeries] = useState(snapshot);
@@ -71,6 +73,7 @@ export function ElectricityFacts({
           <dd>{kwh(latest.kwh)}</dd>
         </div>
       </dl>
+      {showTrend && <ElectricityTrend series={series} />}
       <details>
         <summary>{t("বছরভিত্তিক তথ্য ও উৎস")}</summary>
         <table>
@@ -190,5 +193,81 @@ export function WardShortcuts({ wards }: { wards: Location[] | null }) {
       </Button>
       {error && <p role="alert">{t("এলাকা বাছা যায়নি। আবার চেষ্টা করুন।")}</p>}
     </div>
+  );
+}
+
+function ElectricityTrend({ series }: { series: typeof snapshot }) {
+  const { locale } = useLanguage();
+  const en = locale === "en";
+  const [metric, setMetric] = useState<"access" | "kwh">("kwh");
+  const rows = series.slice(0, 5).reverse();
+  const latest = rows[rows.length - 1];
+  const previous = rows[rows.length - 2];
+  if (!previous) return null;
+  const usage = metric === "kwh";
+  const max = usage ? Math.max(1, ...rows.map((row) => row.kwh)) : 100;
+  const delta = latest[metric] - previous[metric];
+  const change = usage
+    ? previous.kwh > 0
+      ? (delta / previous.kwh) * 100
+      : null
+    : delta;
+  const format = new Intl.NumberFormat(en ? "en" : "bn", {
+    maximumFractionDigits: 1,
+    useGrouping: false,
+  });
+  const signed = new Intl.NumberFormat(en ? "en" : "bn", {
+    maximumFractionDigits: 1,
+    signDisplay: "exceptZero",
+  });
+  return (
+    <section className="electricity-trend">
+      <div className="trend-controls">
+        <button
+          type="button"
+          aria-pressed={usage}
+          onClick={() => setMetric("kwh")}
+        >
+          {en ? "Annual units per person" : "মাথাপিছু বার্ষিক ইউনিট"}
+        </button>
+        <button
+          type="button"
+          aria-pressed={!usage}
+          onClick={() => setMetric("access")}
+        >
+          {en ? "Electricity access" : "বিদ্যুৎ সুবিধা"}
+        </button>
+      </div>
+      <div className="trend-bars">
+        {rows.map((row) => (
+          <div key={row.year}>
+            <strong>
+              {format.format(usage ? Math.round(row.kwh) : row.access)}
+              {!usage && "%"}
+            </strong>
+            <span aria-hidden style={{ height: (row[metric] / max) * 80 }} />
+            <small>{format.format(row.year)}</small>
+          </div>
+        ))}
+      </div>
+      {change !== null && latest.year === previous.year + 1 && (
+        <p aria-live="polite">
+          {format.format(previous.year)}
+          {en ? " to " : " থেকে "}
+          {format.format(latest.year)} ·{" "}
+          {usage
+            ? en
+              ? "Per capita use"
+              : "মাথাপিছু ব্যবহার"
+            : en
+              ? "Electricity access"
+              : "বিদ্যুৎ সুবিধা"}{" "}
+          <strong>
+            {signed.format(change)}
+            {usage ? "%" : en ? " percentage points" : " শতাংশ পয়েন্ট"}
+          </strong>
+        </p>
+      )}
+    </section>
   );
 }

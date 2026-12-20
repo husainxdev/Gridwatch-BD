@@ -52,7 +52,7 @@ export function ElectricityOverview({
           </a>
         </section>
       ) : (
-        <ElectricityFacts />
+        <ElectricityFacts showTrend />
       )}
     </div>
   );
