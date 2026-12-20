@@ -15,10 +15,15 @@ export function SylhetOfficialContacts() {
   const date = (value: string) =>
     format.format(new Date(`${value}T12:00:00+06:00`));
   return (
-    <section aria-labelledby="sylhet-contact-title">
-      <h3 id="sylhet-contact-title">
+    <section
+      className="notice-contact-section"
+      id="sylhet-contacts"
+      aria-labelledby="sylhet-contact-title"
+    >
+      <span className="notice-section-label">{l("সহায়তা", "Support")}</span>
+      <h2 id="sylhet-contact-title">
         {l("অভিযোগ ও অফিসিয়াল যোগাযোগ", "Official complaint contacts")}
-      </h3>
+      </h2>
       <p>
         {l("মূল ওয়েবপেজ দেখা হয়েছে", "Official pages checked")}:{" "}
         <time dateTime={contactsCheckedOn}>{date(contactsCheckedOn)}</time>.{" "}
@@ -27,12 +32,11 @@ export function SylhetOfficialContacts() {
           "Numbers were not call-tested. If unsure of your office, match the provider named on your bill and use its call centre. No area-to-office assignment is inferred here.",
         )}
       </p>
-      <ul>
+      <ul className="notice-contact-grid">
         {sylhetUtilityContacts.map((item) => (
           <li key={item.id}>
-            <strong>{l(item.label[0], item.label[1])}</strong>
-            {" · "}
-            <a href={`tel:${item.phone}`}>
+            <h3>{l(item.label[0], item.label[1])}</h3>
+            <a className="notice-call" href={`tel:${item.phone}`}>
               {l(
                 item.phone.replace(/\d/g, (n) => "০১২৩৪৫৬৭৮৯"[Number(n)]),
                 item.phone,
@@ -49,7 +53,7 @@ export function SylhetOfficialContacts() {
                 {l("দপ্তরের মূল উৎস", "Official source")}
               </a>
             </p>
-            <p>
+            <p className="notice-contact-freshness">
               {item.source.updatedOn ? (
                 <>
                   {l("উৎসে শেষ হালনাগাদ", "Source last updated")}:{" "}
