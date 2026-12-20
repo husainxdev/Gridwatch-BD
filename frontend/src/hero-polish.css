@@ -2567,3 +2567,57 @@
   border-color: transparent;
   box-shadow: none;
 }
+
+#gw #outage-help {
+  grid-column: 1 / -1;
+  padding: clamp(18px, 2vw, 28px);
+  gap: 18px;
+  display: grid;
+}
+#gw #outage-help .outage-help-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+#gw #outage-help article {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+#gw #outage-help article + article {
+  border-inline-start: 1px solid var(--border);
+  padding-inline-start: 22px;
+}
+#gw #outage-help h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 1.08rem;
+  font-weight: 700;
+  margin: 0;
+}
+#gw #outage-help p {
+  margin: 0 0 4px;
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+#gw #outage-help a {
+  padding-inline: 18px;
+  border-radius: 999px;
+  margin-top: auto;
+  min-height: 44px;
+  text-decoration: none;
+}
+@media (max-width: 800px) {
+  #gw #outage-help .outage-help-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  #gw #outage-help article + article {
+    border-inline-start: 0;
+    padding-inline-start: 0;
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+  }
+}

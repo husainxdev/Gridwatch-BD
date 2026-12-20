@@ -1,8 +1,7 @@
 "use client";
 
 import { AreaAtAGlance } from "../components/AreaAtAGlance";
-import { NearbyVillageDirectory } from "./NearbyVillageDirectory";
-import { NearbyWardCompare } from "./NearbyWardCompare";
+import { LuPhoneCall, LuShieldAlert, LuClipboardList } from "react-icons/lu";
 import { SylhetDistrictMap } from "./SylhetDistrictMap";
 
 import { neighborhoods, type Neighborhood } from "./neighborhoods";
@@ -620,18 +619,62 @@ export default function Verdict({
           failed={unselectedNoticeFailed || (hasConnection && failed)}
           onRetry={() => void reload()}
         />
-        <article className="panel verdict-nearby-card" id="nearby-compare">
-          <div className="panel-head">
-            <h3 className="panel-title">{l("পাশের এলাকা", "Nearby areas")}</h3>
+        <section
+          className="panel outage-help"
+          id="outage-help"
+          aria-labelledby="outage-title"
+        >
+          <h2 className="panel-title" id="outage-title">
+            {l("বিদ্যুৎ গেলে কী করবেন?", "What to do during a power cut")}
+          </h2>
+          <div className="outage-help-grid">
+            <article>
+              <h3>
+                <LuPhoneCall aria-hidden />
+                {l("কোথায় জানাবেন", "Who to call")}
+              </h3>
+              <p>
+                {l(
+                  "বিপিডিবির গ্রাহক হলে সরাসরি অভিযোগ করুন। পল্লী বিদ্যুতের গ্রাহক হলে বিলের স্থানীয় অভিযোগ কেন্দ্রে ফোন করুন।",
+                  "BPDB customers can call the complaints line. For Palli Bidyut, use the local number on your bill.",
+                )}
+              </p>
+              <a className="btn btn-outline" href="tel:16200">
+                {l("বিপিডিবি · ১৬২০০", "BPDB · 16200")}
+              </a>
+            </article>
+            <article>
+              <h3>
+                <LuClipboardList aria-hidden />
+                {l("ফোনের আগে", "Before calling")}
+              </h3>
+              <p>
+                {l(
+                  "বিলের গ্রাহক নম্বর, ঠিকানা ও কখন বিদ্যুৎ গেছে লিখে রাখুন। প্রতিবেশীদেরও বিদ্যুৎ গেছে কি না জানালে দপ্তরের কাজে সুবিধা হবে।",
+                  "Have your customer number, address and the time the power went out ready. Mention whether neighbours are affected too.",
+                )}
+              </p>
+              <a className="btn btn-outline" href="/notices#sylhet-offices">
+                {l("দপ্তরের নোটিশ দেখুন", "Check office notices")}
+              </a>
+            </article>
+            <article>
+              <h3>
+                <LuShieldAlert aria-hidden />
+                {l("তার ছিঁড়ে পড়লে", "Fallen power lines")}
+              </h3>
+              <p>
+                {l(
+                  "তার ও আশপাশের জমে থাকা পানি থেকে দূরে থাকুন। অন্যদেরও দূরে রাখুন। আগুন লাগলে বা কেউ বিদ্যুৎস্পৃষ্ট হলে জরুরি সাহায্য নিন।",
+                  "Stay away from the wire and nearby standing water. Keep others away. Call emergency services for a fire or electric shock.",
+                )}
+              </p>
+              <a className="btn btn-outline" href="tel:999">
+                {l("জরুরি সহায়তা · ৯৯৯", "Emergency · 999")}
+              </a>
+            </article>
           </div>
-          <div className="nearby-place-columns">
-            <NearbyWardCompare
-              en={en}
-              selectedId={area?.kind === "ward" ? area.id : undefined}
-            />
-            <NearbyVillageDirectory en={en} />
-          </div>
-        </article>
+        </section>
         <div
           className="verdict-map-card"
           id="sylhet-neighborhood-map"
