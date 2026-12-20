@@ -95,6 +95,7 @@ with SessionLocal.begin() as db:
     db.flush()
     db.add(Location(name_bn="দ্বিতীয় পরীক্ষামূলক জেলা", name_en="Browser alternate district", slug="browser-alternate", kind="district", parent_id=root.id, aliases=["Alternate area alias"], verification_status="verified", source_url="https://example.com/fictional-alternate", verified_at=datetime.now(UTC)))
     db.add(Location(name_bn="পরীক্ষামূলক জেলা", name_en="Browser test district", slug="browser-district", kind="district", parent_id=root.id, aliases=["Browser district alias"], verification_status="verified", source_url="https://example.com/fictional-test-only", verified_at=datetime.now(UTC)))
+    db.add(Location(name_bn="স্বতন্ত্র সূচি জেলা", name_en="Schedule isolation fixture", slug="isolated-schedule-fixture", kind="district", parent_id=root.id, aliases=["Isolated schedule fixture"], verification_status="verified", source_url="https://example.com/fictional-test-only", verified_at=datetime.now(UTC)))
     from app.models import SavedArea
     paging = User(email="qa-many@example.com",display_name="Fictional QA paging user",password_hash=hash_password(os.environ["BROWSER_TEST_PASSWORD"]),role="user")
     db.add(paging)

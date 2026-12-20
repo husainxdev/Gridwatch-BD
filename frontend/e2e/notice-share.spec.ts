@@ -69,64 +69,79 @@ const button = (page: Page) =>
   page.getByRole("button", { name: "Copy notice link" });
 const dayButton = (page: Page) => page.locator(".notice-week-day").first();
 
-test("copied URL restores the date and exact area in a fresh page", async ({
-  page,
-  baseURL,
-  browser,
-}) => {
-  await setup(page, baseURL!);
-  let actuallyCopied: string | undefined;
-  await page.exposeFunction("recordClipboardFixture", (value: string) => {
-    actuallyCopied = value;
-  });
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, "clipboard", {
-      configurable: true,
-      value: {
-        writeText: (value: string) =>
-          (
-            window as unknown as {
-              recordClipboardFixture(value: string): Promise<void>;
-            }
-          ).recordClipboardFixture(value),
-      },
+for (const width of [375, 1440]) {
+  test.describe(width + "px", () => {
+    const viewport = { width, height: 850 };
+    test.use({ viewport });
+    test("copied URL restores the date and exact area in a fresh page", async ({
+      page,
+      baseURL,
+      browser,
+    }) => {
+      await setup(page, baseURL!);
+      let actuallyCopied: string | undefined;
+      await page.exposeFunction("recordClipboardFixture", (value: string) => {
+        actuallyCopied = value;
+      });
+      await page.addInitScript(() => {
+        Object.defineProperty(navigator, "clipboard", {
+          configurable: true,
+          value: {
+            writeText: (value: string) =>
+              (
+                window as unknown as {
+                  recordClipboardFixture(value: string): Promise<void>;
+                }
+              ).recordClipboardFixture(value),
+          },
+        });
+      });
+      await page.goto(
+        `/notices?location_id=${area}&irrelevant=not-for-sharing`,
+      );
+      await dayButton(page).click();
+      await expect(dayButton(page)).toHaveAttribute("aria-pressed", "true");
+      await button(page).click();
+      await expect(page.getByText("Notice link copied.")).toBeVisible();
+      expect(actuallyCopied).toBeTruthy();
+
+      const destination = new URL(actuallyCopied!);
+      expect([...destination.searchParams.keys()].sort()).toEqual([
+        "location_id",
+        "schedule_day",
+        "schedule_view",
+      ]);
+
+      const receiver = await browser.newPage({
+        serviceWorkers: "block",
+        viewport,
+      });
+      try {
+        const queries = await setup(receiver, baseURL!);
+        await receiver.goto(destination.href);
+        await expect(dayButton(receiver)).toHaveAttribute(
+          "aria-pressed",
+          "true",
+        );
+        await expect(receiver.locator(".selected-area")).toContainText(
+          areaName,
+        );
+        await expect
+          .poll(() =>
+            queries.some(
+              (q) =>
+                q.get("location_id") === area &&
+                q.get("schedule_day") === day &&
+                q.get("schedule_view") === "announced",
+            ),
+          )
+          .toBe(true);
+      } finally {
+        await receiver.close();
+      }
     });
   });
-  await page.goto(`/notices?location_id=${area}&irrelevant=not-for-sharing`);
-  await dayButton(page).click();
-  await expect(dayButton(page)).toHaveAttribute("aria-pressed", "true");
-  await button(page).click();
-  await expect(page.getByText("Notice link copied.")).toBeVisible();
-  expect(actuallyCopied).toBeTruthy();
-
-  const destination = new URL(actuallyCopied!);
-  expect([...destination.searchParams.keys()].sort()).toEqual([
-    "location_id",
-    "schedule_day",
-    "schedule_view",
-  ]);
-
-  const receiver = await browser.newPage({ serviceWorkers: "block" });
-  try {
-    const queries = await setup(receiver, baseURL!);
-    await receiver.goto(destination.href);
-    await expect(dayButton(receiver)).toHaveAttribute("aria-pressed", "true");
-    await expect(receiver.locator(".selected-area")).toContainText(areaName);
-    await expect
-      .poll(() =>
-        queries.some(
-          (q) =>
-            q.get("location_id") === area &&
-            q.get("schedule_day") === day &&
-            q.get("schedule_view") === "announced",
-        ),
-      )
-      .toBe(true);
-  } finally {
-    await receiver.close();
-  }
-});
-
+}
 test("denied clipboard offers a selectable link, cleared when filtering changes", async ({
   page,
   baseURL,

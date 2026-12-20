@@ -14,11 +14,12 @@ test("the reports service stores a fluctuation and the notices page shows the se
   request,
 }) => {
   const locations = await request.get(
-    "/api/locations?search=Browser%20district%20alias",
+    "/api/locations?search=Isolated%20schedule%20fixture",
   );
   expect(locations.ok()).toBeTruthy();
   const area = (await locations.json()).items.find(
-    (item: { name_en: string }) => item.name_en === "Browser test district",
+    (item: { name_en: string }) =>
+      item.name_en === "Schedule isolation fixture",
   );
   expect(area).toBeDefined();
   await page.goto(`/services?section=reports&location_id=${area.id}`);
