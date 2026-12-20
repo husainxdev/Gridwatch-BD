@@ -37,6 +37,11 @@ class ScheduleChange(BaseModel):
 
 
 class SchedulePreview(BaseModel):
+    id: UUID | None = None
+    scope_confirmed: bool = False
+    window_state: str | None = None
+    effective_starts_at: datetime | None = None
+    effective_ends_at: datetime | None = None
     location_name: str
     coverage: list[dict[str, Any]]
     category: str
@@ -82,6 +87,10 @@ class NoticeSourceStatus(BaseModel):
 
 class NoticePage(Page[Notice]):
     source_status: NoticeSourceStatus
+
+
+class ReportCapabilities(BaseModel):
+    fluctuating: bool
 
 
 class Report(EvidenceResponse):
@@ -547,3 +556,15 @@ class History(Page[HistoryEntry]):
     source: str
     scope: str
     checked_at: datetime
+
+
+class PlannedDay(BaseModel):
+    date: date
+    announced_minutes: float | None = Field(ge=0, le=1440)
+
+
+class PlannedWeek(BaseModel):
+    location_id: UUID
+    retrieved_at: datetime
+    limited: bool
+    days: list[PlannedDay] = Field(max_length=8)

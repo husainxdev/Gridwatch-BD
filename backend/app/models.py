@@ -291,7 +291,8 @@ class Report(Record, Base):
             "created_at",
         ),
         CheckConstraint(
-            "kind IN ('power_off','power_back','still_off')", name="report_kind"
+            "kind IN ('power_off','power_back','still_off','fluctuating')",
+            name="report_kind",
         ),
         UniqueConstraint("user_id", "idempotency_key", name="report_idempotency"),
         CheckConstraint(
