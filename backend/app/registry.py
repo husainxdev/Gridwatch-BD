@@ -2,6 +2,7 @@
 
 import unicodedata
 import uuid
+from datetime import datetime
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -18,6 +19,44 @@ from .models import ElectricityOffice, EvidenceAudit, FeederMapping, Location, U
 from .security import admin_user, now
 
 router = APIRouter(prefix="/api/admin/registry", tags=["reviewed electricity registry"])
+public_router = APIRouter(
+    prefix="/api/locations", tags=["reviewed electricity registry"]
+)
+
+
+class PublicFeeder(BaseModel):
+    id: uuid.UUID
+    feeder_name: str
+    office_name: str
+    coverage_description: str
+    source_url: HttpUrl
+    verified_at: datetime
+
+
+@public_router.get("/{location_id}/feeders", response_model=list[PublicFeeder])
+def public_feeders(location_id: uuid.UUID, db: Session = Depends(get_db)):
+    rows = db.execute(
+        select(
+            FeederMapping.id,
+            FeederMapping.feeder_name,
+            ElectricityOffice.name_bn.label("office_name"),
+            FeederMapping.coverage_description,
+            FeederMapping.source_url,
+            FeederMapping.verified_at,
+        )
+        .join(ElectricityOffice, ElectricityOffice.id == FeederMapping.office_id)
+        .join(Location, Location.id == FeederMapping.location_id)
+        .where(
+            FeederMapping.location_id == location_id,
+            FeederMapping.is_active,
+            FeederMapping.verification_status == "verified",
+            ElectricityOffice.is_active,
+            ElectricityOffice.verification_status == "verified",
+            Location.verification_status == "verified",
+        )
+        .order_by(FeederMapping.feeder_name, FeederMapping.id)
+    ).mappings()
+    return [dict(row) for row in rows]
 
 
 class SourceBody(BaseModel):
