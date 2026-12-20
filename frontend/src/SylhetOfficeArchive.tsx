@@ -1,4 +1,5 @@
 "use client";
+import { SylhetOfficialContacts } from "./components/SylhetOfficialContacts";
 import archive from "./sylhet-office-notices.json";
 import { useLabels } from "./verdict/Controls";
 
@@ -41,6 +42,7 @@ export function SylhetOfficeArchive() {
           "Archive notices do not show current power status.",
         )}
       </p>
+      <SylhetOfficialContacts />
       <div className="office-notice-grid">
         {archive.offices.map((office) => (
           <details key={office.id}>

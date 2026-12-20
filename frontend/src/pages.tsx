@@ -1,6 +1,12 @@
-import { usePlaceLabel, useTranslations } from "./language";
+import { useLanguage, usePlaceLabel, useTranslations } from "./language";
 import { AdminNotices } from "./AdminNotices";
 import { NoticeSourcePanel } from "./components/NoticeEvidence";
+import { NoticePlanWeek } from "./components/NoticePlanWeek";
+import { NoticeShareLink } from "./components/NoticeShareLink";
+import {
+  parseNoticeScheduleDay,
+  parseNoticeScheduleView,
+} from "./notice-share";
 import { NoticeCard } from "./components/NoticeCard";
 import { BanglaDatePicker } from "./components/BanglaDatePicker";
 import type { NoticePage } from "./evidence-types";
@@ -577,6 +583,22 @@ export function NoticeBoard() {
 
 function NoticeResults({ area, waiting }: { area: string; waiting: boolean }) {
   const t = useTranslations();
+  const { locale } = useLanguage();
+  const en = locale === "en";
+  const [params, setParams] = useSearchParams();
+  const view = parseNoticeScheduleView(params.get("schedule_view"));
+  const day = parseNoticeScheduleDay(params.get("schedule_day"));
+  function changeFilters(nextView: typeof view, nextDay: string) {
+    setParams((previous) => {
+      if (area) previous.set("location_id", area);
+      if (nextView) previous.set("schedule_view", nextView);
+      else previous.delete("schedule_view");
+      if (nextDay) previous.set("schedule_day", nextDay);
+      else previous.delete("schedule_day");
+      return previous;
+    });
+    setPage(1);
+  }
   const [search, setSearch] = useState(""),
     [query, setQuery] = useState(""),
     [page, setPage] = useState(1),
@@ -584,7 +606,7 @@ function NoticeResults({ area, waiting }: { area: string; waiting: boolean }) {
   const notices = usePolling<NoticePage>(
     waiting
       ? null
-      : `/api/notices?page=${page}&page_size=10&include_schedule=true&sort=${sort}&search=${encodeURIComponent(query)}${area ? `&location_id=${encodeURIComponent(area)}` : ""}`,
+      : `/api/notices?page=${page}&page_size=10&include_schedule=true&sort=${sort}&search=${encodeURIComponent(query)}${area ? `&location_id=${encodeURIComponent(area)}` : ""}${view ? `&schedule_view=${view}` : ""}${day ? `&schedule_day=${encodeURIComponent(day)}` : ""}`,
     "public",
   );
   const pending = waiting || notices.loading;
@@ -593,10 +615,47 @@ function NoticeResults({ area, waiting }: { area: string; waiting: boolean }) {
     notices.data.source_status.state === "unchecked";
   return (
     <>
+      {!waiting && area && (
+        <NoticePlanWeek
+          area={area}
+          selectedDay={view === "announced" ? day : ""}
+          onSelect={(value) => changeFilters("announced", value)}
+        />
+      )}
       <section className="notice-filters">
         <p className="hint notice-explainer">
           {t("ঘোষিত সময়সূচি বাস্তব বিদ্যুৎ বন্ধ বা ফেরার প্রমাণ নয়।")}
         </p>
+        <Field label={en ? "Schedule status" : "সময়সূচির ধরন"}>
+          <Select
+            value={view}
+            onChange={(event) => {
+              changeFilters(parseNoticeScheduleView(event.target.value), day);
+            }}
+          >
+            <option value="">{en ? "All notices" : "সব ঘোষণা"}</option>
+            <option value="announced">
+              {en ? "Current or upcoming announcements" : "চলতি ও আসন্ন ঘোষণা"}
+            </option>
+            <option value="upcoming">
+              {en ? "Upcoming announced windows" : "আসন্ন ঘোষিত সময়"}
+            </option>
+            <option value="in_window">
+              {en ? "Within an announced window" : "ঘোষিত সময় চলছে"}
+            </option>
+            <option value="cancelled">
+              {en ? "Cancelled schedules" : "বাতিল সময়সূচি"}
+            </option>
+          </Select>
+        </Field>
+        {day && (
+          <Button type="button" onClick={() => changeFilters(view, "")}>
+            {en ? "Clear selected date" : "তারিখ বাছাই সরান"} · {day}
+          </Button>
+        )}
+        {!waiting && area && (
+          <NoticeShareLink area={area} day={day} view={view} />
+        )}
         <form
           className="filter-row"
           onSubmit={(event) => {
@@ -663,22 +722,33 @@ function NoticeResults({ area, waiting }: { area: string; waiting: boolean }) {
             ))
           : notices.data?.items.length
             ? notices.data.items.map((notice) => (
-                <NoticeCard key={notice.id} notice={notice} feedback />
+                <NoticeCard
+                  key={notice.id}
+                  notice={notice}
+                  feedback
+                  calendarEligible={
+                    !notices.stale &&
+                    !notices.error &&
+                    notices.data?.source_status?.state === "verified_notice" &&
+                    !!notices.data.source_status.last_successful_check_at
+                  }
+                />
               ))
             : !notices.error && (
                 <EmptyState
                   title={
-                    query
+                    query || view || day
                       ? t("খোঁজার সঙ্গে মেলে এমন নোটিশ নেই")
                       : t("এই এলাকার জন্য এখনো কোনো ঘোষিত নোটিশ পাওয়া যায়নি।")
                   }
                   action={
-                    query
+                    query || view || day
                       ? {
                           label: t("সব নোটিশ দেখুন"),
                           onClick: () => {
                             setQuery("");
                             setSearch("");
+                            changeFilters("", "");
                           },
                         }
                       : {
@@ -687,7 +757,7 @@ function NoticeResults({ area, waiting }: { area: string; waiting: boolean }) {
                         }
                   }
                 >
-                  {query
+                  {query || view || day
                     ? t(
                         "অন্য শিরোনাম দিয়ে খুঁজুন বা এই এলাকার সব নোটিশ দেখুন।",
                       )
