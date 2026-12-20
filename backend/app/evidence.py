@@ -481,7 +481,7 @@ def notice_list(
     return result
 
 
-@router.get("/notices/planned-week")
+@router.get("/notices/planned-week", response_model=public_out.PlannedWeek)
 def notice_planned_week(location_id: uuid.UUID, db: Session = Depends(get_db)):
     area = db.get(Location, location_id)
     if area is None or area.verification_status != "verified":

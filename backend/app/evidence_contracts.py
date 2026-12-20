@@ -556,3 +556,15 @@ class History(Page[HistoryEntry]):
     source: str
     scope: str
     checked_at: datetime
+
+
+class PlannedDay(BaseModel):
+    date: date
+    announced_minutes: float | None = Field(ge=0, le=1440)
+
+
+class PlannedWeek(BaseModel):
+    location_id: UUID
+    retrieved_at: datetime
+    limited: bool
+    days: list[PlannedDay] = Field(max_length=8)
