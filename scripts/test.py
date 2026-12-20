@@ -6,6 +6,8 @@ import sys
 import uuid
 from pathlib import Path
 
+from disposable_db import disposable_url
+
 root = Path(__file__).resolve().parents[1]
 name = "gridwatch_test_" + uuid.uuid4().hex[:12]
 backend = root / "backend"
@@ -18,19 +20,13 @@ def run(args, **kwargs):
     subprocess.run(args, cwd=kwargs.pop("cwd", root), check=True, **kwargs)
 
 
+test_url = disposable_url(backend, name)
 run(["docker", "compose", "up", "-d", "--wait", "db"])
 run(["docker", "compose", "exec", "-T", "db", "createdb", "-U", "gridwatch", name])
 try:
-    lines = (backend / ".env").read_text().splitlines()
-    matches = [
-        line.split("=", 1)[1] for line in lines if line.startswith("DATABASE_URL=")
-    ]
-    original = matches[0] if len(matches) == 1 else None
-    if not original or not original.endswith("/gridwatch"):
-        raise SystemExit("Unexpected development database URL; test setup stopped.")
     env = dict(
         os.environ,
-        DATABASE_URL=original.rsplit("/", 1)[0] + "/" + name,
+        DATABASE_URL=test_url,
         APP_ENV="test",
         DEMO_INSTANCE="false",
         SMTP_HOST="127.0.0.1",

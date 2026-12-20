@@ -32,6 +32,10 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: uv sync --project backend --frozen
       - run: backend/.venv/bin/python scripts/init-local.py
+      - name: Prepare disposable PostgreSQL
+        run: |
+          docker compose pull db || { sleep 10 && docker compose pull db; }
+          docker compose up -d --wait db
       - run: npm ci --prefix frontend
       - run: node frontend/node_modules/@playwright/test/cli.js install --with-deps chromium
       - id: tests

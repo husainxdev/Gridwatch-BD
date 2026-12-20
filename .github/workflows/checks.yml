@@ -24,6 +24,10 @@ jobs:
           version: '0.12.23'
       - run: uv sync --project backend --frozen
       - run: backend/.venv/bin/python scripts/init-local.py
+      - name: Prepare disposable PostgreSQL
+        run: |
+          docker compose pull db || { sleep 10 && docker compose pull db; }
+          docker compose up -d --wait db
       - run: backend/.venv/bin/ruff check backend scripts
       - run: backend/.venv/bin/ruff format --check backend scripts
       - id: tests
