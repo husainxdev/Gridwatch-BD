@@ -554,6 +554,8 @@ function Activity({ areaId }: { areaId: string }) {
 
 export function NoticeBoard() {
   const t = useTranslations();
+  const { locale } = useLanguage();
+  const en = locale === "en";
   const selection = useSelectedArea();
   const area = selection.area?.id || "";
   return (
@@ -564,19 +566,38 @@ export function NoticeBoard() {
       >
         <PageHeading>{t("নোটিশ ও ঘোষণা")}</PageHeading>
       </AreaPageBanner>
-      {selection.loading || area ? (
-        <NoticeResults key={area} area={area} waiting={selection.loading} />
-      ) : (
-        <EmptyState
-          title={t("আগে এলাকা বেছে নিন")}
-          action={{
-            label: t("এলাকা নির্বাচন করুন"),
-            onClick: (event) => selection.open(event.currentTarget),
-          }}
-        >
-          {t("আপনার এলাকার ঘোষণা ও মূল উৎস দেখতে একটি এলাকা বেছে নিন।")}
-        </EmptyState>
-      )}
+      <nav
+        className="notice-quick-nav"
+        aria-label={en ? "On this page" : "এই পেজে"}
+      >
+        <a href="#area-notices">
+          {en ? "Area schedule" : "এলাকার সময়সূচি"}
+        </a>
+        <a href="#sylhet-offices">
+          {en ? "Office notices" : "অফিসের নোটিশ"}
+        </a>
+        <a href="#sylhet-contacts">
+          {en ? "Complaint contacts" : "অভিযোগের যোগাযোগ"}
+        </a>
+      </nav>
+      <section
+        id="area-notices"
+        aria-label={en ? "Notices for your area" : "আপনার এলাকার নোটিশ"}
+      >
+        {selection.loading || area ? (
+          <NoticeResults key={area} area={area} waiting={selection.loading} />
+        ) : (
+          <EmptyState
+            title={t("আগে এলাকা বেছে নিন")}
+            action={{
+              label: t("এলাকা নির্বাচন করুন"),
+              onClick: (event) => selection.open(event.currentTarget),
+            }}
+          >
+            {t("আপনার এলাকার ঘোষণা ও মূল উৎস দেখতে একটি এলাকা বেছে নিন।")}
+          </EmptyState>
+        )}
+      </section>
     </>
   );
 }
