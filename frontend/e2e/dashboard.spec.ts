@@ -65,7 +65,7 @@ for (const width of [1440, 390]) {
       return a.id;
     });
     const other = await request.newContext({
-      baseURL: "http://localhost:15173",
+      baseURL: new URL(page.url()).origin,
     });
     const registration = await other.post("/api/auth/register", {
       data: {
@@ -280,8 +280,9 @@ test("shared polling deduplicates, backs off, and pauses while hidden or offline
 }) => {
   await signup(page, "polling");
   await select(page);
-  await page.clock.install();
-  await page.clock.pauseAt(new Date());
+  const start = Date.now();
+  await page.clock.install({ time: new Date(start - 60_000) });
+  await page.clock.pauseAt(new Date(start));
   const interval = await page.evaluate(async () => {
     return window.__gridwatchTest!.pollInterval;
   });
@@ -385,7 +386,9 @@ test("unavailable saved default has an explicit fallback without choosing anothe
     drawer.getByRole("button", { name: "ডিফল্ট সরান", exact: true }),
   ).toBeVisible();
   await page.keyboard.press("Escape");
-  const other = await request.newContext({ baseURL: "http://localhost:15173" });
+  const other = await request.newContext({
+    baseURL: new URL(page.url()).origin,
+  });
   const login = await other.post("/api/auth/login", {
     data: {
       email: "phase-admin@example.com",

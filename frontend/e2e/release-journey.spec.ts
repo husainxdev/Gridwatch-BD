@@ -63,7 +63,7 @@ for (const width of [390, 1440]) {
   }) => {
     await page.setViewportSize({ width, height: 840 });
     await page.goto("/");
-    const name = `রিপোর্ট পরীক্ষা ${width}`;
+    const name = `রিপোর্ট পরীক্ষা ${width.toLocaleString("bn-BD", { useGrouping: false })}`;
     await page
       .getByRole("combobox", { name: "এলাকা খুঁজুন" })
       .fill(`Journey alias ${width}`);
