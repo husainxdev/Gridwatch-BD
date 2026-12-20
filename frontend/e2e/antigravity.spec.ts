@@ -20,15 +20,24 @@ test("neighborhood selection updates status and keeps report controls visible", 
   const panels = page.locator(".bottom-grid");
   for (const width of [320, 375, 768, 1440, 1920]) {
     await page.setViewportSize({ width, height: 920 });
-    await expect(panels.locator(":scope > *")).toHaveCount(2);
+    const sections = panels.locator(":scope > *");
+    await expect(sections).toHaveCount(3);
+    for (const section of await sections.all())
+      await expect(section).toBeVisible();
+    const columns = panels.locator(".nearby-place-columns");
+    await expect(columns.locator(":scope > *")).toHaveCount(2);
     expect(
-      await panels.evaluate((el) => {
+      await columns.evaluate((el) => {
         const [a, b] = Array.from(el.children, (n) =>
           n.getBoundingClientRect(),
         );
-        return a.right <= b.left && a.top === b.top;
+        return a.right <= b.left && a.top === b.top
+          ? "columns"
+          : a.bottom <= b.top
+            ? "rows"
+            : "overlap";
       }),
-    ).toBe(width > 860);
+    ).toBe(width >= 760 ? "columns" : "rows");
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -50,12 +59,12 @@ test("services displays both community status and office notices for the selecte
     (item: { name_en: string }) => item.name_en === "Browser test district",
   );
   expect(area).toBeDefined();
-  await page.goto(`/services?location_id=${encodeURIComponent(area.id)}`);
+  await page.goto(
+    `/services?section=reports&location_id=${encodeURIComponent(area.id)}`,
+  );
 
   const pair = page.locator(".area-at-a-glance .area-pair");
-  await expect(pair.locator(".summary-place")).toContainText(
-    /ব্রাউজার|Browser/i,
-  );
+  await expect(pair.locator(".summary-place")).toContainText(area.name_bn);
   await expect(
     pair.locator(".resident-summary .live-area-status"),
   ).toBeVisible();

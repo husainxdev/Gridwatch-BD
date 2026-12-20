@@ -34,6 +34,6 @@ jobs:
       - run: npm ci --prefix frontend
       - run: node frontend/node_modules/@playwright/test/cli.js install --with-deps chromium
       - id: tests
-        run: backend/.venv/bin/python scripts/browser-test.py --forbid-only --reporter=line --shard=${{ inputs.shard }}/4
+        run: backend/.venv/bin/python scripts/browser-test.py --forbid-only --reporter=line,github --shard=${{ inputs.shard }}/4
       - if: always()
         run: docker compose stop db

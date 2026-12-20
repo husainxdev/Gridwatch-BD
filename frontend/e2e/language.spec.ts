@@ -22,7 +22,7 @@ test("switches the site to English and back without losing the selected area or 
     .locator("form")
     .getByRole("button", { name: "অ্যাকাউন্ট খুলুন", exact: true })
     .click();
-  await expect(page.locator(".account-name")).toHaveText("Alex");
+  await expect(page.getByRole("heading", { name: /, Alex$/ })).toBeVisible();
   await page.goto("/notices");
   await chooseArea(page, "Ward 29", /২৯ নম্বর ওয়ার্ড|ওয়ার্ড ২৯/);
   await page.locator(".reading-trigger").click();

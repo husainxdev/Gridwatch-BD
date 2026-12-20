@@ -32,7 +32,7 @@ jobs:
         run: docker compose stop db
   frontend:
     outputs:
-      tested: ${{ steps.tests.outcome == 'success' && github.sha || '' }}
+      tested: ${{ steps.typecheck.outcome == 'success' && steps.tests.outcome == 'success' && github.sha || '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -49,7 +49,9 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run format:check
-      - run: npm run lint
+      - id: typecheck
+        run: npm run lint
+      - run: node --test scripts/verify-production.test.mjs
       - run: npm run check:release
       - id: tests
         run: npm run build
