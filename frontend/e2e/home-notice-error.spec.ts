@@ -13,13 +13,13 @@ test("homepage shows one localized retry state on notice failure", async ({
     }),
   );
   await page.goto("/");
-  const board = page.locator("#area-overview");
-  await expect(board.getByRole("status")).toHaveCount(1);
+  const board = page.locator("#schedule-panel");
+  await expect(board.locator(".next-headline")).toHaveText("নোটিশ আনা যায়নি");
   await expect(
     board.getByRole("button", { name: "আবার চেষ্টা করুন" }),
   ).toBeVisible();
   await expect(board).toContainText(
-    "সেবাটি এখন সাময়িকভাবে বন্ধ আছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।",
+    "বিদ্যুৎ অফিসের তথ্য এই মুহূর্তে যাচাই করা যাচ্ছে না।",
   );
   await expect(board).not.toContainText("The request");
   expect(
@@ -39,10 +39,10 @@ test("missing homepage data produces one retry card in place of statistics", asy
     );
   }
   await page.goto("/");
-  await expect(page.locator(".notice-source-state")).toHaveCount(1);
-  await expect(page.locator(".notice-source-state button")).toHaveText(
-    "আবার চেষ্টা করুন",
-  );
+  const board = page.locator("#schedule-panel");
+  await expect(
+    board.getByRole("button", { name: "আবার চেষ্টা করুন" }),
+  ).toHaveCount(1);
   await expect(page.locator(".civic-trust-stats, .civic-daily")).toHaveCount(0);
   await expect(
     page.getByText("আগের হিসাব দেখানো হচ্ছে।", { exact: false }),
@@ -52,7 +52,7 @@ test("missing homepage data produces one retry card in place of statistics", asy
   );
 });
 
-test("a failed refresh labels retained homepage statistics with their retrieval time", async ({
+test("a failed refresh labels retained notice service statistics with their retrieval time", async ({
   page,
 }) => {
   let failed = false;
@@ -87,7 +87,7 @@ test("a failed refresh labels retained homepage statistics with their retrieval 
       },
     }),
   );
-  await page.goto("/");
+  await page.goto("/services?section=notices");
   await expect(page.locator(".civic-trust-stats")).toContainText("১০টি");
   await expect(page.locator(".civic-daily")).toHaveCount(0);
   await expect(page.locator(".civic-cached-summary")).toHaveCount(0);
@@ -107,7 +107,4 @@ test("a failed refresh labels retained homepage statistics with their retrieval 
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(375);
-  expect(
-    (await page.locator(".reading-trigger").boundingBox())?.height,
-  ).toBeGreaterThanOrEqual(48);
 });

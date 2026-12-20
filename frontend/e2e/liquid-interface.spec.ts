@@ -11,17 +11,17 @@ test("the responsive overview keeps navigation and reading preferences usable", 
     "নির্ভরযোগ্যতা উচ্চ",
   );
   await expect(page.locator(".hero-card .btn-share")).toBeVisible();
-  await expect(page.locator(".hero-metadata > div")).toHaveCount(2);
+  await expect(page.locator(".verdict-status-line")).toHaveText("বিদ্যুৎ আছে");
   await expect(page.locator(".search-icon")).toBeVisible();
   await expect(page.locator(".nearby-votes").first()).toHaveText("১৩/১৫ একমত");
   await expect(page.locator(".progress-bar")).toHaveCSS(
-    "background-color",
-    "rgb(24, 24, 27)",
+    "background-image",
+    "linear-gradient(90deg, rgb(219, 52, 120), rgb(8, 125, 157))",
   );
   await page.locator("#theme-toggle").click();
   await expect(page.locator(".progress-bar")).toHaveCSS(
-    "background-color",
-    "rgb(226, 232, 240)",
+    "background-image",
+    "linear-gradient(90deg, rgb(255, 114, 181), rgb(89, 213, 237))",
   );
   await expect(page.locator(".area-pill.active")).toHaveCSS(
     "background-color",

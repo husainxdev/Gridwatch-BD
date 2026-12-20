@@ -61,6 +61,7 @@ export function Diagram({
   en,
   now,
   data,
+  unselectedNoticeFailed,
   fresh,
   weather,
   weatherLoading,
@@ -72,6 +73,7 @@ export function Diagram({
   now: number;
   fresh: boolean;
   data: AreaStatus | null;
+  unselectedNoticeFailed: boolean;
   weather: Weather[];
   weatherLoading: boolean;
   sample: boolean;
@@ -106,7 +108,9 @@ export function Diagram({
     : notice && Date.parse(notice.starts_at) > now
       ? notice
       : null;
-  const issue = data?.notice_source_status.state;
+  const issue = unselectedNoticeFailed
+    ? "fetch_failed"
+    : data?.notice_source_status.state;
   const warning =
     issue === "stale"
       ? l("তথ্য পুরোনো", "Out of date")

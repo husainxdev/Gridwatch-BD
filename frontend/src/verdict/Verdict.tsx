@@ -52,6 +52,7 @@ export default function Verdict({
   samplePreview,
   initialTime,
   failed,
+  unselectedNoticeFailed,
   refresh,
   refreshing,
 }: {
@@ -60,6 +61,7 @@ export default function Verdict({
   samplePreview: boolean;
   initialTime: number;
   failed: boolean;
+  unselectedNoticeFailed: boolean;
   refresh: () => Promise<void>;
   refreshing: boolean;
 }) {
@@ -582,6 +584,7 @@ export default function Verdict({
           en={en}
           now={now}
           data={hasConnection ? data : null}
+          unselectedNoticeFailed={unselectedNoticeFailed}
           fresh={hasConnection && fresh}
           weather={forecast.data}
           weatherLoading={forecast.loading}
