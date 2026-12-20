@@ -1,4 +1,5 @@
 "use client";
+import { LuSearch, LuChevronDown, LuFileClock } from "react-icons/lu";
 import { usePolling } from "./polling";
 import { shortTime } from "./client";
 import { useState, useEffect } from "react";
@@ -134,7 +135,7 @@ export function SylhetOfficeArchive() {
   }).format(new Date(archive.checkedAt));
   return (
     <section
-      className="office-notice-archive"
+      className="panel office-notice-archive"
       id="sylhet-offices"
       aria-labelledby="sylhet-office-title"
     >
@@ -144,7 +145,7 @@ export function SylhetOfficeArchive() {
       <p>
         {num(archive.offices.length)} {l("অফিস", "offices")} · {num(total)}{" "}
         {l("সংগৃহীত প্রকাশিত এন্ট্রি", "collected published entries")} ·{" "}
-        {l("শেষ যাচাই", "Last checked")} {date} (ঢাকা)
+        {l("শেষ যাচাই", "Last checked")} {date} ({l("ঢাকা", "Dhaka")})
       </p>
       <p>
         {l(
@@ -152,25 +153,28 @@ export function SylhetOfficeArchive() {
           "Archive notices do not show current power status.",
         )}
       </p>
-      <a href="/offline.html?saved">
-        {l(
-          "কম ডেটায় সংরক্ষিত সূচি দেখুন",
-          "View saved schedules in low-data mode",
-        )}
-      </a>
-      <input
-        type="search"
-        className="input input-bordered"
-        style={{ width: "100%", marginBlock: 12 }}
-        aria-label={l("দপ্তর বা ফিডার খুঁজুন", "Search offices or feeders")}
-        placeholder={l(
-          "দপ্তর, ফিডার বা নোটিশের শিরোনাম খুঁজুন",
-          "Office, feeder or notice title",
-        )}
-        maxLength={100}
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-      />
+      <div className="office-tools">
+        <label>
+          <LuSearch aria-hidden />{" "}
+          <input
+            type="search"
+            className="input input-bordered"
+
+            aria-label={l("দপ্তর বা ফিডার খুঁজুন", "Search offices or feeders")}
+            placeholder={l(
+              "দপ্তর, ফিডার বা নোটিশ খুঁজুন",
+              "Office, feeder or notice title",
+            )}
+            maxLength={100}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </label>
+        <a className="btn btn-outline" href="/offline.html?saved">
+          <LuFileClock aria-hidden />
+          {l("সংরক্ষিত সূচি · কম ডেটা", "Saved schedules · Low data")}
+        </a>
+      </div>{" "}
       <FeederCoverage query={query.trim()} />
       <h3>{l("দপ্তরের আর্কাইভ", "Office archives")}</h3>
       <p role="status">
@@ -185,6 +189,7 @@ export function SylhetOfficeArchive() {
         {matches.map((office) => (
           <details key={office.id + term} open={!!term}>
             <summary>
+              <LuChevronDown aria-hidden />
               <strong>{l(names[office.id] ?? office.name, office.name)}</strong>
               <span>
                 {!office.available || !office.complete
