@@ -10,11 +10,12 @@ permissions:
 jobs:
   backend:
     outputs:
-      tested: ${{ steps.tests.outcome == 'success' && github.sha || '' }}
+      tested: ${{ steps.tests.outcome == 'success' && steps.checkout.outputs.commit || '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        id: checkout
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@v7
@@ -28,11 +29,12 @@ jobs:
       - id: tests
         run: backend/.venv/bin/python scripts/test.py
       - run: backend/.venv/bin/python scripts/validate-release-config.py
+      - run: python3 scripts/test-release-gate.py
       - if: always()
         run: docker compose stop db
   frontend:
     outputs:
-      tested: ${{ steps.typecheck.outcome == 'success' && steps.tests.outcome == 'success' && github.sha || '' }}
+      tested: ${{ steps.typecheck.outcome == 'success' && steps.tests.outcome == 'success' && steps.checkout.outputs.commit || '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -40,6 +42,7 @@ jobs:
         working-directory: frontend
     steps:
       - uses: actions/checkout@v4
+        id: checkout
         with:
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -90,7 +93,10 @@ jobs:
           if set(results) != expected:
               sys.exit("Required job list changed")
           for job, record in results.items():
-              if record["result"] != "success" or record["outputs"].get("tested") != os.environ["GITHUB_SHA"]:
+              receipt = os.environ["GITHUB_SHA"]
+              if job.startswith("browser_"):
+                  receipt += "/" + job.split("_")[1]
+              if record["result"] != "success" or record["outputs"].get("tested") != receipt:
                   sys.exit(f"{job} did not finish successfully on the candidate SHA")
           print("All suites passed for", os.environ["GITHUB_SHA"])
           PY

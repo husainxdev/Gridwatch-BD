@@ -13,11 +13,12 @@ permissions:
 jobs:
   browser:
     outputs:
-      tested: ${{ steps.tests.outcome == 'success' && github.sha || '' }}
+      tested: ${{ steps.tests.outcome == 'success' && format('{0}/{1}', steps.checkout.outputs.commit, inputs.shard) || '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+        id: checkout
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@v7
