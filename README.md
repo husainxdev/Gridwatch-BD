@@ -1,8 +1,10 @@
 # GridWatch BD
 
+[Public GridWatch BD website](https://gridwatch-bd.vercel.app/) · [Local setup](docs/WEBSITE.md) · [Report an issue](https://github.com/husainxdev/Gridwatch-BD/issues) · [Data sources and limits](docs/DATA_SOURCES.md)
+
 Built with **Next.js App Router, React, TypeScript/JavaScript, Tailwind CSS/DaisyUI, FastAPI and PostgreSQL**.
 
-A Bengali-first website for announced power interruptions, personal connection reports and activity planning. The normal site uses persisted PostgreSQL records, excludes fictional evidence and provides responsive Bengali navigation, help and privacy pages. The supplied source directory is integrated: 428 portal-listed administrative records and a separate 5,765-record Census 2022 reference branch. 419 portal records matched original sources; nine remain under review. The historical extraction is not a current-boundary crosswalk. No official live outage feed, feeder mapping or public deployment has been verified. Missing power evidence stays unknown.
+GridWatch BD is a Bengali-first website that helps people in Sylhet find announced electricity interruptions and check their original sources. It is not an official utility service. Community reports and announced schedules are not proof of live power status. The normal site uses persisted PostgreSQL records, excludes fictional evidence and provides responsive Bengali navigation, help and privacy pages. The supplied source directory is integrated: 428 portal-listed administrative records and a separate 5,765-record Census 2022 reference branch. 419 portal records matched original sources; nine remain under review. The historical extraction is not a current-boundary crosswalk. No verified official live outage feed or feeder mapping is claimed. Missing power evidence stays unknown.
 
 **Windows: use `START-WEBSITE.cmd` for the normal website at http://localhost:5173.** It starts Docker, checks the normal database schema and launches API/frontend without adding sample electricity records or accounts; an empty administrative directory receives the reviewed real Sylhet catalog. Existing normal users and settings are preserved; old isolated demo accounts do not become real accounts. [Exact startup, Admin setup and publishing prerequisites](docs/WEBSITE.md).
 
@@ -39,7 +41,7 @@ flowchart LR
   A --> M[SMTP adapter: local sink tested, external delivery unverified]
 ```
 
-No verified frontend/backend live URL is available. The selected future path is Netlify + Render API + persistent PostgreSQL; this is **prepared, not deployed**. See [release status](docs/RELEASE-STATUS.md).
+The public frontend is hosted on Vercel. Keep local demo data separate from public deployments. See the [deployment guide](docs/DEPLOYMENT.md) and [data source notes](docs/DATA_SOURCES.md).
 
 ## Local requirements and setup
 
@@ -108,7 +110,7 @@ Windows PowerShell startup is covered in [the Next.js guide](docs/NEXTJS.md). Us
 
 ## Deployment boundary
 
-The source can be built and run with a hosted PostgreSQL database and a Next.js Node server, with prepared provider settings, but hosting configuration/access and actual URLs are still pending; no public deployment is live-verified. Set a strong `JWT_SECRET`, real `DATABASE_URL`, `APP_ENV=production`, `DEMO_ENABLED=false`, explicit `CORS_ORIGINS` and `FRONTEND_URL`, a trusted SMTP service, HTTPS, migrations and a running Next.js server and same-origin `/api` routing. Browser requests always use same-origin `/api`. Set `GRIDWATCH_API_TARGET` at build time for the Next.js rewrite when changing the upstream; never put secrets in `NEXT_PUBLIC_*` variables. Production refresh cookies are `Secure`, HttpOnly, and SameSite Strict; host frontend and API under the same site. Add backups, monitoring, rate limiting at the ingress, and security review before public exposure. No official API access is required for a manual pilot.
+For a new hosted deployment, use a Next.js Node server and a hosted PostgreSQL database. Set a strong `JWT_SECRET`, real `DATABASE_URL`, `APP_ENV=production`, `DEMO_ENABLED=false`, explicit `CORS_ORIGINS` and `FRONTEND_URL`, a trusted SMTP service, HTTPS, migrations and a running Next.js server and same-origin `/api` routing. Browser requests always use same-origin `/api`. Set `GRIDWATCH_API_TARGET` at build time for the Next.js rewrite when changing the upstream; never put secrets in `NEXT_PUBLIC_*` variables. Production refresh cookies are `Secure`, HttpOnly, and SameSite Strict; host frontend and API under the same site. Add backups, monitoring, rate limiting at the ingress, and security review before public exposure. No official API access is required for a manual pilot.
 
 Stop local services with `docker compose stop db mail`; volumes persist. The cloud checkout is already isolated; no extra Git worktree is needed.
 
@@ -141,3 +143,7 @@ cd backend
 GitHub Actions-এর **Sylhet outage notice review** কাজটি ঘণ্টায় একবার সিলেট পল্লী বিদ্যুৎ সমিতি ১ ও ২-এর প্রকাশ্য নোটিশ তালিকার সর্বোচ্চ তিন পাতা পরীক্ষা করে। মূল পাতায় অনুমোদিত সরকারি সংযুক্তির প্রথম চার পাতার PDF লেখা খোঁজে। `pdftotext` ইনস্টল করে স্থানীয়ভাবে `python3 scripts/discover-sylhet-notices.py` চালিয়ে একই ফল পাওয়া যায়। Actions থেকে `sylhet-notice-review` আর্টিফ্যাক্ট নামিয়ে সম্ভাব্য নোটিশের মূল লিংক দেখুন। উৎস ব্যর্থ হলে সেটি রিপোর্টে ত্রুটি হিসেবে আসে।
 
 মিল পাওয়া সম্ভাব্য নোটিশের মূল পাতা ও সংযুক্তি দেখে এলাকা, তারিখ এবং শুরুর ও শেষের সময় নিশ্চিত করুন। এরপর বিদ্যমান অ্যাডমিন ফর্মে খসড়া সেভ করে পর্যালোচনার পর প্রকাশ করুন। ছবি হিসেবে স্ক্যান করা PDF বা পড়া যায়নি এমন সংযুক্তি আলাদা তালিকায় আসে। সম্ভাব্য মিল স্বয়ংক্রিয়ভাবে প্রকাশ হয় না।
+
+## License
+
+The [MIT License](LICENSE) applies only to the original GridWatch BD application source code in this repository for which Hussain Ahmed Humaidi holds the rights. It does not grant rights to third-party code, bundled dependencies, fonts, maps, artwork, logos, or datasets, including government records, copied official notices, and derived catalogs; those materials retain their own terms.
