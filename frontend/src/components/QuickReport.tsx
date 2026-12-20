@@ -7,7 +7,7 @@ import { ApiError, api, shortTime, type Location, type Page } from "../client";
 import { formatNumber } from "../bangla";
 import type { CommunitySummary, Report } from "../evidence-types";
 import { LuCheck, LuLoaderCircle, LuX } from "../icons";
-import { LuActivity, LuClock, LuZap, LuZapOff } from "react-icons/lu";
+import { LuActivity, LuPlugZap, LuRotateCcw, LuUnplug } from "react-icons/lu";
 import { usePolling } from "../polling";
 import { useSelectedArea } from "../selected-area";
 import { useSession } from "../session";
@@ -186,8 +186,8 @@ function ReportPanel({
       <>
         {(
           [
-            { kind: "power_back", label: t("বিদ্যুৎ আছে"), Icon: LuZap },
-            { kind: "power_off", label: t("বিদ্যুৎ নেই"), Icon: LuZapOff },
+            { kind: "power_back", label: t("বিদ্যুৎ আছে"), Icon: LuPlugZap },
+            { kind: "power_off", label: t("বিদ্যুৎ নেই"), Icon: LuUnplug },
           ] as const
         ).map(({ kind, label, Icon }) => (
           <button
@@ -242,7 +242,7 @@ function ReportPanel({
           {fluctuating ? (
             <LuActivity size={19} aria-hidden />
           ) : (
-            <LuClock size={19} aria-hidden />
+            <LuRotateCcw size={19} aria-hidden />
           )}
           {busy === "still_off"
             ? "…"
