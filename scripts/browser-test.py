@@ -9,6 +9,7 @@ import uuid
 from pathlib import Path
 from urllib.request import urlopen
 
+from disposable_db import disposable_url
 from qa_mailbox import Mailbox
 
 root = Path(__file__).resolve().parents[1]
@@ -40,18 +41,15 @@ def wait_ready(url, process):
     raise RuntimeError("Test server did not become ready")
 
 
+test_url = disposable_url(backend, name)
 run(["docker", "compose", "up", "-d", "--wait", "db"])
 run(["docker", "compose", "exec", "-T", "db", "createdb", "-U", "gridwatch", name])
 try:
-    lines = (backend / ".env").read_text().splitlines()
-    urls = [line.split("=", 1)[1] for line in lines if line.startswith("DATABASE_URL=")]
-    if len(urls) != 1 or not urls[0].endswith("/gridwatch"):
-        raise RuntimeError("Unexpected development database URL; stopping")
     browser_password = secrets.token_urlsafe(24)
     env = dict(
         os.environ,
         BROWSER_TEST_PASSWORD=browser_password,
-        DATABASE_URL=urls[0].rsplit("/", 1)[0] + "/" + name,
+        DATABASE_URL=test_url,
         FRONTEND_URL="http://localhost:15173",
         APP_ENV="test",
         DEMO_INSTANCE="false",
