@@ -1,9 +1,12 @@
-"""Database versions supported while rolling out the index-only migration."""
+"""Database versions supported during rollout."""
 
-SCHEMA_HEAD = "0017"
+SCHEMA_HEAD = "0018"
+FLUCTUATION_SCHEMA = "0018"
 
 
 def can_serve(revision: str) -> bool:
-    # Pin both ends. A future migration must not inherit this exception.
-    # 0017 adds only non-unique indexes, no data, columns or constraints.
-    return revision == SCHEMA_HEAD or (SCHEMA_HEAD, revision) == ("0017", "0016")
+    # The old schemas still support binary observations. The report endpoint
+    # only enables the new observation kind on a migrated database.
+    return revision == SCHEMA_HEAD or (
+        SCHEMA_HEAD == FLUCTUATION_SCHEMA and revision in {"0016", "0017"}
+    )

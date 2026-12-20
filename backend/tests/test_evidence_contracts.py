@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from test_planning_admin import phase as phase
 
@@ -118,6 +118,20 @@ def test_clash_and_public_coverage_use_the_same_verified_notice(phase):
     )
     assert publish.status_code == 200
     assert client.get("/api/notices", params=query).json()["total"] == 1
+    public = client.get(
+        "/api/notices", params=query | {"include_schedule": True}
+    ).json()
+    preview = public["items"][0]["schedule"]
+    assert preview["id"] == schedule.json()["id"]
+    assert preview["scope_confirmed"] is True
+    assert preview["window_state"] == "upcoming"
+    assert datetime.fromisoformat(preview["effective_starts_at"]) == start
+    assert datetime.fromisoformat(preview["effective_ends_at"]) == cutoff
+    assert datetime.fromisoformat(preview["ends_at"]) == end
+    global_row = client.get(
+        "/api/notices", params={"search": key, "include_schedule": True}
+    ).json()["items"][0]["schedule"]
+    assert global_row["scope_confirmed"] is False
     area = client.get("/api/area-overview", params={"location_id": child}).json()
     assert area["verified"] and area["status"] == "published"
     row = area["schedules"]["items"][0]

@@ -2437,3 +2437,26 @@ dialog.reading-panel {
     display: none;
   }
 }
+
+.notice-week-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  list-style: none;
+  gap: 0.5rem;
+  padding: 0;
+}
+
+.notice-week-day {
+  display: grid;
+  width: 100%;
+  min-height: 48px;
+  height: auto;
+  justify-items: start;
+  white-space: normal;
+  text-align: start;
+}
+
+.notice-week-day[aria-pressed="true"] {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
