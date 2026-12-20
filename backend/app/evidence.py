@@ -16,7 +16,7 @@ from pydantic import (
     field_validator,
     model_validator,
 )
-from sqlalchemy import String, func, literal, or_, select, true
+from sqlalchemy import String, func, literal, or_, select, text, true
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session, joinedload
 
@@ -77,6 +77,7 @@ from .notification_service import (
     record_schedule_cancellation,
     remember_published_schedule,
 )
+from .schema_version import FLUCTUATION_SCHEMA
 from .security import admin_user, current_user, now
 
 router = APIRouter(prefix="/api", tags=["notices and observations"])
@@ -929,6 +930,17 @@ def report_retry(seconds):
     return {"Retry-After": str(max(1, seconds))}
 
 
+def fluctuation_reports_supported(db: Session) -> bool:
+    return db.scalar(text("SELECT version_num FROM alembic_version")) == (
+        FLUCTUATION_SCHEMA
+    )
+
+
+@router.get("/reports/capabilities", response_model=public_out.ReportCapabilities)
+def report_capabilities(db: Session = Depends(get_db)):
+    return {"fluctuating": fluctuation_reports_supported(db)}
+
+
 @router.post(
     "/reports",
     response_model=ReportResponse,
@@ -956,6 +968,8 @@ def submit_guest_report(body: Observation, db: Session = Depends(get_db)):
 
 
 def save_observation(body, db, user):
+    if body.kind == "fluctuating" and not fluctuation_reports_supported(db):
+        raise HTTPException(503, "ওঠানামার রিপোর্ট নেওয়া এখনো চালু হয়নি।")
     user_id = user.id if user else None
     device_hash = sha256(body.device_id.bytes).hexdigest() if body.device_id else None
     if user:
@@ -1044,7 +1058,9 @@ def save_observation(body, db, user):
         moderation="accepted",
         is_demo=config.demo_instance,
     )
-    if not user:
+    if body.kind == "fluctuating" and observed_at > instant:
+        item.moderation = "pending"
+    if not user or body.kind == "fluctuating":
         db.add(item)
         db.commit()
         return report_json(item, instant, location_name=loc.name_bn)
@@ -1053,6 +1069,7 @@ def save_observation(body, db, user):
         .where(
             Report.user_id == user_id,
             Report.location_id == loc.id,
+            Report.kind != "fluctuating",
             Report.moderation == "accepted",
         )
         .order_by(Report.observed_at.desc(), Report.id.desc())
@@ -1117,6 +1134,7 @@ def community_cutoff(instant):
 def public_report_filter(location_id, instant):
     return (
         Report.location_id == location_id,
+        Report.kind != "fluctuating",
         Report.observed_at <= instant,
         Report.moderation == "accepted",
         evidence_visibility(Report),
@@ -1537,7 +1555,8 @@ def rebuild_episodes(db, user_id, location_id):
     last_closed = None
     for r in rows:
         if (
-            r.moderation != "accepted"
+            r.kind == "fluctuating"
+            or r.moderation != "accepted"
             or (r.is_demo and not get_settings().demo_instance)
             or r.observed_at > now()
         ):

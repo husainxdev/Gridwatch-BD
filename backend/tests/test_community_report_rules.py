@@ -69,6 +69,41 @@ def test_expired_report_moves_to_history_and_drops_from_summary(accounts, monkey
     )
 
 
+def test_fluctuation_report_is_recorded_without_changing_binary_status(accounts):
+    client, locations, _, headers = accounts
+    assert client.get("/api/reports/capabilities").json() == {"fluctuating": True}
+    first = send(accounts)
+    assert first.status_code == 201
+    area = {"location_id": locations[0]}
+    key = str(uuid.uuid4())
+    payload = area | {"kind": "fluctuating", "idempotency_key": key}
+
+    report = client.post("/api/reports", headers=headers[0], json=payload)
+    assert report.status_code == 201, report.text
+    assert report.json()["kind"] == "fluctuating"
+    assert report.json()["episode_id"] is None
+    retry = client.post("/api/reports", headers=headers[0], json=payload)
+    assert retry.status_code == 201
+    assert retry.json()["id"] == report.json()["id"]
+    guest = client.post(
+        "/api/reports/guest",
+        json=payload | {"device_id": str(uuid.uuid4())},
+    )
+    assert guest.status_code == 201, guest.text
+    assert guest.json()["kind"] == "fluctuating"
+
+    history = client.get("/api/me/reports", headers=headers[0], params=area).json()
+    assert {item["kind"] for item in history["items"]} == {"power_off", "fluctuating"}
+    overview = client.get("/api/area-overview", params=area).json()
+    assert overview["community"]["unique_reporters"] == 1
+    assert overview["community"]["without_power"] == 1
+    assert overview["community"]["with_power"] == 0
+    assert [row["kind"] for row in overview["recent_reports"]] == ["power_off"]
+    restored = send(accounts, kind="power_back")
+    assert restored.status_code == 201
+    assert restored.json()["episode_id"] == first.json()["episode_id"]
+
+
 def test_same_type_cooldown_applies_across_intervening_types_and_browser_accounts(
     accounts,
 ):

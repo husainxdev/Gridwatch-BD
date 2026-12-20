@@ -84,6 +84,10 @@ class NoticePage(Page[Notice]):
     source_status: NoticeSourceStatus
 
 
+class ReportCapabilities(BaseModel):
+    fluctuating: bool
+
+
 class Report(EvidenceResponse):
     id: UUID
     location_id: UUID

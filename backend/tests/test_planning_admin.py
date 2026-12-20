@@ -686,6 +686,8 @@ def test_office_and_feeder_registry_review_permissions_references_and_audit(phas
     m = c.post("/api/admin/registry/mappings", headers=admin, json=mapping)
     assert m.status_code == 201, m.text
     mid = m.json()["id"]
+    public_url = f"/api/locations/{areas[1]}/feeders"
+    assert c.get(public_url).json() == []
     assert (
         c.post(
             "/api/admin/registry/mappings",
@@ -702,6 +704,14 @@ def test_office_and_feeder_registry_review_permissions_references_and_audit(phas
         ).status_code
         == 200
     )
+    public = c.get(public_url)
+    assert public.status_code == 200
+    assert c.get(f"/api/locations/{areas[0]}/feeders").json() == []
+    [public_feeder] = public.json()
+    assert public_feeder["id"] == mid
+    assert public_feeder["office_name"] == name
+    assert public_feeder["source_url"] == mapping["source_url"]
+    assert "verified_by" not in public_feeder
     rows = c.get(
         "/api/admin/registry/mappings",
         headers=admin,
