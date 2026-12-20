@@ -37,6 +37,11 @@ class ScheduleChange(BaseModel):
 
 
 class SchedulePreview(BaseModel):
+    id: UUID | None = None
+    scope_confirmed: bool = False
+    window_state: str | None = None
+    effective_starts_at: datetime | None = None
+    effective_ends_at: datetime | None = None
     location_name: str
     coverage: list[dict[str, Any]]
     category: str
