@@ -1,19 +1,16 @@
 name: Checks
 on:
-  push:
-    branches:
-      - main
-    paths-ignore:
-      - README.md
-      - LICENSE
   pull_request:
-    paths-ignore:
-      - README.md
-      - LICENSE
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+  merge_group:
+  push:
+    branches: [main]
 permissions:
   contents: read
 jobs:
   backend:
+    outputs:
+      tested: ${{ steps.tests.outcome == 'success' && github.sha || '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -28,11 +25,14 @@ jobs:
       - run: backend/.venv/bin/python scripts/init-local.py
       - run: backend/.venv/bin/ruff check backend scripts
       - run: backend/.venv/bin/ruff format --check backend scripts
-      - run: backend/.venv/bin/python scripts/test.py
+      - id: tests
+        run: backend/.venv/bin/python scripts/test.py
       - run: backend/.venv/bin/python scripts/validate-release-config.py
       - if: always()
         run: docker compose stop db
   frontend:
+    outputs:
+      tested: ${{ steps.tests.outcome == 'success' && github.sha || '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -51,31 +51,44 @@ jobs:
       - run: npm run format:check
       - run: npm run lint
       - run: npm run check:release
-      - run: npm run build
-  browser:
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4]
+      - id: tests
+        run: npm run build
+  browser_1:
+    uses: ./.github/workflows/browser.yml
+    with:
+      shard: 1
+  browser_2:
+    uses: ./.github/workflows/browser.yml
+    with:
+      shard: 2
+  browser_3:
+    uses: ./.github/workflows/browser.yml
+    with:
+      shard: 3
+  browser_4:
+    uses: ./.github/workflows/browser.yml
+    with:
+      shard: 4
+  release_gate:
+    name: Release gate
+    if: ${{ always() }}
+    needs: [frontend, backend, browser_1, browser_2, browser_3, browser_4]
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    permissions: {}
+    timeout-minutes: 3
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: astral-sh/setup-uv@v7
-        with:
-          python-version: '3.12'
-          version: '0.12.23'
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - run: uv sync --project backend --frozen
-      - run: backend/.venv/bin/python scripts/init-local.py
-      - run: npm ci --prefix frontend
-      - run: node frontend/node_modules/@playwright/test/cli.js install --with-deps chromium
-      - run: backend/.venv/bin/python scripts/browser-test.py --reporter=line --shard=${{ matrix.shard }}/4
-      - if: always()
-        run: docker compose stop db
+      - name: Require every suite on this checkout
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          results = json.loads(os.environ["RESULTS"])
+          expected = {"frontend", "backend", "browser_1", "browser_2", "browser_3", "browser_4"}
+          if set(results) != expected:
+              sys.exit("Required job list changed")
+          for job, record in results.items():
+              if record["result"] != "success" or record["outputs"].get("tested") != os.environ["GITHUB_SHA"]:
+                  sys.exit(f"{job} did not finish successfully on the candidate SHA")
+          print("All suites passed for", os.environ["GITHUB_SHA"])
+          PY
