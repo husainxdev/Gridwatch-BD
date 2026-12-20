@@ -1,5 +1,6 @@
 "use client";
 
+import { AreaAtAGlance } from "../components/AreaAtAGlance";
 import { NearbyVillageDirectory } from "./NearbyVillageDirectory";
 import { NearbyWardCompare } from "./NearbyWardCompare";
 import { SylhetDistrictMap } from "./SylhetDistrictMap";
@@ -579,6 +580,38 @@ export default function Verdict({
         )}
       </section>
 
+      {(neighborhood
+        ? placePins.includes("place:" + neighborhood.en)
+        : area && pins.includes(area.id)) && (
+        <section className="panel" style={{ padding: 20, marginBlock: 16 }}>
+          <h2 className="panel-title">
+            {l("আমার এলাকা", "My area")} · {areaName}
+          </h2>
+          {hasConnection &&
+          data?.available &&
+          data.area.id === area?.id &&
+          data.instance_mode === "pilot" ? (
+            <AreaAtAGlance
+              snapshot={data}
+              stale={!fresh || failed}
+              communityFresh={fresh && !failed}
+            />
+          ) : (
+            <p>
+              {l(
+                "কভারেজ নিশ্চিত নয় · ঘোষিত বন্ধের তথ্য নেই",
+                "Coverage unconfirmed · No schedule data",
+              )}
+            </p>
+          )}
+          <p>
+            {l(
+              "যাচাইকৃত ফেরার সময় পাওয়া যায়নি।",
+              "No verified restoration time available.",
+            )}
+          </p>
+        </section>
+      )}
       <section className="bottom-grid">
         <Diagram
           en={en}

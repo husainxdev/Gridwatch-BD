@@ -110,6 +110,86 @@
             "Go to area information";
         }
       } catch {}
+      const english = document.documentElement.lang === "en";
+      if (location.search === "?saved") {
+        document.querySelector("h1").textContent = english
+          ? "Saved schedules"
+          : "সংরক্ষিত সূচি";
+        document.getElementById("offline-badge").textContent = english
+          ? "Low data"
+          : "কম ডেটা";
+        document.querySelector("main p").textContent = english
+          ? "Saved public copies only. Check the sync time."
+          : "আগে দেখা এলাকার সংরক্ষিত তথ্য। শেষ সিঙ্কের সময় দেখুন।";
+      }
+      async function showSchedules() {
+        const cache = await caches.open("gridwatch-public-v2");
+        const requests = (await cache.keys()).filter(
+          (request) => new URL(request.url).pathname === "/api/area-overview",
+        );
+        const records = await Promise.all(
+          requests.map(async (request) => {
+            const response = await cache.match(request);
+            if (!response) return;
+            const saved = response.headers.get("X-GridWatch-Cached-At");
+            const data = await response.json().catch(() => null);
+            if (
+              saved &&
+              data?.available &&
+              data.instance_mode === "pilot" &&
+              data.area?.id
+            )
+              return { saved, data };
+          }),
+        );
+        const seen = new Set();
+        const format = new Intl.DateTimeFormat(english ? "en-GB" : "bn-BD", {
+          dateStyle: "medium",
+          timeStyle: "short",
+          timeZone: "Asia/Dhaka",
+        });
+        for (const record of records
+          .filter(Boolean)
+          .sort((a, b) => b.saved.localeCompare(a.saved))) {
+          const { saved, data } = record;
+          if (seen.has(data.area.id)) continue;
+          seen.add(data.area.id);
+          const card = document.createElement("section");
+          const heading = document.createElement("h2");
+          heading.textContent =
+            (english && data.area.name_en) || data.area.name_bn;
+          const sync = document.createElement("small");
+          sync.textContent =
+            (english ? "Last sync · " : "শেষ সিঙ্ক · ") +
+            format.format(new Date(saved));
+          const notice = data.next_notice;
+          const line = document.createElement("p");
+          line.textContent =
+            notice &&
+            Number.isFinite(Date.parse(notice.starts_at)) &&
+            Number.isFinite(Date.parse(notice.ends_at))
+              ? [
+                  notice.coverage_label,
+                  notice.title,
+                  format.format(new Date(notice.starts_at)),
+                  format.format(new Date(notice.ends_at)),
+                ].join(" · ")
+              : english
+                ? "No saved announcement"
+                : "সংরক্ষিত ঘোষণা নেই";
+          card.append(heading, sync, line);
+          document.querySelector("main").append(card);
+        }
+        return seen.size;
+      }
+      showSchedules()
+        .catch(() => 0)
+        .then((count) => {
+          if (!count && location.search === "?saved")
+            document.querySelector("main p").textContent = english
+              ? "No saved schedule. Open an area online first."
+              : "সংরক্ষিত সূচি নেই। অনলাইনে প্রথমে একটি এলাকা খুলুন।";
+        });
     </script>
   </body>
 </html>

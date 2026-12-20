@@ -1,5 +1,6 @@
 "use client";
 
+import { SylhetOfficeArchive } from "./SylhetOfficeArchive";
 import { useTranslations } from "./language";
 import { useId, useState } from "react";
 import { AreaPageBanner } from "./components/AreaControl";
@@ -229,6 +230,10 @@ export function Sources() {
           <LuArrowRight aria-hidden="true" />
         </ButtonLink>
       </section>
+      <SylhetOfficeArchive />
+      <ButtonLink to="/research" className="btn-outline">
+        সিলেট গবেষণা ও বাংলা অডিও · Research
+      </ButtonLink>
       <section aria-labelledby="meaning-title">
         <SectionHeading id="meaning-title">
           {t("তিন ধরনের তথ্য, তিনটি অর্থ")}

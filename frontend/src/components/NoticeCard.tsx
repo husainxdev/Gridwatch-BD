@@ -1,6 +1,6 @@
 "use client";
 
-import { usePlaceLabel, useTranslations } from "../language";
+import { useLanguage, usePlaceLabel, useTranslations } from "../language";
 
 import { useState, type FormEvent } from "react";
 import { api, shortTime } from "../client";
@@ -20,6 +20,7 @@ export function NoticeCard({
   const placeLabel = usePlaceLabel();
   const t = useTranslations();
   const schedule = notice.schedule;
+  const english = useLanguage().locale === "en";
   return (
     <Card title={notice.title} className="notice-result-card">
       {schedule && (
@@ -54,6 +55,24 @@ export function NoticeCard({
             {schedule.previous_starts_at && t("এখন ")}
             {shortTime(schedule.starts_at)} — {shortTime(schedule.ends_at)}
           </p>
+          <aside
+            style={{
+              borderInlineStart: "4px solid #d99720",
+              padding: "8px 12px",
+              background: "rgba(230,160,25,.12)",
+            }}
+          >
+            {english
+              ? "Treat lines as live. Supply can resume before the announced end time."
+              : "লাইন চালু ধরে নিরাপদ দূরত্বে থাকুন। ঘোষিত সময়ের আগেও বিদ্যুৎ ফিরতে পারে।"}
+          </aside>
+          {!schedule.history?.length && (
+            <p>
+              {english
+                ? "Revision history unavailable."
+                : "সংশোধনের রেকর্ড পাওয়া যায়নি।"}
+            </p>
+          )}
           {!!schedule.history?.length && (
             <details>
               <summary>{t("পরিবর্তনের ইতিহাস")}</summary>

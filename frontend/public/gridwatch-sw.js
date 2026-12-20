@@ -45,7 +45,16 @@ self.addEventListener("fetch", (event) => {
   const request = event.request;
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
-  if (request.mode === "navigate") {
+  if (request.mode === "navigate" && url.pathname === "/offline.html") {
+    event.respondWith(
+      caches
+        .open(cacheName)
+        .then(
+          async (cache) =>
+            (await cache.match("/offline.html")) || fetch(request),
+        ),
+    );
+  } else if (request.mode === "navigate") {
     event.respondWith(navigate(request, url));
   } else if (
     url.pathname.startsWith("/_next/static/") ||
