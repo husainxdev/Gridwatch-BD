@@ -29,7 +29,8 @@ import { Link, useSearchParams } from "../navigation";
 import type { AreaStatus } from "../evidence-types";
 import { QuickReport } from "../components/QuickReport";
 import { SylhetClock } from "./SylhetClock";
-import { Diagram, hour, useWeatherForecast } from "./Diagram";
+import { hour, useWeatherForecast } from "./Diagram";
+import { OfficeStats } from "./OfficeStats";
 import { Actions, read, Search, useLabels } from "./Controls";
 import { pinnedAreas, placePinKey } from "./pins";
 import { CivicShell } from "../CivicShell";
@@ -613,16 +614,10 @@ export default function Verdict({
         </section>
       )}
       <section className="bottom-grid">
-        <Diagram
-          en={en}
+        <OfficeStats
+          data={hasConnection && !sample ? data : null}
           now={now}
-          data={hasConnection ? data : null}
-          unselectedNoticeFailed={unselectedNoticeFailed}
-          fresh={hasConnection && fresh}
-          weather={forecast.data}
-          weatherLoading={forecast.loading}
-          sample={!!sample}
-          sampleTime={initialTime}
+          failed={unselectedNoticeFailed || (hasConnection && failed)}
           onRetry={() => void reload()}
         />
         <article className="panel verdict-nearby-card" id="nearby-compare">

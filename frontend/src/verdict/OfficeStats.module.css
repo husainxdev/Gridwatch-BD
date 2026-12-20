@@ -1,0 +1,125 @@
+:global(#gw) .stats {
+  display: grid;
+  gap: 18px;
+  padding: clamp(16px, 2vw, 28px);
+  min-width: 0;
+}
+.header,
+.bottom,
+.metrics,
+.header small,
+.bottom a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.header,
+:global(#gw) .bottom {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.stats .header h2,
+.stats .bottom p {
+  margin: 0;
+}
+.header small,
+.caption,
+.bottom p {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+.content {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 22px;
+  align-items: center;
+}
+.metrics > div {
+  flex: 1;
+  padding: 8px;
+  font-size: 0.93rem;
+}
+:global(#gw) .metrics > div + div {
+  border-inline-start: 1px solid var(--border);
+  padding-inline-start: 20px;
+}
+.metrics strong {
+  display: block;
+  font-size: clamp(1.9rem, 3vw, 2.6rem);
+  line-height: 1.35;
+}
+.chart {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 2px;
+}
+:global(#gw) .chart button {
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  align-items: center;
+  gap: 5px;
+  background: transparent;
+  color: inherit;
+  min-width: 0;
+  padding: 6px 0;
+  border: none;
+  border-radius: 9px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  height: 126px;
+  line-height: 1.35;
+}
+:global(#gw) .chart button:is(:hover, [aria-pressed="true"]) {
+  background: rgb(80 145 188 / 16%);
+}
+.chart button span:first-of-type {
+  display: block;
+  width: 55%;
+  max-width: 32px;
+  background: #34869a;
+  border-radius: 5px 5px 2px 2px;
+}
+.chart button:nth-last-child(-n + 2) span:first-of-type {
+  background: #7560ba;
+}
+.caption {
+  text-align: center;
+  margin-top: 6px;
+}
+:global(#gw) .bottom {
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+.bottom a {
+  font-weight: 600;
+}
+@media (max-width: 800px) {
+  .content {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .metrics > div {
+    padding: 0;
+  }
+  .metrics strong {
+    font-size: 1.8rem;
+  }
+}
+@media (max-width: 520px) {
+  :global(#gw) .chart button {
+    font-size: 0.73rem;
+    white-space: normal;
+  }
+  .chart button {
+    word-spacing: 30px;
+  }
+}
+@media (max-width: 520px) {
+  .label {
+    height: 2.7em;
+  }
+}
+.metrics {
+  align-items: flex-start;
+}
