@@ -558,51 +558,51 @@ export function NoticeBoard() {
   const en = locale === "en";
   const selection = useSelectedArea();
   const area = selection.area?.id || "";
-  return (
-    <>
-      <AreaPageBanner
-        section={t("বিদ্যুৎ অফিসের তথ্য")}
-        className="notice-banner"
-      >
-        <PageHeading>{t("নোটিশ ও ঘোষণা")}</PageHeading>
-      </AreaPageBanner>
-      <nav
-        className="notice-quick-nav"
-        aria-label={en ? "On this page" : "এই পেজে"}
-      >
-        <a href="#area-notices">
-          {en ? "Area schedule" : "এলাকার সময়সূচি"}
-        </a>
-        <a href="#sylhet-offices">
-          {en ? "Office notices" : "অফিসের নোটিশ"}
-        </a>
-        <a href="#sylhet-contacts">
-          {en ? "Complaint contacts" : "অভিযোগের যোগাযোগ"}
-        </a>
-      </nav>
-      <section
-        id="area-notices"
-        aria-label={en ? "Notices for your area" : "আপনার এলাকার নোটিশ"}
-      >
-        {selection.loading || area ? (
-          <NoticeResults key={area} area={area} waiting={selection.loading} />
-        ) : (
-          <EmptyState
-            title={t("আগে এলাকা বেছে নিন")}
-            action={{
-              label: t("এলাকা নির্বাচন করুন"),
-              onClick: (event) => selection.open(event.currentTarget),
-            }}
-          >
-            {t("আপনার এলাকার ঘোষণা ও মূল উৎস দেখতে একটি এলাকা বেছে নিন।")}
-          </EmptyState>
-        )}
-      </section>
-    </>
+  const heading = (
+    <AreaPageBanner
+      section={t("বিদ্যুৎ অফিসের তথ্য")}
+      className="notice-banner"
+    >
+      <PageHeading>{t("নোটিশ ও ঘোষণা")}</PageHeading>
+    </AreaPageBanner>
+  );
+  return selection.loading || area ? (
+    <NoticeResults
+      key={area}
+      area={area}
+      waiting={selection.loading}
+      heading={heading}
+    />
+  ) : (
+    <section
+      className="notice-overview"
+      aria-label={en ? "Area schedule" : "এলাকার সময়সূচি"}
+    >
+      {heading}
+      <div className="notice-overview-empty">
+        <EmptyState
+          title={t("আগে এলাকা বেছে নিন")}
+          action={{
+            label: t("এলাকা নির্বাচন করুন"),
+            onClick: (event) => selection.open(event.currentTarget),
+          }}
+        >
+          {t("আপনার এলাকার ঘোষণা ও মূল উৎস দেখতে একটি এলাকা বেছে নিন।")}
+        </EmptyState>
+      </div>
+    </section>
   );
 }
 
-function NoticeResults({ area, waiting }: { area: string; waiting: boolean }) {
+function NoticeResults({
+  area,
+  waiting,
+  heading,
+}: {
+  area: string;
+  waiting: boolean;
+  heading: ReactNode;
+}) {
   const t = useTranslations();
   const { locale } = useLanguage();
   const en = locale === "en";
@@ -636,13 +636,19 @@ function NoticeResults({ area, waiting }: { area: string; waiting: boolean }) {
     notices.data.source_status.state === "unchecked";
   return (
     <>
-      {!waiting && area && (
-        <NoticePlanWeek
-          area={area}
-          selectedDay={view === "announced" ? day : ""}
-          onSelect={(value) => changeFilters("announced", value)}
-        />
-      )}
+      <section
+        className="notice-overview"
+        aria-label={en ? "Area schedule" : "এলাকার সময়সূচি"}
+      >
+        {heading}
+        {!waiting && area && (
+          <NoticePlanWeek
+            area={area}
+            selectedDay={view === "announced" ? day : ""}
+            onSelect={(value) => changeFilters("announced", value)}
+          />
+        )}
+      </section>
       <section className="notice-filters">
         <p className="hint notice-explainer">
           {t("ঘোষিত সময়সূচি বাস্তব বিদ্যুৎ বন্ধ বা ফেরার প্রমাণ নয়।")}
