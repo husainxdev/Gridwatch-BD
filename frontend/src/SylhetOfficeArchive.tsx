@@ -1,7 +1,94 @@
 "use client";
-import { useState } from "react";
+import { usePolling } from "./polling";
+import { shortTime } from "./client";
+import { useState, useEffect } from "react";
 import archive from "./sylhet-office-notices.json";
 import { useLabels } from "./verdict/Controls";
+
+type Feeder = {
+  office_bn: string;
+  office_en: string;
+  feeder: string;
+  coverage: string;
+  name_bn: string;
+  name_en: string | null;
+  location_id: string;
+  source_url: string;
+  verified_at: string;
+};
+
+function FeederCoverage({ query }: { query: string }) {
+  const { l, en } = useLabels();
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState("");
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSearch(query);
+      setPage(1);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [query]);
+  const result = usePolling<Feeder[]>(
+    "/api/feeders?search=" + encodeURIComponent(search) + "&page=" + page,
+    "public",
+  );
+  const rows = Array.isArray(result.data) ? result.data : [];
+  return (
+    <section aria-labelledby="feeder-coverage">
+      <h3 id="feeder-coverage">
+        {l("যাচাইকৃত ফিডার ও সংযোগ এলাকা", "Verified feeders and coverage")}
+      </h3>
+      {query !== search || result.loading ? (
+        <p>{l("খোঁজা হচ্ছে…", "Searching…")}</p>
+      ) : result.error || !Array.isArray(result.data) ? (
+        <p>{l("ফিডারের তথ্য আনা যায়নি।", "Feeder data unavailable.")}</p>
+      ) : !rows.length ? (
+        <p>
+          {l(
+            "যাচাইকৃত ফিডার ম্যাপিং পাওয়া যায়নি।",
+            "No verified feeder mapping found.",
+          )}
+        </p>
+      ) : (
+        <div className="office-notice-grid">
+          {rows.slice(0, 10).map((row) => (
+            <details key={row.location_id + row.office_en + row.feeder}>
+              <summary>
+                {row.feeder} · {l(row.office_bn, row.office_en)} ·{" "}
+                {(en && row.name_en) || row.name_bn}
+              </summary>
+              <p>{row.coverage}</p>
+              <p>
+                {l("শেষ যাচাই", "Last verified")} · {shortTime(row.verified_at)}
+              </p>
+              <a
+                href={row.source_url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {l("মূল প্রমাণ", "Original source")}
+              </a>
+              {" · "}
+              <a href={"/notices?location_id=" + row.location_id}>
+                {l("এলাকার নোটিশ", "Area notices")}
+              </a>
+            </details>
+          ))}
+        </div>
+      )}
+      {page > 1 && (
+        <button type="button" onClick={() => setPage(page - 1)}>
+          {l("আগের পাতা", "Previous")}
+        </button>
+      )}
+      {rows.length > 10 && page < 10000 && (
+        <button type="button" onClick={() => setPage(page + 1)}>
+          {l("পরের পাতা", "Next")}
+        </button>
+      )}
+    </section>
+  );
+}
 
 export function SylhetOfficeArchive() {
   const { l, num, en } = useLabels();
@@ -80,19 +167,19 @@ export function SylhetOfficeArchive() {
           "দপ্তর, ফিডার বা নোটিশের শিরোনাম খুঁজুন",
           "Office, feeder or notice title",
         )}
+        maxLength={100}
         value={query}
         onChange={(event) => setQuery(event.target.value)}
       />
+      <FeederCoverage query={query.trim()} />
+      <h3>{l("দপ্তরের আর্কাইভ", "Office archives")}</h3>
       <p role="status">
         {matches.length
           ? l(
               "মিলেছে " + num(matches.length) + "টি দপ্তর",
               "Matching offices: " + matches.length,
             )
-          : l(
-              "প্রকাশিত তালিকায় মিল পাওয়া যায়নি। ফিডার সংযোগ নিশ্চিত করা যায়নি।",
-              "No matching record. Feeder mapping is unconfirmed.",
-            )}
+          : l("আর্কাইভে মিল পাওয়া যায়নি।", "No matching archive entry.")}
       </p>
       <div className="office-notice-grid">
         {matches.map((office) => (

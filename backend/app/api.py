@@ -15,6 +15,7 @@ from . import evidence_contracts as contracts
 from .db import get_db
 from .models import (
     Activity,
+    ElectricityOffice,
     FeederMapping,
     Location,
     OutageEvent,
@@ -216,6 +217,78 @@ def event_json(r):
         "verified_at": r.verified_at,
         "updated_at": r.updated_at,
     }
+
+
+class PublicFeeder(BaseModel):
+    office_bn: str
+    office_en: str
+    feeder: str
+    coverage: str
+    location_id: uuid.UUID
+    name_bn: str
+    name_en: str | None
+    source_url: HttpUrl
+    verified_at: datetime
+
+
+@router.get("/feeders", response_model=list[PublicFeeder])
+def public_feeders(
+    db: Session = Depends(get_db),
+    search: str = Query("", max_length=100),
+    page: int = Query(1, ge=1, le=10000),
+):
+    stmt = (
+        select(
+            ElectricityOffice.name_bn.label("office_bn"),
+            ElectricityOffice.name_en.label("office_en"),
+            FeederMapping.feeder_name.label("feeder"),
+            FeederMapping.coverage_description.label("coverage"),
+            FeederMapping.location_id,
+            Location.name_bn,
+            Location.name_en,
+            FeederMapping.source_url,
+            FeederMapping.verified_at,
+        )
+        .select_from(FeederMapping)
+        .join(ElectricityOffice, ElectricityOffice.id == FeederMapping.office_id)
+        .join(Location, Location.id == FeederMapping.location_id)
+        .where(
+            ElectricityOffice.is_active,
+            ElectricityOffice.verification_status == "verified",
+            FeederMapping.is_active,
+            FeederMapping.verification_status == "verified",
+            Location.verification_status == "verified",
+        )
+    )
+    digits = "০১২৩৪৫৬৭৮৯"
+    ascii_digits = "0123456789"
+    term = unicodedata.normalize("NFKC", search).translate(
+        str.maketrans(digits, ascii_digits)
+    )
+    document = func.concat_ws(
+        " ",
+        ElectricityOffice.name_bn,
+        ElectricityOffice.name_en,
+        FeederMapping.feeder_name,
+        FeederMapping.coverage_description,
+        Location.name_bn,
+        Location.name_en,
+    )
+    for word in term.split():
+        stmt = stmt.where(
+            func.translate(document, digits, ascii_digits).icontains(
+                word, autoescape=True
+            )
+        )
+    return (
+        db.execute(
+            stmt.order_by(FeederMapping.feeder_name, FeederMapping.id)
+            .offset((page - 1) * 10)
+            .limit(11)
+        )
+        .mappings()
+        .all()
+    )
 
 
 @router.get("/locations", response_model=contracts.Page[contracts.LocatedArea])

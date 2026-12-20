@@ -42,6 +42,6 @@ function Services({ children }: { children: ReactNode }) {
 }
 export default function App({ children }: { children: ReactNode }) {
   const [path] = useCurrentPath().split("?");
-  if (path === "/" || path === "/research") return children;
+  if (path === "/") return children;
   return <Services>{children}</Services>;
 }

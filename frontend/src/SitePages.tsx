@@ -231,9 +231,6 @@ export function Sources() {
         </ButtonLink>
       </section>
       <SylhetOfficeArchive />
-      <ButtonLink to="/research" className="btn-outline">
-        সিলেট গবেষণা ও বাংলা অডিও · Research
-      </ButtonLink>
       <section aria-labelledby="meaning-title">
         <SectionHeading id="meaning-title">
           {t("তিন ধরনের তথ্য, তিনটি অর্থ")}
