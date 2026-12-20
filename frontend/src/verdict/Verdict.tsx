@@ -1,19 +1,21 @@
 "use client";
 
+import { NearbyVillageDirectory } from "./NearbyVillageDirectory";
+import { NearbyWardCompare } from "./NearbyWardCompare";
+import { SylhetDistrictMap } from "./SylhetDistrictMap";
+
 import { neighborhoods, type Neighborhood } from "./neighborhoods";
 import { sampleAreas } from "./preview-data";
-import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import {
   LuActivity,
   LuCheck,
   LuCircleAlert,
-  LuCircleHelp,
   LuCloudLightning,
-  LuClock,
-  LuList,
-  LuMapPin,
+  LuPlugZap,
+  LuRotateCcw,
+  LuUnplug,
   LuPin,
   LuRefreshCw,
   LuZap,
@@ -25,16 +27,11 @@ import { shortTime } from "../client";
 import { Link, useSearchParams } from "../navigation";
 import type { AreaStatus } from "../evidence-types";
 import { QuickReport } from "../components/QuickReport";
+import { SylhetClock } from "./SylhetClock";
 import { Diagram, hour, useWeatherForecast } from "./Diagram";
 import { Actions, read, Search, useLabels } from "./Controls";
 import { pinnedAreas, placePinKey } from "./pins";
-import { CivicShell, useNight } from "../CivicShell";
-import type { MapStatus } from "./SylhetMap";
-
-const MapView = dynamic(() => import("./SylhetMap"), { ssr: false });
-function ThemedMap(props: Omit<React.ComponentProps<typeof MapView>, "dark">) {
-  return <MapView {...props} dark={useNight()} />;
-}
+import { CivicShell } from "../CivicShell";
 
 type Reading = {
   on: number;
@@ -66,12 +63,15 @@ export default function Verdict({
   refresh: () => Promise<void>;
   refreshing: boolean;
 }) {
-  const { area, choose, open } = useSelectedArea();
+  const { area, choose } = useSelectedArea();
   const accountId = useSession().user?.id;
   const [params] = useSearchParams();
-  const areaPicker = useRef<HTMLButtonElement>(null);
   const { en, l, name, num } = useLabels();
-  const [map, setMap] = useState(() => params.get("view") === "map");
+  const mapStage = useRef<HTMLDivElement>(null);
+  const mapRequested = params.get("view") === "map";
+  useEffect(() => {
+    if (mapRequested) mapStage.current?.scrollIntoView({ block: "nearest" });
+  }, [mapRequested]);
   const [now, setNow] = useState(initialTime);
   const [revision, bump] = useState(0);
   const [lastRefresh, setLastRefresh] = useState(0);
@@ -101,9 +101,7 @@ export default function Verdict({
     locality && locality.locationId === deepLink
       ? locality.place
       : (sharedPlace ??
-        (!deepLink && (sampleMode || !area)
-          ? (pinnedPlace ?? neighborhoods[0])
-          : null));
+        (!deepLink && sampleMode ? (pinnedPlace ?? neighborhoods[0]) : null));
   const sample =
     neighborhood && sampleMode ? sampleAreas[neighborhood.en] : null;
   const forecast = useWeatherForecast(revision, !sample);
@@ -194,10 +192,9 @@ export default function Verdict({
       : ratio >= 0.6 && total >= 5
         ? l("মাঝারি", "Medium")
         : l("কম", "Low");
-  const StatusIcon =
-    state === "on" ? LuZap : state === "off" ? LuZapOff : LuCircleHelp;
+  const StatusIcon = state === "on" ? LuZap : LuZapOff;
   const BadgeIcon =
-    state === "on" ? LuCheck : state === "off" ? LuCircleAlert : LuCircleHelp;
+    state === "on" ? LuCheck : state === "off" ? LuCircleAlert : LuActivity;
   const label = (value: ReturnType<typeof verdict>) =>
     value === "on"
       ? l("বিদ্যুৎ আছে", "Power on")
@@ -240,32 +237,39 @@ export default function Verdict({
     setLastRefresh(timestamp);
   }
 
-  function wardFor(place: Neighborhood) {
-    if (sampleMode)
-      return l("ওয়ার্ড ", "Ward ") + num(sampleAreas[place.en].ward);
-    return place === verifiedPlace && area?.ancestor_names?.length
-      ? area.ancestor_names[area.ancestor_names.length - 1]
-      : l("ওয়ার্ড যাচাই হয়নি", "Ward unconfirmed");
-  }
-
   return (
     <CivicShell>
-      <section className="page-head">
+      <section className="page-head verdict-page-head">
         <div>
           <h1 className="page-title">
-            {l("বিদ্যুৎ সরবরাহ পরিস্থিতি", "Electricity supply status")}
+            {l("আপনার এলাকায় বিদ্যুৎ আছে?", "Is there power in your area?")}
           </h1>
           <p className="page-sub">
             {l(
-              "ঘোষিত শিডিউল ও বাসিন্দাদের জমা দেওয়া রিপোর্টের ভিত্তিতে হালনাগাদ",
-              "Based on announced schedules and resident reports",
+              "এলাকা খুঁজে সর্বশেষ অবস্থা ও ঘোষিত সময়সূচি দেখুন।",
+              "Search for an area to see its latest status and announced schedules.",
             )}
           </p>
         </div>
-        <Search
-          select={(id) => void select(id)}
-          selectNeighborhood={selectNeighborhood}
-        />
+        <div className="verdict-search-control">
+          <label htmlFor="area-search">
+            {l("আপনার এলাকা বাছুন", "Choose your area")}
+          </label>
+          <Search select={(id) => void select(id)} />
+        </div>
+        <span className="verdict-divider-orbit" aria-hidden="true">
+          <svg viewBox="0 0 22 22" focusable="false">
+            <circle className="verdict-orbit-track" cx="11" cy="11" r="7.5" />
+            <g className="verdict-orbit-dots">
+              <circle cx="11" cy="3.5" r="1.15" />
+              <circle cx="17.5" cy="7.25" r="1.15" />
+              <circle cx="17.5" cy="14.75" r="1.15" />
+              <circle cx="11" cy="18.5" r="1.15" />
+              <circle cx="4.5" cy="14.75" r="1.15" />
+              <circle cx="4.5" cy="7.25" r="1.15" />
+            </g>
+          </svg>
+        </span>
       </section>
 
       <nav
@@ -293,33 +297,71 @@ export default function Verdict({
             {l(place.bn, place.en)}
           </button>
         ))}
-        <button
-          className="area-pill area-picker-pill"
-          type="button"
-          ref={areaPicker}
-          onClick={(event) => open(event.currentTarget)}
-        >
-          {l("সব এলাকা", "All areas")}
-        </button>
       </nav>
 
-      <section className="hero-card" data-status={state} data-sample={!!sample}>
+      <section
+        className="hero-card"
+        id="area-status-view"
+        data-status={state}
+        data-sample={!!sample}
+      >
+        <svg
+          className="verdict-bridge-backdrop"
+          viewBox="0 0 560 145"
+          preserveAspectRatio="xMaxYMid meet"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            className="verdict-bridge-silhouette"
+            d="M12 109h536v8H12zM32 108C90 42 177 20 280 20s190 22 248 88z"
+          />
+          <g className="verdict-bridge-truss">
+            <path d="M12 109h536M32 108C90 42 177 20 280 20s190 22 248 88M56 91h448M106 57v51m58-72v72m58-83v83m58-88v88m58-83v83m58-72v72m58-51v51M56 91l50 17 58-72 58 72 58-88 58 88 58-72 58 72 50-17M96 108v19m368-19v19" />
+            <path d="M58 132c32-7 61-7 91 0s59 7 89 0 60-7 89 0 60 7 89 0 60-7 89 0" />
+          </g>
+          <path className="verdict-bridge-glint" d="M61 91h438" />
+          <path
+            className="verdict-bridge-sweep"
+            d="M61 91h438"
+            pathLength="100"
+          />
+        </svg>
         <div className="hero-live-bar">
-          <div className="live-pill">
-            {reading?.age !== undefined ? (
-              <>
-                <span className="live-dot" aria-hidden />
-                {sample || data?.instance_mode === "demo"
-                  ? l("নমুনা", "Sample")
-                  : l("লাইভ", "Live")}
-                {" · "}
-                {ageLabel(reading.age)}
-              </>
-            ) : !fresh && data?.retrieved_at && !sample ? (
-              l("শেষ আপডেট ", "Last update ") + shortTime(data.retrieved_at)
+          <div className="live-pill verdict-status-heading">
+            {sample || data?.instance_mode === "demo" ? (
+              <span>{l("নমুনা", "Sample")}</span>
             ) : (
-              l("এলাকার পরিস্থিতি", "Neighborhood status")
+              <span className="verdict-live-badge">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4.35" fill="currentColor" />
+                  <path d="M10.75 9.6v4.8l3.75-2.4Z" fill="white" />
+                  <g
+                    fill="none"
+                    stroke="currentColor"
+                    strokeLinecap="round"
+                    strokeWidth="1.6"
+                  >
+                    <path
+                      className="verdict-live-wave"
+                      d="M6.7 7.1a7.5 7.5 0 0 0 0 9.8m10.6-9.8a7.5 7.5 0 0 1 0 9.8"
+                    />
+                    <path
+                      className="verdict-live-wave verdict-live-wave-outer"
+                      d="M3.9 4.6a11.3 11.3 0 0 0 0 14.8m16.2-14.8a11.3 11.3 0 0 1 0 14.8"
+                    />
+                  </g>
+                </svg>
+                LIVE
+              </span>
             )}
+            {reading?.age !== undefined ? (
+              <span>{ageLabel(reading.age)}</span>
+            ) : !fresh && data?.retrieved_at && !sample ? (
+              <span>
+                {l("শেষ আপডেট ", "Last update ") + shortTime(data.retrieved_at)}
+              </span>
+            ) : null}
           </div>
           <button
             className="btn-refresh"
@@ -334,37 +376,54 @@ export default function Verdict({
             />
             {justRefreshed && !failed
               ? l("এইমাত্র", "Just now")
-              : l("রিফ্রেশ", "Refresh")}
+              : sample
+                ? l("নমুনা রিফ্রেশ", "Refresh sample")
+                : l("রিফ্রেশ", "Refresh")}
           </button>
         </div>
 
         <div className="hero-main">
           <div className="hero-icon-wrap">
-            <StatusIcon size={32} aria-hidden />
+            {state === "unknown" ? (
+              <SylhetClock english={en} />
+            ) : (
+              <StatusIcon size={32} aria-hidden />
+            )}
           </div>
           <div className="hero-reading" role="status">
-            <div className="hero-meta-row">
-              <span className={"status-chip " + state}>
-                <BadgeIcon size={16} aria-hidden />
-                {state === "on"
-                  ? l("স্বাভাবিক", "Normal")
-                  : state === "off"
-                    ? l("বিভ্রাট", "Outage")
-                    : l("তথ্য কম", "Limited data")}
-              </span>
-              <span className="hero-consensus">
-                {total < 3
-                  ? l("রিপোর্ট কম", "Too few reports")
-                  : l(
-                      `${num(total)} জনের মধ্যে ${num(agreeing)} জন একমত · নির্ভরযোগ্যতা ${confidence}`,
-                      `${num(agreeing)} of ${num(total)} agree · Confidence ${confidence}`,
-                    )}
-              </span>
-            </div>
-            <h2 className="hero-headline">
-              {areaName} — {label(state)}
-            </h2>
-            <p className="hero-desc">
+            {(state !== "unknown" || total >= 3) && (
+              <div className="hero-meta-row">
+                <span className={"status-chip " + state}>
+                  <BadgeIcon size={16} aria-hidden />
+                  {state === "on"
+                    ? l("স্বাভাবিক", "Normal")
+                    : state === "off"
+                      ? l("বিভ্রাট", "Outage")
+                      : l("তথ্য কম", "Limited data")}
+                </span>
+                <span className="hero-consensus">
+                  {total < 3
+                    ? l("রিপোর্ট কম", "Too few reports")
+                    : l(
+                        `${num(total)} জনের মধ্যে ${num(agreeing)} জন একমত · নির্ভরযোগ্যতা ${confidence}`,
+                        `${num(agreeing)} of ${num(total)} agree · Confidence ${confidence}`,
+                      )}
+                </span>
+              </div>
+            )}
+            <h2 className="hero-headline">{areaName}</h2>
+            <p className="verdict-status-line">
+              {state === "unknown"
+                ? l(
+                    "বিদ্যুতের অবস্থা এখনো নিশ্চিত নয়",
+                    "Electricity status is not yet confirmed",
+                  )
+                : label(state)}
+            </p>
+            <p
+              className="hero-desc"
+              hidden={!sample && (state === "unknown" || (!reading && !failed))}
+            >
               {reading
                 ? l(
                     "গত " +
@@ -379,23 +438,17 @@ export default function Verdict({
                       "তথ্য আনতে সমস্যা হয়েছে। আবার চেষ্টা করুন।",
                       "Update failed. Try refreshing.",
                     )
-                  : l(
-                      "যাচাইকৃত এলাকার রিপোর্ট পেলে এখানে দেখা যাবে।",
-                      "Reports from a verified area will appear here.",
-                    )}
+                  : null}
               {sample && (
                 <span className="sample-caption">
                   {l("নমুনা তথ্য", "Sample data")}
                 </span>
               )}
-              <Link
-                className="sample-caption"
-                to={sample ? "/?preview=live" : "/?preview=sample"}
-              >
-                {sample
-                  ? l("বাস্তব তথ্য দেখুন", "View live data")
-                  : l("নমুনা দেখুন", "View sample")}
-              </Link>
+              {sample && (
+                <Link className="sample-caption" to="/?preview=live">
+                  {l("বাস্তব তথ্য দেখুন", "View live data")}
+                </Link>
+              )}
             </p>
           </div>
         </div>
@@ -408,12 +461,14 @@ export default function Verdict({
             rel="noreferrer"
           >
             <LuCloudLightning size={18} aria-hidden />
-            <span>
-              {l(
-                "পরের ২ ঘণ্টায় ঝড়ের সম্ভাবনা। ফোন চার্জ দিয়ে রাখুন।",
-                "Storms are possible in the next two hours. Keep your phone charged.",
-              )}{" "}
-              <small>
+            <span className="hero-weather-copy">
+              <strong className="hero-weather-message">
+                {l(
+                  "পরের ২ ঘণ্টায় ঝড়ের সম্ভাবনা। ফোন চার্জ দিয়ে রাখুন।",
+                  "Storms are possible in the next two hours. Keep your phone charged.",
+                )}
+              </strong>
+              <small className="hero-weather-source">
                 {sample
                   ? l("(নমুনা · BMD সতর্কতা)", "(Sample · BMD warning)")
                   : "(Open-Meteo)"}
@@ -421,23 +476,6 @@ export default function Verdict({
             </span>
           </a>
         )}
-
-        <dl className="hero-metadata">
-          <div>
-            <dt>{l("এলাকা / ওয়ার্ড", "Area / ward")}</dt>
-            <dd>{neighborhood ? wardFor(neighborhood) : areaName}</dd>
-          </div>
-          <div>
-            <dt>{l("সংযোগ এলাকা / ফিডার", "Connection area / feeder")}</dt>
-            <dd>
-              {sample
-                ? l("বিভাগ-১ · ফিডার-০৪", "Division 1 · Feeder 04")
-                : area?.kind === "feeder" && hasConnection
-                  ? name(area)
-                  : l("ফিডার নিশ্চিত নয়", "Feeder unconfirmed")}
-            </dd>
-          </div>
-        </dl>
 
         <div className="hero-action-bar">
           <p className="report-prompt">
@@ -459,15 +497,19 @@ export default function Verdict({
             <>
               {(
                 [
-                  ["on", LuZap, l("বিদ্যুৎ আছে", "Power on")],
-                  ["off", LuZapOff, l("বিদ্যুৎ নেই", "Power out")],
+                  ["on", LuPlugZap, l("বিদ্যুৎ আছে", "Power on")],
+                  ["off", LuUnplug, l("বিদ্যুৎ নেই", "Power out")],
                   state === "on"
                     ? ([
                         null,
                         LuActivity,
                         l("বারবার যাচ্ছে-আসছে", "Power fluctuating"),
                       ] as const)
-                    : (["off", LuClock, l("এখনো আসেনি", "Still out")] as const),
+                    : ([
+                        "off",
+                        LuRotateCcw,
+                        l("এখনো আসেনি", "Still out"),
+                      ] as const),
                 ] as const
               ).map(([vote, Icon, text], index) => (
                 <button
@@ -505,13 +547,34 @@ export default function Verdict({
               onChooseConnection={
                 !hasConnection
                   ? () => {
-                      if (areaPicker.current) open(areaPicker.current);
+                      document.getElementById("area-search")?.focus();
                     }
                   : undefined
               }
             />
           )}
         </div>
+        {neighborhood && !sample && (
+          <div className="verdict-area-notices">
+            <a
+              href={
+                hasConnection && data
+                  ? "/notices?location_id=" + encodeURIComponent(data.area.id)
+                  : "/notices#sylhet-offices"
+              }
+            >
+              {l("বিদ্যুৎ অফিসের নোটিশ দেখুন", "See utility notices")}
+            </a>
+            {!hasConnection && (
+              <small>
+                {l(
+                  "রিপোর্ট পাঠাতে আগে সার্চে আপনার যাচাই করা ওয়ার্ড বাছুন।",
+                  "Choose your verified ward in search before sending a report.",
+                )}
+              </small>
+            )}
+          </div>
+        )}
       </section>
 
       <section className="bottom-grid">
@@ -524,101 +587,27 @@ export default function Verdict({
           weatherLoading={forecast.loading}
           sample={!!sample}
           sampleTime={initialTime}
-          power={state}
           onRetry={() => void reload()}
         />
-        <article className="panel">
+        <article className="panel verdict-nearby-card" id="nearby-compare">
           <div className="panel-head">
             <h3 className="panel-title">{l("পাশের এলাকা", "Nearby areas")}</h3>
-            <div className="seg-toggle">
-              <button
-                type="button"
-                aria-pressed={!map}
-                className={"seg-btn" + (!map ? " active" : "")}
-                onClick={() => setMap(false)}
-              >
-                <LuList size={14} aria-hidden /> {l("তালিকা", "List")}
-              </button>
-              <button
-                type="button"
-                aria-pressed={map}
-                className={"seg-btn" + (map ? " active" : "")}
-                onClick={() => setMap(true)}
-              >
-                <LuMapPin size={14} aria-hidden /> {l("মানচিত্র", "Map")}
-              </button>
-            </div>
           </div>
-          {map ? (
-            <ThemedMap
+          <div className="nearby-place-columns">
+            <NearbyWardCompare
               en={en}
-              selected={neighborhood ?? undefined}
-              statuses={
-                Object.fromEntries(
-                  neighborhoods.map((place) => [
-                    place.en,
-                    verdict(readingFor(place)),
-                  ]),
-                ) as Record<Neighborhood["en"], MapStatus>
-              }
-              onSelect={selectNeighborhood}
+              selectedId={area?.kind === "ward" ? area.id : undefined}
             />
-          ) : (
-            <div className="nearby-list">
-              {orderedPlaces.map((place) => {
-                const stats = readingFor(place);
-                const status = verdict(stats);
-                return (
-                  <button
-                    key={place.en}
-                    type="button"
-                    className={
-                      "nearby-row" + (neighborhood === place ? " selected" : "")
-                    }
-                    aria-pressed={neighborhood === place}
-                    onClick={() => {
-                      selectNeighborhood(place);
-                      window.scrollTo({ top: 0, behavior: "auto" });
-                    }}
-                  >
-                    <span className="nearby-left">
-                      <span
-                        className={"status-dot dot-" + status}
-                        aria-hidden
-                      />
-                      <span>
-                        <span className="nearby-name">
-                          {placePins.includes("place:" + place.en) && (
-                            <LuPin size={14} aria-hidden />
-                          )}
-                          {l(place.bn, place.en)}
-                        </span>
-                        <span className="nearby-sub">
-                          {wardFor(place)}
-                          {stats?.age !== undefined &&
-                            " · " + ageLabel(stats.age)}
-                        </span>
-                      </span>
-                    </span>
-                    <span className="nearby-right">
-                      <span className="nearby-votes tabular">
-                        {stats
-                          ? num(Math.max(stats.on, stats.off)) +
-                            "/" +
-                            num(stats.on + stats.off) +
-                            l(" একমত", " agree")
-                          : l("০ রিপোর্ট", "0 reports")}
-                      </span>
-                      <span className={"row-pill " + status}>
-                        {label(status)}
-                      </span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
+            <NearbyVillageDirectory en={en} />
+          </div>
         </article>
+        <div
+          className="verdict-map-card"
+          id="sylhet-neighborhood-map"
+          ref={mapStage}
+        >
+          <SylhetDistrictMap />
+        </div>
       </section>
     </CivicShell>
   );
