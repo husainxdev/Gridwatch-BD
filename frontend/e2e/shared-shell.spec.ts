@@ -147,7 +147,7 @@ test("Old full-view URLs show the verdict and all service panels use the civic s
   await page.goto("/?view=full");
   await expect(page.locator(".hero-card")).toBeVisible();
   await expect(page.locator(".civic-home,.civic-hero")).toHaveCount(0);
-  await page.locator(".site-footer a[href^='/services']").click();
+  await page.locator(".site-footer a[href*='section=reports']").click();
   for (const [key, selector] of Object.entries({
     find: ".area-finder",
     reports: ".service-directory .panel",
