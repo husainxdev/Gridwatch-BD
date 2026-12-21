@@ -9,7 +9,7 @@ test("source-reviewed Sylhet wards can be found, selected and saved through the 
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  await page.goto("/services?section=find");
   await page.getByRole("button", { name: "সিলেট", exact: true }).click();
   const picker = page.getByRole("dialog", { name: "এলাকা বদলান" });
   const search = picker.getByRole("combobox", { name: "এলাকার নাম খুঁজুন" });
@@ -28,6 +28,11 @@ test("source-reviewed Sylhet wards can be found, selected and saved through the 
     ).toHaveText("১ নম্বর ওয়ার্ড");
   }
   await picker.getByRole("button", { name: "এই এলাকা বেছে নিন" }).click();
+  await expect(page).toHaveURL(/[?&]location_id=[^&]+/);
+  await page
+    .getByRole("navigation", { name: "সেবা বাছুন" })
+    .getByRole("link", { name: "রিপোর্ট", exact: true })
+    .click();
   await expect(page.locator("#area-status-heading")).toHaveText(
     "১ নম্বর ওয়ার্ড",
   );
@@ -109,7 +114,7 @@ test("actual 42-ward selection list stays usable and accessible at four widths",
   const AxeBuilder = (await import("@axe-core/playwright")).default;
   for (const width of [360, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/");
+    await page.goto("/services?section=find");
     await page.goto("/notices");
     const picker = await openArea(page);
     await picker
