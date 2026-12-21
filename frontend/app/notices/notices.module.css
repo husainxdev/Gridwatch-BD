@@ -65,6 +65,7 @@
 
 .reference {
   padding: clamp(0.85rem, 3vw, 1.5rem);
+  background: var(--surface-solid);
   border-top: 1px solid var(--border-strong);
   color: var(--text);
 }
