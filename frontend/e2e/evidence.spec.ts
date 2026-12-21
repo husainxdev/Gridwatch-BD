@@ -1,3 +1,4 @@
+import { openSettings } from "./site-menu";
 import { chooseArea } from "./area-drawer";
 import { test, expect } from "@playwright/test";
 test("admin publication and personal outage restoration use real backend", async ({
@@ -54,6 +55,7 @@ test("admin publication and personal outage restoration use real backend", async
   const row = page.locator(`[data-schedule-id="${schedule.id}"]`);
   await row.getByRole("button", { name: "প্রকাশ", exact: true }).click();
   await expect(row.getByText("প্রকাশিত · সংস্করণ ২")).toBeVisible();
+  await openSettings(page);
   await page.getByRole("button", { name: "লগআউট", exact: true }).click();
   // Full-document navigation must wait for confirmed server-side logout,
   // otherwise it can cancel the queued session request before it is sent.
@@ -70,13 +72,17 @@ test("admin publication and personal outage restoration use real backend", async
   await expect(
     page.getByRole("heading", { name: /, Observation$/ }),
   ).toBeVisible();
+  const restored = page.waitForResponse(
+    (r) => new URL(r.url()).pathname === "/api/auth/refresh",
+  );
   await page.goto(`/notices?location_id=${ids.area}`);
-  // Allow cookie rotation/session restoration to finish before the next
-  // deliberate full-document navigation (the app normally uses Next links).
+  // Notices no longer displays the account greeting. Check the restored identity directly.
+  const session = await restored;
+  expect(session.ok()).toBe(true);
+  expect((await session.json()).user.display_name).toBe("Observation tester");
   await expect(
-    page.getByRole("heading", { name: /, Observation$/ }),
+    page.getByRole("heading", { name: ids.title, exact: true }),
   ).toBeVisible();
-  await expect(page.getByText("Fictional browser notice")).toBeVisible();
 
   const sourceRecord = page
     .locator(".notice-result-card")

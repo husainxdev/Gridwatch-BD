@@ -349,21 +349,13 @@ export function CivicShell({ children }: { children: ReactNode }) {
                     <a
                       className="footer-call footer-call-urgent"
                       href="tel:999"
-                      aria-label={l("জরুরি ৯৯৯", "Emergency 999")}
                     >
                       <span>
                         {l("জাতীয় জরুরি সেবা", "National emergency service")}
                       </span>
                       <strong>{l("৯৯৯", "999")}</strong>
                     </a>
-                    <a
-                      className="footer-call"
-                      href="tel:16200"
-                      aria-label={l(
-                        "অভিযোগ ১৬২০০ (বিপিডিবি)",
-                        "Complaints 16200 (BPDB)",
-                      )}
-                    >
+                    <a className="footer-call" href="tel:16200">
                       <span>
                         {l(
                           "বিদ্যুৎ অভিযোগ · বিপিডিবি",

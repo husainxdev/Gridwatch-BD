@@ -1,9 +1,10 @@
+import { openSettings } from "./site-menu";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { chooseArea } from "./area-drawer";
 
 const routes = [
-  ["/", "আপনার এলাকার বিদ্যুতের খবর"],
+  ["/", "আপনার এলাকায় বিদ্যুৎ আছে?"],
   ["/notices", "নোটিশ ও ঘোষণা"],
   ["/history", "আমার ইতিহাস"],
   ["/dashboard", /শুভ|স্বাগতম/],
@@ -37,11 +38,19 @@ test("seven civic pages use one selected area and fit a 375px viewport", async (
   await chooseArea(page, "Ward 29", /২৯ নম্বর ওয়ার্ড|ওয়ার্ড ২৯/);
   let area = "";
   for (const [path, title] of routes) {
+    const session = page.waitForResponse(
+      (r) => new URL(r.url()).pathname === "/api/auth/refresh",
+    );
     await page.goto(path);
+    expect((await session).ok()).toBe(true);
     await expect(
       page.getByRole("heading", { name: title, level: 1 }),
     ).toBeVisible();
-    const current = page.locator(".shared-area .dashboard-area-copy strong");
+    const current = page.locator(
+      path === "/"
+        ? ".hero-headline"
+        : ".shared-area .dashboard-area-copy strong",
+    );
     await expect(current).toContainText(/২৯ নম্বর ওয়ার্ড|ওয়ার্ড ২৯/);
     if (!area) area = await current.innerText();
     await expect(current).toHaveText(area);
@@ -83,6 +92,7 @@ test("seven civic pages use one selected area and fit a 375px viewport", async (
       path,
     ).toEqual([]);
   }
+  await openSettings(page);
   await page.locator(".reading-trigger").click();
   const numeralButton = page.getByRole("button", {
     name: "123",
@@ -121,7 +131,7 @@ test("seven civic pages use one selected area and fit a 375px viewport", async (
 test("a guest can report without creating a personal history", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/services?section=find");
   const search = page.getByRole("search");
   await search.getByLabel("এলাকার নাম", { exact: true }).fill("Ward 35");
   await search.getByRole("button", { name: "খুঁজুন", exact: true }).click();
@@ -129,6 +139,11 @@ test("a guest can report without creating a personal history", async ({
   await expect(drawer.getByLabel("এলাকার নাম খুঁজুন")).toHaveValue("Ward 35");
   await drawer.getByRole("listbox").getByRole("option").first().click();
   await drawer.getByRole("button", { name: "এই এলাকা বেছে নিন" }).click();
+  await expect(page).toHaveURL(/[?&]location_id=/);
+  await page
+    .getByRole("navigation", { name: "সেবা বাছুন" })
+    .getByRole("link", { name: "রিপোর্ট", exact: true })
+    .click();
   const card = page.locator(".quick-report");
   await card.getByRole("button", { name: "বিদ্যুৎ নেই", exact: true }).click();
   await expect(
@@ -155,7 +170,7 @@ test("public pages show cached data when offline", async ({
 }) => {
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "আপনার এলাকার বিদ্যুতের খবর", level: 1 }),
+    page.getByRole("heading", { name: "আপনার এলাকায় বিদ্যুৎ আছে?", level: 1 }),
   ).toBeVisible();
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
@@ -170,7 +185,7 @@ test("public pages show cached data when offline", async ({
   });
   await page.reload();
   await expect(
-    page.getByText("যাচাইকৃত প্রশাসনিক এলাকা", { exact: true }),
+    page.getByText("যাচাই করা এলাকা", { exact: true }),
   ).toBeVisible();
   await expect
     .poll(() =>
@@ -185,13 +200,13 @@ test("public pages show cached data when offline", async ({
   await context.setOffline(true);
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "আপনার এলাকার বিদ্যুতের খবর", level: 1 }),
+    page.getByRole("heading", { name: "আপনার এলাকায় বিদ্যুৎ আছে?", level: 1 }),
   ).toBeVisible();
   await expect(
     page.getByText("অফলাইন, সর্বশেষ সংরক্ষিত তথ্য দেখানো হচ্ছে।"),
   ).toBeVisible();
   await expect(
-    page.getByText("যাচাইকৃত প্রশাসনিক এলাকা", { exact: true }),
+    page.getByText("যাচাই করা এলাকা", { exact: true }),
   ).toBeVisible();
   const stored = await page.evaluate(async () =>
     (await (await caches.open("gridwatch-public-v2")).keys()).map(

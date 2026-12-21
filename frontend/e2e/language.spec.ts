@@ -126,30 +126,35 @@ test("the public English homepage passes automated accessibility checks", async 
   await expect(
     page.getByRole("heading", { name: /Is there power in your area/ }),
   ).toBeVisible();
+  await page.keyboard.press("Escape");
   const emergency = page.locator("#emergency-contact");
   await expect(
     emergency.getByRole("heading", { name: "Emergency contacts" }),
   ).toBeVisible();
-  await expect(emergency.locator('a[href="tel:999"]')).toContainText(
-    "Call 999",
-  );
-  for (const name of ["BPDB", "Palli Bidyut", "Power Division"]) {
+  await expect(emergency.locator('a[href="tel:999"]')).toContainText("999");
+  await expect(emergency.locator('a[href="tel:16200"]')).toContainText("BPDB");
+  await emergency.locator(".footer-safety summary").click();
+  for (const host of [
+    "powerdivision.gov.bd",
+    "pbs1.sylhet.gov.bd",
+    "pbs2.sylhet.gov.bd",
+  ]) {
     await expect(
-      emergency.getByRole("heading", { name, exact: true }),
+      emergency.locator('a[href^="https://' + host + '/"]'),
     ).toBeVisible();
   }
-  for (const [mode, numbers] of [
-    ["১২৩", ["১৬২০০", "১৬৮৯৯", "১৬৯৯৯"]],
-    ["123", ["16200", "16899", "16999"]],
+  for (const [mode, number] of [
+    ["১২৩", "২০২৪"],
+    ["123", "2024"],
   ] as const) {
     await openSettings(page);
     await page.locator(".reading-trigger").click();
     await page.getByRole("button", { name: mode, exact: true }).click();
     await page.keyboard.press("Escape");
-    await expect(emergency.locator(".emergency-number")).toHaveText([
-      ...numbers,
-    ]);
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".national-facts")).toContainText(number);
   }
+  await page.evaluate(() => window.scrollTo(0, 0));
   const report = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze();

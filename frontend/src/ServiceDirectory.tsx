@@ -42,6 +42,12 @@ const labels: Record<string, string> = {
   no_recent_reports: "সাম্প্রতিক পর্যবেক্ষণ নেই",
 };
 
+import { WardShortcuts, useVerifiedWards } from "./components/ElectricityFacts";
+
+function ReportWards() {
+  return <WardShortcuts wards={useVerifiedWards()} />;
+}
+
 export function ServiceDirectory() {
   const { locale } = useLanguage();
   const bn = locale === "bn";
@@ -177,6 +183,7 @@ export function ServiceDirectory() {
       )}
       {section === "reports" && (
         <>
+          <ReportWards />
           {!selected && (
             <div className="panel">
               <h2>{bn ? "আপনার এলাকার রিপোর্ট" : "Your area reports"}</h2>
