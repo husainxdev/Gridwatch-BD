@@ -54,3 +54,37 @@ for (const locale of ["bn", "en"]) {
     expect(errors).toEqual([]);
   });
 }
+
+test("home shows verified coverage and keeps village search and ward comparison in services", async ({
+  page,
+}) => {
+  await page.route("**/api/home-summary", (route) =>
+    route.fulfill({
+      json: {
+        verified_areas: 42,
+        verified_notices: 7,
+        quick_cities: [],
+        scheduled_area_names: [],
+        scheduled_load_shedding_areas: null,
+      },
+    }),
+  );
+  await page.goto("/");
+  await expect(page.locator(".coverage-metrics strong")).toHaveText([
+    "৪২",
+    "৭",
+  ]);
+  await expect(
+    page.locator(
+      "#schedule-panel, #nearby-compare, #nearby-village-directory, #nearby-compare-title",
+    ),
+  ).toHaveCount(0);
+  await expect(page.locator("#sylhet-neighborhood-map")).toBeVisible();
+  await page.goto(
+    "/services?section=find&village=Abakarpur#nearby-village-directory",
+  );
+  await expect(page.locator("#nearby-compare-title")).toBeVisible();
+  await expect(page.locator("#nearby-village-directory")).toContainText(
+    "Abakarpur",
+  );
+});
