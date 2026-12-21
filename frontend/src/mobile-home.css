@@ -288,7 +288,6 @@
   #area-status-view.home-status-card[data-status] {
   transition: none;
   backdrop-filter: none;
-  -webkit-backdrop-filter: none;
 }
 
 #gw main .verdict-page-head .page-sub {

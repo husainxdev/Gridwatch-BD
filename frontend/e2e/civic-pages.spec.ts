@@ -53,7 +53,7 @@ test("seven civic pages use one selected area and fit a 375px viewport", async (
     );
     await expect(current).toContainText(/২৯ নম্বর ওয়ার্ড|ওয়ার্ড ২৯/);
     if (!area) area = await current.innerText();
-    await expect(current).toHaveText(area);
+    await expect(current).toHaveText(path === "/" ? area : `দেখছেন: ${area}`);
     await expect(
       page.locator("input[type=date], input[type=datetime-local]"),
     ).toHaveCount(0);
@@ -87,7 +87,7 @@ test("seven civic pages use one selected area and fit a 375px viewport", async (
     expect(
       accessibility.violations.map(({ id, nodes }) => ({
         id,
-        targets: nodes.map((node) => node.target),
+        targets: nodes.map((node) => [node.target, node.failureSummary]),
       })),
       path,
     ).toEqual([]);

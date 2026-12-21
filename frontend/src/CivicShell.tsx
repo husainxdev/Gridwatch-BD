@@ -172,7 +172,10 @@ export function CivicShell({ children }: { children: ReactNode }) {
                 <button
                   className="icon-btn"
                   id="lang-toggle"
-                  aria-label={l("Change language to English", "বাংলায় দেখুন")}
+                  aria-label={l(
+                    "EN — Change language to English",
+                    "বাং — বাংলায় দেখুন",
+                  )}
                   onClick={() => lang.choose(en ? "bn" : "en")}
                 >
                   {en ? "বাং" : "EN"}
