@@ -224,9 +224,7 @@
   font-size: 0.87rem;
 }
 
-/* Reserve two lines while the Bangla font loads on narrow screens. */
-@media (max-width: 480px) {
-  .page :global(.notice-explainer) {
-    min-block-size: 2lh;
-  }
+/* Native selects grow from 46 to 50px when the Bangla font arrives. */
+.page :global(.notice-filters select.select) {
+  min-height: max(50px, 3.125rem);
 }
