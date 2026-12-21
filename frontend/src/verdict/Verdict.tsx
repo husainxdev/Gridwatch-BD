@@ -617,28 +617,49 @@ export default function Verdict({
               </small>
             )}
           </header>
-          <div className="coverage-metrics">
-            <Link to="/areas">
-              <span>{l("যাচাই করা এলাকা", "Verified areas")}</span>
-              <strong>
-                {summary?.verified_areas
-                  ? num(summary.verified_areas)
-                  : l("তথ্য নেই", "No data")}
-              </strong>
-              <span>{l("এলাকা খুঁজুন", "Find an area")} →</span>
-            </Link>
-            <Link to="/notices">
-              <span>{l("যাচাই করা নোটিশ", "Verified notices")}</span>
-              <strong>
-                {summary?.verified_notices != null &&
-                (summary.verified_notices > 0 ||
-                  summary.notice_source_status?.checked_at)
-                  ? num(summary.verified_notices)
-                  : l("তথ্য নেই", "No data")}
-              </strong>
-              <span>{l("সময়সূচি দেখুন", "View schedules")} →</span>
-            </Link>
-          </div>
+          {failed && !sample && (
+            <div className="power-notice-error" role="alert">
+              <strong>{l("নোটিশ আনা যায়নি", "Could not load notices")}</strong>
+              <p>
+                {l(
+                  "বিদ্যুৎ অফিসের তথ্য এই মুহূর্তে যাচাই করা যাচ্ছে না।",
+                  "Utility information cannot be verified right now.",
+                )}
+              </p>
+              <button
+                type="button"
+                className="btn btn-outline"
+                disabled={refreshing}
+                onClick={() => void refresh()}
+              >
+                {l("আবার চেষ্টা করুন", "Retry")}
+              </button>
+            </div>
+          )}
+          {(!failed || sample || summary) && (
+            <div className="coverage-metrics">
+              <Link to="/areas">
+                <span>{l("যাচাই করা এলাকা", "Verified areas")}</span>
+                <strong>
+                  {summary?.verified_areas
+                    ? num(summary.verified_areas)
+                    : l("তথ্য নেই", "No data")}
+                </strong>
+                <span>{l("এলাকা খুঁজুন", "Find an area")} →</span>
+              </Link>
+              <Link to="/notices">
+                <span>{l("যাচাই করা নোটিশ", "Verified notices")}</span>
+                <strong>
+                  {summary?.verified_notices != null &&
+                  (summary.verified_notices > 0 ||
+                    summary.notice_source_status?.checked_at)
+                    ? num(summary.verified_notices)
+                    : l("তথ্য নেই", "No data")}
+                </strong>
+                <span>{l("সময়সূচি দেখুন", "View schedules")} →</span>
+              </Link>
+            </div>
+          )}
           <p>
             {l(
               "ঘোষিত সময়সূচি থেকে কোনো এলাকার বর্তমান বিদ্যুৎ পরিস্থিতি নিশ্চিত করা যায় না।",

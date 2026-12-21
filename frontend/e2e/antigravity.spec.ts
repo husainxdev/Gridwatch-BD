@@ -1,3 +1,4 @@
+import { openSettings } from "./site-menu";
 import { expect, test } from "@playwright/test";
 
 test("neighborhood selection updates status and keeps report controls visible", async ({
@@ -123,12 +124,13 @@ test("earlier intervals remain visible without a recent report and map choices f
       },
     });
   });
-  await page.goto("/");
-  const choices = page.locator(".civic-hero .ward-shortcuts button");
+  await page.goto("/services?section=reports");
+  const choices = page.locator(".ward-shortcuts button");
   await choices.nth(1).click();
-  await expect(
-    page.locator(".civic-hero .ward-shortcuts button").nth(1),
-  ).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".ward-shortcuts button").nth(1)).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await page.locator("details.area-pulse-details summary").click();
   await expect(page.locator(".pulse-columns strong")).toHaveText([
     "২",
@@ -154,6 +156,7 @@ test("the shared desktop location control opens from each page and returns keybo
   await page.setViewportSize({ width: 1440, height: 900 });
   for (const path of ["/areas", "/notices", "/help", "/login", "/tools"]) {
     await page.goto(path);
+    await openSettings(page);
     const picker = page.locator(".area-ribbon .header-area");
     await expect(picker).toBeEnabled();
     await picker.focus();
@@ -165,7 +168,7 @@ test("the shared desktop location control opens from each page and returns keybo
     await expect(picker).toBeFocused();
     await expect(
       page.locator("#emergency-contact a[href^='tel:']"),
-    ).toHaveCount(4);
+    ).toHaveCount(2);
   }
 });
 

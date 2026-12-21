@@ -38,6 +38,10 @@ jobs:
           docker compose up -d --wait db
       - run: npm ci --prefix frontend
       - run: node frontend/node_modules/@playwright/test/cli.js install --with-deps chromium
+      - name: Provide Bengali system glyphs for slow-network and offline checks
+        run: |
+          sudo apt-get install -y --no-install-recommends fonts-noto-core
+          fc-match -f "%{family}" "Noto Sans Bengali" | grep -F "Noto Sans Bengali"
       - id: tests
         run: backend/.venv/bin/python scripts/browser-test.py --forbid-only --reporter=line,github --shard=${{ inputs.shard }}/4
       - if: always()

@@ -13,7 +13,7 @@ test("homepage shows one localized retry state on notice failure", async ({
     }),
   );
   await page.goto("/");
-  const board = page.locator("#schedule-panel");
+  const board = page.locator(".coverage-summary");
   await expect(board.locator(".power-notice-error strong")).toHaveText(
     "নোটিশ আনা যায়নি",
   );
@@ -41,11 +41,13 @@ test("missing homepage data produces one retry card in place of statistics", asy
     );
   }
   await page.goto("/");
-  const board = page.locator("#schedule-panel");
+  const board = page.locator(".coverage-summary");
   await expect(
     board.getByRole("button", { name: "আবার চেষ্টা করুন" }),
   ).toHaveCount(1);
-  await expect(page.locator(".civic-trust-stats, .civic-daily")).toHaveCount(0);
+  await expect(
+    page.locator(".coverage-metrics, .civic-trust-stats, .civic-daily"),
+  ).toHaveCount(0);
   await expect(
     page.getByText("আগের হিসাব দেখানো হচ্ছে।", { exact: false }),
   ).toHaveCount(0);

@@ -15,25 +15,22 @@ for (const width of [320, 390, 768, 1440]) {
         route.fulfill({ body: "Map provider blocked for isolated UI test" }),
     );
     await page.goto("/");
-    await expect(page.locator(".emergency-header-link")).toBeVisible();
-    if (width <= 900) {
-      const header = page.locator(".civic-header");
-      await expect(
-        header.getByRole("link", { name: "জরুরি কল" }),
-      ).toBeVisible();
+    const header = page.getByRole("banner");
+    await expect(page.locator(".report-actions .btn-report")).toHaveCount(3);
+    if (width <= 900)
       expect((await header.boundingBox())!.height).toBeLessThanOrEqual(76);
-    }
-    await expect(page.locator("#quick-report")).toBeVisible();
-    const mobile = page.locator(".civic-mobile-bottom");
-    if (width <= 900) {
-      await expect(mobile).toBeVisible();
-      await expect(mobile.getByRole("link")).toHaveCount(4);
-      await expect(
-        mobile.getByRole("link", { name: "রিপোর্ট" }),
-      ).toHaveAttribute("href", "/#quick-report");
-    } else {
-      await expect(mobile).toBeHidden();
-    }
+    await openSettings(page);
+    await expect(header.locator('a[href="tel:999"]')).toBeVisible();
+    await expect(header.locator('a[href="tel:16200"]')).toBeVisible();
+    await expect(header.getByRole("navigation").getByRole("link")).toHaveCount(
+      6,
+    );
+    await header.getByRole("link", { name: "সব সেবা" }).click();
+    const services = page.getByRole("navigation", { name: "সেবা বাছুন" });
+    await expect(
+      services.getByRole("link", { name: "রিপোর্ট", exact: true }),
+    ).toHaveAttribute("href", /section=reports/);
+    await services.getByRole("link", { name: "মানচিত্র" }).click();
     const map = page.locator(".civic-city-map");
     const toggle = map.getByRole("button", { name: "মানচিত্র চালু করুন" });
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
@@ -48,6 +45,8 @@ for (const width of [320, 390, 768, 1440]) {
       "href",
       "https://www.openstreetmap.org/#map=13/24.8992/91.8685",
     );
+    await services.getByRole("link", { name: "সহায়তা" }).click();
+    await expect(page.locator(".civic-how li")).toHaveCount(3);
     for (const step of await page.locator(".civic-how li").all()) {
       const circle = await step.locator(".civic-step-number").boundingBox();
       const title = await step.locator("h3").boundingBox();
@@ -56,7 +55,7 @@ for (const width of [320, 390, 768, 1440]) {
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(width);
-    for (const number of ["999", "16200", "16899", "16999"]) {
+    for (const number of ["999", "16200"]) {
       await expect(
         page.locator(`#emergency-contact a[href="tel:${number}"]`),
       ).toHaveCount(1);

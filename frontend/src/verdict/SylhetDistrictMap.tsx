@@ -186,15 +186,18 @@ export function SylhetDistrictMap() {
               <a
                 key={en}
                 href={details(locationId)}
-                aria-label={l(bn, en)}
+                aria-label={
+                  city
+                    ? l("সিলেট শহর", "Sylhet City")
+                    : `${l(bn, en)} ${amount}`
+                }
                 data-region={en}
-                aria-description={amount}
+                aria-description={city ? amount : undefined}
                 className={
                   city ? "sylhet-district-city" : "sylhet-district-place"
                 }
               >
-                <title>{`${l(bn, en)}: ${amount}`}</title>
-                <g transform={`translate(${x} ${y})`}>
+                <g transform={`translate(${x} ${y})`} aria-hidden="true">
                   <circle className="sylhet-map-halo" r={city ? 18 : 10} />
                   {!city && <circle className="sylhet-map-pin" r={2} />}
                 </g>
@@ -213,7 +216,7 @@ export function SylhetDistrictMap() {
                           lengthAdjust="spacingAndGlyphs"
                         >
                           {l("সিলেট", "Sylhet")}
-                        </tspan>
+                        </tspan>{" "}
                         <tspan
                           x="0"
                           y="9"
@@ -226,7 +229,7 @@ export function SylhetDistrictMap() {
                     ) : (
                       l(bn, en)
                     )}
-                  </text>
+                  </text>{" "}
                   {!city && (
                     <text
                       className="sylhet-map-amount"
