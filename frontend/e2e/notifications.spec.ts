@@ -81,7 +81,15 @@ test("site inbox, read state, notice link and per-area preferences", async ({
     ).ok(),
   ).toBeTruthy();
 
+  async function openSettings() {
+    const banner = page.getByRole("banner");
+    await banner.getByRole("button", { name: "মেনু খুলুন" }).click();
+    const settings = banner.locator("details.site-menu-more");
+    if ((await settings.getAttribute("open")) === null)
+      await settings.locator("summary").click();
+  }
   await page.reload();
+  await openSettings();
   const bell = page
     .getByRole("banner")
     .getByRole("link", { name: "নোটিফিকেশন, ১টি অপঠিত" });
@@ -94,13 +102,21 @@ test("site inbox, read state, notice link and per-area preferences", async ({
   await expect(item.getByText("পরীক্ষামূলক জেলা")).toBeVisible();
   await expect(item.locator("time")).toHaveAttribute("datetime", /T/);
   await item.getByRole("button", { name: "পড়া হিসেবে চিহ্নিত করুন" }).click();
+  await openSettings();
+  await expect(
+    page
+      .getByRole("banner")
+      .getByRole("link", { name: "নোটিফিকেশন", exact: true }),
+  ).toBeVisible();
   await expect(bell).toHaveCount(0);
+  await page.keyboard.press("Escape");
   await expect(item.getByText("অপঠিত", { exact: true })).toHaveCount(0);
   await item.getByRole("link", { name: title }).click();
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
   await expect(
     page.getByRole("link", { name: "মূল উৎস", exact: true }),
   ).toHaveAttribute("href", "https://example.com/inbox-test");
+  await openSettings();
   await page
     .getByRole("banner")
     .getByRole("link", { name: "নোটিফিকেশন", exact: true })

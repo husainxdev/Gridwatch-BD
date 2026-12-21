@@ -2536,3 +2536,33 @@ dialog.reading-panel {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Keep headings legible over the varying page backdrop in both themes. */
+#gw
+  .services
+  :is(
+    #meaning-title,
+    #directory-notes,
+    #faq-title,
+    .office-notice-count,
+    summary > span > strong
+  ) {
+  width: fit-content;
+  max-width: 100%;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background-color: #fff;
+  color: #18181b;
+}
+#gw[data-theme="dark"]
+  .services
+  :is(
+    #meaning-title,
+    #directory-notes,
+    #faq-title,
+    .office-notice-count,
+    summary > span > strong
+  ) {
+  background-color: #211e2a;
+  color: #fafafa;
+}
