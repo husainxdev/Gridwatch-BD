@@ -20,7 +20,7 @@ export function VillageDetail({
         <a
           className="village-detail-back"
           href={
-            "/?village=" +
+            "/services?section=find&village=" +
             encodeURIComponent(name) +
             "#nearby-village-directory"
           }

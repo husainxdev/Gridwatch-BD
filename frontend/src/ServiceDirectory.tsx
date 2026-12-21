@@ -31,6 +31,8 @@ import {
   RecordCard,
 } from "./components/ui";
 import { Link, useSearchParams } from "./navigation";
+import { NearbyVillageDirectory } from "./verdict/NearbyVillageDirectory";
+import { NearbyWardCompare } from "./verdict/NearbyWardCompare";
 import { useOverviewData } from "./overview-data";
 
 const labels: Record<string, string> = {
@@ -159,7 +161,20 @@ export function ServiceDirectory() {
           );
         })}
       </nav>
-      {section === "find" && <AreaFinder cities={summary.data?.quick_cities} />}
+      {section === "find" && (
+        <>
+          <AreaFinder cities={summary.data?.quick_cities} />
+          <section className="panel nearby-place-columns">
+            <NearbyWardCompare
+              en={!bn}
+              selectedId={
+                selection.area?.kind === "ward" ? selection.area.id : undefined
+              }
+            />
+            <NearbyVillageDirectory en={!bn} />
+          </section>
+        </>
+      )}
       {section === "reports" && (
         <>
           {!selected && (

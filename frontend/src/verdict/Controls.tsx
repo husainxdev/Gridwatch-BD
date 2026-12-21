@@ -97,7 +97,7 @@ export function Search({ select }: { select: (id: string) => void }) {
       window.location.assign("/villages/" + encodeURIComponent(v.id));
       return;
     }
-    const url = new URL(window.location.href);
+    const url = new URL("/services?section=find", window.location.origin);
     url.searchParams.set("village", term);
     url.hash = "nearby-village-directory";
     window.location.assign(url.toString());

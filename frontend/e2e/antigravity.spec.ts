@@ -21,10 +21,15 @@ test("neighborhood selection updates status and keeps report controls visible", 
   for (const width of [320, 375, 768, 1440, 1920]) {
     await page.setViewportSize({ width, height: 920 });
     const sections = panels.locator(":scope > *");
-    await expect(sections).toHaveCount(3);
+    await expect(sections).toHaveCount(2);
+    await expect(
+      panels.locator("#schedule-panel, .nearby-place-columns"),
+    ).toHaveCount(0);
+    await expect(panels.locator('a[href="/notices"]')).toBeVisible();
+    await expect(panels.locator('a[href="/areas"]')).toBeVisible();
     for (const section of await sections.all())
       await expect(section).toBeVisible();
-    const columns = panels.locator(".nearby-place-columns");
+    const columns = panels.locator(".coverage-metrics");
     await expect(columns.locator(":scope > *")).toHaveCount(2);
     expect(
       await columns.evaluate((el) => {
