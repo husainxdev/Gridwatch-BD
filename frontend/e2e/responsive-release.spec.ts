@@ -81,10 +81,10 @@ test("home shows verified coverage and keeps village search and ward comparison 
   ).toHaveCount(0);
   await expect(page.locator("#sylhet-neighborhood-map")).toBeVisible();
   await page.goto(
-    "/services?section=find&village=Abakarpur#nearby-village-directory",
+    "/services?section=find&village=Abakrapur#nearby-village-directory",
   );
   await expect(page.locator("#nearby-compare-title")).toBeVisible();
   await expect(page.locator("#nearby-village-directory")).toContainText(
-    "Abakarpur",
+    "Abakrapur",
   );
 });
