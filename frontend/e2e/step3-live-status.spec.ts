@@ -14,7 +14,7 @@ test("public area observation expires without a successful network refresh", asy
   expect(registration.status()).toBe(201);
   const token = (await registration.json()).access_token;
   await page.clock.install();
-  await page.goto("/");
+  await page.goto("/services?section=find");
   const search = page.getByRole("search");
   await search
     .getByLabel("এলাকার নাম", { exact: true })
@@ -27,6 +27,7 @@ test("public area observation expires without a successful network refresh", asy
     .click();
   await drawer.getByRole("button", { name: "এই এলাকা বেছে নিন" }).click();
   await expect(drawer).toHaveCount(0);
+  await expect(page).toHaveURL(/[?&]location_id=[^&]+/);
   const area = new URL(page.url()).searchParams.get("location_id");
   expect(area).toBeTruthy();
   expect(
@@ -42,7 +43,7 @@ test("public area observation expires without a successful network refresh", asy
       })
     ).status(),
   ).toBe(201);
-  await page.reload();
+  await page.goto("/services?section=reports&location_id=" + area);
   const status = page.locator(".live-area-status");
   await expect(status).toBeVisible();
   await expect(status).toHaveAttribute(
