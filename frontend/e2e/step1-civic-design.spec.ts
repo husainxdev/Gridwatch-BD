@@ -1,3 +1,4 @@
+import { openSettings } from "./site-menu";
 import { expect, test } from "@playwright/test";
 
 test.use({ reducedMotion: "reduce", serviceWorkers: "block" });
@@ -101,7 +102,7 @@ test("map uses the shared ward without sending a private area to the provider", 
       return route.fulfill({ body: "Map test" });
     },
   );
-  await page.goto("/");
+  await page.goto("/services?section=map");
   const map = page.locator(".civic-city-map");
   expect(embeds).toBe(0);
   await map.getByRole("button", { name: "মানচিত্র চালু করুন" }).click();
@@ -109,7 +110,8 @@ test("map uses the shared ward without sending a private area to the provider", 
   await frame.scrollIntoViewIfNeeded();
   await expect.poll(() => embeds).toBe(1);
   const url = await frame.getAttribute("src");
-  await page.locator(".civic-header .area-ribbon .header-area").click();
+  await openSettings(page);
+  await page.locator(".area-ribbon .header-area").click();
   const drawer = page.getByRole("dialog", { name: "এলাকা বদলান" });
   await drawer.getByLabel("এলাকার নাম খুঁজুন").fill("sylht WaDr 01");
   await drawer
@@ -127,5 +129,5 @@ test("map uses the shared ward without sending a private area to the provider", 
   await expect(map.locator(".map-selection")).toContainText("১ নম্বর ওয়ার্ড");
   await expect(
     map.getByRole("link", { name: "এলাকার খবর দেখুন" }),
-  ).toHaveAttribute("href", "#area-overview");
+  ).toHaveAttribute("href", "?section=notices#area-overview");
 });
