@@ -95,7 +95,7 @@ test("homepage search waits for JavaScript before taking a query", async ({
     await page.goto("/", { waitUntil: "commit" });
     const search = page.getByRole("search");
     await expect(
-      search.getByLabel("এলাকার নাম", { exact: true }),
+      search.getByRole("combobox", { name: "এলাকা খুঁজুন" }),
     ).toBeDisabled();
     await expect(
       search.getByRole("button", { name: "খুঁজুন", exact: true }),
@@ -105,7 +105,9 @@ test("homepage search waits for JavaScript before taking a query", async ({
     unblock();
   }
   const search = page.getByRole("search");
-  await search.getByLabel("এলাকার নাম", { exact: true }).fill("sylht WaDr 01");
+  await search
+    .getByRole("combobox", { name: "এলাকা খুঁজুন" })
+    .fill("sylht WaDr 01");
   await search.getByRole("button", { name: "খুঁজুন", exact: true }).click();
   await expect(
     page.getByRole("listbox").getByRole("option").first(),
