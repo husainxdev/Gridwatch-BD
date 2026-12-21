@@ -1,3 +1,4 @@
+import { openSettings } from "./site-menu";
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { openArea, chooseArea } from "./area-drawer";
@@ -95,6 +96,7 @@ test("account selection is reused across notices, work schedule, and dashboard",
     .click();
   await expect(drawer.locator(".saved-area-chip")).toContainText("ডিফল্ট");
   await page.keyboard.press("Escape");
+  await openSettings(page);
   await page.getByRole("link", { name: "কাজের সময়", exact: true }).click();
   await expect(dashboard).toContainText("পরীক্ষামূলক জেলা");
   await expect(page.getByLabel("এলাকার নাম খুঁজুন")).toHaveCount(0);

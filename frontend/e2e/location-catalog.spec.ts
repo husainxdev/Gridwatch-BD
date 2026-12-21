@@ -1,3 +1,4 @@
+import { openSettings } from "./site-menu";
 import { openArea } from "./area-drawer";
 import { test, expect } from "@playwright/test";
 
@@ -93,7 +94,7 @@ test("source-reviewed Sylhet wards can be found, selected and saved through the 
   await page.goForward();
   await expect(page).toHaveURL(secondWardUrl);
   await expect(page.locator(".selected-area")).toContainText("২ নম্বর ওয়ার্ড");
-  await page.getByRole("button", { name: "মেনু খুলুন" }).click();
+  await openSettings(page);
   await page.getByRole("button", { name: "লগআউট", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "লগইন", exact: true }),

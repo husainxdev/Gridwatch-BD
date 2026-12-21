@@ -1,3 +1,4 @@
+import { openSettings } from "./site-menu";
 import { expectNoStoredSession } from "./session-storage";
 import { test, expect } from "@playwright/test";
 test("two tabs coordinate refresh and logout without persisting tokens", async ({
@@ -93,6 +94,7 @@ test("two tabs coordinate refresh and logout without persisting tokens", async (
     other.getByRole("heading", { name: "সংরক্ষিত কাজ নেই", exact: true }),
   ).toBeVisible();
   const intended = new URL(other.url());
+  await openSettings(page);
   await page.getByRole("button", { name: "লগআউট", exact: true }).click();
   await expect(other).toHaveURL(/\/login\?next=/);
   expect(new URL(other.url()).searchParams.get("next")).toBe(

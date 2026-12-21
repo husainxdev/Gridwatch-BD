@@ -223,3 +223,10 @@
   margin-block-end: 0;
   font-size: 0.87rem;
 }
+
+/* Reserve two lines while the Bangla font loads on narrow screens. */
+@media (max-width: 480px) {
+  .page :global(.notice-explainer) {
+    min-block-size: 2lh;
+  }
+}

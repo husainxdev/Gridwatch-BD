@@ -91,6 +91,7 @@ export function CivicShell({ children }: { children: ReactNode }) {
     setSigningOut(true);
     try {
       await signOut();
+      setOpenFor(null);
       toast.success(t("লগআউট হয়েছে"));
     } catch (error) {
       toast.error((error as Error).message);

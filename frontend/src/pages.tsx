@@ -711,20 +711,7 @@ function NoticeResults({
     notices.data.source_status.state === "unchecked";
   return (
     <>
-      <section
-        className="notice-overview"
-        aria-label={en ? "Area schedule" : "এলাকার সময়সূচি"}
-      >
-        {heading}
-        {!waiting && area && (
-          <NoticePlanWeek
-            area={area}
-            selectedDay={view === "announced" ? day : ""}
-            onSelect={(value) => changeFilters("announced", value)}
-          />
-        )}
-      </section>
-      {!!area && !waiting && <UpcomingAreaNotice area={area} />}
+      <div className="notice-overview">{heading}</div>
       <section className="notice-filters">
         <p className="hint notice-explainer">
           {t("ঘোষিত সময়সূচি বাস্তব বিদ্যুৎ বন্ধ বা ফেরার প্রমাণ নয়।")}
@@ -756,8 +743,14 @@ function NoticeResults({
             {en ? "Clear selected date" : "তারিখ বাছাই সরান"} · {day}
           </Button>
         )}
-        {!waiting && area && (
-          <NoticeShareLink area={area} day={day} view={view} />
+        {waiting ? (
+          <div aria-hidden="true">
+            <Button type="button" disabled className="btn-outline">
+              {en ? "Copy notice link" : "নোটিশের লিংক কপি করুন"}
+            </Button>
+          </div>
+        ) : (
+          area && <NoticeShareLink area={area} day={day} view={view} />
         )}
         <form
           className="filter-row"
@@ -879,6 +872,23 @@ function NoticeResults({
         onChange={setPage}
         disabled={pending || !notices.data}
       />
+      {/* Keep asynchronous schedule panels below the fixed results region. */}
+      {!!area && !waiting && (
+        <>
+          {" "}
+          <section
+            className="notice-overview"
+            aria-label={en ? "Area schedule" : "এলাকার সময়সূচি"}
+          >
+            <NoticePlanWeek
+              area={area}
+              selectedDay={view === "announced" ? day : ""}
+              onSelect={(value) => changeFilters("announced", value)}
+            />
+          </section>
+          <UpcomingAreaNotice area={area} />
+        </>
+      )}
     </>
   );
 }
