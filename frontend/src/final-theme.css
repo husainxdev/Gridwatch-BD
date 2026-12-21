@@ -1791,3 +1791,10 @@ body {
 :root[data-low-data="true"] #gw .hero-card {
   backdrop-filter: none;
 }
+
+.services .explorer-pager > span {
+  background-color: var(--surface-solid);
+  color: var(--text);
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.5rem;
+}

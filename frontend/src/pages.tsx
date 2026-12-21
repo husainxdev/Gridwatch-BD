@@ -572,31 +572,31 @@ export function NoticeBoard() {
       <PageHeading>{t("নোটিশ ও ঘোষণা")}</PageHeading>
     </AreaPageBanner>
   );
-  return selection.loading || area ? (
-    <NoticeResults
-      key={area}
-      area={area}
-      waiting={selection.loading}
-      heading={heading}
-    />
-  ) : (
-    <section
-      className="notice-overview"
-      aria-label={en ? "Area schedule" : "এলাকার সময়সূচি"}
-    >
-      {heading}
-      <div className="notice-overview-empty">
-        <EmptyState
-          title={t("আগে এলাকা বেছে নিন")}
-          action={{
-            label: t("এলাকা নির্বাচন করুন"),
-            onClick: (event) => selection.open(event.currentTarget),
-          }}
+  return (
+    <>
+      {" "}
+      <div className="notice-overview">{heading}</div>
+      {selection.loading || area ? (
+        <NoticeResults key={area} area={area} waiting={selection.loading} />
+      ) : (
+        <section
+          className="notice-overview"
+          aria-label={en ? "Area schedule" : "এলাকার সময়সূচি"}
         >
-          {t("আপনার এলাকার ঘোষণা ও মূল উৎস দেখতে একটি এলাকা বেছে নিন।")}
-        </EmptyState>
-      </div>
-    </section>
+          <div className="notice-overview-empty">
+            <EmptyState
+              title={t("আগে এলাকা বেছে নিন")}
+              action={{
+                label: t("এলাকা নির্বাচন করুন"),
+                onClick: (event) => selection.open(event.currentTarget),
+              }}
+            >
+              {t("আপনার এলাকার ঘোষণা ও মূল উৎস দেখতে একটি এলাকা বেছে নিন।")}
+            </EmptyState>
+          </div>
+        </section>
+      )}
+    </>
   );
 }
 
@@ -669,15 +669,7 @@ function UpcomingAreaNotice({ area }: { area: string }) {
   );
 }
 
-function NoticeResults({
-  area,
-  waiting,
-  heading,
-}: {
-  area: string;
-  waiting: boolean;
-  heading: ReactNode;
-}) {
+function NoticeResults({ area, waiting }: { area: string; waiting: boolean }) {
   const t = useTranslations();
   const { locale } = useLanguage();
   const en = locale === "en";
@@ -711,7 +703,6 @@ function NoticeResults({
     notices.data.source_status.state === "unchecked";
   return (
     <>
-      <div className="notice-overview">{heading}</div>
       <section className="notice-filters">
         <p className="hint notice-explainer">
           {t("ঘোষিত সময়সূচি বাস্তব বিদ্যুৎ বন্ধ বা ফেরার প্রমাণ নয়।")}

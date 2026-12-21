@@ -1,4 +1,6 @@
+import { openSettings } from "./site-menu";
 import { test, expect } from "@playwright/test";
+test.use({ serviceWorkers: "block" });
 test("release identity and security headers accompany normal deep-link shells", async ({
   request,
 }) => {
@@ -24,13 +26,20 @@ test("public home uses real published notices and treats backend failure as an e
 }) => {
   let failed = true;
   await page.route(
-    "**/api/notices?page_size=3&include_schedule=true",
+    (url) =>
+      url.pathname === "/api/notices" &&
+      url.searchParams.get("page_size") === "3",
     (route) =>
       failed
         ? route.fulfill({ status: 503, json: { detail: "Controlled failure" } })
         : route.continue(),
   );
   await page.goto("/");
+  await openSettings(page);
+  await page.getByRole("banner").getByRole("link", { name: "সব সেবা" }).click();
+  const switcher = page.getByRole("navigation", { name: "সেবা বাছুন" });
+  await expect(switcher).toBeVisible();
+  await switcher.getByRole("link", { name: "নোটিশ", exact: true }).click();
   await expect(
     page.locator("#area-overview .notice-source-fetch_failed"),
   ).toContainText("নোটিশ আনা যায়নি");

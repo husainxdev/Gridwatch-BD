@@ -81,7 +81,7 @@ test("low-data visitors can still choose to open the map", async ({ page }) => {
     "https://www.openstreetmap.org/export/embed.html?**",
     (route) => route.fulfill({ body: "Isolated map test" }),
   );
-  await page.goto("/");
+  await page.goto("/services?section=map");
   const map = page.locator(".civic-city-map");
   await expect(page.locator("html")).toHaveAttribute("data-low-data", "true");
   await expect(map.locator("iframe")).toHaveCount(0);
