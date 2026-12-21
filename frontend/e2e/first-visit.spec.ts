@@ -24,7 +24,9 @@ test("dated national facts survive API failure, verified ward shortcuts persist 
   await facts.locator("summary").click();
   await expect(facts.locator("tbody tr")).toHaveCount(5);
   await page.goto("/");
-  await expect(page.locator(".national-facts")).toHaveCount(0);
+  await expect(
+    page.locator("#electricity-overview .national-facts"),
+  ).toHaveCount(1);
   const first = page.locator(".ward-shortcuts button").first();
   await expect(first).toHaveText("১ নম্বর ওয়ার্ড");
   for (const width of [320, 375, 768, 1440]) {
