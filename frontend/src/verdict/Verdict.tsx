@@ -1,5 +1,6 @@
 "use client";
 
+import { ElectricityFacts } from "../components/ElectricityFacts";
 import type { HomeSummary } from "../components/CivicHomeSections";
 import { SylhetDistrictMap } from "./SylhetDistrictMap";
 
@@ -598,6 +599,9 @@ export default function Verdict({
       </section>
 
       <section className="bottom-grid">
+        <div id="electricity-overview">
+          <ElectricityFacts showTrend />
+        </div>
         <article
           className="panel coverage-summary"
           aria-labelledby="coverage-title"

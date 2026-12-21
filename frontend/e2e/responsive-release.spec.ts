@@ -88,3 +88,30 @@ test("home shows verified coverage and keeps village search and ward comparison 
     "Abakrapur",
   );
 });
+
+test("dated World Bank chart switches metrics and exposes its sources offline", async ({
+  page,
+}) => {
+  await page.route("**/national-electricity", (r) => r.abort());
+  await page.goto("/#electricity-overview");
+  const panel = page.locator("#electricity-overview");
+  await expect(panel.getByRole("heading")).toContainText("২০২৪");
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height: 850 });
+    await panel.getByRole("button", { name: "মাথাপিছু বার্ষিক ইউনিট" }).click();
+    const values = panel.locator(".trend-bars strong");
+    await expect(values).toHaveCount(5);
+    await expect(values.last()).toHaveText("৬৩২");
+    await panel.getByRole("button", { name: "বিদ্যুৎ সুবিধা" }).click();
+    await expect(values.last()).toHaveText("৯৯.৫%");
+    await panel.locator("summary").click();
+    await expect(panel.locator("tbody tr")).toHaveCount(5);
+    await expect(
+      panel.locator('a[href^="https://data.worldbank.org/"]'),
+    ).toHaveCount(2);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+    await panel.locator("summary").click();
+  }
+});
