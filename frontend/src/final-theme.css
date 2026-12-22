@@ -1824,3 +1824,10 @@ body {
   font-size: 0.75rem;
   background: transparent;
 }
+
+#gw .services .ward-shortcuts > strong {
+  background-color: var(--surface-solid);
+  color: var(--text);
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.5rem;
+}
