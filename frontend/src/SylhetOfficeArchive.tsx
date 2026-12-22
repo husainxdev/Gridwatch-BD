@@ -28,6 +28,9 @@ export function SylhetOfficeArchive() {
       id="sylhet-offices"
       aria-labelledby="sylhet-office-title"
     >
+      <span className="notice-section-label">
+        {l("দাপ্তরিক আর্কাইভ", "Official archive")}
+      </span>
       <h2 id="sylhet-office-title">
         {l("সিলেটের বিদ্যুৎ অফিসের নোটিশ", "Sylhet utility notice boards")}
       </h2>
@@ -46,7 +49,9 @@ export function SylhetOfficeArchive() {
           <details key={office.id}>
             <summary>
               <strong>{l(names[office.id] ?? office.name, office.name)}</strong>
-              <span>{num(office.items.length)}</span>
+              <span className="office-notice-count">
+                {num(office.items.length)} {l("টি", "entries")}
+              </span>
             </summary>
             {!office.available || !office.complete ? (
               <p>

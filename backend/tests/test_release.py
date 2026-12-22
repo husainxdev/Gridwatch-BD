@@ -301,7 +301,7 @@ def test_backup_restore_populated_upgrade_and_target_guards(
                     db.execute(
                         text("SELECT version_num FROM alembic_version")
                     ).scalar_one()
-                    == "0017"
+                    == "0018"
                 )
                 row = db.execute(
                     text("SELECT label,is_default FROM saved_areas WHERE user_id=:id"),
@@ -853,12 +853,16 @@ def test_index_only_rollout_keeps_search_ready_and_reports_real_version(
             for direction, version in [
                 ("upgrade", "0016"),
                 ("upgrade", "0017"),
+                ("upgrade", "0018"),
                 ("downgrade", "0016"),
             ]:
                 migrate(direction, version)
                 response = client.get("/api/health/ready")
                 assert response.status_code == 200
                 assert response.json()["schema"] == version
+                assert client.get("/api/reports/capabilities").json() == {
+                    "fluctuating": version == "0018"
+                }
                 assert client.get("/api/areas/suggest?q=Sylhet").status_code == 200
                 with engine.connect() as db:
                     assert (
@@ -873,7 +877,7 @@ def test_index_only_rollout_keeps_search_ready_and_reports_real_version(
                         db.scalar(
                             text("SELECT to_regclass('ix_notices_public_created')")
                         )
-                    ) == (version == "0017")
+                    ) == (version in {"0017", "0018"})
     finally:
         app.dependency_overrides.clear()
         app.dependency_overrides.update(previous)

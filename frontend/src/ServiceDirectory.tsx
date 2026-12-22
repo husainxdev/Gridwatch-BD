@@ -31,6 +31,8 @@ import {
   RecordCard,
 } from "./components/ui";
 import { Link, useSearchParams } from "./navigation";
+import { NearbyVillageDirectory } from "./verdict/NearbyVillageDirectory";
+import { NearbyWardCompare } from "./verdict/NearbyWardCompare";
 import { useOverviewData } from "./overview-data";
 
 const labels: Record<string, string> = {
@@ -39,6 +41,12 @@ const labels: Record<string, string> = {
   restoration_reports: "বিদ্যুৎ আছে বলে রিপোর্ট এসেছে",
   no_recent_reports: "সাম্প্রতিক পর্যবেক্ষণ নেই",
 };
+
+import { WardShortcuts, useVerifiedWards } from "./components/ElectricityFacts";
+
+function ReportWards() {
+  return <WardShortcuts wards={useVerifiedWards()} />;
+}
 
 export function ServiceDirectory() {
   const { locale } = useLanguage();
@@ -159,9 +167,23 @@ export function ServiceDirectory() {
           );
         })}
       </nav>
-      {section === "find" && <AreaFinder cities={summary.data?.quick_cities} />}
+      {section === "find" && (
+        <>
+          <AreaFinder cities={summary.data?.quick_cities} />
+          <section className="panel nearby-place-columns">
+            <NearbyWardCompare
+              en={!bn}
+              selectedId={
+                selection.area?.kind === "ward" ? selection.area.id : undefined
+              }
+            />
+            <NearbyVillageDirectory en={!bn} />
+          </section>
+        </>
+      )}
       {section === "reports" && (
         <>
+          <ReportWards />
           {!selected && (
             <div className="panel">
               <h2>{bn ? "আপনার এলাকার রিপোর্ট" : "Your area reports"}</h2>

@@ -24,7 +24,10 @@ test("dated national facts survive API failure, verified ward shortcuts persist 
   await facts.locator("summary").click();
   await expect(facts.locator("tbody tr")).toHaveCount(5);
   await page.goto("/");
-  await expect(page.locator(".national-facts")).toHaveCount(0);
+  await expect(
+    page.locator("#electricity-overview .national-facts"),
+  ).toHaveCount(1);
+  await page.goto("/services?section=reports");
   const first = page.locator(".ward-shortcuts button").first();
   await expect(first).toHaveText("১ নম্বর ওয়ার্ড");
   for (const width of [320, 375, 768, 1440]) {
@@ -36,7 +39,7 @@ test("dated national facts survive API failure, verified ward shortcuts persist 
     ).toBeTruthy();
   }
   await first.click();
-  await expect(page.locator(".shared-area")).toContainText("১ নম্বর ওয়ার্ড");
+  await expect(first).toHaveAttribute("aria-pressed", "true");
   const glance = page.getByRole("region", { name: "এলাকার খবর এক নজরে" });
   await expect(glance).toContainText("এই এলাকার পরের কোনো ঘোষণা পাওয়া যায়নি।");
   await expect(glance.locator(".live-area-status")).toHaveAttribute(
@@ -95,7 +98,7 @@ test("homepage search waits for JavaScript before taking a query", async ({
     await page.goto("/", { waitUntil: "commit" });
     const search = page.getByRole("search");
     await expect(
-      search.getByLabel("এলাকার নাম", { exact: true }),
+      search.getByRole("combobox", { name: "এলাকা খুঁজুন" }),
     ).toBeDisabled();
     await expect(
       search.getByRole("button", { name: "খুঁজুন", exact: true }),
@@ -105,7 +108,9 @@ test("homepage search waits for JavaScript before taking a query", async ({
     unblock();
   }
   const search = page.getByRole("search");
-  await search.getByLabel("এলাকার নাম", { exact: true }).fill("sylht WaDr 01");
+  await search
+    .getByRole("combobox", { name: "এলাকা খুঁজুন" })
+    .fill("sylht WaDr 01");
   await search.getByRole("button", { name: "খুঁজুন", exact: true }).click();
   await expect(
     page.getByRole("listbox").getByRole("option").first(),

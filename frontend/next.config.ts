@@ -11,6 +11,12 @@ if (netlify && process.env.CONTEXT !== "production") {
 const apiTarget = process.env.GRIDWATCH_API_TARGET || "http://127.0.0.1:8000";
 const url = new URL(apiTarget);
 if (
+  process.env.GRIDWATCH_TEST_BUILD === "1" &&
+  !["127.0.0.1", "localhost", "[::1]"].includes(url.hostname)
+) {
+  throw new Error("Browser tests require a loopback API");
+}
+if (
   !["http:", "https:"].includes(url.protocol) ||
   url.username ||
   url.password ||

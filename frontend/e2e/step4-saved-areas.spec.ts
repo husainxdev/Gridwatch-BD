@@ -1,3 +1,4 @@
+import { openSettings } from "./site-menu";
 import { expect, test } from "@playwright/test";
 import { chooseArea } from "./area-drawer";
 
@@ -42,7 +43,11 @@ test("saved areas switch with one click and retain selection after reload", asyn
     .toBe(firstId);
   await page.reload();
   await expect(first).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("link", { name: "নোটিশ", exact: true }).click();
+  await openSettings(page);
+  await page
+    .getByRole("banner")
+    .getByRole("link", { name: "বিজ্ঞপ্তি", exact: true })
+    .click();
   await expect(first).toHaveAttribute("aria-pressed", "true");
 });
 

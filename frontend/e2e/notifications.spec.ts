@@ -1,3 +1,4 @@
+import { openSettings } from "./site-menu";
 import { expect, test } from "@playwright/test";
 import { chooseArea } from "./area-drawer";
 
@@ -82,6 +83,7 @@ test("site inbox, read state, notice link and per-area preferences", async ({
   ).toBeTruthy();
 
   await page.reload();
+  await openSettings(page);
   const bell = page
     .getByRole("banner")
     .getByRole("link", { name: "নোটিফিকেশন, ১টি অপঠিত" });
@@ -94,13 +96,21 @@ test("site inbox, read state, notice link and per-area preferences", async ({
   await expect(item.getByText("পরীক্ষামূলক জেলা")).toBeVisible();
   await expect(item.locator("time")).toHaveAttribute("datetime", /T/);
   await item.getByRole("button", { name: "পড়া হিসেবে চিহ্নিত করুন" }).click();
+  await openSettings(page);
+  await expect(
+    page
+      .getByRole("banner")
+      .getByRole("link", { name: "নোটিফিকেশন", exact: true }),
+  ).toBeVisible();
   await expect(bell).toHaveCount(0);
+  await page.keyboard.press("Escape");
   await expect(item.getByText("অপঠিত", { exact: true })).toHaveCount(0);
   await item.getByRole("link", { name: title }).click();
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
   await expect(
     page.getByRole("link", { name: "মূল উৎস", exact: true }),
   ).toHaveAttribute("href", "https://example.com/inbox-test");
+  await openSettings(page);
   await page
     .getByRole("banner")
     .getByRole("link", { name: "নোটিফিকেশন", exact: true })

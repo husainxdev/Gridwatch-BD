@@ -13,7 +13,7 @@ export function HomeOverview({
 }) {
   const [params] = useSearchParams();
   const {
-    selected,
+    summary,
     snapshot,
     communityFresh,
     failed,
@@ -29,7 +29,7 @@ export function HomeOverview({
       samplePreview={samplePreview}
       initialTime={initialTime}
       failed={failed || board.stale}
-      unselectedNoticeFailed={!selected && failed}
+      summary={summary.stale ? null : summary.data}
       refresh={refresh}
       refreshing={refreshing}
     />

@@ -1,9 +1,10 @@
+import { openSettings } from "./site-menu";
 import { chooseArea } from "./area-drawer";
 import { test, expect } from "@playwright/test";
 test("admin publication and personal outage restoration use real backend", async ({
   page,
 }) => {
-  page.on("dialog", (dialog) => dialog.accept());
+  test.setTimeout(60_000);
   await page.goto("/login");
   await page.locator("input[name=email]").fill("phase-admin@example.com");
   await page
@@ -34,8 +35,13 @@ test("admin publication and personal outage restoration use real backend", async
   await page.goto("/admin");
   await page.getByRole("button", { name: "নোটিশ", exact: true }).click();
   const noticeRow = page.locator(".record").filter({ hasText: ids.title });
-  await noticeRow.getByRole("button", { name: "প্রকাশ", exact: true }).click();
-  await expect(noticeRow.getByText("প্রকাশিত · সংস্করণ ৩")).toBeVisible();
+  await test.step("Publish the verified notice in the admin UI", async () => {
+    await expect(noticeRow.getByText("খসড়া · সংস্করণ ২")).toBeVisible();
+    await noticeRow
+      .getByRole("button", { name: "প্রকাশ", exact: true })
+      .click({ timeout: 10_000 });
+    await expect(noticeRow.getByText("প্রকাশিত · সংস্করণ ৩")).toBeVisible();
+  });
   const schedule = await page.evaluate(async ({ notice, area }) => {
     const { api } = window.__gridwatchTest!;
     const start = new Date(Date.now() + 3600000).toISOString(),
@@ -52,11 +58,27 @@ test("admin publication and personal outage restoration use real backend", async
   }, ids);
   await page.getByRole("button", { name: "সময়সূচি", exact: true }).click();
   const row = page.locator(`[data-schedule-id="${schedule.id}"]`);
-  await row.getByRole("button", { name: "প্রকাশ", exact: true }).click();
+  const confirmation = page
+    .waitForEvent("dialog", { timeout: 10_000 })
+    .then(async (dialog) => {
+      await dialog.accept();
+      expect(dialog.type()).toBe("confirm");
+    });
+  await Promise.all([
+    confirmation,
+    row.getByRole("button", { name: "প্রকাশ", exact: true }).click(),
+  ]);
   await expect(row.getByText("প্রকাশিত · সংস্করণ ২")).toBeVisible();
+  await openSettings(page);
+  const logout = page.waitForResponse(
+    (r) =>
+      new URL(r.url()).pathname === "/api/auth/logout" &&
+      r.request().method() === "POST",
+  );
   await page.getByRole("button", { name: "লগআউট", exact: true }).click();
-  // Full-document navigation must wait for confirmed server-side logout,
-  // otherwise it can cancel the queued session request before it is sent.
+  expect((await logout).ok()).toBe(true);
+  await expect(page.getByText("লগআউট হয়েছে", { exact: true })).toBeVisible();
+  await openSettings(page);
   await expect(
     page.getByRole("banner").getByRole("link", { name: "লগইন", exact: true }),
   ).toBeVisible();
@@ -70,16 +92,25 @@ test("admin publication and personal outage restoration use real backend", async
   await expect(
     page.getByRole("heading", { name: /, Observation$/ }),
   ).toBeVisible();
+  const restored = page.waitForResponse(
+    (r) => new URL(r.url()).pathname === "/api/auth/refresh",
+  );
   await page.goto(`/notices?location_id=${ids.area}`);
-  // Allow cookie rotation/session restoration to finish before the next
-  // deliberate full-document navigation (the app normally uses Next links).
-  await expect(page.locator(".account-name")).toHaveText("Observation");
-  await expect(page.getByText("Fictional browser notice")).toBeVisible();
+  // Notices no longer displays the account greeting. Check the restored identity directly.
+  const session = await restored;
+  expect(session.ok()).toBe(true);
+  expect((await session.json()).user.display_name).toBe("Observation tester");
+  await expect(
+    page.getByRole("heading", { name: ids.title, exact: true }),
+  ).toBeVisible();
 
-  const sourceRecord = page
-    .locator(".notice-result-card")
-    .filter({ has: page.locator('a[href="https://example.com/browser.pdf"]') });
+  const sourceRecord = page.locator(".notice-result-card").filter({
+    has: page.getByRole("heading", { name: ids.title, exact: true }),
+  });
   await expect(sourceRecord).toContainText("পরীক্ষামূলক জেলা");
+  await expect(
+    sourceRecord.getByRole("link", { name: "মূল নোটিশ খুলুন" }),
+  ).toHaveAttribute("href", "https://example.com/browser.pdf");
   await expect(
     sourceRecord.getByRole("link", { name: "মূল নোটিশ খুলুন" }),
   ).toHaveAttribute("target", "_blank");

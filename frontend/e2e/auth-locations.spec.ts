@@ -1,3 +1,4 @@
+import { openSettings } from "./site-menu";
 import { expectNoStoredSession } from "./session-storage";
 import { chooseArea, openArea } from "./area-drawer";
 import { test, expect } from "@playwright/test";
@@ -91,13 +92,7 @@ for (const width of [1440, 390]) {
         () => document.documentElement.scrollWidth > innerWidth,
       ),
     ).toBe(false);
-    if (
-      !(await page
-        .getByRole("button", { name: "লগআউট", exact: true })
-        .isVisible())
-    ) {
-      await page.getByRole("button", { name: "মেনু খুলুন" }).click();
-    }
+    await openSettings(page);
     await page.getByRole("button", { name: "লগআউট", exact: true }).click();
     await expect(
       page.getByRole("heading", { name: "লগইন", exact: true }),
@@ -113,13 +108,7 @@ for (const width of [1440, 390]) {
     await settings.getByRole("button", { name: "সরান", exact: true }).click();
     await expect(settings.locator(".saved-area-chip")).toHaveCount(0);
     await page.keyboard.press("Escape");
-    if (
-      !(await page
-        .getByRole("button", { name: "লগআউট", exact: true })
-        .isVisible())
-    ) {
-      await page.getByRole("button", { name: "মেনু খুলুন" }).click();
-    }
+    await openSettings(page);
     await page.getByRole("button", { name: "লগআউট", exact: true }).click();
     await expect(
       page.getByRole("heading", { name: "লগইন", exact: true }),

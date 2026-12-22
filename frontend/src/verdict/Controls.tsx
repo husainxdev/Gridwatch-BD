@@ -68,6 +68,8 @@ function spellingDistance(left: string, right: string) {
 export function Search({ select }: { select: (id: string) => void }) {
   const { l, name, en } = useLabels();
   const input = useRef<HTMLInputElement>(null);
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const [query, setQuery] = useState(""),
     [active, setActive] = useState(-1),
     [open, setOpen] = useState(false);
@@ -95,7 +97,7 @@ export function Search({ select }: { select: (id: string) => void }) {
       window.location.assign("/villages/" + encodeURIComponent(v.id));
       return;
     }
-    const url = new URL(window.location.href);
+    const url = new URL("/services?section=find", window.location.origin);
     url.searchParams.set("village", term);
     url.hash = "nearby-village-directory";
     window.location.assign(url.toString());
@@ -304,15 +306,25 @@ export function Search({ select }: { select: (id: string) => void }) {
   }
   const shown = open && !!term;
   return (
-    <div className="search-wrap">
+    <div className="search-wrap" role="search" aria-busy={!ready}>
       <div className="search-input-box">
-        <span className="search-icon">
+        <button
+          className="search-icon"
+          type="button"
+          disabled={!ready}
+          aria-label={l("খুঁজুন", "Search")}
+          onClick={() => {
+            input.current?.focus();
+            setOpen(true);
+          }}
+        >
           <LuSearch size={18} aria-hidden />
-        </span>
+        </button>
         <input
           ref={input}
           className="search-input"
           id="area-search"
+          disabled={!ready}
           autoComplete="off"
           placeholder={l(
             "এলাকা, ওয়ার্ড বা ফিডার খুঁজুন…",

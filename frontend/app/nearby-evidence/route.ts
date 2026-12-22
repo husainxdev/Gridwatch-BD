@@ -1,20 +1,12 @@
 import villageIndex from "./sylhet-village-index.json";
 import type { AreaStatus, Location } from "../../src/evidence-types";
 
-const publicOrigin = "https://gridwatchbd.onrender.com";
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const cityId = "48e560bc-d9c2-5907-a86f-62dd970de143";
 
 function upstream() {
-  const configured = process.env.GRIDWATCH_API_TARGET;
-  if (!configured) return publicOrigin;
-  const target = new URL(configured);
-  if (
-    process.env.NODE_ENV === "development" &&
-    ["localhost", "127.0.0.1", "[::1]"].includes(target.hostname)
-  )
-    return publicOrigin;
-  return target.origin;
+  return new URL(process.env.GRIDWATCH_API_TARGET || "http://127.0.0.1:8000")
+    .origin;
 }
 
 async function source<T>(path: string, seconds: number): Promise<T> {

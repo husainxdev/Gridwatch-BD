@@ -13,16 +13,15 @@ test("the responsive overview keeps navigation and reading preferences usable", 
   await expect(page.locator(".hero-card .btn-share")).toBeVisible();
   await expect(page.locator(".verdict-status-line")).toHaveText("বিদ্যুৎ আছে");
   await expect(page.locator(".search-icon")).toBeVisible();
-  await expect(page.locator(".nearby-votes").first()).toHaveText("১৩/১৫ একমত");
-  await expect(page.locator(".progress-bar")).toHaveCSS(
-    "background-image",
-    "linear-gradient(90deg, rgb(219, 52, 120), rgb(8, 125, 157))",
+  await expect(page.locator(".hero-consensus")).toContainText(
+    "১৫ জনের মধ্যে ১৩ জন একমত",
   );
+  const hero = page.locator(".hero-card");
+  const light = await hero.evaluate((el) => getComputedStyle(el).background);
   await page.locator("#theme-toggle").click();
-  await expect(page.locator(".progress-bar")).toHaveCSS(
-    "background-image",
-    "linear-gradient(90deg, rgb(255, 114, 181), rgb(89, 213, 237))",
-  );
+  await expect
+    .poll(() => hero.evaluate((el) => getComputedStyle(el).background))
+    .not.toBe(light);
   await expect(page.locator(".area-pill.active")).toHaveCSS(
     "background-color",
     "rgb(248, 250, 252)",
@@ -43,11 +42,7 @@ test("the responsive overview keeps navigation and reading preferences usable", 
   await page.getByRole("button", { name: "পড়ার সুবিধা" }).click();
   await page.getByRole("switch", { name: "লাইট মোড" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-low-data", "true");
-  expect(
-    await page
-      .locator(".hero-card")
-      .evaluate((element) => getComputedStyle(element).backdropFilter),
-  ).toBe("none");
+  await expect(page.locator(".hero-card")).toHaveCSS("backdrop-filter", "none");
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-low-data", "true");
 });

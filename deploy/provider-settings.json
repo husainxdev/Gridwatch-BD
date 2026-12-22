@@ -19,7 +19,7 @@
     "provider": "Render",
     "runtime": "Python 3.12",
     "root_directory": ".",
-    "build_command": "pip install uv==0.12.23 && uv sync --project backend --python 3.12 --frozen --no-dev",
+    "build_command": "sh scripts/render-build.sh",
     "pre_deploy_command": "backend/.venv/bin/python scripts/release-migrate.py --expected-database \"$EXPECTED_DATABASE_NAME\"",
     "start_command": "backend/.venv/bin/python scripts/serve.py",
     "health_check_path": "/api/health/ready",

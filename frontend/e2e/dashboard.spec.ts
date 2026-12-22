@@ -1,5 +1,7 @@
+import { openSettings } from "./site-menu";
 import { chooseArea, openArea } from "./area-drawer";
 import { test, expect, request } from "@playwright/test";
+test.use({ serviceWorkers: "block" });
 
 async function signup(page, suffix: string) {
   await page.goto("/register");
@@ -65,7 +67,7 @@ for (const width of [1440, 390]) {
       return a.id;
     });
     const other = await request.newContext({
-      baseURL: "http://localhost:15173",
+      baseURL: new URL(page.url()).origin,
     });
     const registration = await other.post("/api/auth/register", {
       data: {
@@ -169,12 +171,18 @@ test("rapid area switch, stale failure, refresh expiry and logout isolate privat
   page,
 }) => {
   await signup(page, "network");
+  const firstRead = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === "/api/dashboard" && response.ok(),
+  );
   await select(page);
-  const original = await page.evaluate(async () => {
-    const { api } = window.__gridwatchTest!;
-    return (await api("/api/locations?search=Browser%20test%20district"))
-      .items[0].id;
-  });
+  const original = new URL((await firstRead).url()).searchParams.get(
+    "location_id",
+  );
+  expect(original).toBeTruthy();
+  await expect(
+    page.getByRole("button", { name: "বিদ্যুৎ নেই", exact: true }),
+  ).toBeEnabled();
   // Keep a previous area's response in flight while the next area is selected.
   let release!: () => void;
   const gate = new Promise<void>((resolve) => (release = resolve));
@@ -183,7 +191,10 @@ test("rapid area switch, stale failure, refresh expiry and logout isolate privat
   let observed!: () => void;
   const arrived = new Promise<void>((resolve) => (observed = resolve));
   await page.route("**/api/dashboard?**", async (route) => {
-    if (route.request().url().includes(original)) {
+    if (
+      new URL(route.request().url()).searchParams.get("location_id") ===
+      original
+    ) {
       const response = await route.fetch();
       observed();
       await gate;
@@ -196,10 +207,22 @@ test("rapid area switch, stale failure, refresh expiry and logout isolate privat
   });
   await page.getByRole("button", { name: "আবার দেখুন" }).click();
   await arrived;
+  const nextRead = page.waitForResponse((response) => {
+    const url = new URL(response.url());
+    return (
+      url.pathname === "/api/dashboard" &&
+      url.searchParams.get("location_id") !== original &&
+      response.ok()
+    );
+  });
   await select(page, "Alternate area alias");
   await expect(
     page.getByText("দেখছেন: দ্বিতীয় পরীক্ষামূলক জেলা", { exact: true }),
   ).toBeVisible();
+  await (await nextRead).finished();
+  await expect(
+    page.getByRole("button", { name: "বিদ্যুৎ নেই", exact: true }),
+  ).toBeEnabled();
   release();
   await handled;
   await page.unroute("**/api/dashboard?**");
@@ -269,6 +292,7 @@ test("rapid area switch, stale failure, refresh expiry and logout isolate privat
   await expect(page.getByTestId("episode-duration")).toHaveText(
     "০ ঘণ্টা ০ মিনিট",
   );
+  await openSettings(page);
   await page.getByRole("button", { name: "লগআউট", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "লগইন", exact: true }),
@@ -280,8 +304,9 @@ test("shared polling deduplicates, backs off, and pauses while hidden or offline
 }) => {
   await signup(page, "polling");
   await select(page);
-  await page.clock.install();
-  await page.clock.pauseAt(new Date());
+  const start = Date.now();
+  await page.clock.install({ time: new Date(start - 60_000) });
+  await page.clock.pauseAt(new Date(start));
   const interval = await page.evaluate(async () => {
     return window.__gridwatchTest!.pollInterval;
   });
@@ -385,7 +410,9 @@ test("unavailable saved default has an explicit fallback without choosing anothe
     drawer.getByRole("button", { name: "ডিফল্ট সরান", exact: true }),
   ).toBeVisible();
   await page.keyboard.press("Escape");
-  const other = await request.newContext({ baseURL: "http://localhost:15173" });
+  const other = await request.newContext({
+    baseURL: new URL(page.url()).origin,
+  });
   const login = await other.post("/api/auth/login", {
     data: {
       email: "phase-admin@example.com",

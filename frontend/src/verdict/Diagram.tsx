@@ -482,8 +482,8 @@ export function Diagram({
                     key={cell.t}
                     type="button"
                     style={{
-                      left: 50 + 43 * Math.sin(theta) + "%",
-                      top: 50 - 43 * Math.cos(theta) + "%",
+                      left: (50 + 43 * Math.sin(theta)).toFixed(3) + "%",
+                      top: (50 - 43 * Math.cos(theta)).toFixed(3) + "%",
                     }}
                     className="evidence-hour"
                     data-evidence={
