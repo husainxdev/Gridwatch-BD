@@ -1102,6 +1102,10 @@ dialog h2 {
 .services :is(.admin-grid, .activity-grid) {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 410px), 1fr));
 }
+/* Admin panels scroll when their records exceed the available height. */
+.services .admin-grid > .panel > * {
+  flex-shrink: 0;
+}
 .services .auth-wrap {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
