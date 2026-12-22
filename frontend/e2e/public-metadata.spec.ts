@@ -43,26 +43,47 @@ test("editorial homepage does not preload the unused original photograph", async
   await expect(page.locator(".civic-hero-photo")).toBeHidden();
 });
 
-test("mobile preloads only the resized photo and low data skips both sizes", async ({
+test("mobile hero uses inline artwork without photo downloads or image preloads, including low data", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  const requests: string[] = [];
-  page.on("request", (r) => {
-    if (r.url().includes("gridwatch-neighborhood.webp")) requests.push(r.url());
+  const photos: string[] = [];
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    const asset = url.searchParams.get("url") ?? url.pathname;
+    if (
+      asset.includes("gridwatch-neighborhood.webp") ||
+      (request.resourceType() === "image" &&
+        /\.(avif|webp|jpe?g|png)(?:\?|$)/i.test(asset))
+    )
+      photos.push(url.href);
   });
-  const small = "/_next/image?url=%2Fgridwatch-neighborhood.webp&w=640&q=75";
-  const loaded = page.waitForResponse((r) => r.url().endsWith(small));
-  await page.goto("/");
-  expect((await loaded).ok()).toBe(true);
-  await expect(page.locator(".civic-hero-photo")).toHaveCSS(
-    "background-image",
-    /w=640/,
-  );
-  expect(requests).toHaveLength(1);
-  await page.evaluate(() => localStorage.setItem("gridwatch-low-data", "1"));
-  await page.reload();
-  await expect(page.locator(".civic-hero-photo")).toBeHidden();
-  await expect(page.locator('link[rel="preload"][as="image"]')).toHaveCount(0);
-  expect(requests).toHaveLength(1);
+
+  for (const lowData of [false, true]) {
+    if (lowData) {
+      await page.evaluate(() =>
+        localStorage.setItem("gridwatch-low-data", "1"),
+      );
+      await page.reload();
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-low-data",
+        "true",
+      );
+    } else {
+      await page.goto("/");
+    }
+    const hero = page.locator("#area-status-view");
+    await expect(hero.getByRole("heading", { level: 2 })).toBeVisible();
+    await expect(hero.locator("img, picture, svg image, video")).toHaveCount(0);
+    await expect(hero.locator(".civic-hero-photo")).toHaveCount(0);
+    if (!lowData) {
+      const bridge = hero.locator("svg.verdict-bridge-backdrop");
+      await expect(bridge).toBeVisible();
+      await expect(bridge.locator("path").first()).toBeAttached();
+    }
+    await expect(page.locator('link[rel="preload"][as="image"]')).toHaveCount(
+      0,
+    );
+    expect(photos).toEqual([]);
+  }
 });

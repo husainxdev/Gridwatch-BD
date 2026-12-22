@@ -1,3 +1,4 @@
+import { openSettings } from "./site-menu";
 import { expect, test } from "@playwright/test";
 
 test.use({ reducedMotion: "reduce", serviceWorkers: "block" });
@@ -14,25 +15,22 @@ for (const width of [320, 390, 768, 1440]) {
         route.fulfill({ body: "Map provider blocked for isolated UI test" }),
     );
     await page.goto("/");
-    await expect(page.locator(".emergency-header-link")).toBeVisible();
-    if (width <= 900) {
-      const header = page.locator(".civic-header");
-      await expect(
-        header.getByRole("link", { name: "জরুরি কল" }),
-      ).toBeVisible();
+    const header = page.getByRole("banner");
+    await expect(page.locator(".report-actions .btn-report")).toHaveCount(3);
+    if (width <= 900)
       expect((await header.boundingBox())!.height).toBeLessThanOrEqual(76);
-    }
-    await expect(page.locator("#quick-report")).toBeVisible();
-    const mobile = page.locator(".civic-mobile-bottom");
-    if (width <= 900) {
-      await expect(mobile).toBeVisible();
-      await expect(mobile.getByRole("link")).toHaveCount(4);
-      await expect(
-        mobile.getByRole("link", { name: "রিপোর্ট" }),
-      ).toHaveAttribute("href", "/#quick-report");
-    } else {
-      await expect(mobile).toBeHidden();
-    }
+    await openSettings(page);
+    await expect(header.locator('a[href="tel:999"]')).toBeVisible();
+    await expect(header.locator('a[href="tel:16200"]')).toBeVisible();
+    await expect(header.getByRole("navigation").getByRole("link")).toHaveCount(
+      6,
+    );
+    await header.getByRole("link", { name: "সব সেবা" }).click();
+    const services = page.getByRole("navigation", { name: "সেবা বাছুন" });
+    await expect(
+      services.getByRole("link", { name: "রিপোর্ট", exact: true }),
+    ).toHaveAttribute("href", /section=reports/);
+    await services.getByRole("link", { name: "মানচিত্র" }).click();
     const map = page.locator(".civic-city-map");
     const toggle = map.getByRole("button", { name: "মানচিত্র চালু করুন" });
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
@@ -47,6 +45,8 @@ for (const width of [320, 390, 768, 1440]) {
       "href",
       "https://www.openstreetmap.org/#map=13/24.8992/91.8685",
     );
+    await services.getByRole("link", { name: "সহায়তা" }).click();
+    await expect(page.locator(".civic-how li")).toHaveCount(3);
     for (const step of await page.locator(".civic-how li").all()) {
       const circle = await step.locator(".civic-step-number").boundingBox();
       const title = await step.locator("h3").boundingBox();
@@ -55,7 +55,7 @@ for (const width of [320, 390, 768, 1440]) {
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(width);
-    for (const number of ["999", "16200", "16899", "16999"]) {
+    for (const number of ["999", "16200"]) {
       await expect(
         page.locator(`#emergency-contact a[href="tel:${number}"]`),
       ).toHaveCount(1);
@@ -81,7 +81,7 @@ test("low-data visitors can still choose to open the map", async ({ page }) => {
     "https://www.openstreetmap.org/export/embed.html?**",
     (route) => route.fulfill({ body: "Isolated map test" }),
   );
-  await page.goto("/");
+  await page.goto("/services?section=map");
   const map = page.locator(".civic-city-map");
   await expect(page.locator("html")).toHaveAttribute("data-low-data", "true");
   await expect(map.locator("iframe")).toHaveCount(0);
@@ -101,7 +101,7 @@ test("map uses the shared ward without sending a private area to the provider", 
       return route.fulfill({ body: "Map test" });
     },
   );
-  await page.goto("/");
+  await page.goto("/services?section=map");
   const map = page.locator(".civic-city-map");
   expect(embeds).toBe(0);
   await map.getByRole("button", { name: "মানচিত্র চালু করুন" }).click();
@@ -109,7 +109,8 @@ test("map uses the shared ward without sending a private area to the provider", 
   await frame.scrollIntoViewIfNeeded();
   await expect.poll(() => embeds).toBe(1);
   const url = await frame.getAttribute("src");
-  await page.locator(".civic-header .area-ribbon .header-area").click();
+  await openSettings(page);
+  await page.locator(".area-ribbon .header-area").click();
   const drawer = page.getByRole("dialog", { name: "এলাকা বদলান" });
   await drawer.getByLabel("এলাকার নাম খুঁজুন").fill("sylht WaDr 01");
   await drawer
@@ -127,5 +128,5 @@ test("map uses the shared ward without sending a private area to the provider", 
   await expect(map.locator(".map-selection")).toContainText("১ নম্বর ওয়ার্ড");
   await expect(
     map.getByRole("link", { name: "এলাকার খবর দেখুন" }),
-  ).toHaveAttribute("href", "#area-overview");
+  ).toHaveAttribute("href", "?section=notices#area-overview");
 });

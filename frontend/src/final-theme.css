@@ -1791,3 +1791,43 @@ body {
 :root[data-low-data="true"] #gw .hero-card {
   backdrop-filter: none;
 }
+
+.services .explorer-pager > span {
+  background-color: var(--surface-solid);
+  color: var(--text);
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.5rem;
+}
+
+.services .pulse-columns {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  list-style: none;
+  padding: 0.25rem;
+  text-align: center;
+  gap: 0.25rem;
+}
+
+.services .pulse-columns li > div {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 48px;
+}
+
+.services .pulse-columns i {
+  width: 60%;
+  border-radius: 4px 4px 0 0;
+}
+
+.services .pulse-columns span {
+  font-size: 0.75rem;
+  background: transparent;
+}
+
+#gw .services .ward-shortcuts > strong {
+  background-color: var(--surface-solid);
+  color: var(--text);
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.5rem;
+}

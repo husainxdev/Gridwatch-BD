@@ -1,3 +1,4 @@
+import { openSettings } from "./site-menu";
 import { test, expect } from "@playwright/test";
 import { chooseArea } from "./area-drawer";
 import AxeBuilder from "@axe-core/playwright";
@@ -132,16 +133,22 @@ test("public home renders real area evidence, preserves stale facts and changes 
   await expect(
     page.getByRole("heading", { name: locations[0].name_bn }),
   ).toBeVisible();
+  await openSettings(page);
+  await page.getByRole("banner").getByRole("link", { name: "সব সেবা" }).click();
+  const switcher = page.getByRole("navigation", { name: "সেবা বাছুন" });
+  await expect(switcher).toBeVisible();
+  await switcher.getByRole("link", { name: "নোটিশ", exact: true }).click();
   const noticeDetails = page.locator("details.official-notice-evidence");
   const reportDetails = page.locator("details.community-evidence");
   await expect(noticeDetails.locator("summary")).toBeVisible();
   await expect(noticeDetails).not.toHaveAttribute("open");
-  await expect(reportDetails).not.toHaveAttribute("open");
   await noticeDetails.locator("summary").click();
-  await reportDetails.locator("summary").click();
   await expect(
     page.locator(".official-notice-evidence").getByText(title),
   ).toBeVisible();
+  await switcher.getByRole("link", { name: "রিপোর্ট", exact: true }).click();
+  await expect(reportDetails).not.toHaveAttribute("open");
+  await reportDetails.locator("summary").click();
   await expect(
     page.getByRole("region", { name: "এলাকার খবর এক নজরে" }),
   ).toContainText(title);
@@ -200,6 +207,7 @@ test("public home renders real area evidence, preserves stale facts and changes 
     .locator(".home-report-list li span")
     .first()
     .textContent();
+  await switcher.getByRole("link", { name: "নোটিশ", exact: true }).click();
   let fail = true;
   await page.route("**/api/area-overview?**", (route) =>
     fail
@@ -216,7 +224,10 @@ test("public home renders real area evidence, preserves stale facts and changes 
   await expect(
     page.locator("#area-overview .notice-source-fetch_failed"),
   ).toContainText("নোটিশ আনা যায়নি");
+  await switcher.getByRole("link", { name: "রিপোর্ট", exact: true }).click();
+  await reportDetails.locator("summary").click();
   await expect(page.locator(".home-counts dd")).toHaveText(["১", "১", "২"]);
+  await switcher.getByRole("link", { name: "নোটিশ", exact: true }).click();
   fail = false;
   await page
     .getByRole("button", { name: "আবার চেষ্টা করুন", exact: true })
@@ -224,9 +235,14 @@ test("public home renders real area evidence, preserves stale facts and changes 
   await expect(
     page.locator("#area-overview .notice-source-fetch_failed"),
   ).toHaveCount(0);
+  await switcher.getByRole("link", { name: "রিপোর্ট", exact: true }).click();
+  await reportDetails.locator("summary").click();
   expect(
     await page.locator(".home-report-list li span").first().textContent(),
   ).toBe(observed);
+  await switcher
+    .getByRole("link", { name: "এলাকা খুঁজুন", exact: true })
+    .click();
   await page.locator("#home-area-search").fill(`Public B ${suffix}`);
   await page.locator("#home-area-search").press("Enter");
   await page
@@ -235,6 +251,7 @@ test("public home renders real area evidence, preserves stale facts and changes 
     .filter({ hasText: locations[1].name_bn })
     .click();
   await page.getByRole("button", { name: "এই এলাকা বেছে নিন" }).click();
+  await switcher.getByRole("link", { name: "রিপোর্ট", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: locations[1].name_bn }),
   ).toBeVisible();

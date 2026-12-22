@@ -135,6 +135,17 @@ try {
   await config({ ...netlifyBase, RELEASE_REVISION: netlifyBase.COMMIT_REF });
   const demo = await config({ GRIDWATCH_LOCAL_DEMO: "1" });
   assert.equal(demo.distDir, ".next-demo");
+  await assert.rejects(
+    config({
+      GRIDWATCH_TEST_BUILD: "1",
+      GRIDWATCH_API_TARGET: "https://backend.example.com",
+    }),
+    /loopback API/,
+  );
+  await config({
+    GRIDWATCH_TEST_BUILD: "1",
+    GRIDWATCH_API_TARGET: "http://127.0.0.1:18000",
+  });
   const local = await config({});
   assert(
     !(await local.headers())[0].headers.some(

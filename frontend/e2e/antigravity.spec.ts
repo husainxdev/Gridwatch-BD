@@ -1,3 +1,4 @@
+import { openSettings } from "./site-menu";
 import { expect, test } from "@playwright/test";
 
 test("neighborhood selection updates status and keeps report controls visible", async ({
@@ -20,15 +21,29 @@ test("neighborhood selection updates status and keeps report controls visible", 
   const panels = page.locator(".bottom-grid");
   for (const width of [320, 375, 768, 1440, 1920]) {
     await page.setViewportSize({ width, height: 920 });
-    await expect(panels.locator(":scope > *")).toHaveCount(2);
+    const sections = panels.locator(":scope > *");
+    await expect(sections).toHaveCount(3);
+    await expect(
+      panels.locator("#schedule-panel, .nearby-place-columns"),
+    ).toHaveCount(0);
+    await expect(panels.locator('a[href="/notices"]')).toBeVisible();
+    await expect(panels.locator('a[href="/areas"]')).toBeVisible();
+    for (const section of await sections.all())
+      await expect(section).toBeVisible();
+    const columns = panels.locator(".coverage-metrics");
+    await expect(columns.locator(":scope > *")).toHaveCount(2);
     expect(
-      await panels.evaluate((el) => {
+      await columns.evaluate((el) => {
         const [a, b] = Array.from(el.children, (n) =>
           n.getBoundingClientRect(),
         );
-        return a.right <= b.left && a.top === b.top;
+        return a.right <= b.left && a.top === b.top
+          ? "columns"
+          : a.bottom <= b.top
+            ? "rows"
+            : "overlap";
       }),
-    ).toBe(width > 860);
+    ).toBe(width >= 760 ? "columns" : "rows");
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -50,12 +65,12 @@ test("services displays both community status and office notices for the selecte
     (item: { name_en: string }) => item.name_en === "Browser test district",
   );
   expect(area).toBeDefined();
-  await page.goto(`/services?location_id=${encodeURIComponent(area.id)}`);
+  await page.goto(
+    `/services?section=reports&location_id=${encodeURIComponent(area.id)}`,
+  );
 
   const pair = page.locator(".area-at-a-glance .area-pair");
-  await expect(pair.locator(".summary-place")).toContainText(
-    /ব্রাউজার|Browser/i,
-  );
+  await expect(pair.locator(".summary-place")).toContainText(area.name_bn);
   await expect(
     pair.locator(".resident-summary .live-area-status"),
   ).toBeVisible();
@@ -109,12 +124,13 @@ test("earlier intervals remain visible without a recent report and map choices f
       },
     });
   });
-  await page.goto("/");
-  const choices = page.locator(".civic-hero .ward-shortcuts button");
+  await page.goto("/services?section=reports");
+  const choices = page.locator(".ward-shortcuts button");
   await choices.nth(1).click();
-  await expect(
-    page.locator(".civic-hero .ward-shortcuts button").nth(1),
-  ).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".ward-shortcuts button").nth(1)).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await page.locator("details.area-pulse-details summary").click();
   await expect(page.locator(".pulse-columns strong")).toHaveText([
     "২",
@@ -140,6 +156,7 @@ test("the shared desktop location control opens from each page and returns keybo
   await page.setViewportSize({ width: 1440, height: 900 });
   for (const path of ["/areas", "/notices", "/help", "/login", "/tools"]) {
     await page.goto(path);
+    await openSettings(page);
     const picker = page.locator(".area-ribbon .header-area");
     await expect(picker).toBeEnabled();
     await picker.focus();
@@ -151,7 +168,7 @@ test("the shared desktop location control opens from each page and returns keybo
     await expect(picker).toBeFocused();
     await expect(
       page.locator("#emergency-contact a[href^='tel:']"),
-    ).toHaveCount(4);
+    ).toHaveCount(2);
   }
 });
 

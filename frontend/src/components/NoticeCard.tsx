@@ -1,21 +1,24 @@
 "use client";
 
-import { usePlaceLabel, useTranslations } from "../language";
+import { useLanguage, usePlaceLabel, useTranslations } from "../language";
 
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import { api, shortTime } from "../client";
 import type { Notice } from "../evidence-types";
 import { LuCalendar, LuClock, LuMapPin } from "../icons";
 import { useSession } from "../session";
+import { buildNoticeCalendar } from "../notice-calendar";
 import { NoticeProvenance } from "./NoticeEvidence";
 import { Badge, Button, ButtonLink, Card, Field, Select, TextArea } from "./ui";
 
 export function NoticeCard({
   notice,
   feedback = false,
+  calendarEligible = false,
 }: {
   notice: Notice;
   feedback?: boolean;
+  calendarEligible?: boolean;
 }) {
   const placeLabel = usePlaceLabel();
   const t = useTranslations();
@@ -93,8 +96,71 @@ export function NoticeCard({
       )}
       {notice.body && <p>{notice.body}</p>}
       <NoticeProvenance notice={notice} linkLabel={t("মূল নোটিশ খুলুন")} />
+      {calendarEligible && <NoticeCalendar notice={notice} />}
       {feedback && <NoticeFeedback id={notice.id} />}
     </Card>
+  );
+}
+
+function NoticeCalendar({ notice }: { notice: Notice }) {
+  const { locale } = useLanguage();
+  const en = locale === "en";
+  const hint = useId();
+  const [failed, setFailed] = useState(false);
+  if (!buildNoticeCalendar(notice, Date.now(), locale) && !failed) return null;
+
+  function download() {
+    const file = buildNoticeCalendar(notice, Date.now(), locale);
+    if (!file || !navigator.onLine) {
+      setFailed(true);
+      return;
+    }
+    let url: string | undefined;
+    const link = document.createElement("a");
+    try {
+      url = URL.createObjectURL(
+        new Blob([file.content], { type: "text/calendar;charset=utf-8" }),
+      );
+      link.href = url;
+      link.download = file.filename;
+      document.body.append(link);
+      link.click();
+      setFailed(false);
+    } catch {
+      setFailed(true);
+    } finally {
+      link.remove();
+      if (url) {
+        const downloadUrl = url;
+        window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 30_000);
+      }
+    }
+  }
+
+  return (
+    <div>
+      <Button
+        className="btn-outline"
+        type="button"
+        aria-describedby={hint}
+        onClick={download}
+      >
+        <LuCalendar aria-hidden="true" />
+        {en ? "Download calendar file (.ics)" : "ক্যালেন্ডার ফাইল (.ics) নামান"}
+      </Button>
+      <p id={hint} className="hint">
+        {en
+          ? "Planned time only. This file does not update automatically."
+          : "শুধু ঘোষিত সময়। ফাইলটি নিজে থেকে হালনাগাদ হবে না।"}
+      </p>
+      {failed && (
+        <p role="alert" className="field-error">
+          {en
+            ? "Calendar download unavailable. Reconnect and reload the latest notice."
+            : "ক্যালেন্ডার নামানো যায়নি। সংযোগ ফেরার পর সর্বশেষ নোটিশ লোড করুন।"}
+        </p>
+      )}
+    </div>
   );
 }
 

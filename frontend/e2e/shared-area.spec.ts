@@ -1,3 +1,4 @@
+import { openSettings } from "./site-menu";
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { openArea, chooseArea } from "./area-drawer";
@@ -95,18 +96,23 @@ test("account selection is reused across notices, work schedule, and dashboard",
     .click();
   await expect(drawer.locator(".saved-area-chip")).toContainText("ডিফল্ট");
   await page.keyboard.press("Escape");
+  await openSettings(page);
   await page.getByRole("link", { name: "কাজের সময়", exact: true }).click();
   await expect(dashboard).toContainText("পরীক্ষামূলক জেলা");
   await expect(page.getByLabel("এলাকার নাম খুঁজুন")).toHaveCount(0);
   await chooseArea(page, "Alternate area alias", /^দ্বিতীয় পরীক্ষামূলক জেলা/);
-  await page.getByRole("link", { name: "নোটিশ", exact: true }).click();
+  await openSettings(page);
+  await page
+    .getByRole("banner")
+    .getByRole("link", { name: "বিজ্ঞপ্তি", exact: true })
+    .click();
   await expect(dashboard).toContainText("দ্বিতীয় পরীক্ষামূলক জেলা");
   expect(
     await page.evaluate(() => localStorage.getItem("gridwatch-selected-area")),
   ).toBeNull();
   await page.reload();
   await expect(dashboard).toContainText("দ্বিতীয় পরীক্ষামূলক জেলা");
-  await page.getByRole("button", { name: "আরও" }).click();
+  await openSettings(page);
   await page.getByRole("link", { name: "ড্যাশবোর্ড", exact: true }).click();
   await expect(dashboard).toContainText("দ্বিতীয় পরীক্ষামূলক জেলা");
   await expect(page.getByLabel("এলাকার নাম খুঁজুন")).toHaveCount(0);

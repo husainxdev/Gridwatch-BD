@@ -1,3 +1,4 @@
+import { openSettings } from "./site-menu";
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
@@ -64,8 +65,12 @@ test("unified directory finds real source records without making historical repo
   await expect(
     page.getByRole("heading", { name: "এই অনুসন্ধানে এলাকা পাওয়া যায়নি" }),
   ).toBeVisible();
-  // Search from the actual homepage also shows village identities directly.
+  // Search via the homepage services menu also shows village identities directly.
   await page.goto("/");
+  await openSettings(page);
+  await page.getByRole("banner").getByRole("link", { name: "সব সেবা" }).click();
+  const switcher = page.getByRole("navigation", { name: "সেবা বাছুন" });
+  await expect(switcher).toBeVisible();
   await expect(page.locator("#home-area-search")).toBeEnabled();
   await page.locator("#home-area-search").fill("আম্বরখানা");
   await page.locator("#home-area-search").press("Enter");

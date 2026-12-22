@@ -1,3 +1,4 @@
+import { openSettings } from "./site-menu";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { chooseArea } from "./area-drawer";
@@ -22,9 +23,18 @@ test("switches the site to English and back without losing the selected area or 
     .locator("form")
     .getByRole("button", { name: "অ্যাকাউন্ট খুলুন", exact: true })
     .click();
-  await expect(page.locator(".account-name")).toHaveText("Alex");
-  await page.goto("/notices");
+  await expect(page.getByRole("heading", { name: /, Alex$/ })).toBeVisible();
+  // Finish session rotation before the next full document navigation.
+  async function visitSignedIn(path: string) {
+    const restored = page.waitForResponse(
+      (r) => new URL(r.url()).pathname === "/api/auth/refresh",
+    );
+    await page.goto(path);
+    expect((await restored).ok()).toBe(true);
+  }
+  await visitSignedIn("/notices");
   await chooseArea(page, "Ward 29", /২৯ নম্বর ওয়ার্ড|ওয়ার্ড ২৯/);
+  await openSettings(page);
   await page.locator(".reading-trigger").click();
   await page.getByRole("button", { name: "English", exact: true }).click();
   await page.keyboard.press("Escape");
@@ -38,7 +48,7 @@ test("switches the site to English and back without losing the selected area or 
   ).toBeVisible();
 
   const routes = [
-    ["/", /Power updates for\s*your area/],
+    ["/", /Is there power in your area/],
     ["/notices", /Notices and announcements/],
     ["/activities", /Task planner/],
     ["/dashboard", /, Alex/],
@@ -50,11 +60,12 @@ test("switches the site to English and back without losing the selected area or 
     ["/notifications", /notification/i],
   ] as const;
   for (const [route, title] of routes) {
-    await page.goto(route);
+    await visitSignedIn(route);
     await expect(page.locator("html"), route).toHaveAttribute("lang", "en");
     await expect(
       page.getByRole("heading", { level: 1, name: title }),
     ).toBeVisible();
+    await openSettings(page);
     await page.locator(".reading-trigger").click();
     await expect(
       page.getByRole("button", { name: "English", exact: true }),
@@ -67,11 +78,11 @@ test("switches the site to English and back without losing the selected area or 
     expect(width, `Mobile width on ${route}`).toBe(true);
   }
 
-  await page.goto("/areas");
+  await visitSignedIn("/areas");
   await expect(
     page.getByRole("option", { name: "Division", exact: true }),
   ).toBeAttached();
-  await page.goto("/dashboard");
+  await visitSignedIn("/dashboard");
   await expect(
     page.getByText("You have no accepted reports", { exact: true }).first(),
   ).toBeVisible();
@@ -83,9 +94,10 @@ test("switches the site to English and back without losing the selected area or 
   });
   expect(await response.text()).toContain('<html lang="en"');
 
-  await page.goto("/activities");
+  await visitSignedIn("/activities");
   const task = page.getByRole("textbox", { name: "Task name" });
   await task.fill("Keep this draft");
+  await openSettings(page);
   await page.locator(".reading-trigger").click();
   await page.getByRole("button", { name: "বাংলা", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "bn");
@@ -103,6 +115,7 @@ test("the public English homepage passes automated accessibility checks", async 
   page,
 }) => {
   await page.goto("/");
+  await openSettings(page);
   await page.locator(".reading-trigger").click();
   await page.getByRole("button", { name: "English", exact: true }).focus();
   await page.keyboard.press("Enter");
@@ -111,31 +124,37 @@ test("the public English homepage passes automated accessibility checks", async 
   ).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(
-    page.getByRole("heading", { name: /Power updates for\s*your area/ }),
+    page.getByRole("heading", { name: /Is there power in your area/ }),
   ).toBeVisible();
+  await page.keyboard.press("Escape");
   const emergency = page.locator("#emergency-contact");
   await expect(
     emergency.getByRole("heading", { name: "Emergency contacts" }),
   ).toBeVisible();
-  await expect(emergency.locator('a[href="tel:999"]')).toContainText(
-    "Call 999",
-  );
-  for (const name of ["BPDB", "Palli Bidyut", "Power Division"]) {
+  await expect(emergency.locator('a[href="tel:999"]')).toContainText("999");
+  await expect(emergency.locator('a[href="tel:16200"]')).toContainText("BPDB");
+  await emergency.locator(".footer-safety summary").click();
+  for (const host of [
+    "powerdivision.gov.bd",
+    "pbs1.sylhet.gov.bd",
+    "pbs2.sylhet.gov.bd",
+  ]) {
     await expect(
-      emergency.getByRole("heading", { name, exact: true }),
+      emergency.locator('a[href^="https://' + host + '/"]'),
     ).toBeVisible();
   }
-  for (const [mode, numbers] of [
-    ["১২৩", ["১৬২০০", "১৬৮৯৯", "১৬৯৯৯"]],
-    ["123", ["16200", "16899", "16999"]],
+  for (const [mode, number] of [
+    ["১২৩", "২০২৪"],
+    ["123", "2024"],
   ] as const) {
+    await openSettings(page);
     await page.locator(".reading-trigger").click();
     await page.getByRole("button", { name: mode, exact: true }).click();
     await page.keyboard.press("Escape");
-    await expect(emergency.locator(".emergency-number")).toHaveText([
-      ...numbers,
-    ]);
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".national-facts")).toContainText(number);
   }
+  await page.evaluate(() => window.scrollTo(0, 0));
   const report = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze();

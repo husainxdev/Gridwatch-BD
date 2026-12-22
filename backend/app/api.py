@@ -126,7 +126,7 @@ class ScheduleInput(BaseModel):
 
 class ReportInput(BaseModel):
     location_id: uuid.UUID
-    kind: Literal["power_off", "power_back", "still_off"]
+    kind: Literal["power_off", "power_back", "still_off", "fluctuating"]
     observed_at: datetime | None = None
     idempotency_key: uuid.UUID
 

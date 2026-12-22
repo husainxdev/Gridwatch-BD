@@ -13,6 +13,7 @@ import "../src/final-theme.css";
 import "../src/footer-polish.css";
 import "../src/hero-polish.css";
 import "../src/light-backdrop.css";
+import "../src/mobile-home.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getSiteLocale();

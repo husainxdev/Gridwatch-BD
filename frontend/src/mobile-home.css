@@ -1,0 +1,311 @@
+/* Status and reporting styles are scoped to the homepage. */
+#gw main .area-status-legend {
+  display: flex;
+  flex: 0 0 100%;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 13px;
+  row-gap: 2px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+#gw .area-status-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+#gw .area-status-legend .status-dot {
+  inline-size: 7px;
+  block-size: 7px;
+}
+#gw #area-status-view .home-reporting {
+  margin-block-start: 16px;
+}
+#gw #area-status-view .home-reporting > .report-prompt {
+  margin: 0 0 10px;
+  color: var(--text);
+  line-height: 1.45;
+}
+#gw #area-status-view .home-reporting > .report-actions {
+  margin-block-start: 0;
+}
+#gw #area-status-view .home-status-utilities {
+  margin-block-start: 12px;
+  padding-block-start: 10px;
+  border-block-start: 1px solid var(--border);
+}
+@media (max-width: 639px) {
+  :root #gw main .verdict-page-head .page-title {
+    font-size: clamp(1.35rem, 6.4vw, 1.85rem);
+    line-height: 1.18;
+    letter-spacing: -0.015em;
+  }
+  :root #gw main #area-status-view.home-status-card[data-status] {
+    --home-card-fill: rgb(255 255 255 / 0.78);
+    --home-card-edge: rgb(203 213 225 / 0.88);
+    --home-card-shadow: 0 4px 20px -6px rgb(15 23 42 / 0.1);
+    --home-refresh-fill: rgb(255 255 255 / 0.9);
+    --home-refresh-edge: rgb(203 213 225 / 0.82);
+    --home-refresh-hover: #f1edf8;
+    --report-green: #eaf9f1;
+    --report-green-hover: #d9f2e6;
+    --report-green-edge: #a6ddc1;
+    --report-green-ink: #133f2d;
+    --report-green-icon: #08764b;
+    --report-rose: #fff0f2;
+    --report-rose-hover: #fce1e7;
+    --report-rose-edge: #ecbdc9;
+    --report-rose-ink: #632534;
+    --report-rose-icon: #a72e49;
+    --report-amber: #fff7e7;
+    --report-amber-hover: #faebc8;
+    --report-amber-edge: #e7cf95;
+    --report-amber-ink: #533912;
+    --report-amber-icon: #8a5f20;
+    --home-report-focus: #604893;
+    margin-block-start: 2px;
+    padding: 16px;
+    overflow: hidden;
+    border: 1px solid var(--home-card-edge);
+    border-radius: 16px;
+    background: var(--home-card-fill);
+    box-shadow: var(--home-card-shadow);
+    backdrop-filter: blur(12px);
+  }
+  :root[data-theme="dark"]
+    #gw
+    main
+    #area-status-view.home-status-card[data-status] {
+    --home-card-fill: rgb(24 18 31 / 0.94);
+    --home-card-edge: rgb(162 139 184 / 0.34);
+    --home-card-shadow: 0 4px 20px -6px rgb(0 0 0 / 0.4);
+    --home-refresh-fill: #211927;
+    --home-refresh-edge: rgb(162 139 184 / 0.36);
+    --home-refresh-hover: #30243a;
+    --report-green: #142b23;
+    --report-green-hover: #1e3c30;
+    --report-green-edge: #3c6957;
+    --report-green-ink: #d5f5e4;
+    --report-green-icon: #92dfb8;
+    --report-rose: #33202a;
+    --report-rose-hover: #492a39;
+    --report-rose-edge: #784958;
+    --report-rose-ink: #ffdce6;
+    --report-rose-icon: #f4a7bc;
+    --report-amber: #302619;
+    --report-amber-hover: #443520;
+    --report-amber-edge: #79623a;
+    --report-amber-ink: #ffedc8;
+    --report-amber-icon: #efd095;
+    --home-report-focus: #cfaff6;
+  }
+  #gw #area-status-view .verdict-bridge-backdrop {
+    inset-block-start: 36px;
+    block-size: min(155px, 54%);
+    opacity: 0.18;
+  }
+  #gw main #area-status-view .hero-live-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    min-width: 0;
+    margin-block-end: 12px;
+  }
+  #gw #area-status-view .hero-live-bar > :is(.live-pill, .btn-refresh) {
+    align-self: center;
+    align-items: center;
+    margin: 0;
+  }
+  #gw #area-status-view .hero-live-bar > .live-pill {
+    display: inline-flex;
+    flex-wrap: wrap;
+    min-inline-size: 0;
+  }
+  #gw #area-status-view .hero-live-bar > .btn-refresh {
+    display: inline-flex;
+    flex: none;
+    min-block-size: 48px;
+    position: relative;
+    isolation: isolate;
+    gap: 5px;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    box-shadow: none;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.2;
+    translate: none;
+  }
+  /* Draw a slimmer pill without shrinking the actual touch target. */
+  #gw #area-status-view .hero-live-bar > .btn-refresh::before {
+    position: absolute;
+    z-index: -1;
+    inset: 6px 0;
+    border: 1px solid var(--home-refresh-edge);
+    border-radius: inherit;
+    background: var(--home-refresh-fill);
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.06);
+    content: "";
+    pointer-events: none;
+  }
+  #gw
+    #area-status-view
+    .hero-live-bar
+    > .btn-refresh:not(:disabled):is(:hover, :active, :focus-visible) {
+    background: transparent;
+    box-shadow: none;
+    translate: none;
+  }
+  #gw
+    #area-status-view
+    .hero-live-bar
+    > .btn-refresh:not(:disabled):is(:hover, :active)::before {
+    background: var(--home-refresh-hover);
+  }
+  #gw #area-status-view .hero-live-bar > .btn-refresh svg {
+    flex: none;
+    inline-size: 14px;
+    block-size: 14px;
+  }
+  #gw #area-status-view .home-reporting > .report-actions,
+  #gw #area-status-view .home-status-utilities {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  #gw #area-status-view .home-reporting > .report-actions {
+    gap: 10px;
+  }
+  #gw #area-status-view .home-status-utilities {
+    gap: 8px;
+    padding-block-start: 10px;
+  }
+  #gw #area-status-view .home-status-utilities > :is(.btn-util, .btn-share) {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    margin: 0;
+    padding: 5px 4px;
+    justify-content: center;
+    text-align: center;
+    white-space: normal;
+  }
+  #gw #area-status-view .report-actions > .btn-report[data-report="on"] {
+    --report-fill: var(--report-green);
+    --report-hover: var(--report-green-hover);
+    --report-edge: var(--report-green-edge);
+    --report-ink: var(--report-green-ink);
+    --report-icon: var(--report-green-icon);
+  }
+  #gw #area-status-view .report-actions > .btn-report[data-report="off"] {
+    --report-fill: var(--report-rose);
+    --report-hover: var(--report-rose-hover);
+    --report-edge: var(--report-rose-edge);
+    --report-ink: var(--report-rose-ink);
+    --report-icon: var(--report-rose-icon);
+  }
+  #gw #area-status-view .report-actions > .btn-report[data-report="other"] {
+    --report-fill: var(--report-amber);
+    --report-hover: var(--report-amber-hover);
+    --report-edge: var(--report-amber-edge);
+    --report-ink: var(--report-amber-ink);
+    --report-icon: var(--report-amber-icon);
+  }
+  #gw #area-status-view .report-actions > .btn-report[data-report] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 0;
+    min-block-size: 68px;
+    margin: 0;
+    padding: 12px 8px;
+    gap: 5px;
+    border: 1px solid var(--report-edge);
+    border-radius: 12px;
+    background: var(--report-fill);
+    color: var(--report-ink);
+    box-shadow: none;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: center;
+    text-wrap: balance;
+    white-space: normal;
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease;
+  }
+  #gw #area-status-view .report-actions > .btn-report[data-report] svg {
+    inline-size: 20px;
+    block-size: 20px;
+    color: var(--report-icon);
+  }
+  #gw
+    #area-status-view
+    .report-actions
+    > .btn-report[data-report]:not(:disabled):is(
+      :hover,
+      :focus-visible,
+      :active
+    ) {
+    background: var(--report-hover);
+    border-color: var(--report-icon);
+    box-shadow: none;
+    translate: none;
+  }
+  #gw
+    #area-status-view
+    .report-actions
+    > .btn-report[data-report]:focus-visible {
+    outline: 2px solid var(--home-report-focus);
+    outline-offset: 2px;
+  }
+  #gw
+    #area-status-view
+    .report-actions
+    > .btn-report[data-report]:active:not(:disabled) {
+    box-shadow: inset 0 0 0 1px var(--report-icon);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #gw #area-status-view .report-actions > .btn-report[data-report] {
+      transition: none;
+    }
+  }
+}
+
+:root[data-low-data="true"]
+  #gw
+  main
+  #area-status-view.home-status-card[data-status] {
+  transition: none;
+  backdrop-filter: none;
+}
+
+#gw main .verdict-page-head .page-sub {
+  color: var(--text);
+}
+
+/* Use installed Bengali faces first to prevent late swaps on the notice board. */
+#gw main[data-page="/notices"],
+#gw
+  main[data-page="/notices"]
+  :is(button, input, select, h1, h2, h3, p, span, label) {
+  font-family:
+    "Noto Sans Bengali", "Kohinoor Bangla", "Vrinda", "Hind Siliguri",
+    sans-serif;
+}
+
+@media (max-width: 639px) {
+  #gw #main :is(button, input:not([type="hidden"]), select) {
+    min-height: 48px;
+  }
+}

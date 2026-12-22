@@ -1,5 +1,6 @@
 # GridWatch BD release checklist
 
+Read [the production gate and provider audit](docs/RELEASE-GATE.md) before any release. Freeze publication until the hosting controls and required check are verified.
 Open separate pull requests and schedule separate releases for UI changes, database or data changes, and notification changes. Keep SMS off. Keep notifications off in a new environment until the staging notification checks pass and the release owner explicitly enables them.
 
 ## Target verification

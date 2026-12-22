@@ -1,7 +1,7 @@
 "use client";
 
-import { NearbyVillageDirectory } from "./NearbyVillageDirectory";
-import { NearbyWardCompare } from "./NearbyWardCompare";
+import { ElectricityFacts } from "../components/ElectricityFacts";
+import type { HomeSummary } from "../components/CivicHomeSections";
 import { SylhetDistrictMap } from "./SylhetDistrictMap";
 
 import { neighborhoods, type Neighborhood } from "./neighborhoods";
@@ -28,7 +28,7 @@ import { Link, useSearchParams } from "../navigation";
 import type { AreaStatus } from "../evidence-types";
 import { QuickReport } from "../components/QuickReport";
 import { SylhetClock } from "./SylhetClock";
-import { Diagram, hour, useWeatherForecast } from "./Diagram";
+import { hour, useWeatherForecast } from "./Diagram";
 import { Actions, read, Search, useLabels } from "./Controls";
 import { pinnedAreas, placePinKey } from "./pins";
 import { CivicShell } from "../CivicShell";
@@ -52,7 +52,7 @@ export default function Verdict({
   samplePreview,
   initialTime,
   failed,
-  unselectedNoticeFailed,
+  summary,
   refresh,
   refreshing,
 }: {
@@ -61,7 +61,7 @@ export default function Verdict({
   samplePreview: boolean;
   initialTime: number;
   failed: boolean;
-  unselectedNoticeFailed: boolean;
+  summary: HomeSummary | null | undefined;
   refresh: () => Promise<void>;
   refreshing: boolean;
 }) {
@@ -219,6 +219,11 @@ export default function Verdict({
   );
   const showWeather = sample || upcomingWeather.some(({ storm }) => storm);
   const justRefreshed = lastRefresh > 0 && now - lastRefresh < 3000;
+  const chipStatuses = {
+    on: l("বিদ্যুৎ আছে", "Power on"),
+    off: l("বিদ্যুৎ নেই", "Power out"),
+    unknown: l("নিশ্চিত নয়", "Unconfirmed"),
+  };
 
   async function select(id: string) {
     setLocality(null);
@@ -259,51 +264,54 @@ export default function Verdict({
           </label>
           <Search select={(id) => void select(id)} />
         </div>
-        <span className="verdict-divider-orbit" aria-hidden="true">
-          <svg viewBox="0 0 22 22" focusable="false">
-            <circle className="verdict-orbit-track" cx="11" cy="11" r="7.5" />
-            <g className="verdict-orbit-dots">
-              <circle cx="11" cy="3.5" r="1.15" />
-              <circle cx="17.5" cy="7.25" r="1.15" />
-              <circle cx="17.5" cy="14.75" r="1.15" />
-              <circle cx="11" cy="18.5" r="1.15" />
-              <circle cx="4.5" cy="14.75" r="1.15" />
-              <circle cx="4.5" cy="7.25" r="1.15" />
-            </g>
-          </svg>
-        </span>
       </section>
 
       <nav
         className="area-pills"
         aria-label={l("এলাকা নির্বাচন", "Choose area")}
       >
-        {orderedPlaces.map((place) => (
-          <button
-            key={place.en}
-            type="button"
-            className={
-              "area-pill neighborhood-pill" +
-              (neighborhood === place ? " active" : "")
-            }
-            aria-pressed={neighborhood === place}
-            onClick={() => selectNeighborhood(place)}
-          >
-            <span
-              className={"status-dot dot-" + verdict(readingFor(place))}
-              aria-hidden
-            />
-            {placePins.includes("place:" + place.en) && (
-              <LuPin size={16} aria-hidden />
-            )}
-            {l(place.bn, place.en)}
-          </button>
-        ))}
+        {orderedPlaces.map((place) => {
+          const status = verdict(readingFor(place));
+          return (
+            <button
+              key={place.en}
+              type="button"
+              className={
+                "area-pill neighborhood-pill" +
+                (neighborhood === place ? " active" : "")
+              }
+              aria-pressed={neighborhood === place}
+              aria-describedby={"home-chip-status-" + status}
+              onClick={() => selectNeighborhood(place)}
+            >
+              <span className={"status-dot dot-" + status} aria-hidden />
+              {placePins.includes("place:" + place.en) && (
+                <LuPin size={16} aria-hidden />
+              )}
+              {l(place.bn, place.en)}
+            </button>
+          );
+        })}
+        <ul
+          className="area-status-legend"
+          aria-label={l(
+            "এলাকার বিদ্যুৎ অবস্থার চিহ্ন",
+            "Area power status legend",
+          )}
+        >
+          {Object.entries(chipStatuses).map(([status, label]) => (
+            <li key={status} id={"home-chip-status-" + status}>
+              <span className={"status-dot dot-" + status} aria-hidden />
+              {label}
+            </li>
+          ))}
+        </ul>
       </nav>
 
       <section
-        className="hero-card"
+        className="hero-card home-status-card"
         id="area-status-view"
+        aria-labelledby="home-area-title"
         data-status={state}
         data-sample={!!sample}
       >
@@ -413,7 +421,9 @@ export default function Verdict({
                 </span>
               </div>
             )}
-            <h2 className="hero-headline">{areaName}</h2>
+            <h2 className="hero-headline" id="home-area-title">
+              {areaName}
+            </h2>
             <p className="verdict-status-line">
               {state === "unknown"
                 ? l(
@@ -479,13 +489,84 @@ export default function Verdict({
           </a>
         )}
 
-        <div className="hero-action-bar">
-          <p className="report-prompt">
+        <section
+          className="home-reporting"
+          aria-labelledby="home-report-prompt"
+        >
+          <p className="report-prompt" id="home-report-prompt">
             {l(
               "আপনার বাসায় এখন কী অবস্থা? এক ট্যাপে জানান:",
               "How is your connection? Report with one tap:",
             )}
           </p>
+          <div className="report-actions">
+            {sample && neighborhood ? (
+              <>
+                {(
+                  [
+                    ["on", LuPlugZap, l("বিদ্যুৎ আছে", "Power on")],
+                    ["off", LuUnplug, l("বিদ্যুৎ নেই", "Power out")],
+                    state === "on"
+                      ? ([
+                          null,
+                          LuActivity,
+                          l("বারবার যাচ্ছে-আসছে", "Power fluctuating"),
+                        ] as const)
+                      : ([
+                          "off",
+                          LuRotateCcw,
+                          l("এখনো আসেনি", "Still out"),
+                        ] as const),
+                  ] as const
+                ).map(([vote, Icon, text], index) => (
+                  <button
+                    type="button"
+                    className="btn-report"
+                    key={text}
+                    data-report={["on", "off", "other"][index]}
+                    onClick={() => {
+                      if (vote)
+                        setVotes((previous) => ({
+                          ...previous,
+                          [neighborhood.en]: vote,
+                        }));
+                      setReceipt(neighborhood.en);
+                    }}
+                  >
+                    <Icon aria-hidden /> {text}
+                  </button>
+                ))}
+                {receipt === neighborhood.en && (
+                  <p className="report-result" role="status">
+                    {l(
+                      "নমুনা রিপোর্ট এই প্রিভিউতে যোগ হয়েছে।",
+                      "Sample observation added to this preview.",
+                    )}
+                  </p>
+                )}
+              </>
+            ) : (
+              <QuickReport
+                key={neighborhood?.en ?? area?.id}
+                inline
+                heroStatus={state}
+                onReport={reload}
+                onChooseConnection={
+                  !hasConnection
+                    ? () => {
+                        document.getElementById("area-search")?.focus();
+                      }
+                    : undefined
+                }
+              />
+            )}
+          </div>
+        </section>
+        <div
+          className="hero-action-bar home-status-utilities"
+          role="group"
+          aria-label={l("এলাকার অন্যান্য কাজ", "More area actions")}
+        >
           <Actions
             neighborhood={neighborhood ?? undefined}
             sample={!!sample}
@@ -493,68 +574,6 @@ export default function Verdict({
             pins={neighborhood ? placePins : pins}
             update={neighborhood ? setPlacePins : setPins}
           />
-        </div>
-        <div className="report-actions">
-          {sample && neighborhood ? (
-            <>
-              {(
-                [
-                  ["on", LuPlugZap, l("বিদ্যুৎ আছে", "Power on")],
-                  ["off", LuUnplug, l("বিদ্যুৎ নেই", "Power out")],
-                  state === "on"
-                    ? ([
-                        null,
-                        LuActivity,
-                        l("বারবার যাচ্ছে-আসছে", "Power fluctuating"),
-                      ] as const)
-                    : ([
-                        "off",
-                        LuRotateCcw,
-                        l("এখনো আসেনি", "Still out"),
-                      ] as const),
-                ] as const
-              ).map(([vote, Icon, text], index) => (
-                <button
-                  type="button"
-                  className="btn-report"
-                  key={text}
-                  data-report={["on", "off", "other"][index]}
-                  onClick={() => {
-                    if (vote)
-                      setVotes((previous) => ({
-                        ...previous,
-                        [neighborhood.en]: vote,
-                      }));
-                    setReceipt(neighborhood.en);
-                  }}
-                >
-                  <Icon aria-hidden /> {text}
-                </button>
-              ))}
-              {receipt === neighborhood.en && (
-                <p className="report-result" role="status">
-                  {l(
-                    "নমুনা রিপোর্ট এই প্রিভিউতে যোগ হয়েছে।",
-                    "Sample observation added to this preview.",
-                  )}
-                </p>
-              )}
-            </>
-          ) : (
-            <QuickReport
-              key={neighborhood?.en ?? area?.id}
-              inline
-              heroStatus={state}
-              onReport={reload}
-              onChooseConnection={
-                !hasConnection
-                  ? () => {
-                      document.getElementById("area-search")?.focus();
-                    }
-                  : undefined
-              }
-            />
-          )}
         </div>
         {neighborhood && !sample && (
           <div className="verdict-area-notices">
@@ -580,29 +599,73 @@ export default function Verdict({
       </section>
 
       <section className="bottom-grid">
-        <Diagram
-          en={en}
-          now={now}
-          data={hasConnection ? data : null}
-          unselectedNoticeFailed={unselectedNoticeFailed}
-          fresh={hasConnection && fresh}
-          weather={forecast.data}
-          weatherLoading={forecast.loading}
-          sample={!!sample}
-          sampleTime={initialTime}
-          onRetry={() => void reload()}
-        />
-        <article className="panel verdict-nearby-card" id="nearby-compare">
-          <div className="panel-head">
-            <h3 className="panel-title">{l("পাশের এলাকা", "Nearby areas")}</h3>
-          </div>
-          <div className="nearby-place-columns">
-            <NearbyWardCompare
-              en={en}
-              selectedId={area?.kind === "ward" ? area.id : undefined}
-            />
-            <NearbyVillageDirectory en={en} />
-          </div>
+        <div id="electricity-overview">
+          <ElectricityFacts showTrend />
+        </div>
+        <article
+          className="panel coverage-summary"
+          aria-labelledby="coverage-title"
+        >
+          <header>
+            <h2 id="coverage-title">
+              {l("বিদ্যুৎ তথ্য এক নজরে", "Electricity overview")}
+            </h2>
+            {summary?.notice_source_status?.checked_at && (
+              <small>
+                {l("উৎস যাচাই", "Source checked")} ·{" "}
+                {shortTime(summary.notice_source_status.checked_at)}
+              </small>
+            )}
+          </header>
+          {failed && !sample && (
+            <div className="power-notice-error" role="alert">
+              <strong>{l("নোটিশ আনা যায়নি", "Could not load notices")}</strong>
+              <p>
+                {l(
+                  "বিদ্যুৎ অফিসের তথ্য এই মুহূর্তে যাচাই করা যাচ্ছে না।",
+                  "Utility information cannot be verified right now.",
+                )}
+              </p>
+              <button
+                type="button"
+                className="btn btn-outline"
+                disabled={refreshing}
+                onClick={() => void refresh()}
+              >
+                {l("আবার চেষ্টা করুন", "Retry")}
+              </button>
+            </div>
+          )}
+          {(!failed || sample || summary) && (
+            <div className="coverage-metrics">
+              <Link to="/areas">
+                <span>{l("যাচাই করা এলাকা", "Verified areas")}</span>
+                <strong>
+                  {summary?.verified_areas
+                    ? num(summary.verified_areas)
+                    : l("তথ্য নেই", "No data")}
+                </strong>
+                <span>{l("এলাকা খুঁজুন", "Find an area")} →</span>
+              </Link>
+              <Link to="/notices">
+                <span>{l("যাচাই করা নোটিশ", "Verified notices")}</span>
+                <strong>
+                  {summary?.verified_notices != null &&
+                  (summary.verified_notices > 0 ||
+                    summary.notice_source_status?.checked_at)
+                    ? num(summary.verified_notices)
+                    : l("তথ্য নেই", "No data")}
+                </strong>
+                <span>{l("সময়সূচি দেখুন", "View schedules")} →</span>
+              </Link>
+            </div>
+          )}
+          <p>
+            {l(
+              "ঘোষিত সময়সূচি থেকে কোনো এলাকার বর্তমান বিদ্যুৎ পরিস্থিতি নিশ্চিত করা যায় না।",
+              "A published schedule cannot confirm whether an area has power right now.",
+            )}
+          </p>
         </article>
         <div
           className="verdict-map-card"
