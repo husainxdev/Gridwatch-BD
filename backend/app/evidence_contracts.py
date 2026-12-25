@@ -628,3 +628,35 @@ class PlannedWeek(BaseModel):
     retrieved_at: datetime
     limited: bool
     days: list[PlannedDay] = Field(max_length=8)
+
+
+class UtilityPhoneLink(BaseModel):
+    number: str
+    tel: str
+
+
+class UtilityContactItem(BaseModel):
+    id: str
+    uuid: UUID
+    category: Literal["national", "bpdb_sylhet", "sylhet_pbs_1", "sylhet_pbs_2"]
+    provider_bn: str
+    provider_en: str
+    label_bn: str
+    label_en: str
+    phone: str
+    phones: list[UtilityPhoneLink]
+    scope_bn: str
+    scope_en: str
+    aliases: list[str]
+    source_url: str
+    source_updated_on: str | None
+    dated_directory: bool
+
+
+class UtilityContactDirectory(BaseModel):
+    checked_on: str
+    boundary_note_bn: str
+    boundary_note_en: str
+    query: str
+    total: int
+    items: list[UtilityContactItem]

@@ -30,6 +30,7 @@ def test_core_response_models_are_documented():
         "/api/notices/planned-week",
         "/api/directory",
         "/api/directory/{place_id}",
+        "/api/utility-contacts",
     ):
         for op in paths[path].values():
             for status, response in op["responses"].items():
