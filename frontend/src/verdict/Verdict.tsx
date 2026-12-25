@@ -52,6 +52,7 @@ export default function Verdict({
   samplePreview,
   initialTime,
   failed,
+  waking = false,
   summary,
   refresh,
   refreshing,
@@ -61,6 +62,7 @@ export default function Verdict({
   samplePreview: boolean;
   initialTime: number;
   failed: boolean;
+  waking?: boolean;
   summary: HomeSummary | null | undefined;
   refresh: () => Promise<void>;
   refreshing: boolean;
@@ -184,7 +186,17 @@ export default function Verdict({
   const hasConnection =
     !neighborhood || (!sample && verifiedPlace === neighborhood);
   const reading = neighborhood ? readingFor(neighborhood) : verifiedReading;
-  const state = verdict(reading);
+  const contractStatus =
+    !sample && hasConnection ? data?.area_status : undefined;
+  const state = sample
+    ? verdict(reading)
+    : contractStatus === "VERIFIED_SCHEDULED_OUTAGE" ||
+        contractStatus === "CONFIRMED_OUTAGE"
+      ? "off"
+      : contractStatus === "UNVERIFIED_USER_REPORTS" ||
+          contractStatus === "UNKNOWN"
+        ? "unknown"
+        : verdict(reading);
   const total = (reading?.on ?? 0) + (reading?.off ?? 0);
   const agreeing = Math.max(reading?.on ?? 0, reading?.off ?? 0);
   const ratio = total ? agreeing / total : 0;
@@ -362,7 +374,7 @@ export default function Verdict({
                     />
                   </g>
                 </svg>
-                LIVE
+                {l("রিপোর্ট", "REPORTS")}
               </span>
             )}
             {reading?.age !== undefined ? (
@@ -425,32 +437,58 @@ export default function Verdict({
               {areaName}
             </h2>
             <p className="verdict-status-line">
-              {state === "unknown"
+              {!sample && contractStatus === "VERIFIED_SCHEDULED_OUTAGE"
                 ? l(
-                    "বিদ্যুতের অবস্থা এখনো নিশ্চিত নয়",
-                    "Electricity status is not yet confirmed",
+                    "যাচাইকৃত ঘোষিত বিদ্যুৎ বিভ্রাট",
+                    "Verified scheduled power outage",
                   )
-                : label(state)}
+                : !sample && contractStatus === "CONFIRMED_OUTAGE"
+                  ? l("বিদ্যুৎ নেই", "Power out")
+                  : !sample && contractStatus === "UNVERIFIED_USER_REPORTS"
+                    ? l(
+                        "অযাচাইকৃত ব্যবহারকারী রিপোর্ট — অবস্থা নিশ্চিত নয়",
+                        "Unverified user reports — status unconfirmed",
+                      )
+                    : state === "unknown"
+                      ? !sample && (data?.is_stale || (!fresh && Boolean(data)))
+                        ? l(
+                            "তথ্য পুরোনো — বর্তমান অবস্থা অজানা",
+                            "Data is stale — current status unknown",
+                          )
+                        : l(
+                            "বিদ্যুতের অবস্থা এখনো নিশ্চিত নয়",
+                            "Electricity status is not yet confirmed",
+                          )
+                      : label(state)}
             </p>
             <p
               className="hero-desc"
-              hidden={!sample && (state === "unknown" || (!reading && !failed))}
+              hidden={
+                !sample &&
+                !waking &&
+                (state === "unknown" || (!reading && !failed))
+              }
             >
-              {reading
+              {waking && !sample && !reading
                 ? l(
-                    "গত " +
-                      num(sample ? 30 : (community?.window_minutes ?? 30)) +
-                      " মিনিটের রিপোর্টের ভিত্তিতে",
-                    "Based on reports from the last " +
-                      num(sample ? 30 : (community?.window_minutes ?? 30)) +
-                      " minutes",
+                    "সার্ভার চালু হচ্ছে, একটু অপেক্ষা করুন…",
+                    "Waking up server, please wait…",
                   )
-                : failed
+                : reading
                   ? l(
-                      "তথ্য আনতে সমস্যা হয়েছে। আবার চেষ্টা করুন।",
-                      "Update failed. Try refreshing.",
+                      "গত " +
+                        num(sample ? 30 : (community?.window_minutes ?? 30)) +
+                        " মিনিটের রিপোর্টের ভিত্তিতে",
+                      "Based on reports from the last " +
+                        num(sample ? 30 : (community?.window_minutes ?? 30)) +
+                        " minutes",
                     )
-                  : null}
+                  : failed
+                    ? l(
+                        "তথ্য আনতে সমস্যা হয়েছে। আবার চেষ্টা করুন।",
+                        "Update failed. Try refreshing.",
+                      )
+                    : null}
               {sample && (
                 <span className="sample-caption">
                   {l("নমুনা তথ্য", "Sample data")}
@@ -617,6 +655,14 @@ export default function Verdict({
               </small>
             )}
           </header>
+          {waking && !failed && !sample && !summary && (
+            <p role="status">
+              {l(
+                "সার্ভার চালু হচ্ছে, একটু অপেক্ষা করুন…",
+                "Waking up server, please wait…",
+              )}
+            </p>
+          )}
           {failed && !sample && (
             <div className="power-notice-error" role="alert">
               <strong>{l("নোটিশ আনা যায়নি", "Could not load notices")}</strong>

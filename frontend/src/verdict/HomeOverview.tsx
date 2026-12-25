@@ -17,6 +17,7 @@ export function HomeOverview({
     snapshot,
     communityFresh,
     failed,
+    waking,
     board,
     refresh,
     refreshing,
@@ -29,6 +30,7 @@ export function HomeOverview({
       samplePreview={samplePreview}
       initialTime={initialTime}
       failed={failed || board.stale}
+      waking={waking}
       summary={summary.stale ? null : summary.data}
       refresh={refresh}
       refreshing={refreshing}

@@ -1,7 +1,6 @@
 """Public area evidence and private dashboard snapshots; plans never imply power state."""
 
 import uuid
-from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import func, select
@@ -18,7 +17,9 @@ from .evidence_service import (
     announced_schedules,
     area_coverage,
     coverage_result,
+    dhaka_next_7_days_window,
     effective_window,
+    is_notice_stale,
     notice_json,
     notice_source_status,
     public_schedules,
@@ -27,19 +28,159 @@ from .evidence_service import (
     serialize,
     started_notices,
 )
-from .models import Location, Notice, PersonalEpisode, Report, Schedule, User
+from .models import (
+    Location,
+    Notice,
+    OutageEvent,
+    PersonalEpisode,
+    Report,
+    Schedule,
+    User,
+)
 from .security import current_user, now
 
 router = APIRouter(prefix="/api", tags=["user dashboard"])
 
 
+def derive_area_status_fields(
+    instant,
+    active_pair,
+    reference_pair,
+    latest_event,
+    community,
+    source_status,
+):
+    """Derive the truthful 4-state status contract and keep scheduled vs actual times disjoint."""
+    config = get_settings()
+    scheduled_start_at = None
+    scheduled_end_at = None
+    if reference_pair is not None:
+        scheduled_start_at, scheduled_end_at = effective_window(*reference_pair)
+
+    # Actual times come strictly from verified OutageEvent records, never from schedule expiry.
+    actual_started_at = latest_event.started_at if latest_event is not None else None
+    actual_restored_at = latest_event.restored_at if latest_event is not None else None
+
+    stale_source = source_status["state"] in {"stale", "fetch_failed", "unchecked"}
+    stale_after = config.notice_source_stale_hours
+
+    if active_pair is not None:
+        _, active_notice = active_pair
+        last_verified = (
+            active_notice.verified_at or source_status["last_successful_check_at"]
+        )
+        return {
+            "area_status": "VERIFIED_SCHEDULED_OUTAGE",
+            "source_type": "official_notice",
+            "source_name": active_notice.publisher,
+            "source_url": active_notice.source_url,
+            "published_at_source": active_notice.published_at,
+            "last_verified_at": last_verified,
+            "is_stale": is_notice_stale(active_notice, instant)
+            and source_status["state"] in {"stale", "fetch_failed"},
+            "scheduled_start_at": scheduled_start_at,
+            "scheduled_end_at": scheduled_end_at,
+            "actual_started_at": actual_started_at,
+            "actual_restored_at": actual_restored_at,
+        }
+
+    if latest_event is not None and latest_event.restored_at is None:
+        event_age_hours = (instant - latest_event.verified_at).total_seconds() / 3600.0
+        return {
+            "area_status": "CONFIRMED_OUTAGE",
+            "source_type": "verified_event",
+            "source_name": "যাচাইকৃত বিভ্রাট রেকর্ড",
+            "source_url": None,
+            "published_at_source": None,
+            "last_verified_at": latest_event.verified_at,
+            "is_stale": event_age_hours > stale_after,
+            "scheduled_start_at": scheduled_start_at,
+            "scheduled_end_at": scheduled_end_at,
+            "actual_started_at": actual_started_at,
+            "actual_restored_at": actual_restored_at,
+        }
+
+    corroborated_outage = (
+        not community["low_confidence"]
+        and community["without_power"] >= config.community_min_reporters
+        and community["without_power"] > community["with_power"]
+    )
+    if corroborated_outage:
+        return {
+            "area_status": "CONFIRMED_OUTAGE",
+            "source_type": "community_reports",
+            "source_name": "ব্যবহারকারীর ব্যক্তিগত পর্যবেক্ষণ",
+            "source_url": None,
+            "published_at_source": None,
+            "last_verified_at": source_status["last_successful_check_at"],
+            "is_stale": False,
+            "scheduled_start_at": scheduled_start_at,
+            "scheduled_end_at": scheduled_end_at,
+            "actual_started_at": actual_started_at,
+            "actual_restored_at": actual_restored_at,
+        }
+
+    if community["unique_reporters"] > 0:
+        return {
+            "area_status": "UNVERIFIED_USER_REPORTS",
+            "source_type": "community_reports",
+            "source_name": "ব্যবহারকারীর ব্যক্তিগত পর্যবেক্ষণ",
+            "source_url": None,
+            "published_at_source": None,
+            "last_verified_at": source_status["last_successful_check_at"],
+            "is_stale": False,
+            "scheduled_start_at": scheduled_start_at,
+            "scheduled_end_at": scheduled_end_at,
+            "actual_started_at": actual_started_at,
+            "actual_restored_at": actual_restored_at,
+        }
+
+    return {
+        "area_status": "UNKNOWN",
+        "source_type": "none",
+        "source_name": None,
+        "source_url": None,
+        "published_at_source": None,
+        "last_verified_at": source_status["last_successful_check_at"],
+        "is_stale": stale_source,
+        "scheduled_start_at": scheduled_start_at,
+        "scheduled_end_at": scheduled_end_at,
+        "actual_started_at": actual_started_at,
+        "actual_restored_at": actual_restored_at,
+    }
+
+
+def _classify_window_pairs(pairs, coverage, instant, horizon):
+    active_pair = None
+    next_pair = None
+    recent_ended_pair = None
+    for scheduled, notice in pairs:
+        if scheduled.status != "announced" or notice.verification_status != "verified":
+            continue
+        starts_at, ends_at = effective_window(scheduled, notice)
+        if starts_at >= ends_at:
+            continue
+        confirmed = coverage.confirms(coverage.match(scheduled))
+        if confirmed and starts_at <= instant < ends_at and active_pair is None:
+            active_pair = (scheduled, notice)
+        if starts_at > instant and starts_at < horizon:
+            if next_pair is None or (starts_at, str(scheduled.id)) < (
+                effective_window(*next_pair)[0],
+                str(next_pair[0].id),
+            ):
+                next_pair = (scheduled, notice)
+        if confirmed and ends_at <= instant:
+            if (
+                recent_ended_pair is None
+                or ends_at > effective_window(*recent_ended_pair)[1]
+            ):
+                recent_ended_pair = (scheduled, notice)
+    return active_pair, next_pair, recent_ended_pair
+
+
 def build_area_overview(db, area, coverage, instant, page):
     location_id = area.id
-    dhaka = timezone(timedelta(hours=6))
-    day_start = datetime.combine(
-        instant.astimezone(dhaka).date(), datetime.min.time(), tzinfo=dhaka
-    )
-    horizon = day_start + timedelta(days=8)
+    day_start, horizon = dhaka_next_7_days_window(instant)
     statement = (
         select(Schedule, Notice)
         .join(Notice, Notice.id == Schedule.notice_id)
@@ -51,14 +192,24 @@ def build_area_overview(db, area, coverage, instant, page):
             Schedule.starts_at < horizon,
         )
     )
-    total = db.scalar(
-        select(func.count()).select_from(statement.order_by(None).subquery())
-    )
-    rows = db.execute(
-        statement.order_by(Schedule.starts_at, Schedule.id)
+    paged_rows = db.execute(
+        statement.add_columns(func.count().over().label("_total"))
+        .order_by(Schedule.starts_at, Schedule.id)
         .offset((page - 1) * 10)
         .limit(10)
     ).all()
+    if paged_rows:
+        total = paged_rows[0]._total
+    elif page == 1:
+        total = 0
+    else:
+        total = (
+            db.scalar(
+                select(func.count()).select_from(statement.order_by(None).subquery())
+            )
+            or 0
+        )
+    rows = [(s, n) for s, n, _ in paged_rows]
     schedules = [
         {
             k: v
@@ -69,42 +220,75 @@ def build_area_overview(db, area, coverage, instant, page):
         | {"notice": notice_json(n, instant, include_body=False)}
         for s, n in rows
     ]
-    upcoming, starts, _ = announced_schedules()
-    next_row = db.execute(
-        upcoming.where(
-            started_notices(instant),
-            coverage.candidates(),
-            Notice.verification_status == "verified",
-            starts > instant,
-            starts < horizon,
+    if page == 1 and len(rows) == total:
+        active_pair, next_row, recent_ended_pair = _classify_window_pairs(
+            rows, coverage, instant, horizon
         )
-        .order_by(starts, Schedule.id)
-        .limit(1)
-    ).first()
+    elif total == 0:
+        active_pair = next_row = recent_ended_pair = None
+    else:
+        upcoming, starts, ends = announced_schedules()
+        window_rows = db.execute(
+            upcoming.where(
+                started_notices(instant),
+                coverage.candidates(),
+                Notice.verification_status == "verified",
+                ends > day_start,
+                starts < horizon,
+            ).order_by(starts, Schedule.id)
+        ).all()
+        active_pair, next_row, recent_ended_pair = _classify_window_pairs(
+            window_rows, coverage, instant, horizon
+        )
     next_notice = None
     if next_row:
         scheduled, notice = next_row
         starts_at, ends_at = effective_window(scheduled, notice)
         next_notice = {
             "title": notice.title,
+            "source_type": "official_notice",
+            "source_name": notice.publisher,
             "source_url": notice.source_url,
+            "last_verified_at": notice.verified_at,
+            "is_stale": is_notice_stale(notice, instant),
             "starts_at": starts_at,
             "ends_at": ends_at,
+            "scheduled_start_at": starts_at,
+            "scheduled_end_at": ends_at,
             "coverage_label": coverage_result(coverage, scheduled)["coverage_label"],
         }
+    latest_event = db.scalar(
+        select(OutageEvent)
+        .where(
+            OutageEvent.location_id == location_id,
+            OutageEvent.started_at <= instant,
+        )
+        .order_by(
+            OutageEvent.restored_at.is_(None).desc(),
+            OutageEvent.started_at.desc(),
+            OutageEvent.id.desc(),
+        )
+        .limit(1)
+    )
     community = build_community_summary(db, location_id, instant)
     current_reports, older_reports, older_total = area_report_timeline(
         db, area, instant
     )
     verified = area.verification_status == "verified"
     source_status = notice_source_status(db, instant, coverage)
+    reference_pair = active_pair or recent_ended_pair or next_row
+    status_fields = derive_area_status_fields(
+        instant,
+        active_pair,
+        reference_pair,
+        latest_event,
+        community,
+        source_status,
+    )
     return {
         "area": loc_json(area),
         "available": verified,
-        "source_name": None,
-        "source_url": None,
         "notice_source_status": source_status,
-        "published_at_source": None,
         "fetched_at": source_status["last_successful_check_at"],
         "valid_from": None,
         "valid_to": None,
@@ -127,7 +311,7 @@ def build_area_overview(db, area, coverage, instant, page):
         "older_reports": older_reports,
         "older_reports_total": older_total,
         "restoration_estimate": None,
-    }
+    } | status_fields
 
 
 def build_dashboard(db, user_id, location_id, page):

@@ -4,6 +4,8 @@ from app.main import app
 def test_core_response_models_are_documented():
     paths = app.openapi()["paths"]
     for path in (
+        "/healthz",
+        "/readyz",
         "/api/health/live",
         "/api/health/ready",
         "/api/locations",
