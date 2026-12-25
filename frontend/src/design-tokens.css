@@ -1,37 +1,176 @@
 :root {
-  --civic-green: #1f1a17;
-  --civic-green-hover: #7a1f2b;
-  --civic-cream: #fbf6ec;
+  /* Typography */
+  --gw-font-body: "Hind Siliguri", system-ui, -apple-system, sans-serif;
+  --gw-font-display: "Anek Bangla", "Hind Siliguri", system-ui, sans-serif;
+  --gw-text-xs: 14px;
+  --gw-text-sm: 15px;
+  --gw-text-body: 17px;
+  --gw-text-lead: 19px;
+  --gw-text-card: 22px;
+  --gw-text-title: clamp(26px, 3vw, 34px);
+  --gw-leading-bn: 1.6;
+
+  /* 8px Spacing Grid */
+  --gw-space-1: 4px;
+  --gw-space-2: 8px;
+  --gw-space-3: 12px;
+  --gw-space-4: 16px;
+  --gw-space-6: 24px;
+  --gw-space-8: 32px;
+  --gw-space-12: 48px;
+  --gw-space-16: 64px;
+
+  /* Layout */
+  --gw-max-width: 1100px;
+  --gw-pad-x: 16px;
+  --gw-header-h: 64px;
+  --gw-radius-pill: 999px;
+  --gw-radius-sm: 12px;
+  --gw-radius-md: 16px;
+  --gw-radius-card: 30px;
+
+  /* Light Mode Palette (80% readable plain + 20% retro-80s pastel) */
+  --gw-bg-gradient: linear-gradient(
+    155deg,
+    #fdebf3 0%,
+    #f5ecfc 48%,
+    #e9eeff 100%
+  );
+  --gw-grid-line: rgba(168, 85, 247, 0.16);
+  --gw-ink: #111827;
+  --gw-ink-secondary: #374151;
+  --gw-ink-muted: #4b5563;
+  --gw-placeholder: #6b7280;
+
+  /* Surfaces & Liquid Glass */
+  --gw-glass-strong: rgba(255, 255, 255, 0.78);
+  --gw-glass-card: rgba(255, 255, 255, 0.72);
+  --gw-glass-solid: #ffffff;
+  --gw-glass-solid-soft: #faf7fd;
+  --gw-glass-border: rgba(255, 255, 255, 0.85);
+  --gw-glass-border-subtle: rgba(17, 24, 39, 0.12);
+  --gw-glass-highlight:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 1px 0 0 rgba(255, 255, 255, 0.7);
+  --gw-shadow-card: 0 20px 44px -24px rgba(45, 24, 78, 0.18);
+  --gw-shadow-control: 0 8px 20px -12px rgba(45, 24, 78, 0.18);
+
+  /* Decorative Retro-80s Accents (logo, progress bar, "now" marker ONLY) */
+  --gw-accent-pink: #db2777;
+  --gw-accent-cyan: #0891b2;
+  --gw-accent-grad: linear-gradient(90deg, #db2777 0%, #0891b2 100%);
+  --gw-primary-bg: #111827;
+  --gw-primary-hover: #1f2937;
+  --gw-primary-ink: #ffffff;
+  --gw-focus: #7c3aed;
+
+  /* Status Colours (always paired with icon + text) */
+  --gw-on: #047857;
+  --gw-on-bg: #ecfdf5;
+  --gw-on-border: rgba(4, 120, 87, 0.28);
+  --gw-on-tint: rgba(16, 185, 129, 0.22);
+
+  --gw-off: #b91c1c;
+  --gw-off-bg: #fef2f2;
+  --gw-off-border: rgba(185, 28, 28, 0.28);
+  --gw-off-tint: rgba(239, 68, 68, 0.2);
+
+  --gw-unk: #475569;
+  --gw-unk-bg: #f1f5f9;
+  --gw-unk-border: rgba(71, 85, 105, 0.28);
+  --gw-unk-tint: rgba(100, 116, 139, 0.16);
+
+  --gw-warn: #92400e;
+  --gw-warn-bg: #fffbeb;
+  --gw-warn-border: rgba(180, 83, 9, 0.28);
+
+  /* Motion */
+  --gw-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --gw-dur-fast: 150ms;
+  --gw-dur: 240ms;
+
+  /* Legacy civic token bridge so secondary pages stay readable */
+  --civic-green: #111827;
+  --civic-green-hover: #1f2937;
+  --civic-cream: #faf7fd;
   --civic-surface: #ffffff;
-  --civic-surface-muted: #f4ece0;
-  --civic-ink: #1f1a17;
-  --civic-muted: #2f2925;
-  --civic-line: #d8cebe;
-  --civic-control-line: #1f1a17;
-  --civic-lime: #f4ece0;
-  --civic-focus: #7a1f2b;
-  --civic-focus-inverse: #ffd23f;
-  --civic-radius-sm: 4px;
-  --civic-radius: 4px;
-  --civic-radius-lg: 4px;
-  --civic-space-xs: 8px;
-  --civic-space-sm: 12px;
-  --civic-space-md: 16px;
-  --civic-space-lg: 24px;
-  --civic-space-xl: 24px;
-  --civic-section-gap: 24px;
-  --civic-shadow: none;
-  --civic-shadow-raised: none;
-  --civic-text-small: 0.875rem;
-  --civic-text-body: 1rem;
-  --civic-text-card: 1.25rem;
-  --civic-text-section: clamp(1.375rem, 2.25vw, 1.75rem);
-  --civic-text-page: clamp(1.75rem, 3.2vw, 2.625rem);
-  --civic-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235c5047' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  --civic-leading: 1.65;
-  --civic-control-height: 48px;
+  --civic-surface-muted: #f5effa;
+  --civic-ink: #111827;
+  --civic-muted: #4b5563;
+  --civic-line: rgba(17, 24, 39, 0.12);
+  --civic-control-line: rgba(17, 24, 39, 0.24);
+  --civic-focus: #7c3aed;
   --civic-touch-target: 48px;
-  --civic-feedback-time: 200ms;
-  --civic-motion-ease: ease-out;
-  --civic-arrive-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gw-pad-x: 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --gw-pad-x: 32px;
+  }
+}
+
+html[data-theme="dark"] {
+  --gw-bg-gradient: linear-gradient(
+    155deg,
+    #0b091a 0%,
+    #151030 52%,
+    #1d1138 100%
+  );
+  --gw-grid-line: rgba(236, 72, 153, 0.22);
+  --gw-ink: #f8fafc;
+  --gw-ink-secondary: #e2e8f0;
+  --gw-ink-muted: #cbd5e1;
+  --gw-placeholder: #94a3b8;
+
+  --gw-glass-strong: rgba(20, 17, 42, 0.8);
+  --gw-glass-card: rgba(24, 20, 48, 0.74);
+  --gw-glass-solid: #16132d;
+  --gw-glass-solid-soft: #1e193b;
+  --gw-glass-border: rgba(255, 255, 255, 0.16);
+  --gw-glass-border-subtle: rgba(255, 255, 255, 0.14);
+  --gw-glass-highlight:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 1px 0 0 rgba(255, 255, 255, 0.1);
+  --gw-shadow-card: 0 24px 48px -22px rgba(0, 0, 0, 0.65);
+  --gw-shadow-control: 0 10px 24px -12px rgba(0, 0, 0, 0.55);
+
+  --gw-accent-pink: #f472b6;
+  --gw-accent-cyan: #22d3ee;
+  --gw-accent-grad: linear-gradient(90deg, #f472b6 0%, #22d3ee 100%);
+  --gw-primary-bg: #f8fafc;
+  --gw-primary-hover: #e2e8f0;
+  --gw-primary-ink: #0f172a;
+  --gw-focus: #22d3ee;
+
+  --gw-on: #34d399;
+  --gw-on-bg: rgba(6, 78, 59, 0.52);
+  --gw-on-border: rgba(52, 211, 153, 0.36);
+  --gw-on-tint: rgba(16, 185, 129, 0.24);
+
+  --gw-off: #fb7185;
+  --gw-off-bg: rgba(136, 19, 55, 0.52);
+  --gw-off-border: rgba(251, 113, 133, 0.38);
+  --gw-off-tint: rgba(244, 63, 94, 0.24);
+
+  --gw-unk: #cbd5e1;
+  --gw-unk-bg: rgba(51, 65, 85, 0.55);
+  --gw-unk-border: rgba(148, 163, 184, 0.34);
+  --gw-unk-tint: rgba(148, 163, 184, 0.16);
+
+  --gw-warn: #fde68a;
+  --gw-warn-bg: rgba(120, 53, 15, 0.5);
+  --gw-warn-border: rgba(251, 191, 36, 0.36);
+
+  --civic-cream: #0f0c24;
+  --civic-surface: #16132d;
+  --civic-surface-muted: #1e193b;
+  --civic-ink: #f8fafc;
+  --civic-muted: #cbd5e1;
+  --civic-line: rgba(255, 255, 255, 0.14);
 }

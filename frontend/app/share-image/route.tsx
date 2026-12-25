@@ -12,28 +12,29 @@ export function GET() {
         gap: 38,
         width: "100%",
         height: "100%",
-        background: "#1b4d3e",
-        color: "#fafaf5",
+        background: "#0E1020",
+        color: "#FFC843",
         fontSize: 106,
         fontWeight: 700,
-        border: "18px solid #c9a86b",
+        border: "18px solid #FFC843",
       }}
     >
       <svg
         width="142"
         height="142"
-        viewBox="0 0 24 24"
+        viewBox="0 0 32 32"
         fill="none"
         aria-hidden="true"
       >
-        <rect width="24" height="24" rx="5" fill="#fafaf5" />
+        <rect width="32" height="32" rx="9" fill="#7B1F2D" />
         <path
-          d="M13.5 4.5 6 13.5h5l-.5 6 7.5-9h-5l.5-6Z"
-          stroke="#1b4d3e"
+          d="M7 24L10 9H22L25 24ZM12 8C12 1 20 1 20 8M6 27H26"
+          stroke="#FFF5DC"
           strokeWidth="1.5"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
+        <path d="M18 11L12 18H16L14 23L21 15H17Z" fill="#FFC843" />
       </svg>
       <span>GridWatch BD</span>
     </div>,

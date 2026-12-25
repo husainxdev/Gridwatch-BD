@@ -580,6 +580,7 @@ def test_populated_demo_walkthrough_and_normal_instance_exclusion(
         == 0
     )
     settings = Settings(
+        report_cooldown_seconds=0,  # Allow the seeded demo user to submit again.
         _env_file=None,
         database_url=demo["DATABASE_URL"],
         jwt_secret=get_settings().jwt_secret,

@@ -5,7 +5,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.exc import IntegrityError, OperationalError
 
 from app.db import SessionLocal, get_db
@@ -51,6 +51,13 @@ def test_live_and_ready(client):
         "database": "connected",
         "schema": "0017",
     }
+
+
+def test_ready_rejects_incomplete_notice_schema(client, db):
+    # Shadow the real table for this transaction only.
+    db.execute(text("CREATE TEMP TABLE notices (id uuid) ON COMMIT DROP"))
+    assert client.get("/api/health/ready").status_code == 503
+    assert client.get("/api/health/live").status_code == 200
 
 
 def test_readiness_failure_is_safe():

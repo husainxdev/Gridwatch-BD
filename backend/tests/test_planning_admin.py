@@ -911,6 +911,10 @@ def test_exact_expiry_boundaries_and_malformed_password_hash(phase, monkeypatch)
 
 
 def test_future_observation_is_pending_and_never_restores_early(phase, monkeypatch):
+    from app.config import get_settings
+
+    # Replay consecutive samples to exercise history independently of submission limits.
+    monkeypatch.setattr(get_settings(), "report_cooldown_seconds", 0)
     from app import evidence
 
     c, areas, (admin, u, _), _ = phase

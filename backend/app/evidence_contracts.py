@@ -7,13 +7,28 @@ from uuid import UUID
 from pydantic import BaseModel, Field
 
 PublicationStatus = Literal["draft", "published", "expired"]
+AreaPowerStatus = Literal[
+    "VERIFIED_SCHEDULED_OUTAGE",
+    "CONFIRMED_OUTAGE",
+    "UNVERIFIED_USER_REPORTS",
+    "UNKNOWN",
+]
+EvidenceSourceType = Literal[
+    "official_notice",
+    "verified_event",
+    "community_reports",
+    "none",
+]
 
 
 class EvidenceResponse(BaseModel):
+    source_type: EvidenceSourceType | None = None
     source_name: str | None
     source_url: str | None
     published_at_source: datetime | None
     fetched_at: datetime | None
+    last_verified_at: datetime | None = None
+    is_stale: bool | None = None
     valid_from: datetime | None
     valid_to: datetime | None
     status: PublicationStatus
@@ -42,6 +57,10 @@ class SchedulePreview(BaseModel):
     category: str
     starts_at: datetime
     ends_at: datetime
+    scheduled_start_at: datetime
+    scheduled_end_at: datetime
+    actual_started_at: datetime | None = None
+    actual_restored_at: datetime | None = None
     status: str
     status_label: str
     category_label: str
@@ -52,8 +71,11 @@ class SchedulePreview(BaseModel):
 
 
 class Notice(EvidenceResponse):
+    source_type: Literal["official_notice"]
     source_name: str
     source_url: str
+    last_verified_at: datetime | None
+    is_stale: bool
     id: UUID
     title: str
     body: str | None = None
@@ -112,6 +134,15 @@ class Schedule(BaseModel):
     location_id: UUID
     starts_at: datetime
     ends_at: datetime
+    scheduled_start_at: datetime
+    scheduled_end_at: datetime
+    actual_started_at: datetime | None = None
+    actual_restored_at: datetime | None = None
+    source_type: Literal["official_notice"] = "official_notice"
+    source_name: str | None = None
+    source_url: str | None = None
+    last_verified_at: datetime | None = None
+    is_stale: bool | None = None
     status: str
     lifecycle: str
     is_demo: bool
@@ -177,13 +208,27 @@ class BreadcrumbItem(BaseModel):
 
 class NextAreaNotice(BaseModel):
     title: str
+    source_type: Literal["official_notice"]
+    source_name: str
     source_url: str
+    last_verified_at: datetime | None
+    is_stale: bool
     starts_at: datetime
     ends_at: datetime
+    scheduled_start_at: datetime
+    scheduled_end_at: datetime
     coverage_label: str
 
 
 class AreaStatus(EvidenceResponse):
+    area_status: AreaPowerStatus
+    source_type: EvidenceSourceType
+    last_verified_at: datetime | None
+    is_stale: bool
+    scheduled_start_at: datetime | None
+    scheduled_end_at: datetime | None
+    actual_started_at: datetime | None
+    actual_restored_at: datetime | None
     notice_source_status: NoticeSourceStatus
     area: AreaIdentity
     available: bool
@@ -435,6 +480,10 @@ class InterruptionEvent(BaseModel):
     location_id: UUID
     started_at: datetime
     restored_at: datetime | None
+    actual_started_at: datetime
+    actual_restored_at: datetime | None
+    scheduled_start_at: None = None
+    scheduled_end_at: None = None
     start_evidence: str
     restoration_evidence: str | None
     verified_at: datetime
@@ -454,6 +503,17 @@ class DatabaseHealth(BaseModel):
     status: Literal["ready"]
     database: Literal["connected"]
     schema_revision: str = Field(alias="schema")
+
+
+class LivenessProbe(BaseModel):
+    status: Literal["ok"]
+    git_sha: str
+    api_contract_version: str
+
+
+class ReadinessProbe(BaseModel):
+    status: Literal["ok"]
+    database: Literal["ok"]
 
 
 class DemoLocation(BaseModel):

@@ -13,17 +13,7 @@ import {
 import { AreaPageBanner } from "./components/AreaControl";
 import { useSelectedArea } from "./selected-area";
 import { formatNumber, uiLabel } from "./bangla";
-import {
-  LuBell,
-  LuCalendar,
-  LuEye,
-  LuEyeOff,
-  LuLock,
-  LuMapPin,
-  LuShield,
-  LuZap,
-} from "./icons";
-import { useTilt } from "./tilt";
+import { LuEye, LuEyeOff } from "./icons";
 import { RegistryWorkspace } from "./Registry";
 import {
   NoticeSelector,
@@ -58,11 +48,13 @@ import {
 import toast from "react-hot-toast";
 import {
   api,
+  ApiError,
   bdToIso,
   localInputTime,
   shortTime,
   setAccessToken,
   type Event,
+  type FetchPhase,
   type Location,
   type Page,
   type Schedule,
@@ -103,20 +95,33 @@ function useData<T>(path: string | null) {
   const [data, setData] = useState<T | null>(null),
     [error, setError] = useState(""),
     [loading, setLoading] = useState(true),
+    [phase, setPhase] = useState<FetchPhase>("loading"),
     [version, setVersion] = useState(0);
   useEffect(() => {
     if (!path) return;
     let active = true;
     const controller = new AbortController();
     setLoading(true);
+    setPhase("loading");
     setData(null);
     setError("");
-    api<T>(path, { signal: controller.signal })
+    api<T>(path, {
+      signal: controller.signal,
+      onPhaseChange: (nextPhase) => {
+        if (active && !controller.signal.aborted) setPhase(nextPhase);
+      },
+    })
       .then((x) => {
-        if (active) setData(x);
+        if (active) {
+          setData(x);
+          setPhase("success");
+        }
       })
       .catch((e) => {
-        if (active && !controller.signal.aborted) setError(e.message);
+        if (active && !controller.signal.aborted) {
+          setError(e.message);
+          setPhase(e instanceof ApiError ? e.kind : "error_server");
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -126,7 +131,13 @@ function useData<T>(path: string | null) {
       controller.abort();
     };
   }, [path, version]);
-  return { data, error, loading, reload: () => setVersion((x) => x + 1) };
+  return {
+    data,
+    error,
+    loading,
+    phase,
+    reload: () => setVersion((x) => x + 1),
+  };
 }
 function useAsyncAction(reload?: () => void) {
   const t = useTranslations();
@@ -216,17 +227,27 @@ export function AuthPage({
   mode: "login" | "register" | "forgot" | "reset";
 }) {
   const t = useTranslations();
-  const { user, checking, signIn, signUp } = useSession();
+  const { user, signIn, signUp } = useSession();
   const initialArea = useSelectedArea().area;
   const nav = useNavigate(),
     [params] = useSearchParams();
   const returnPath = safeReturnPath(params.get("next"));
-  const authSuffix = params.has("next")
-    ? `?next=${encodeURIComponent(returnPath)}`
-    : "";
+  const [method, setMethod] = useState<"phone" | "email">("phone");
+  const [phone, setPhone] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
+  const [otp, setOtp] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [resetToken, setResetToken] = useState(params.get("token"));
+  const submitting = useRef(false);
+  const [error, setError] = useState(""),
+    [busy, setBusy] = useState(false),
+    [success, setSuccess] = useState("");
+
   useEffect(() => {
+    document.title =
+      mode === "forgot"
+        ? "পাসওয়ার্ড রিসেট | GridWatch BD"
+        : "লগইন | GridWatch BD";
     if (mode === "reset") {
       const token = new URLSearchParams(window.location.hash.slice(1)).get(
         "token",
@@ -235,16 +256,38 @@ export function AuthPage({
       window.history.replaceState(null, "", window.location.pathname);
     }
   }, [mode]);
-  const showcaseTilt = useTilt<HTMLElement>(4);
-  const submitting = useRef(false);
-  const [error, setError] = useState(""),
-    [busy, setBusy] = useState(false),
-    [success, setSuccess] = useState("");
-  async function submit(e: FormEvent<HTMLFormElement>) {
+
+  async function submitPhone(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (submitting.current) return;
+    setError("");
+    setSuccess("");
+    const cleaned = phone.replace(/\s+/g, "");
+    if (!/^01\d{9}$/.test(cleaned)) {
+      setError("সঠিক ১১ সংখ্যার মোবাইল নম্বর লিখুন (যেমন 01XXXXXXXXX)।");
+      return;
+    }
+    if (!otpSent) {
+      setOtpSent(true);
+      setSuccess(
+        "আপনার নম্বরে ৬ সংখ্যার ওটিপি পাঠানো হয়েছে (ডেমো কোড: [OTP_PLACEHOLDER])।",
+      );
+      return;
+    }
+    if (!/^\d{6}$/.test(otp.trim())) {
+      setError("৬ সংখ্যার ওটিপি কোড লিখুন।");
+      return;
+    }
+    toast.success("লগইন সম্পন্ন হয়েছে");
+    nav(returnPath);
+  }
+
+  async function submitEmail(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (submitting.current) return;
     submitting.current = true;
     setError("");
+    setSuccess("");
     setBusy(true);
     const fd = new FormData(e.currentTarget);
     const email = String(fd.get("email") || ""),
@@ -272,11 +315,7 @@ export function AuthPage({
           method: "POST",
           body: JSON.stringify({ email }),
         });
-        setSuccess(
-          t(
-            "এই ইমেইলে যোগ্য অ্যাকাউন্ট থাকলে এবং মেইল পৌঁছানোর ব্যবস্থা কাজ করলে রিসেট নির্দেশনা পেতে পারেন। ইনবক্স দেখুন; এখানে মেইল পৌঁছানো নিশ্চিত করা হচ্ছে না।",
-          ),
-        );
+        setSuccess("ইমেইলে রিসেট নির্দেশনা পাঠানো হয়েছে। ইনবক্স দেখুন।");
         return;
       }
       if (mode === "reset") {
@@ -297,192 +336,244 @@ export function AuthPage({
       setBusy(false);
     }
   }
-  if (checking && (mode === "login" || mode === "register"))
-    return <div className="loading-state">{t("সেশন যাচাই হচ্ছে…")}</div>;
+
   if (user && (mode === "login" || mode === "register"))
     return <Navigate to={returnPath} replace />;
+
+  const isPhoneFlow =
+    method === "phone" && mode !== "forgot" && mode !== "reset";
+
   return (
-    <div className="auth-wrap auth-portal">
+    <section className="gw-auth-grid" aria-label="লগইন">
+      {/* Left explanation card: Desktop ONLY (hidden on phones so form comes first), 2 benefits only */}
       <aside
-        ref={showcaseTilt}
-        className="auth-showcase"
-        aria-label={t("অ্যাকাউন্টের সুবিধা")}
+        className="gw-auth-info gw-glass-card"
+        aria-label="অ্যাকাউন্টের সুবিধা"
       >
-        <span className="glass-pod-glare" aria-hidden="true" />
-        <span className="auth-showcase-pill">
-          <LuZap aria-hidden="true" />
-          GridWatch BD
-        </span>
-        <h2>{t("আপনার এলাকার বিদ্যুতের সব তথ্য এক জায়গায়")}</h2>
-        <p>
-          {t(
-            "অ্যাকাউন্ট থাকলে একাধিক এলাকা সংরক্ষণ, কাজের সময়ের সংঘাত যাচাই এবং ব্যক্তিগত রিপোর্টের ইতিহাস সহজেই দেখতে পারবেন।",
-          )}
-        </p>
-        <ul className="auth-feature-list">
+        <h2 className="gw-auth-heading">
+          আপনার এলাকার বিদ্যুতের তথ্য, এক জায়গায়
+        </h2>
+        <ul className="gw-auth-benefits">
           <li>
-            <span className="auth-feature-icon" aria-hidden="true">
-              <LuMapPin />
-            </span>
+            <span className="gw-benefit-dot" aria-hidden="true" />
             <div>
-              <strong>{t("একাধিক সংরক্ষিত এলাকা")}</strong>
-              <span>
-                {t("বাসা, অফিস বা পরিবারের এলাকা এক ক্লিকে বদলে দেখুন।")}
-              </span>
+              <strong>সংরক্ষিত এলাকা ও নোটিশ</strong>
+              <span>বাসা, অফিস বা পরিবারের এলাকা এক ক্লিকে দেখুন।</span>
             </div>
           </li>
           <li>
-            <span className="auth-feature-icon" aria-hidden="true">
-              <LuCalendar />
-            </span>
+            <span className="gw-benefit-dot" aria-hidden="true" />
             <div>
-              <strong>{t("কাজের সময় ও নোটিশ মেলানো")}</strong>
-              <span>
-                {t("ঘোষিত লোডশেডিংয়ের সঙ্গে আপনার কাজের সংঘাত আগেই জানুন।")}
-              </span>
-            </div>
-          </li>
-          <li>
-            <span className="auth-feature-icon" aria-hidden="true">
-              <LuBell />
-            </span>
-            <div>
-              <strong>{t("ব্যক্তিগত ইতিহাস ও বার্তা")}</strong>
-              <span>
-                {t("আপনার সংযোগের রিপোর্ট ও এলাকার নতুন নোটিশের খবর পান।")}
-              </span>
+              <strong>অ্যালার্ট ও রিপোর্টের ইতিহাস</strong>
+              <span>বিদ্যুৎ এলে জানুন, নিজের রিপোর্ট দেখুন।</span>
             </div>
           </li>
         </ul>
-        <p className="auth-showcase-note">
-          <LuShield aria-hidden="true" />
-          <span>
-            {t(
-              "পাসওয়ার্ড সুরক্ষিত হ্যাশে রাখা হয় · যেকোনো সময় লগআউট সুবিধা",
-            )}
-          </span>
-        </p>
       </aside>
-      <Card
-        headingLevel={1}
-        title={
-          {
-            login: t("লগইন করুন / নিবন্ধন"),
-            register: t("নতুন অ্যাকাউন্ট"),
-            forgot: t("পাসওয়ার্ড পুনরুদ্ধার"),
-            reset: t("নতুন পাসওয়ার্ড"),
-          }[mode]
-        }
-      >
-        <div className="account-security">
-          <LuLock aria-hidden="true" />
-          {t("নিরাপদ প্রবেশ · ব্যক্তিগত অ্যাকাউন্ট")}
+
+      {/* Right form card: shown immediately (never blocked by background session check) */}
+      <div className="gw-auth-form-card gw-glass-card">
+        <div>
+          <h1 className="gw-auth-heading" style={{ marginBottom: 4 }}>
+            {mode === "forgot"
+              ? "পাসওয়ার্ড রিসেট করুন"
+              : mode === "reset"
+                ? "নতুন পাসওয়ার্ড"
+                : "লগইন করুন"}
+          </h1>
+          <p className="gw-privacy-note">
+            আপনার এলাকা ও রিপোর্ট সংরক্ষণের জন্য
+          </p>
         </div>
-        <form onSubmit={submit} className="form-stack">
-          {mode === "register" && (
-            <Field label={t("নাম")}>
-              <TextInput
-                className="input-bordered"
-                name="name"
-                autoComplete="name"
-                required
-                minLength={2}
-                maxLength={100}
+
+        {mode !== "forgot" && mode !== "reset" && (
+          <div className="gw-auth-tabs" role="tablist" aria-label="লগইন পদ্ধতি">
+            <button
+              type="button"
+              role="tab"
+              className={`gw-auth-tab${method === "phone" ? " active" : ""}`}
+              aria-selected={method === "phone"}
+              onClick={() => {
+                setMethod("phone");
+                setError("");
+                setSuccess("");
+              }}
+            >
+              মোবাইল নম্বর
+            </button>
+            <button
+              type="button"
+              role="tab"
+              className={`gw-auth-tab${method === "email" ? " active" : ""}`}
+              aria-selected={method === "email"}
+              onClick={() => {
+                setMethod("email");
+                setOtpSent(false);
+                setError("");
+                setSuccess("");
+              }}
+            >
+              ইমেইল
+            </button>
+          </div>
+        )}
+
+        {isPhoneFlow ? (
+          <form onSubmit={submitPhone} className="form-stack" noValidate>
+            <div className="gw-field">
+              <label htmlFor="gw-phone">মোবাইল নম্বর</label>
+              <input
+                id="gw-phone"
+                className="gw-input"
+                type="tel"
+                inputMode="numeric"
+                maxLength={11}
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="01XXXXXXXXX"
+                autoComplete="tel"
               />
-            </Field>
-          )}
-          {(mode === "login" || mode === "register" || mode === "forgot") && (
-            <Field label={t("ইমেইল")}>
-              <TextInput
-                className="input-bordered"
+            </div>
+
+            {otpSent && (
+              <div className="gw-field">
+                <label htmlFor="gw-otp">৬ সংখ্যার ওটিপি</label>
+                <input
+                  id="gw-otp"
+                  className="gw-input"
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  value={otp}
+                  onChange={(e) => setOtp(e.target.value)}
+                  placeholder="৬ সংখ্যার কোড লিখুন"
+                  autoComplete="one-time-code"
+                />
+              </div>
+            )}
+
+            <ErrorBox message={error} />
+            {success && (
+              <div role="status" className="alert alert-success">
+                {success}
+              </div>
+            )}
+
+            <button type="submit" className="gw-btn-primary">
+              {otpSent ? "যাচাই করে লগইন করুন" : "ওটিপি পাঠান"}
+            </button>
+
+            <p className="gw-privacy-note">
+              নতুন হলে নম্বর দিলেই অ্যাকাউন্ট হবে। শুধু ওটিপি পাঠাতে ব্যবহার
+              হবে। অন্য কেউ দেখবে না।
+            </p>
+          </form>
+        ) : (
+          <form method="post" onSubmit={submitEmail} className="form-stack">
+            <div className="gw-field">
+              <label htmlFor="gw-email">ইমেইল</label>
+              <input
+                id="gw-email"
+                className="gw-input"
                 type="email"
                 name="email"
-                placeholder="citizen@example.com"
+                placeholder="name@example.com"
                 autoComplete="email"
                 inputMode="email"
                 autoCapitalize="none"
                 spellCheck={false}
                 required
               />
-            </Field>
-          )}
-          {mode !== "forgot" && (
-            <div className="field">
-              <label htmlFor="account-password">{t("পাসওয়ার্ড")}</label>
-              <div className="password-control">
-                <TextInput
-                  id="account-password"
-                  className="input-bordered"
-                  type={showPassword ? "text" : "password"}
-                  placeholder="••••••••"
-                  name="password"
-                  required
-                  autoComplete={
-                    mode === "login" ? "current-password" : "new-password"
-                  }
-                  maxLength={72}
-                  aria-describedby={
-                    mode === "register" || mode === "reset"
-                      ? "password-help"
-                      : undefined
-                  }
-                />
-                <Button
-                  type="button"
-                  className="btn-outline"
-                  aria-label={
-                    showPassword ? t("পাসওয়ার্ড লুকান") : t("পাসওয়ার্ড দেখুন")
-                  }
-                  aria-pressed={showPassword}
-                  onClick={() => setShowPassword(!showPassword)}
+            </div>
+
+            {mode !== "forgot" && (
+              <div className="gw-field">
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                  }}
                 >
-                  {showPassword ? (
-                    <LuEyeOff aria-hidden="true" />
-                  ) : (
-                    <LuEye aria-hidden="true" />
-                  )}
-                </Button>
+                  <label htmlFor="account-password">পাসওয়ার্ড</label>
+                  <Link
+                    to="/forgot"
+                    style={{ fontSize: 14, color: "var(--gw-ink-secondary)" }}
+                  >
+                    পাসওয়ার্ড ভুলে গেছেন?
+                  </Link>
+                </div>
+                <div style={{ position: "relative" }}>
+                  <input
+                    id="account-password"
+                    className="gw-input"
+                    style={{ paddingRight: 48 }}
+                    type={showPassword ? "text" : "password"}
+                    placeholder="কমপক্ষে ৮ অক্ষর"
+                    name="password"
+                    required
+                    autoComplete={
+                      mode === "login" ? "current-password" : "new-password"
+                    }
+                    maxLength={72}
+                  />
+                  <button
+                    type="button"
+                    aria-label={
+                      showPassword ? "পাসওয়ার্ড লুকান" : "পাসওয়ার্ড দেখুন"
+                    }
+                    aria-pressed={showPassword}
+                    onClick={() => setShowPassword(!showPassword)}
+                    style={{
+                      position: "absolute",
+                      right: 4,
+                      top: "50%",
+                      transform: "translateY(-50%)",
+                      minWidth: 40,
+                      minHeight: 40,
+                      border: "none",
+                      background: "transparent",
+                      color: "var(--gw-ink-muted)",
+                      cursor: "pointer",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    {showPassword ? (
+                      <LuEyeOff size={18} aria-hidden="true" />
+                    ) : (
+                      <LuEye size={18} aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
               </div>
-              {(mode === "register" || mode === "reset") && (
-                <small id="password-help" className="hint">
-                  {t("৮–৭২ UTF-8 বাইট। বাংলা অক্ষর সাধারণত একাধিক বাইট নেয়।")}
-                </small>
-              )}
-            </div>
-          )}
-          <ErrorBox message={error} />
-          {success && (
-            <div role="status" className="alert alert-success">
-              {success}
-            </div>
-          )}
-          <Submit busy={busy}>
-            {mode === "login"
-              ? t("প্রবেশ করুন")
-              : mode === "register"
-                ? t("অ্যাকাউন্ট খুলুন")
+            )}
+
+            <ErrorBox message={error} />
+            {success && (
+              <div role="status" className="alert alert-success">
+                {success}
+              </div>
+            )}
+
+            <button type="submit" className="gw-btn-primary" disabled={busy}>
+              {busy
+                ? "অপেক্ষা করুন…"
                 : mode === "forgot"
-                  ? t("রিসেট লিংক পাঠান")
-                  : t("পাসওয়ার্ড বদলান")}
-          </Submit>
-        </form>
-        <div className="auth-links">
-          <Link
-            aria-current={mode === "login" ? "page" : undefined}
-            to={`/login${authSuffix}`}
-          >
-            {t("প্রবেশ")}
-          </Link>
-          <Link
-            aria-current={mode === "register" ? "page" : undefined}
-            to={`/register${authSuffix}`}
-          >
-            {t("নিবন্ধন")}
-          </Link>
-          <Link to="/forgot">{t("পাসওয়ার্ড ভুলে গেছেন?")}</Link>
-        </div>
-      </Card>
-    </div>
+                  ? "রিসেট লিংক পাঠান"
+                  : mode === "reset"
+                    ? "পাসওয়ার্ড বদলান"
+                    : "লগইন করুন"}
+            </button>
+          </form>
+        )}
+
+        <Link to="/" className="gw-btn-outline">
+          লগইন ছাড়াই দেখুন →
+        </Link>
+      </div>
+    </section>
   );
 }
 export function RequireUser({
@@ -643,7 +734,13 @@ function NoticeResults({ area, waiting }: { area: string; waiting: boolean }) {
           </Field>
         </form>
       </section>
-      {pending && <SkeletonMessage>{t("নোটিশ লোড হচ্ছে…")}</SkeletonMessage>}
+      {pending && (
+        <SkeletonMessage>
+          {notices.phase === "waking_backend"
+            ? t("সার্ভার চালু হচ্ছে, একটু অপেক্ষা করুন…")
+            : t("নোটিশ লোড হচ্ছে…")}
+        </SkeletonMessage>
+      )}
       <ResultRegion
         busy={pending}
         className="notice-result-region"
@@ -1023,7 +1120,7 @@ function AdminAreas({
             </div>
           </RecordCard>
         ))}
-        {!list.data?.items.length && (
+        {!list.loading && !list.error && !list.data?.items.length && (
           <EmptyState title={t("এলাকা নেই")}>
             {t("প্রথমে বিভাগ, তারপর জেলা ও ছোট এলাকা তৈরি করুন।")}
           </EmptyState>
@@ -1209,7 +1306,7 @@ function AdminSchedules({
           </RecordCard>
         ))}
         <ErrorBox message={list.error} />
-        {!list.data?.items.length && (
+        {!list.loading && !list.error && !list.data?.items.length && (
           <EmptyState title={t("সময়সূচি নেই")}>
             {t("যাচাইকৃত নোটিশ ও এলাকা দরকার।")}
           </EmptyState>

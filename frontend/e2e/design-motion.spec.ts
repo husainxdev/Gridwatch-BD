@@ -41,9 +41,9 @@ for (const width of [320, 375, 768, 1440]) {
     ).toBeLessThanOrEqual(width);
     if (width < 640) {
       const brand = (await page.locator(".brand").boundingBox())!;
-      const settings = (await page.locator(".reading-trigger").boundingBox())!;
+      const settings = (await page.locator(".header-area").boundingBox())!;
       expect(brand.x + brand.width).toBeLessThanOrEqual(settings.x);
-      await page.getByRole("button", { name: "মেনু খুলুন" }).click();
+      await page.locator(".civic-mobile-bottom button").click();
       const menu = page.getByRole("dialog", { name: "মেনু", exact: true });
       await expect(
         menu.getByRole("link", { name: "অ্যাকাউন্ট খুলুন" }),
@@ -52,9 +52,7 @@ for (const width of [320, 375, 768, 1440]) {
         menu.getByRole("link", { name: "লগইন", exact: true }),
       ).toBeVisible();
       await page.keyboard.press("Escape");
-      await expect(
-        page.getByRole("button", { name: "মেনু খুলুন" }),
-      ).toBeFocused();
+      await expect(page.locator(".civic-mobile-bottom button")).toBeFocused();
     }
     if (width >= 768) {
       const items = await page
@@ -70,43 +68,17 @@ for (const width of [320, 375, 768, 1440]) {
   });
 }
 
-test("hero plays a visible staged entrance and its planning shortcut works", async ({
+test("idle lantern shows the question immediately and planning shortcut works", async ({
   page,
 }) => {
-  await page.goto("/", { waitUntil: "domcontentloaded" });
-  const stages = await page.locator(".civic-hero").evaluate((hero) => {
-    return [
-      ".civic-hero-photo",
-      "#home-title > span:first-child",
-      "#home-title > span:last-child",
-      ".home-area-search",
-    ].map((selector) => {
-      const element = hero.querySelector(selector)!;
-      const style = getComputedStyle(element);
-      return {
-        name: style.animationName,
-        delay: parseFloat(style.animationDelay),
-        duration: parseFloat(style.animationDuration),
-        frames: (
-          element.getAnimations()[0]?.effect as KeyframeEffect | undefined
-        )
-          ?.getKeyframes()
-          .map(({ opacity, transform }) => ({ opacity, transform })),
-      };
-    });
-  });
-  expect(stages[0].name).toBe("civic-hero-photo-in");
-  expect(stages[0].duration).toBeGreaterThanOrEqual(1);
-  for (let i = 1; i < stages.length; i++) {
-    expect(stages[i].name).toBe("civic-hero-title-in");
-    expect(stages[i].duration).toBeGreaterThanOrEqual(0.5);
-    expect(stages[i].delay).toBeGreaterThanOrEqual(stages[i - 1].delay);
-    // The animation may have finished while the browser loaded other resources.
-    if (stages[i].frames) {
-      expect(stages[i].frames?.[0].transform).toBe("translateY(28px)");
-      expect(stages[i].frames?.[0].opacity).toBe("0.25");
-    }
-  }
+  await page.goto("/");
+  await expect(page.locator(".night-hero")).toHaveAttribute(
+    "data-power",
+    "idle",
+  );
+  await expect(page.locator(".lamp-art")).toHaveCSS("animation-name", "none");
+  await expect(page.locator("#home-title")).toBeVisible();
+  await expect(page.locator("#home-title")).toHaveCSS("opacity", "1");
   await page
     .locator(".civic-header")
     .getByRole("link", { name: "কাজের সময়" })
@@ -125,7 +97,7 @@ test("scroll reveals are finite and do not move the document layout", async ({
 }) => {
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
-  await expect(page.locator(".notice-source-state")).toBeVisible();
+  await expect(page.locator(".notice-failure")).toBeVisible();
   // Measure the scroll animation after async session/area placeholders settle.
   await expect(
     page.locator(".home-area-search-form .btn-primary"),
@@ -198,7 +170,7 @@ for (const mode of ["reduced", "low-data"] as const) {
         "true",
       );
     for (const selector of [
-      ".civic-hero-photo",
+      ".lamp-art",
       "#home-title span",
       ".editorial-hero-index",
     ]) {
@@ -231,15 +203,16 @@ for (const mode of ["reduced", "low-data"] as const) {
   });
 }
 
-test("signed-in mobile header preserves the bell and exposes account actions in the menu", async ({
+test("signed-in mobile menu exposes the bell and account actions", async ({
   page,
+  baseURL,
 }) => {
   await page.setViewportSize({ width: 320, height: 812 });
   await page.context().addCookies([
     {
       name: "gridwatch_csrf",
       value: "ui-fixture",
-      url: "http://localhost:15173",
+      url: baseURL!,
     },
   ]);
   await page.route("**/api/auth/refresh", (route) =>
@@ -260,23 +233,20 @@ test("signed-in mobile header preserves the bell and exposes account actions in 
   );
   await page.goto("/");
   const bell = page.getByRole("link", { name: "নোটিফিকেশন, ২টি অপঠিত" });
-  await expect(bell).toBeVisible();
+
   const boxes = await Promise.all(
-    [
-      ".brand",
-      ".reading-trigger",
-      ".notification-bell",
-      ".emergency-header-link",
-      ".civic-mobile-toggle",
-    ].map((selector) => page.locator(selector).boundingBox()),
+    [".brand", ".header-area", ".emergency-header-link"].map((selector) =>
+      page.locator(selector).boundingBox(),
+    ),
   );
   for (let i = 1; i < boxes.length; i++) {
     expect(boxes[i - 1]!.x + boxes[i - 1]!.width).toBeLessThanOrEqual(
       boxes[i]!.x,
     );
   }
-  await page.getByRole("button", { name: "মেনু খুলুন" }).click();
+  await page.locator(".civic-mobile-bottom button").click();
   const menu = page.getByRole("dialog", { name: "মেনু", exact: true });
+  await expect(bell).toBeVisible();
   await expect(
     menu.getByText("নমুনা ব্যবহারকারী", { exact: true }),
   ).toBeVisible();

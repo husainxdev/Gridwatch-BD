@@ -14,6 +14,7 @@ import {
   withSessionLock,
   type User,
 } from "./client";
+
 type Session = {
   user: User | null;
   checking: boolean;
@@ -26,35 +27,45 @@ type Session = {
   ) => Promise<void>;
   signOut: () => Promise<void>;
 };
+
 const Context = createContext<Session | null>(null);
+
 export function SessionProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null),
-    [checking, setChecking] = useState(true);
+  const [user, setUser] = useState<User | null>(null);
+  const [checking, setChecking] = useState(true);
+
   useEffect(() => {
     let active = true;
     const clear = () => setUser(null);
     const updated = (e: Event) => setUser((e as CustomEvent<User>).detail);
     window.addEventListener("gridwatch-session-updated", updated);
     window.addEventListener("gridwatch-session-ended", clear);
-    // Cookie refresh requires a double-submit token. A first visit has neither cookie.
-    if (!csrf()) setChecking(false);
-    else
+
+    if (!csrf()) {
+      setChecking(false);
+    } else {
+      // Background session check with a strict 5-second timeout so UI never blocks.
+      const timeout = window.setTimeout(() => {
+        if (active) setChecking(false);
+      }, 5000);
       renewToken()
         .then((result) => {
-          if (active) {
-            setUser(result.user);
-          }
+          if (active) setUser(result.user);
         })
         .catch(() => {})
         .finally(() => {
+          window.clearTimeout(timeout);
           if (active) setChecking(false);
         });
+    }
+
     return () => {
       active = false;
       window.removeEventListener("gridwatch-session-ended", clear);
       window.removeEventListener("gridwatch-session-updated", updated);
     };
   }, []);
+
   async function signIn(email: string, password: string) {
     return withSessionLock(async () => {
       const result = await api<{ access_token: string; user: User }>(
@@ -66,6 +77,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       setUser(result.user);
     });
   }
+
   async function signUp(
     email: string,
     password: string,
@@ -90,23 +102,25 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       setUser(result.user);
     });
   }
+
   async function signOut() {
-    if (!csrf())
-      throw new Error(
-        "Session cookie missing. Reload to verify session status.",
-      );
+    if (!csrf()) {
+      throw new Error("সেশন কুকি পাওয়া যায়নি। পেজটি রিলোড করে চেষ্টা করুন।");
+    }
     await withSessionLock(async () => {
       await api("/api/auth/logout", { method: "POST" }, false);
       announceSignOut();
       setUser(null);
     });
   }
+
   return (
     <Context.Provider value={{ user, checking, signIn, signUp, signOut }}>
       {children}
     </Context.Provider>
   );
 }
+
 export function useSession() {
   const value = useContext(Context);
   if (!value) throw Error("Session provider missing");

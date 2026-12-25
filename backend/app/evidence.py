@@ -2,7 +2,7 @@
 
 import unicodedata
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from hashlib import sha256
 from typing import Literal
 
@@ -45,6 +45,8 @@ from .evidence_service import (
     area_coverage,
     build_location_coverage,
     category_label,
+    dhaka_today_window,
+    effective_window,
     escape_like,
     load_shedding_schedule,
     notice_json,
@@ -205,19 +207,18 @@ class VersionBody(BaseModel):
 )
 def home_summary(db: Session = Depends(get_db)):
     instant = now()
-    dhaka = timezone(timedelta(hours=6))
-    start = instant.astimezone(dhaka).replace(hour=0, minute=0, second=0, microsecond=0)
+    start, tomorrow = dhaka_today_window(instant)
     relevant = (
         schedule_query()
         .with_only_columns(Schedule.location_id, Schedule.coverage)
         .where(
             Schedule.status == "announced",
-            Schedule.starts_at < start + timedelta(days=1),
+            Schedule.starts_at < tomorrow,
             Schedule.ends_at > start,
             load_shedding_schedule(),
             or_(
                 Notice.valid_from.is_(None),
-                Notice.valid_from < start + timedelta(days=1),
+                Notice.valid_from < tomorrow,
             ),
             or_(Notice.valid_to.is_(None), Notice.valid_to > start),
             func.greatest(Schedule.starts_at, Notice.valid_from)
@@ -393,6 +394,10 @@ def notice_list(
                 "category": schedule.category,
                 "starts_at": schedule.starts_at,
                 "ends_at": schedule.ends_at,
+                "scheduled_start_at": effective_window(schedule, notice)[0],
+                "scheduled_end_at": effective_window(schedule, notice)[1],
+                "actual_started_at": None,
+                "actual_restored_at": None,
                 "status": schedule.status,
                 "category_label": category_label(schedule.category),
                 "history": history.get(schedule.id, []),
@@ -995,17 +1000,16 @@ def save_observation(body, db, user):
 
     actors = report_actor_filter(user_id, device_hash)
     if config.report_cooldown_seconds:
-        previous_same_type = db.scalar(
+        previous_report = db.scalar(
             select(func.max(Report.created_at)).where(
                 actors,
                 Report.location_id == loc.id,
-                Report.kind == body.kind,
                 Report.created_at
                 > instant - timedelta(seconds=config.report_cooldown_seconds),
             )
         )
-        if previous_same_type:
-            available_at = previous_same_type + timedelta(
+        if previous_report:
+            available_at = previous_report + timedelta(
                 seconds=config.report_cooldown_seconds
             )
             wait = max(1, int((available_at - instant).total_seconds() + 0.999999))

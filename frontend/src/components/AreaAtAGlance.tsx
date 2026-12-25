@@ -42,6 +42,8 @@ export function AreaAtAGlance({
             <LiveAreaStatus
               summary={snapshot.community}
               fresh={communityFresh}
+              areaStatus={snapshot.area_status}
+              isStale={stale || Boolean(snapshot.is_stale)}
               compact
             />
             {communityFresh && snapshot.community.unique_reporters > 0 && (
@@ -77,7 +79,8 @@ export function AreaAtAGlance({
                     {t("মূল নোটিশ দেখুন")}
                   </a>
                   <p>
-                    {shortTime(notice.starts_at)} → {shortTime(notice.ends_at)}
+                    {shortTime(notice.scheduled_start_at ?? notice.starts_at)} →{" "}
+                    {shortTime(notice.scheduled_end_at ?? notice.ends_at)}
                   </p>
                   <p>{t(notice.coverage_label)}</p>
                 </>

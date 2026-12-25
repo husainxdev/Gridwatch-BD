@@ -43,26 +43,29 @@ test("editorial homepage does not preload the unused original photograph", async
   await expect(page.locator(".civic-hero-photo")).toBeHidden();
 });
 
-test("mobile preloads only the resized photo and low data skips both sizes", async ({
+test("mobile loads compact local lantern and skyline without the legacy photograph", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 375, height: 812 });
-  const requests: string[] = [];
+  await page.setViewportSize({ width: 360, height: 800 });
+  const legacy: string[] = [];
   page.on("request", (r) => {
-    if (r.url().includes("gridwatch-neighborhood.webp")) requests.push(r.url());
+    if (r.url().includes("gridwatch-neighborhood.webp")) legacy.push(r.url());
   });
-  const small = "/_next/image?url=%2Fgridwatch-neighborhood.webp&w=640&q=75";
-  const loaded = page.waitForResponse((r) => r.url().endsWith(small));
-  await page.goto("/");
-  expect((await loaded).ok()).toBe(true);
-  await expect(page.locator(".civic-hero-photo")).toHaveCSS(
-    "background-image",
-    /w=640/,
+  const lantern = page.waitForResponse((r) =>
+    r.url().endsWith("/art/lantern-idle.svg"),
   );
-  expect(requests).toHaveLength(1);
+  await page.goto("/");
+  expect((await lantern).ok()).toBe(true);
+  await expect(page.locator(".lamp-art")).toHaveCSS("width", "140px");
+  await expect(page.locator(".night-sky")).toHaveCSS(
+    "background-image",
+    /skyline-quiet/,
+  );
   await page.evaluate(() => localStorage.setItem("gridwatch-low-data", "1"));
   await page.reload();
-  await expect(page.locator(".civic-hero-photo")).toBeHidden();
-  await expect(page.locator('link[rel="preload"][as="image"]')).toHaveCount(0);
-  expect(requests).toHaveLength(1);
+  await expect(page.locator("html")).toHaveAttribute("data-low-data", "true");
+  await expect(
+    page.locator('link[rel="preload"][as="image"]:not([href^="/art/"])'),
+  ).toHaveCount(0);
+  expect(legacy).toHaveLength(0);
 });

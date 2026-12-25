@@ -141,6 +141,9 @@ export function NoticeProvenance({
           <Badge>{t("যাচাই বাকি")}</Badge>
         )}
         {notice.status === "expired" && <Badge>{t("মেয়াদ শেষ")}</Badge>}
+        {notice.is_stale && notice.status !== "expired" && (
+          <Badge>{t("তথ্য পুরোনো")}</Badge>
+        )}
       </div>
       <p>
         {t("উৎস: ")}

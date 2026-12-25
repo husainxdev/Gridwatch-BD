@@ -62,6 +62,16 @@ export function GlassCityMap({
   const heading = en ? "Sylhet reference map" : "সিলেটের মানচিত্র";
   const geo = regionalViews[scope];
   const mapUrl = buildEmbedUrl(geo);
+  const [night, setNight] = useState(false);
+  useEffect(() => {
+    const check = () => {
+      const hour = (new Date().getUTCHours() + 6) % 24;
+      setNight(hour >= 18 || hour < 6);
+    };
+    check();
+    const id = setInterval(check, 60000);
+    return () => clearInterval(id);
+  }, []);
 
   useEffect(() => {
     if (!loaded || !pending) return;
@@ -127,7 +137,7 @@ export function GlassCityMap({
       {children}
       <div id="city-map-content" hidden={!loaded}>
         {loaded && (
-          <div className="city-map-frame">
+          <div className="city-map-frame" data-night={night}>
             <div className="map-selection">
               <div>
                 <strong>

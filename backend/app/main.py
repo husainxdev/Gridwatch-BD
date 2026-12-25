@@ -1,4 +1,8 @@
-from fastapi import Depends, FastAPI, HTTPException
+import asyncio
+import inspect
+import os
+
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -18,7 +22,12 @@ from .dashboard import router as dashboard_router
 from .db import get_db
 from .directory import router as directory_router
 from .evidence import router as evidence_router
-from .evidence_contracts import DatabaseHealth, ServiceHealth
+from .evidence_contracts import (
+    DatabaseHealth,
+    LivenessProbe,
+    ReadinessProbe,
+    ServiceHealth,
+)
 from .managed_notices import router as managed_notices_router
 from .models import DemoArea
 from .notifications import router as notifications_router
@@ -27,15 +36,49 @@ from .registry import router as registry_router
 from .schema_version import SCHEMA_HEAD, can_serve
 from .security import secret_key
 
+API_CONTRACT_VERSION = "0.3.0"
+READY_TIMEOUT_SECONDS = 3.0
+
 settings = get_settings()
 secret_key()  # fail startup instead of serving auth with a missing/weak signing secret
+
+
+def _resolved_git_sha() -> str:
+    if settings.release_revision != "unversioned":
+        return settings.release_revision
+    for env_key in ("RENDER_GIT_COMMIT", "GIT_SHA", "RELEASE_REVISION"):
+        candidate = os.environ.get(env_key, "").strip()
+        if candidate:
+            return candidate
+    return settings.release_revision
+
+
+def _probe_database(provider) -> None:
+    resource = provider()
+    if inspect.isgenerator(resource):
+        try:
+            session = next(resource)
+            result = session.execute(text("SELECT 1"))
+            if hasattr(result, "scalar_one"):
+                result.scalar_one()
+        finally:
+            resource.close()
+    elif hasattr(resource, "__enter__") and hasattr(resource, "__exit__"):
+        with resource as session:
+            result = session.execute(text("SELECT 1"))
+            if hasattr(result, "scalar_one"):
+                result.scalar_one()
+    else:
+        result = resource.execute(text("SELECT 1"))
+        if hasattr(result, "scalar_one"):
+            result.scalar_one()
 
 
 def create_app(app_settings=None) -> FastAPI:
     active = app_settings or settings
     return FastAPI(
         title="GridWatch BD",
-        version="0.3.0",
+        version=API_CONTRACT_VERSION,
         description="Source-reviewed plans and recorded personal observations. No live official feed.",
         docs_url=None if active.app_env == "production" else "/docs",
         redoc_url=None if active.app_env == "production" else "/redoc",
@@ -51,6 +94,32 @@ app.add_middleware(
     allow_headers=["Content-Type", "Authorization", "X-CSRF-Token"],
     allow_credentials=True,
 )
+
+
+@app.get("/healthz", response_model=LivenessProbe)
+def healthz():
+    """Zero-DB liveness probe so uptime pings never wake Neon compute."""
+    return {
+        "status": "ok",
+        "git_sha": _resolved_git_sha(),
+        "api_contract_version": API_CONTRACT_VERSION,
+    }
+
+
+@app.get("/readyz", response_model=ReadinessProbe)
+async def readyz(request: Request):
+    """Readiness probe running SELECT 1 with a strict 3-second timeout."""
+    provider = request.app.dependency_overrides.get(get_db, get_db)
+    try:
+        await asyncio.wait_for(
+            asyncio.to_thread(_probe_database, provider),
+            timeout=READY_TIMEOUT_SECONDS,
+        )
+    except TimeoutError:
+        raise HTTPException(503, "Database readiness check timed out") from None
+    except Exception:
+        raise HTTPException(503, "Database unavailable") from None
+    return {"status": "ok", "database": "ok"}
 
 
 @app.get("/api/health/live", response_model=ServiceHealth)
@@ -72,7 +141,9 @@ def live():
 @app.get("/api/health/ready", response_model=DatabaseHealth)
 def ready(db: Session = Depends(get_db)):
     try:
-        db.execute(text("SELECT 1"))
+        # Older local databases can have the current revision stamp but lack
+        # the notice validity columns. Check their shape without reading rows.
+        db.execute(text("SELECT valid_from, valid_to FROM notices LIMIT 0"))
         revision = db.execute(
             text("SELECT version_num FROM alembic_version")
         ).scalar_one()
@@ -178,4 +249,6 @@ async def private_api_cache(request, call_next):
     response = await call_next(request)
     if request.url.path.startswith("/api/"):
         response.headers["Cache-Control"] = "private, no-store"
+    elif request.url.path in ("/healthz", "/readyz"):
+        response.headers["Cache-Control"] = "no-store"
     return response

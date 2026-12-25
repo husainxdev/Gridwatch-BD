@@ -5,6 +5,12 @@
    ========================================================================== */
 
 :root {
+  --ed-banner: var(--ed-paper-alt);
+  --ed-control: var(--ed-ink);
+  --ed-on-fill: #ffffff;
+  --ed-danger: #7a1f2b;
+  --ed-danger-hover: #5e1620;
+  --ed-danger-soft: #fdf2f3;
   --ed-paper: #fbf6ec;
   --ed-paper-alt: #f4ece0;
   --ed-surface: #ffffff;
@@ -170,7 +176,7 @@ html
   .app.app
   #main
   :is(input.input, select.select, textarea.textarea, .input-bordered) {
-  border-color: var(--ed-ink) !important;
+  border-color: var(--ed-control) !important;
   color: var(--ed-ink) !important;
 }
 
@@ -199,7 +205,7 @@ html body .app.app #main .explorer-error svg {
 }
 
 html body .app.app #main .explorer-kind select {
-  border-color: var(--ed-ink) !important;
+  border-color: var(--ed-control) !important;
 }
 
 html body .app.app #main .empty-state {
@@ -212,8 +218,8 @@ html body .app.app #main .national-facts details {
 
 html body .app.app .account-actions > a.btn-primary {
   background: var(--ed-ink);
-  border-color: var(--ed-ink);
-  color: #ffffff;
+  border-color: var(--ed-control);
+  color: var(--ed-on-fill);
 }
 
 .app #main a:not(.btn):not(.hero-pulse-primary):not(.hero-pulse-secondary) {
@@ -256,7 +262,7 @@ html
   ):not(.civic-main-nav > a):not(.civic-more > .btn) {
   min-height: 48px;
   border-radius: 4px;
-  border: 2px solid var(--ed-ink);
+  border: 2px solid var(--ed-control);
   box-shadow: none;
   font-weight: 700;
   line-height: 1.3;
@@ -268,7 +274,7 @@ html body .app.app #main .quick-report .quick-report-on,
 html body .app.app #main .dashboard-report-button.power_back {
   background: var(--ed-green);
   border: 2px solid var(--ed-green);
-  color: #ffffff;
+  color: var(--ed-on-fill);
   border-radius: 4px;
   min-height: 48px;
   font-weight: 700;
@@ -282,15 +288,15 @@ html
   .dashboard-report-button.power_back:hover:not(:disabled) {
   background: var(--ed-green-hover);
   border-color: var(--ed-green-hover);
-  color: #ffffff;
+  color: var(--ed-on-fill);
 }
 
-/* Maroon #7A1F2B for "বিদ্যুৎ নেই" outage actions */
+/* Outage accent for "বিদ্যুৎ নেই" outage actions */
 html body .app.app #main .quick-report .quick-report-off,
 html body .app.app #main .dashboard-report-button.power_off {
-  background: var(--ed-maroon);
-  border: 2px solid var(--ed-maroon);
-  color: #ffffff;
+  background: var(--ed-danger);
+  border: 2px solid var(--ed-danger);
+  color: var(--ed-on-fill);
   border-radius: 4px;
   min-height: 48px;
   font-weight: 700;
@@ -302,9 +308,9 @@ html
   .app.app
   #main
   .dashboard-report-button.power_off:hover:not(:disabled) {
-  background: var(--ed-maroon-hover);
-  border-color: var(--ed-maroon-hover);
-  color: #ffffff;
+  background: var(--ed-danger-hover);
+  border-color: var(--ed-danger-hover);
+  color: var(--ed-on-fill);
 }
 
 /* Green #17603C status accent ONLY for "বিদ্যুৎ আছে" live state */
@@ -318,12 +324,12 @@ html
 }
 
 .app #main .live-area-status[data-state="off"] {
-  border-left: 5px solid var(--ed-maroon);
+  border-left: 5px solid var(--ed-danger);
 }
 
 .app #main .live-area-status[data-state="off"] .live-area-icon,
 .app #main .live-area-status[data-state="off"] h3 span {
-  color: var(--ed-maroon);
+  color: var(--ed-danger);
 }
 
 .app #main .area-at-a-glance .observation-counts > span:first-child strong {
@@ -398,7 +404,7 @@ html
   border-radius: 4px;
   background: transparent;
   color: var(--ed-ink);
-  border: 2px solid var(--ed-ink);
+  border: 2px solid var(--ed-control);
   font: inherit;
   font-size: 0.92rem;
   font-weight: 700;
@@ -440,7 +446,7 @@ html
 .app .civic-dropdown,
 .app .civic-drawer nav {
   background: var(--ed-surface);
-  border-color: var(--ed-ink);
+  border-color: var(--ed-control);
   border-radius: 4px;
 }
 
@@ -464,7 +470,7 @@ html body .app.app .reading-panel {
   width: min(380px, calc(100vw - 24px));
   max-width: calc(100vw - 24px);
   padding: 18px 20px 20px;
-  border: 2px solid var(--ed-ink);
+  border: 2px solid var(--ed-control);
   border-radius: 4px;
   background: var(--ed-paper);
   color: var(--ed-ink);
@@ -522,7 +528,7 @@ html body .app.app .reading-segments {
 
 html body .app.app .reading-panel .btn {
   background: var(--ed-surface);
-  border: 2px solid var(--ed-ink);
+  border: 2px solid var(--ed-control);
   border-radius: 4px;
   color: var(--ed-ink);
   min-height: 48px;
@@ -540,9 +546,9 @@ html body .app.app .reading-panel .btn:hover:not(:disabled) {
 html body .app.app .reading-panel .btn[aria-pressed="true"],
 html body .app.app .civic-drawer .btn-primary {
   background: var(--ed-ink);
-  border: 2px solid var(--ed-ink);
+  border: 2px solid var(--ed-control);
   border-radius: 4px;
-  color: #ffffff;
+  color: var(--ed-on-fill);
   min-height: 48px;
 }
 
@@ -554,7 +560,7 @@ html
 html body .app.app .civic-drawer .btn-primary:hover {
   background: var(--ed-maroon);
   border-color: var(--ed-maroon);
-  color: #ffffff;
+  color: var(--ed-on-fill);
 }
 
 html body .app.app .reading-panel .btn:disabled {
@@ -580,7 +586,7 @@ html body .app.app .reading-panel .reading-switch-track {
   padding: 3px;
   border-radius: 999px;
   background: var(--ed-line);
-  border: 2px solid var(--ed-ink);
+  border: 2px solid var(--ed-control);
   transition:
     background-color 180ms ease,
     border-color 180ms ease;
@@ -591,7 +597,7 @@ html body .app.app .reading-panel .reading-switch-track > span {
   height: 20px;
   border-radius: 50%;
   background: #ffffff;
-  border: 1.5px solid var(--ed-ink);
+  border: 1.5px solid var(--ed-control);
   color: var(--ed-maroon);
 }
 
@@ -629,7 +635,7 @@ html
 .app #main .city-map-icon {
   background: var(--ed-paper) !important;
   color: var(--ed-maroon) !important;
-  border: 2px solid var(--ed-ink);
+  border: 2px solid var(--ed-control);
   border-radius: 4px;
 }
 
@@ -680,7 +686,7 @@ html
 
 .app .civic-header .emergency-header-link {
   background: var(--ed-maroon);
-  color: #ffffff;
+  color: var(--ed-on-fill);
   border: 2px solid var(--ed-maroon);
   border-radius: 4px;
   box-shadow: none;
@@ -690,11 +696,11 @@ html
 .app .civic-header .emergency-header-link:hover {
   background: var(--ed-maroon-hover);
   border-color: var(--ed-maroon-hover);
-  color: #ffffff;
+  color: var(--ed-on-fill);
 }
 
 .app .civic-header .emergency-header-link svg {
-  color: #ffffff;
+  color: var(--ed-on-fill);
 }
 
 @media (min-width: 901px) {
@@ -783,7 +789,7 @@ html
   }
   .app .civic-header .reading-trigger {
     background: transparent;
-    border: 2px solid var(--ed-ink);
+    border: 2px solid var(--ed-control);
     border-radius: 4px;
     color: var(--ed-ink);
     min-height: 48px;
@@ -797,7 +803,7 @@ html
   }
   .app .area-ribbon .header-area {
     background: var(--ed-surface);
-    border: 2px solid var(--ed-ink);
+    border: 2px solid var(--ed-control);
     border-radius: 4px;
     color: var(--ed-ink);
     box-shadow: none;
@@ -816,7 +822,7 @@ html
   }
   .app .civic-header .account-login {
     background: transparent;
-    border: 2px solid var(--ed-ink);
+    border: 2px solid var(--ed-control);
     border-radius: 4px;
     color: var(--ed-ink);
     box-shadow: none;
@@ -947,7 +953,7 @@ html
     align-items: center;
     justify-content: center;
     background: transparent;
-    border: 2px solid var(--ed-ink);
+    border: 2px solid var(--ed-control);
     border-radius: 4px;
     color: var(--ed-ink);
     min-height: 48px;
@@ -962,7 +968,7 @@ html
   }
   .app .area-ribbon .header-area {
     background: var(--ed-surface);
-    border: 2px solid var(--ed-ink);
+    border: 2px solid var(--ed-control);
     border-radius: 4px;
     color: var(--ed-ink);
     width: 48px;
@@ -991,7 +997,7 @@ html
   .app .civic-header .civic-mobile-toggle {
     background: var(--ed-surface);
     color: var(--ed-ink);
-    border: 2px solid var(--ed-ink);
+    border: 2px solid var(--ed-control);
     border-radius: 4px;
     width: 48px;
     min-width: 48px;
@@ -1152,7 +1158,7 @@ html body .app.app .civic-hero .home-area-search-form {
 
 html body .app.app .civic-hero .home-area-search-form .input {
   background: var(--ed-surface);
-  border: 2px solid var(--ed-ink);
+  border: 2px solid var(--ed-control);
   border-radius: 4px;
   min-height: 52px;
   font-size: 1.05rem;
@@ -1162,7 +1168,7 @@ html body .app.app .civic-hero .home-area-search-form .input {
 html body .app.app .civic-hero .home-area-search-form .btn-ghost,
 html body .app.app .civic-hero .home-area-search-form .btn-outline {
   background: var(--ed-surface);
-  border: 2px solid var(--ed-ink);
+  border: 2px solid var(--ed-control);
   border-radius: 4px;
   min-height: 52px;
   color: var(--ed-ink);
@@ -1170,8 +1176,8 @@ html body .app.app .civic-hero .home-area-search-form .btn-outline {
 
 html body .app.app .civic-hero .home-area-search-form .btn-primary {
   background: var(--ed-ink);
-  color: #ffffff;
-  border: 2px solid var(--ed-ink);
+  color: var(--ed-on-fill);
+  border: 2px solid var(--ed-control);
   border-radius: 4px;
   min-height: 52px;
   padding-inline: 22px;
@@ -1181,7 +1187,7 @@ html body .app.app .civic-hero .home-area-search-form .btn-primary {
 html body .app.app .civic-hero .home-area-search-form .btn-primary:hover {
   background: var(--ed-maroon);
   border-color: var(--ed-maroon);
-  color: #ffffff;
+  color: var(--ed-on-fill);
 }
 
 .editorial-choose-area-link {
@@ -1240,8 +1246,8 @@ html body .app.app .civic-hero .home-area-search-form .btn-primary:hover {
 }
 
 .editorial-power-button[data-state="off"] {
-  border-color: var(--ed-maroon);
-  color: var(--ed-maroon);
+  border-color: var(--ed-danger);
+  color: var(--ed-danger);
   box-shadow: 0 0 18px rgba(122, 31, 43, 0.22);
 }
 
@@ -1323,7 +1329,7 @@ html body .app.app .civic-hero .home-area-search-form .btn-primary:hover {
     display: inline-flex !important;
     background: var(--ed-surface);
     color: var(--ed-ink);
-    border: 2px solid var(--ed-ink);
+    border: 2px solid var(--ed-control);
     border-radius: 4px;
     width: 48px;
     min-width: 48px;
@@ -1371,7 +1377,7 @@ html body .app.app .civic-hero .home-area-search-form .btn-primary:hover {
     align-items: center;
     justify-content: center;
     background: transparent;
-    border: 2px solid var(--ed-ink);
+    border: 2px solid var(--ed-control);
     border-radius: 4px;
     color: var(--ed-ink);
     min-height: 48px;
@@ -1386,7 +1392,7 @@ html body .app.app .civic-hero .home-area-search-form .btn-primary:hover {
   }
   .app .area-ribbon .header-area {
     background: var(--ed-surface);
-    border: 2px solid var(--ed-ink);
+    border: 2px solid var(--ed-control);
     border-radius: 4px;
     color: var(--ed-ink);
     width: 48px;
@@ -1499,7 +1505,7 @@ html body .app.app .civic-hero .home-area-search-form {
   width: min(100%, 420px);
   min-height: 48px;
   padding: 0 14px;
-  border: 2px solid var(--ed-ink) !important;
+  border: 2px solid var(--ed-control) !important;
   border-radius: 4px !important;
   background: var(--ed-surface) !important;
   color: var(--ed-ink) !important;
@@ -1607,7 +1613,7 @@ html body .app.app .civic-hero :is(.ward-shortcuts, .civic-city-chips) > span {
 html body .app.app .civic-hero :is(.ward-shortcuts, .civic-city-chips) .btn {
   background: var(--ed-surface);
   color: var(--ed-ink);
-  border: 1.5px solid var(--ed-ink);
+  border: 1.5px solid var(--ed-control);
   border-radius: 4px;
   box-shadow: none;
 }
@@ -1619,7 +1625,7 @@ html
   :is(.ward-shortcuts, .civic-city-chips)
   .btn:is(:hover, [aria-pressed="true"]) {
   background: var(--ed-maroon);
-  color: #ffffff;
+  color: var(--ed-on-fill);
   border-color: var(--ed-maroon);
   box-shadow: none;
 }
@@ -1649,7 +1655,7 @@ html
   padding: clamp(18px, 2vw, 22px);
   border-radius: var(--ed-radius);
   background: var(--ed-surface);
-  border: 2px solid var(--ed-ink);
+  border: 2px solid var(--ed-control);
   box-shadow: none;
   color: var(--ed-ink);
   overflow: hidden;
@@ -1673,7 +1679,7 @@ html
   padding: 3px 10px;
   border-radius: var(--ed-radius);
   background: var(--ed-paper);
-  border: 1.5px solid var(--ed-ink);
+  border: 1.5px solid var(--ed-control);
   color: var(--ed-ink);
   font-size: 0.875rem;
   font-weight: 700;
@@ -1693,7 +1699,7 @@ html
 }
 
 .hero-pulse-card[data-state="off"] .hero-pulse-live i {
-  background: var(--ed-maroon);
+  background: var(--ed-danger);
 }
 
 .hero-pulse-card[data-state="mixed"] .hero-pulse-live i {
@@ -1852,7 +1858,7 @@ html
 .hero-pulse-card[data-state="off"] .hero-bulb-glass,
 .pulse-story-section[data-visual-state="off"] .hero-bulb-glass {
   fill: #4a433d;
-  stroke: var(--ed-maroon);
+  stroke: var(--ed-danger);
 }
 
 .editorial-hero-bulb[data-state="off"] .hero-bulb-filament,
@@ -1963,7 +1969,7 @@ html
 }
 
 .hero-pulse-legend li[data-kind="without"]::before {
-  background: var(--ed-maroon);
+  background: var(--ed-danger);
 }
 
 .hero-pulse-stats {
@@ -2027,15 +2033,15 @@ html
 
 .hero-pulse-primary {
   background: var(--ed-ink);
-  color: #ffffff;
-  border: 2px solid var(--ed-ink);
+  color: var(--ed-on-fill);
+  border: 2px solid var(--ed-control);
   box-shadow: none;
 }
 
 .hero-pulse-primary:hover:not(:disabled) {
-  background: #352d28;
-  border-color: #352d28;
-  color: #ffffff;
+  background: var(--ed-maroon-hover);
+  border-color: var(--ed-maroon-hover);
+  color: var(--ed-on-fill);
 }
 
 .hero-pulse-primary:disabled {
@@ -2052,7 +2058,7 @@ html
 
 .hero-pulse-secondary:hover {
   background: var(--ed-maroon);
-  color: #ffffff;
+  color: var(--ed-on-fill);
 }
 
 .hero-pulse-primary svg,
@@ -2090,7 +2096,7 @@ html
   padding: clamp(20px, 2.8vw, 30px);
   border-radius: var(--ed-radius);
   background: var(--ed-surface);
-  border: 2px solid var(--ed-ink);
+  border: 2px solid var(--ed-control);
   box-shadow: none;
   color: var(--ed-ink);
   overflow: hidden;
@@ -2156,7 +2162,7 @@ html
   text-align: left;
   font: inherit;
   background: var(--ed-paper);
-  border: 2px solid var(--ed-ink);
+  border: 2px solid var(--ed-control);
   box-shadow: none;
   color: var(--ed-ink);
 }
@@ -2175,7 +2181,7 @@ html
   flex: none;
   font-size: 24px;
   font-weight: 700;
-  background: #ffffff;
+  background: var(--ed-surface);
   color: var(--ed-ink);
   border: 5px solid #c9a24a;
   box-shadow: 0 0 0 0 transparent;
@@ -2192,8 +2198,8 @@ html
 }
 
 .power-demo-toggle[data-mode="off"] .power-demo-glyph {
-  border-color: var(--ed-maroon);
-  color: var(--ed-maroon);
+  border-color: var(--ed-danger);
+  color: var(--ed-danger);
   box-shadow: none;
 }
 
@@ -2258,7 +2264,7 @@ html
   border-radius: 8px;
   padding: 3px;
   background: var(--ed-paper);
-  border: 1.5px solid var(--ed-ink);
+  border: 1.5px solid var(--ed-control);
   overflow: hidden;
 }
 
@@ -2282,7 +2288,7 @@ html
 }
 
 .power-ribbon-cell[data-kind="off"] {
-  background: var(--ed-maroon);
+  background: var(--ed-danger);
 }
 
 .power-ribbon-cell[data-kind="scheduled"] {
@@ -2357,7 +2363,7 @@ html
 }
 
 .power-ribbon-legend li[data-kind="off"]::before {
-  background: var(--ed-maroon);
+  background: var(--ed-danger);
 }
 
 .power-ribbon-legend li[data-kind="scheduled"]::before {
@@ -2736,7 +2742,7 @@ html
   min-height: 48px;
   padding: 0 16px;
   border-radius: 4px;
-  border: 2px solid var(--ed-ink);
+  border: 2px solid var(--ed-control);
   background: var(--ed-surface);
   color: var(--ed-ink) !important;
   font-weight: 700;
@@ -2833,8 +2839,8 @@ html
   overflow: visible;
   padding: clamp(20px, 2.8vw, 30px);
   border-radius: var(--ed-radius);
-  background: var(--ed-paper-alt);
-  border: 2px solid var(--ed-ink);
+  background: var(--ed-banner);
+  border: 2px solid var(--ed-control);
   box-shadow: none;
   color: var(--ed-ink);
 }
@@ -2896,7 +2902,7 @@ html body .app.app #main .ui-page-banner .selected-area.shared-area {
   padding: 12px 14px;
   border-radius: var(--ed-radius);
   background: var(--ed-surface);
-  border: 2px solid var(--ed-ink);
+  border: 2px solid var(--ed-control);
   box-shadow: none;
   color: var(--ed-ink);
 }
@@ -2943,8 +2949,8 @@ html
 
 html body .app.app #main .ui-page-banner .selected-area.shared-area > .btn {
   background: var(--ed-ink);
-  color: #ffffff;
-  border: 2px solid var(--ed-ink);
+  color: var(--ed-on-fill);
+  border: 2px solid var(--ed-control);
   border-radius: var(--ed-radius);
   font-weight: 700;
   box-shadow: none;
@@ -2959,7 +2965,7 @@ html
   > .btn:hover:not(:disabled) {
   background: var(--ed-maroon);
   border-color: var(--ed-maroon);
-  color: #ffffff;
+  color: var(--ed-on-fill);
 }
 
 html body .app.app #main .ui-page-banner .saved-area-switcher {
@@ -2980,13 +2986,13 @@ html body .app.app #main .ui-page-banner .saved-area-switcher .hint {
 html body .app.app #main .ui-page-banner .saved-area-switcher .btn-outline {
   background: var(--ed-surface);
   color: var(--ed-ink);
-  border: 1.5px solid var(--ed-ink);
+  border: 1.5px solid var(--ed-control);
   border-radius: var(--ed-radius);
 }
 
 html body .app.app #main .ui-page-banner .saved-area-switcher .btn-primary {
   background: var(--ed-maroon);
-  color: #ffffff;
+  color: var(--ed-on-fill);
   border-color: var(--ed-maroon);
   border-radius: var(--ed-radius);
 }
@@ -2997,7 +3003,7 @@ html body .app.app #main .ui-page-banner .saved-area-switcher .btn-primary {
 
 .app #main .admin-intro .overview-grid > .panel {
   background: var(--ed-surface);
-  border: 1.5px solid var(--ed-ink);
+  border: 1.5px solid var(--ed-control);
   border-radius: var(--ed-radius);
   box-shadow: none;
   color: var(--ed-ink);
@@ -3030,7 +3036,7 @@ html body .app.app #main .ui-page-banner .saved-area-switcher .btn-primary {
   padding: clamp(24px, 3vw, 32px);
   border-radius: var(--ed-radius);
   background: var(--ed-paper-alt);
-  border: 2px solid var(--ed-ink);
+  border: 2px solid var(--ed-control);
   box-shadow: none;
   color: var(--ed-ink);
 }
@@ -3125,7 +3131,7 @@ html body .app.app #main .ui-page-banner .saved-area-switcher .btn-primary {
 }
 
 .app #main .auth-wrap.auth-portal > .panel {
-  border: 2px solid var(--ed-ink);
+  border: 2px solid var(--ed-control);
   border-radius: var(--ed-radius);
   padding: clamp(24px, 3vw, 32px);
   display: grid;
@@ -3164,7 +3170,7 @@ html body .app.app #main .ui-page-banner .saved-area-switcher .btn-primary {
   font-weight: 700;
   color: var(--ed-ink);
   background: var(--ed-paper);
-  border: 1.5px solid var(--ed-ink);
+  border: 1.5px solid var(--ed-control);
 }
 
 .app #main .auth-wrap .auth-links a:hover {
@@ -3174,7 +3180,7 @@ html body .app.app #main .ui-page-banner .saved-area-switcher .btn-primary {
 .app #main .auth-wrap .auth-links a[aria-current="page"] {
   background: var(--ed-maroon);
   border-color: var(--ed-maroon);
-  color: #ffffff;
+  color: var(--ed-on-fill);
 }
 
 /* ==========================================================================
@@ -3221,8 +3227,8 @@ html
   .btn-primary:not(.hero-pulse-primary):not(.quick-report-on),
 html body .app.app #main .auth-wrap form .btn-primary {
   background: var(--ed-ink);
-  border: 2px solid var(--ed-ink);
-  color: #ffffff;
+  border: 2px solid var(--ed-control);
+  color: var(--ed-on-fill);
   border-radius: var(--ed-radius);
   box-shadow: none;
   font-weight: 700;
@@ -3238,12 +3244,12 @@ html
 html body .app.app #main .auth-wrap form .btn-primary:hover:not(:disabled) {
   background: var(--ed-maroon);
   border-color: var(--ed-maroon);
-  color: #ffffff;
+  color: var(--ed-on-fill);
 }
 
 .app #main .btn-outline:not(.hero-pulse-secondary):not(.quick-report-off) {
   background: var(--ed-surface);
-  border: 2px solid var(--ed-ink);
+  border: 2px solid var(--ed-control);
   border-radius: var(--ed-radius);
   color: var(--ed-ink);
   box-shadow: none;
@@ -3262,7 +3268,7 @@ html body .app.app #main .auth-wrap form .btn-primary:hover:not(:disabled) {
 
 .app #main :is(.input, .select, .textarea) {
   background: var(--ed-surface);
-  border: 2px solid var(--ed-ink);
+  border: 2px solid var(--ed-control);
   border-radius: var(--ed-radius);
   color: var(--ed-ink);
   box-shadow: none;
@@ -3270,7 +3276,7 @@ html body .app.app #main .auth-wrap form .btn-primary:hover:not(:disabled) {
 
 .app #main .evidence-badge {
   background: var(--ed-paper);
-  border: 1.5px solid var(--ed-ink);
+  border: 1.5px solid var(--ed-control);
   border-radius: var(--ed-radius);
   color: var(--ed-ink);
   font-weight: 700;
@@ -3281,7 +3287,7 @@ html body .app.app #main .auth-wrap form .btn-primary:hover:not(:disabled) {
 .app #main .dashboard-report-button.btn-error {
   background: var(--ed-maroon);
   border: 2px solid var(--ed-maroon);
-  color: #ffffff;
+  color: var(--ed-on-fill);
   border-radius: var(--ed-radius);
   font-weight: 700;
   box-shadow: none;
@@ -3291,13 +3297,13 @@ html body .app.app #main .auth-wrap form .btn-primary:hover:not(:disabled) {
 .app #main .dashboard-report-button.btn-error:hover:not(:disabled) {
   background: var(--ed-maroon-hover);
   border-color: var(--ed-maroon-hover);
-  color: #ffffff;
+  color: var(--ed-on-fill);
 }
 
 .app .home-section-nav > a {
   border-radius: var(--ed-radius);
   background: var(--ed-surface);
-  border: 1.5px solid var(--ed-ink);
+  border: 1.5px solid var(--ed-control);
   color: var(--ed-ink);
 }
 
@@ -3326,7 +3332,7 @@ html body .app.app #main .auth-wrap form .btn-primary:hover:not(:disabled) {
   padding: 12px 16px;
   border-radius: var(--ed-radius);
   background: var(--ed-surface);
-  border: 1.5px solid var(--ed-ink);
+  border: 1.5px solid var(--ed-control);
   box-shadow: none;
 }
 
@@ -3337,7 +3343,7 @@ html body .app.app #main .auth-wrap form .btn-primary:hover:not(:disabled) {
 
 .app #main .explorer-input-row {
   border-radius: var(--ed-radius);
-  border: 2px solid var(--ed-ink);
+  border: 2px solid var(--ed-control);
   background: var(--ed-surface);
   box-shadow: none;
 }
@@ -3345,7 +3351,7 @@ html body .app.app #main .auth-wrap form .btn-primary:hover:not(:disabled) {
 .app #main .explorer-quick button {
   border-radius: var(--ed-radius);
   background: var(--ed-surface);
-  border: 1.5px solid var(--ed-ink);
+  border: 1.5px solid var(--ed-control);
   box-shadow: none;
   color: var(--ed-ink);
   font-weight: 600;
@@ -3354,14 +3360,14 @@ html body .app.app #main .auth-wrap form .btn-primary:hover:not(:disabled) {
 .app #main .explorer-quick button:hover:not(:disabled) {
   background: var(--ed-maroon);
   border-color: var(--ed-maroon);
-  color: #ffffff;
+  color: var(--ed-on-fill);
 }
 
 .app #main .explorer-tabs {
   padding: 3px;
   border-radius: var(--ed-radius);
   background: var(--ed-paper-alt);
-  border: 1.5px solid var(--ed-ink);
+  border: 1.5px solid var(--ed-control);
 }
 
 .app #main .explorer-tabs button {
@@ -3371,14 +3377,14 @@ html body .app.app #main .auth-wrap form .btn-primary:hover:not(:disabled) {
 
 .app #main .explorer-tabs button[aria-pressed="true"] {
   background: var(--ed-ink);
-  color: #ffffff;
+  color: var(--ed-on-fill);
   border-color: transparent;
   box-shadow: none;
 }
 
 .app #main .explorer-guide {
   background: var(--ed-paper-alt);
-  border: 1.5px solid var(--ed-ink);
+  border: 1.5px solid var(--ed-control);
   border-radius: var(--ed-radius);
   box-shadow: none;
   color: var(--ed-ink);
@@ -3428,7 +3434,7 @@ html body .app.app #main .auth-wrap form .btn-primary:hover:not(:disabled) {
   border-radius: var(--ed-radius);
   padding: clamp(22px, 3vw, 30px);
   background: var(--ed-paper-alt);
-  border: 2px solid var(--ed-ink);
+  border: 2px solid var(--ed-control);
   box-shadow: none;
   color: var(--ed-ink);
 }
@@ -3516,7 +3522,7 @@ html body .app.app #main .auth-wrap form .btn-primary:hover:not(:disabled) {
 /* Dialogs, Drawers & Mobile Bottom Dock */
 .area-drawer,
 .civic-drawer {
-  border: 2px solid var(--ed-ink);
+  border: 2px solid var(--ed-control);
   border-radius: var(--ed-radius);
   background: var(--ed-paper);
   box-shadow: none;
@@ -3637,13 +3643,13 @@ html body .app.app #emergency-contact .emergency-danger-link {
   text-decoration: none;
   background: var(--ed-surface);
   border: 1px solid var(--ed-line);
-  border-left: 4px solid var(--ed-maroon);
+  border-left: 4px solid var(--ed-danger);
   box-shadow: none;
   color: var(--ed-ink);
 }
 
 html body .app.app #emergency-contact .emergency-danger-link:hover {
-  background: #fdf2f3;
+  background: var(--ed-danger-soft);
 }
 
 html body .app.app #emergency-contact .emergency-danger-copy {
@@ -3667,16 +3673,16 @@ html body .app.app #emergency-contact .emergency-danger-copy svg {
   height: 28px;
   padding: 5px;
   border-radius: 4px;
-  background: #fdf2f3;
-  border: 1px solid var(--ed-maroon);
-  color: var(--ed-maroon);
+  background: var(--ed-danger-soft);
+  border: 1px solid var(--ed-danger);
+  color: var(--ed-danger);
 }
 
 html body .app.app #emergency-contact .emergency-danger-copy h3 {
   margin: 0;
   font-size: 0.96rem;
   font-weight: 700;
-  color: var(--ed-maroon);
+  color: var(--ed-danger);
 }
 
 html body .app.app #emergency-contact .emergency-danger-copy p {
@@ -3700,10 +3706,10 @@ html
   padding: 4px 14px;
   margin: 0;
   border-radius: 4px;
-  background: var(--ed-maroon);
-  border: 2px solid var(--ed-maroon);
+  background: var(--ed-danger);
+  border: 2px solid var(--ed-danger);
   box-shadow: none;
-  color: #ffffff;
+  color: var(--ed-on-fill);
   font-size: 24px;
   font-weight: 700;
   line-height: 1.1;
@@ -3727,7 +3733,7 @@ html
   display: inline;
   font-size: 0.92rem;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--ed-on-fill);
 }
 
 /* Unique Borderless Editorial Utility Hotline Strip (ZERO boxes, ultra-compact) */
@@ -3923,7 +3929,7 @@ html body .app.app #emergency-contact .emergency-more-trigger {
   cursor: pointer;
   user-select: none;
   background: var(--ed-surface);
-  border: 2px solid var(--ed-ink);
+  border: 2px solid var(--ed-control);
   color: var(--ed-ink);
   font-size: 0.92rem;
   font-weight: 700;
@@ -4001,7 +4007,7 @@ html body .app.app #emergency-contact .emergency-official a {
   padding: 5px 12px;
   border-radius: var(--ed-radius);
   background: var(--ed-paper);
-  border: 1.5px solid var(--ed-ink);
+  border: 1.5px solid var(--ed-control);
   color: var(--ed-ink);
   font-size: 0.86rem;
   font-weight: 600;
@@ -4011,7 +4017,7 @@ html body .app.app #emergency-contact .emergency-official a {
 html body .app.app #emergency-contact .emergency-official a:hover {
   background: var(--ed-maroon);
   border-color: var(--ed-maroon);
-  color: #ffffff;
+  color: var(--ed-on-fill);
 }
 
 html body .app.app #emergency-contact .emergency-disclaimer {
@@ -4068,8 +4074,8 @@ html body .app.app .civic-footer > nav a.back-to-top {
   padding: 8px 16px;
   border-radius: 4px;
   background: var(--ed-ink);
-  border: 2px solid var(--ed-ink);
-  color: #ffffff;
+  border: 2px solid var(--ed-control);
+  color: var(--ed-on-fill);
   font-weight: 700;
   text-decoration: none;
 }
@@ -4077,7 +4083,7 @@ html body .app.app .civic-footer > nav a.back-to-top {
 html body .app.app .civic-footer > nav a.back-to-top:hover {
   background: var(--ed-maroon);
   border-color: var(--ed-maroon);
-  color: #ffffff;
+  color: var(--ed-on-fill);
   text-decoration: none;
 }
 
@@ -4284,7 +4290,7 @@ html
   .civic-hero.dark-status-hero[data-hero-theme="cream"] {
   background: var(--ed-paper);
   color: var(--ed-ink);
-  border: 2px solid var(--ed-ink);
+  border: 2px solid var(--ed-control);
 }
 
 html body .app.app .civic-hero.dark-status-hero .dark-status-inner {
@@ -4370,7 +4376,7 @@ html
   .civic-hero.dark-status-hero[data-hero-theme="cream"]
   .dark-theme-toggle {
   background: var(--ed-surface);
-  border: 2px solid var(--ed-ink);
+  border: 2px solid var(--ed-control);
   color: var(--ed-ink);
 }
 
@@ -4509,7 +4515,7 @@ html
   .civic-hero.dark-status-hero[data-hero-theme="cream"]
   .dark-area-pill {
   background: var(--ed-surface);
-  border: 2px solid var(--ed-ink);
+  border: 2px solid var(--ed-control);
   color: var(--ed-ink) !important;
 }
 
@@ -4528,7 +4534,7 @@ html
   .civic-hero.dark-status-hero[data-hero-theme="cream"]
   .dark-area-pill.is-active {
   background: var(--ed-ink);
-  border-color: var(--ed-ink);
+  border-color: var(--ed-control);
   color: #ffffff !important;
 }
 
@@ -4865,4 +4871,210 @@ html
     min-width: 122px;
     padding: 0 20px;
   }
+}
+
+/* ==========================================================================
+   GLOBAL DARK NAVY SITE THEME (Matches Keane Bridge Hero · Cream Day Toggle)
+   ========================================================================== */
+html[data-site-theme="dark"] {
+  color-scheme: dark;
+  --ed-banner:
+    radial-gradient(ellipse at 12% 0%, #182f5e, transparent 75%),
+    var(--ed-paper-alt);
+  --ed-control: #617598;
+  --ed-on-fill: #060e21;
+  --ed-danger: #ff7875;
+  --ed-danger-hover: #ff9996;
+  --ed-danger-soft: #301d32;
+  --ed-paper: #060e21;
+  --ed-paper-alt: #0b1630;
+  --ed-surface: #0d1936;
+  --ed-ink: #f8fafc;
+  --ed-muted: #becce4;
+  --ed-maroon: #facc15;
+  --ed-maroon-hover: #fde047;
+  --ed-gold: #facc15;
+  --ed-gold-soft: rgba(250, 204, 21, 0.16);
+  --ed-green: #34d399;
+  --ed-green-hover: #10b981;
+  --ed-rule: #33496e;
+  --ed-line: #273b60;
+  --color-base-100: var(--ed-surface);
+  --color-base-200: var(--ed-paper-alt);
+  --color-base-300: #20345c;
+  --color-base-content: var(--ed-ink);
+  --color-primary: var(--ed-gold);
+  --color-primary-content: #060e21;
+  --color-error: #f87171;
+  --color-error-content: #060e21;
+  --civic-cream: #060e21;
+  --civic-surface: #0d1936;
+  --civic-surface-muted: #0b1630;
+  --civic-ink: #f8fafc;
+  --civic-muted: #cbd5e1;
+  --civic-line: rgba(148, 163, 184, 0.22);
+  --civic-control-line: rgba(203, 213, 225, 0.34);
+  --civic-green: #facc15;
+  --civic-green-hover: #fde047;
+  --civic-lime: #0b1630;
+  --civic-focus: #facc15;
+  --civic-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23cbd5e1' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+html[data-site-theme="dark"] body .app.app .site-header {
+  background: rgba(6, 14, 33, 0.94) !important;
+  border-bottom-color: rgba(148, 163, 184, 0.22) !important;
+}
+
+html[data-site-theme="dark"] body .app.app .brand {
+  color: #f8fafc !important;
+}
+
+html[data-site-theme="dark"] body .app.app .brand b {
+  color: #facc15 !important;
+}
+
+html[data-site-theme="dark"] body .app.app .brand-icon {
+  background: rgba(250, 204, 21, 0.14) !important;
+  color: #facc15 !important;
+  border: 1px solid rgba(250, 204, 21, 0.34);
+}
+
+html[data-site-theme="dark"] body .app.app .civic-main-nav :is(a, .btn-ghost) {
+  color: #cbd5e1 !important;
+}
+
+html[data-site-theme="dark"]
+  body
+  .app.app
+  .civic-main-nav
+  :is(a:hover, a.active, a[aria-current="page"], .btn-ghost:hover) {
+  color: #f8fafc !important;
+  border-bottom-color: #facc15 !important;
+}
+
+html[data-site-theme="dark"]
+  body
+  .app.app
+  :is(
+    .header-area,
+    .account-login,
+    .civic-mobile-toggle,
+    .display-preferences-trigger,
+    .btn-outline,
+    .btn-ghost
+  ) {
+  background: #0d1936 !important;
+  color: #f8fafc !important;
+  border-color: rgba(203, 213, 225, 0.32) !important;
+}
+
+html[data-site-theme="dark"]
+  body
+  .app.app
+  :is(
+    .header-area,
+    .account-login,
+    .civic-mobile-toggle,
+    .display-preferences-trigger,
+    .btn-outline,
+    .btn-ghost
+  ):hover {
+  background: #13234a !important;
+  border-color: #facc15 !important;
+  color: #ffffff !important;
+}
+
+html[data-site-theme="dark"] body .app.app .btn-primary {
+  background: #facc15 !important;
+  border-color: #facc15 !important;
+  color: #060e21 !important;
+}
+
+html[data-site-theme="dark"] body .app.app .btn-primary:hover {
+  background: #fde047 !important;
+  border-color: #fde047 !important;
+  color: #060e21 !important;
+}
+
+html[data-site-theme="dark"] body .app.app .emergency-header-link {
+  background: var(--ed-danger) !important;
+  border-color: var(--ed-danger) !important;
+  color: var(--ed-on-fill) !important;
+}
+
+html[data-site-theme="dark"] body .app.app .emergency-header-link:hover {
+  background: var(--ed-danger-hover) !important;
+  color: var(--ed-on-fill) !important;
+}
+
+html[data-site-theme="dark"]
+  body
+  .app.app
+  :is(
+    .civic-dropdown,
+    .civic-drawer,
+    .civic-drawer-content,
+    .area-drawer,
+    .civic-mobile-bottom,
+    .civic-footer,
+    .record-card,
+    .card,
+    dialog
+  ) {
+  background: #0d1936 !important;
+  color: #f8fafc !important;
+  border-color: rgba(148, 163, 184, 0.24) !important;
+}
+
+html[data-site-theme="dark"]
+  body
+  .app.app
+  #main
+  :is(input.input, select, textarea.textarea, .input-bordered) {
+  background: #0b1630 !important;
+  color: #f8fafc !important;
+  border-color: rgba(203, 213, 225, 0.34) !important;
+}
+
+html[data-site-theme="dark"]
+  body
+  .app.app
+  #main
+  .civic-hero.dark-status-hero[data-hero-theme="dark"]
+  .home-area-search-form
+  input.input {
+  background: #ffffff !important;
+  color: #060e21 !important;
+  border-color: var(--ed-on-fill) !important;
+}
+
+html[data-site-theme="dark"]
+  body
+  .app.app
+  #main
+  .civic-hero.dark-status-hero[data-hero-theme="dark"]
+  .home-area-search-form
+  input.input::placeholder {
+  color: #475569 !important;
+}
+
+html[data-site-theme="dark"]
+  body
+  .app.app
+  #main
+  .civic-hero.dark-status-hero[data-hero-theme="dark"]
+  .home-area-search-form
+  .btn-outline {
+  background: #ffffff !important;
+  color: #060e21 !important;
+  border-color: var(--ed-on-fill) !important;
+}
+
+html[data-site-theme="dark"]
+  body
+  .app.app
+  .civic-home
+  .civic-hero.dark-status-hero[data-hero-theme="dark"] {
+  border-color: rgba(203, 213, 225, 0.16);
 }

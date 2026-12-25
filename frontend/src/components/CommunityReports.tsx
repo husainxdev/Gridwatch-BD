@@ -1,7 +1,7 @@
 import { usePlaceLabel, useTranslations } from "../language";
 import { useState } from "react";
 import { formatNumber } from "../bangla";
-import { shortTime } from "../client";
+import { randomUuid, shortTime } from "../client";
 import type {
   AreaStatus,
   CommunitySummary,
@@ -162,7 +162,7 @@ export function reportBrowserId() {
     const saved = localStorage.getItem(key);
     if (saved && /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(saved))
       return saved;
-    const id = crypto.randomUUID();
+    const id = randomUuid();
     localStorage.setItem(key, id);
     return id;
   } catch {

@@ -1,7 +1,7 @@
 "use client";
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { ApiError, api, type Location, type Page } from "../client";
+import { ApiError, api, randomUuid, type Location, type Page } from "../client";
 import { formatNumber } from "../bangla";
 import type { AreaStatus } from "../evidence-types";
 import {
@@ -113,32 +113,45 @@ export function DarkStatusHero({
   const [error, setError] = useState<string>("");
 
   useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem("gridwatch-hero-theme");
-      if (saved === "cream" || saved === "dark") setHeroTheme(saved);
-    } catch {}
+    const sync = () => {
+      try {
+        const saved = window.localStorage.getItem("gridwatch-hero-theme");
+        const next: HeroTheme = saved === "cream" ? "cream" : "dark";
+        setHeroTheme(next);
+        document.documentElement.dataset.siteTheme = next;
+      } catch {}
+    };
+    sync();
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === "gridwatch-hero-theme") sync();
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
   }, []);
 
   useEffect(() => {
     if (fictional) return;
-    let active = true;
+    const existing = new Set((wards ?? []).map((item) => item.slug));
+    if (POPULAR_NEIGHBORHOODS.every((item) => existing.has(item.slug))) return;
+    const controller = new AbortController();
     api<Page<Location>>(
-      "/api/locations?kind=ward&status=verified&page_size=30",
-      undefined,
+      "/api/locations?kind=ward&status=verified&page_size=50",
+      { signal: controller.signal },
       false,
     )
       .then((res) => {
-        if (active) setWardCatalog(res.items);
+        if (!controller.signal.aborted) setWardCatalog(res.items);
       })
       .catch(() => {});
     return () => {
-      active = false;
+      controller.abort();
     };
-  }, [fictional]);
+  }, [fictional, wards]);
 
   function toggleTheme() {
     const next: HeroTheme = heroTheme === "dark" ? "cream" : "dark";
     setHeroTheme(next);
+    document.documentElement.dataset.siteTheme = next;
     try {
       window.localStorage.setItem("gridwatch-hero-theme", next);
     } catch {}
@@ -232,9 +245,7 @@ export function DarkStatusHero({
     }
     const prev = pendingVote.current;
     const key =
-      prev?.area === area.id && prev.kind === kind
-        ? prev.key
-        : crypto.randomUUID();
+      prev?.area === area.id && prev.kind === kind ? prev.key : randomUuid();
     pendingVote.current = { key, area: area.id, kind };
     inFlight.current = true;
     setBusy(kind);
@@ -253,8 +264,8 @@ export function DarkStatusHero({
       pendingVote.current = null;
       setFeedback(
         kind === "power_back"
-          ? t("ধন্যবাদ, আপনার সংযোগের রিপোর্ট জমা হয়েছে।")
-          : t("ধন্যবাদ, আপনার সংযোগের রিপোর্ট জমা হয়েছে।"),
+          ? t("ধন্যবাদ, বিদ্যুৎ আছে বলে আপনার রিপোর্ট জমা হয়েছে।")
+          : t("ধন্যবাদ, বিদ্যুৎ নেই বলে আপনার রিপোর্ট জমা হয়েছে।"),
       );
       await Promise.allSettled([onReport()]);
     } catch (cause) {
@@ -286,18 +297,12 @@ export function DarkStatusHero({
       data-state={visualState}
       aria-labelledby="home-title"
     >
-      <div
-        role="img"
-        aria-label={t(
-          "সন্ধ্যায় বাংলাদেশের একটি আবাসিক এলাকা ও বিদ্যুতের খুঁটি",
-        )}
-        className="civic-hero-photo"
-      />
+      <div className="civic-hero-photo" aria-hidden="true" />
       <div className="dark-status-inner civic-hero-content">
         <div className="dark-status-topbar">
           <p className="dark-status-brand">
             <LuZap aria-hidden="true" />
-            <span>GridWatch BD</span>
+            <span>{t("সিলেট · বিদ্যুৎ পরিস্থিতি")}</span>
           </p>
           <button
             type="button"
@@ -319,10 +324,7 @@ export function DarkStatusHero({
           </button>
         </div>
 
-        <PageHeading
-          id="home-title"
-          aria-label={t("আপনার এলাকার বিদ্যুতের খবর")}
-        >
+        <PageHeading id="home-title">
           <span>{titleFirst}</span>{" "}
           <span className="hero-title-accent">{titleSecond}</span>
         </PageHeading>

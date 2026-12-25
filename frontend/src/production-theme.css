@@ -1,0 +1,322 @@
+/* ============================================================================
+   GridWatch BD — Production Theme System (Light + Obsidian Night Constellation)
+   Restrained Apple / Stripe / GitHub Status discipline with semantic status
+   color restraint, Bengali letter-spacing fix, and hairline secondary hierarchy.
+   ============================================================================ */
+
+/* 1. Bengali Typography Safety: never break conjuncts (যুক্তাক্ষর) */
+html[lang="bn"] * {
+  letter-spacing: 0 !important;
+}
+
+/* 2. Production Light Mode (Default) */
+:root,
+html[data-theme="light"],
+html[data-theme="light"] body,
+html[data-theme="light"] body .app.app {
+  --gw-bg: #fafafa;
+  --gw-surface: #ffffff;
+  --gw-surface-glass: rgba(255, 255, 255, 0.94);
+  --gw-subtle: #f4f4f5;
+  --gw-hover: #f9fafb;
+  --gw-border: #e4e4e7;
+  --gw-border-strong: #d4d4d8;
+  --gw-ink: #09090b;
+  --gw-ink-2: #52525b;
+  --gw-ink-3: #71717a;
+  --gw-primary: #09090b;
+  --gw-primary-hover: #27272a;
+  --gw-primary-ink: #ffffff;
+  --gw-ok: #047857;
+  --gw-ok-soft: #ecfdf5;
+  --gw-ok-bdr: #a7f3d0;
+  --gw-out: #b91c1c;
+  --gw-out-soft: #fef2f2;
+  --gw-out-bdr: #fecaca;
+  --gw-warn: #b45309;
+  --gw-warn-soft: #fffbeb;
+  --gw-warn-bdr: #fde68a;
+
+  /* Map legacy tokens cleanly to the production palette */
+  --paper: var(--gw-bg);
+  --text: var(--gw-ink);
+  --brand: var(--gw-primary);
+  --night: #09090b;
+  --civic-cream: var(--gw-bg);
+  --civic-surface: var(--gw-surface);
+  --civic-surface-muted: var(--gw-subtle);
+  --civic-ink: var(--gw-ink);
+  --civic-muted: var(--gw-ink-2);
+  --civic-line: var(--gw-border);
+  --civic-control-line: var(--gw-border-strong);
+  --civic-green: var(--gw-primary);
+  --civic-green-hover: var(--gw-primary-hover);
+  --civic-shadow: 0 1px 2px rgba(9, 9, 11, 0.04);
+  --civic-shadow-raised: 0 4px 12px rgba(9, 9, 11, 0.06);
+
+  background: var(--gw-bg);
+  color: var(--gw-ink);
+}
+
+/* 3. Production Night Mode (Obsidian + Amber Constellation Mesh) */
+html[data-theme="dark"],
+html[data-theme="dark"] body,
+html[data-theme="dark"] body .app.app {
+  --gw-bg: #050507;
+  --gw-surface: rgba(15, 15, 19, 0.88);
+  --gw-surface-glass: rgba(10, 10, 14, 0.86);
+  --gw-subtle: rgba(24, 24, 29, 0.9);
+  --gw-hover: rgba(32, 32, 39, 0.94);
+  --gw-border: rgba(255, 255, 255, 0.09);
+  --gw-border-strong: rgba(255, 255, 255, 0.16);
+  --gw-ink: #fafafa;
+  --gw-ink-2: #a1a1aa;
+  --gw-ink-3: #71717a;
+  --gw-primary: #fafafa;
+  --gw-primary-hover: #e4e4e7;
+  --gw-primary-ink: #09090b;
+  --gw-ok: #34d399;
+  --gw-ok-soft: rgba(16, 185, 129, 0.12);
+  --gw-ok-bdr: rgba(16, 185, 129, 0.28);
+  --gw-out: #f87171;
+  --gw-out-soft: rgba(239, 68, 68, 0.12);
+  --gw-out-bdr: rgba(239, 68, 68, 0.28);
+  --gw-warn: #fbbf24;
+  --gw-warn-soft: rgba(245, 158, 11, 0.12);
+  --gw-warn-bdr: rgba(245, 158, 11, 0.28);
+
+  --paper: var(--gw-bg);
+  --text: var(--gw-ink);
+  --brand: var(--gw-primary);
+  --night: #09090b;
+  --civic-cream: var(--gw-bg);
+  --civic-surface: var(--gw-surface);
+  --civic-surface-muted: var(--gw-subtle);
+  --civic-ink: var(--gw-ink);
+  --civic-muted: var(--gw-ink-2);
+  --civic-line: var(--gw-border);
+  --civic-control-line: var(--gw-border-strong);
+  --civic-green: var(--gw-primary);
+  --civic-green-hover: var(--gw-primary-hover);
+  --civic-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --civic-shadow-raised: 0 8px 24px rgba(0, 0, 0, 0.35);
+
+  background: var(--gw-bg);
+  color: var(--gw-ink);
+  color-scheme: dark;
+}
+
+/* 4. Subtle Night Constellation Canvas Layer */
+.gw-night-constellation {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+html[data-theme="dark"] .gw-night-constellation {
+  opacity: 1;
+}
+html body .app.app {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+
+/* 5. Clean Header, Buttons & Inputs across Light and Night modes */
+html body .app.app .civic-header {
+  background: var(--gw-surface-glass);
+  border-bottom: 1px solid var(--gw-border);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+html body .app.app .btn-primary {
+  background: var(--gw-primary);
+  color: var(--gw-primary-ink);
+  border: 1px solid var(--gw-primary);
+}
+html body .app.app .btn-primary:hover:not(:disabled) {
+  background: var(--gw-primary-hover);
+  border-color: var(--gw-primary-hover);
+}
+html body .app.app .btn-outline,
+html body .app.app .gw-theme-toggle {
+  background: var(--gw-surface);
+  color: var(--gw-ink);
+  border: 1px solid var(--gw-border-strong);
+}
+html body .app.app .btn-outline:hover:not(:disabled),
+html body .app.app .gw-theme-toggle:hover:not(:disabled) {
+  background: var(--gw-subtle);
+}
+.gw-theme-toggle {
+  min-width: 40px !important;
+  min-height: 40px !important;
+  width: 40px;
+  height: 40px;
+  padding: 0 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px !important;
+}
+
+/* 6. Visual Hierarchy Fix: Keep primary hero prominent, soften secondary cards */
+html body .app.app .card,
+html body .app.app .record-card,
+html body .app.app .civic-dropdown,
+html body .app.app .reading-panel,
+html body .app.app .civic-drawer-content {
+  background: var(--gw-surface);
+  color: var(--gw-ink);
+  border: 1px solid var(--gw-border);
+  box-shadow: var(--civic-shadow);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+html body .app.app .civic-section {
+  border-top: 1px solid var(--gw-border);
+  padding-top: 32px;
+}
+html body .app.app input:not([type="checkbox"], [type="radio"], [type="range"]),
+html body .app.app select,
+html body .app.app textarea {
+  background: var(--gw-surface);
+  color: var(--gw-ink);
+  border: 1px solid var(--gw-border-strong);
+}
+html[data-theme="dark"] body .app.app a {
+  color: inherit;
+}
+html[data-theme="dark"] body .app.app .site-footer {
+  background: var(--gw-surface-glass);
+  border-top: 1px solid var(--gw-border);
+}
+
+/* 7. Live Animated Grid-Weather Feeder-Trip Radar */
+.gw-weather-radar {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--gw-surface);
+  border: 1px solid var(--gw-border);
+  margin: 20px auto 0;
+  max-width: 1200px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.gw-weather-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+.gw-weather-inner {
+  position: relative;
+  z-index: 1;
+  padding: 18px 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.gw-weather-main {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 320px;
+}
+.gw-weather-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.78rem;
+}
+.gw-weather-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-weight: 700;
+}
+.gw-weather-pill-storm {
+  background: var(--gw-out-soft);
+  color: var(--gw-out);
+  border: 1px solid var(--gw-out-bdr);
+}
+.gw-weather-pill-rain {
+  background: var(--gw-warn-soft);
+  color: var(--gw-warn);
+  border: 1px solid var(--gw-warn-bdr);
+}
+.gw-weather-pill-clear {
+  background: var(--gw-ok-soft);
+  color: var(--gw-ok);
+  border: 1px solid var(--gw-ok-bdr);
+}
+.gw-weather-source {
+  color: var(--gw-ink-3);
+  font-weight: 500;
+}
+html body .app.app .gw-weather-title {
+  margin: 0;
+  font-size: 1.08rem;
+  line-height: 1.45;
+  font-weight: 700;
+  color: var(--gw-ink);
+}
+.gw-weather-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.gw-weather-hours {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.gw-weather-hour-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--gw-subtle);
+  border: 1px solid var(--gw-border);
+  font-size: 0.75rem;
+  line-height: 1.25;
+}
+.gw-weather-hour-time {
+  color: var(--gw-ink-3);
+}
+.gw-weather-hour-state {
+  color: var(--gw-ink);
+  font-weight: 700;
+}
+.gw-weather-bmd {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+  background: var(--gw-subtle);
+  color: var(--gw-ink) !important;
+  border: 1px solid var(--gw-border-strong);
+  transition: background-color 0.15s ease;
+}
+.gw-weather-bmd:hover {
+  background: var(--gw-hover);
+}

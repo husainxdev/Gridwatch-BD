@@ -1,0 +1,1085 @@
+@font-face {
+  font-family: "Hind Siliguri";
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/hind-siliguri-bengali-400.woff2") format("woff2");
+  unicode-range: U+0980-09FF, U+200C-200D, U+0964-0965;
+}
+@font-face {
+  font-family: "Hind Siliguri";
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/hind-siliguri-bengali-700.woff2") format("woff2");
+  unicode-range: U+0980-09FF, U+200C-200D, U+0964-0965;
+}
+:root,
+html body .app.app {
+  --night: #0e1020;
+  --amber: #ffc843;
+  --coral: #ff8a7a;
+  --unknown: #7d849c;
+  --paper: #faf6ec;
+  --text: #1f1a17;
+  --brand: #7b1f2d;
+  --civic-green: var(--brand);
+  --civic-green-hover: #5f1522;
+  --civic-cream: var(--paper);
+  --civic-ink: var(--text);
+  --civic-muted: #574f49;
+  --civic-line: #e3dace;
+  --civic-surface-muted: #f5eee4;
+  --civic-lime: #ffedbd;
+  --civic-control-line: #857973;
+  --civic-radius: 16px;
+  --civic-text-body: 1.0625rem;
+  --civic-shadow: 0 4px 16px #2117250a;
+  --civic-shadow-raised: var(--civic-shadow);
+  --edge: 32px;
+  --row: min(calc(100% - 2 * var(--edge)), 1200px);
+  --space: 96px;
+  --bar: 72px;
+  background: var(--paper);
+  color: var(--text);
+  font:
+    400 1.0625rem/1.65 "Hind Siliguri",
+    sans-serif;
+}
+html body,
+html body .app.app {
+  background: var(--paper);
+}
+html body .app.app :is(h1, h2) {
+  font-family: "Anek Bangla", "Hind Siliguri", sans-serif;
+  font-weight: 800;
+  letter-spacing: normal;
+}
+html body .app.app h1 {
+  font-size: 3rem;
+  line-height: 1.333;
+}
+html body .app.app h2 {
+  font-size: 2rem;
+  line-height: 1.375;
+}
+html body .app.app :is(button, .btn) {
+  min-height: 48px;
+  min-width: 48px;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+html body .app.app .btn-primary {
+  background: var(--brand);
+  color: white;
+  border: 2px solid var(--brand);
+  box-shadow: none;
+}
+html body .app.app .btn-primary:hover {
+  background: #611321;
+}
+html
+  body
+  .app.app
+  :is(
+    .input,
+    .select,
+    input:not([type="checkbox"], [type="radio"], [type="range"])
+  ) {
+  min-height: 52px;
+  border-radius: 12px;
+  font-size: 1rem;
+}
+html body .app.app .card {
+  border-radius: 16px;
+  box-shadow: var(--civic-shadow);
+  padding: 24px;
+}
+html body .app.app :focus-visible {
+  outline: 3px solid #206ac5 !important;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px white !important;
+}
+html body .app.app #main,
+.app.app .civic-header .site-header-inner {
+  width: var(--row);
+  padding-inline: 0;
+  margin-inline: auto;
+  max-width: none;
+}
+html body .app.app .civic-header {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: var(--paper);
+  box-shadow: none;
+  border-bottom: 1px solid var(--civic-line);
+  padding: 0;
+}
+.app.app .civic-header .site-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--bar);
+  gap: 12px;
+  min-height: 0;
+  padding: 0;
+}
+.app.app .civic-header .brand,
+.foot-brand {
+  display: inline-flex;
+  flex: none;
+  white-space: nowrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  font:
+    700 20px/1.1 Arial,
+    sans-serif;
+  letter-spacing: -0.6px;
+}
+.app.app .civic-header .brand-icon,
+.foot-brand i {
+  width: 28px;
+  height: 28px;
+  background: transparent url(/art/logo.svg) center/contain no-repeat;
+  box-shadow: none;
+  border: none;
+  border-radius: 0;
+}
+.app.app .brand-icon svg,
+.app.app .civic-header .civic-main-nav > a svg,
+.app.app .account-actions > a[href="/register"],
+.app.app .civic-header .emergency-header-link b,
+.app.app .civic-header .civic-mobile-toggle,
+.app.app .civic-mobile-bottom,
+.app.app .account-name {
+  display: none;
+}
+.app.app .civic-header .civic-main-nav {
+  display: flex;
+  gap: clamp(12px, calc(15vw - 162px), 32px);
+  margin-right: auto;
+  margin-left: 20px;
+  align-items: center;
+}
+.app.app .civic-header .civic-main-nav > a,
+.app.app .civic-header .civic-more > button,
+.app.app .civic-header .account-login {
+  display: flex;
+  align-items: center;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--text);
+  font-size: 1rem;
+  white-space: nowrap;
+  font-weight: 700;
+  min-height: 48px;
+}
+.app.app .civic-header .civic-main-nav > a[aria-current],
+.app.app .civic-header .account-login {
+  color: var(--brand);
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.app.app .civic-header .area-ribbon {
+  display: flex;
+  position: static;
+  margin: 0;
+  min-width: 0;
+  border: none;
+  padding: 0;
+}
+html body .app.app .civic-header .header-area {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  max-width: 160px;
+  padding: 0 12px;
+  background: #fff;
+  border: 1px solid #c7b9aa;
+  color: var(--text);
+  border-radius: 24px;
+  white-space: nowrap;
+}
+.header-area span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html body .app.app .reading-trigger {
+  padding: 4px 8px;
+  background: none;
+  color: var(--brand);
+  border: 0;
+}
+html body .app.app .civic-header .emergency-header-link {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  background: var(--brand);
+  color: white;
+  white-space: nowrap;
+  padding: 0 12px;
+  border: 2px solid var(--brand);
+  box-shadow: none;
+}
+html body .app.app #main:has(.night-hero) {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+html body .app.app .civic-home {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  margin: 0;
+  padding: 0 0 var(--space);
+  width: 100%;
+}
+html body .app.app .civic-home > * {
+  width: var(--row);
+  max-width: none;
+  margin: var(--space) auto 0;
+  scroll-margin-top: calc(var(--bar) + 16px);
+}
+html body .app.app .civic-home :is(.night-hero, .storm-strip) {
+  width: 100%;
+  margin: 0;
+}
+.night-hero {
+  position: relative;
+  isolation: isolate;
+  color: white;
+  background:
+    radial-gradient(ellipse at 73% 90%, #293051, transparent 60%), var(--night);
+}
+.night-sky {
+  position: absolute;
+  inset: auto 0 0;
+  height: clamp(144px, 14vw, 240px);
+  background: url(/art/skyline-quiet.svg) center bottom/100% 100% no-repeat;
+  z-index: -1;
+}
+[data-power="on"] .night-sky {
+  background-image: url(/art/skyline-lit.svg);
+}
+.night-inner {
+  display: grid;
+  grid-template-columns: 7fr 5fr;
+  width: var(--row);
+  margin: auto;
+  min-height: 600px;
+  padding: 96px 0 144px;
+  align-items: start;
+}
+.lamp {
+  grid-area: 1/2;
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-self: center;
+  isolation: isolate;
+}
+.lamp:before,
+.lamp:after {
+  content: "";
+  position: absolute;
+  inset: -15% 0;
+  background: radial-gradient(ellipse, #ffb34728, transparent 68%);
+  z-index: -1;
+}
+.lamp:after {
+  background:
+    radial-gradient(circle at 12% 24%, #fff7 1px, transparent 2px),
+    radial-gradient(circle at 80% 59%, #ffc84388 1px, transparent 2px),
+    radial-gradient(circle at 92% 9%, #fff9 1px, transparent 1.6px);
+  background-size: 174px 135px;
+}
+.lamp-art {
+  width: 238px;
+  aspect-ratio: 7/10;
+  background: url(/art/lantern-idle.svg) center/contain no-repeat;
+}
+[data-power="on"] .lamp-art {
+  background-image: url(/art/lantern-on.svg);
+  animation: glow 2s ease-in-out infinite alternate;
+}
+[data-power="off"] .lamp-art {
+  background-image: url(/art/lantern-off.svg);
+}
+[data-power="off"] .lamp:before {
+  opacity: 0.1;
+}
+@keyframes glow {
+  from {
+    filter: drop-shadow(0 0 24px #ffc84344);
+  }
+  to {
+    filter: drop-shadow(0 0 36px #ffc84380);
+  }
+}
+.night-copy {
+  min-width: 0;
+  max-width: 620px;
+}
+.night-place,
+.rain-chip,
+.night-copy h1 span,
+.night-copy p button,
+.pulse-title h2,
+.pulse-row strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.night-place {
+  color: #eee5d7;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+.night-place svg {
+  color: var(--amber);
+}
+html body .app.app .night-copy h1 {
+  color: #fff;
+  margin: 0;
+  scroll-margin-top: calc(var(--bar) + 48px);
+}
+.night-copy h1 span {
+  color: var(--amber);
+}
+[data-power="off"] h1 span {
+  color: var(--coral);
+}
+[data-power="idle"] h1 span:has(svg) {
+  color: #c6cbe0;
+}
+.night-copy p {
+  color: #d6d8e5;
+  margin: 8px 0 24px;
+}
+.night-copy p button {
+  color: var(--amber);
+  background: none;
+}
+
+html body .app.app .night-copy .home-area-search-form {
+  display: flex;
+  align-items: center;
+  background: white;
+  padding: 2px;
+  gap: 0;
+  border: 0;
+  border-radius: 12px;
+  margin: 0;
+  height: 52px;
+  box-shadow: none;
+}
+html body .app.app .night-copy .home-area-search-form input {
+  display: block;
+  width: 0;
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--text);
+}
+html body .app.app .night-copy .home-area-search-form button {
+  height: 48px;
+  flex: none;
+  min-height: 48px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  padding: 0 12px;
+  border: none;
+}
+html body .app.app .night-copy :is(.locate, .voice-search) {
+  color: var(--brand);
+  background: white;
+  box-shadow: none;
+}
+.ward-shortcuts {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+html body .app.app .ward-shortcuts button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: #22263b;
+  color: #fff;
+  border: 1px solid #696c7e;
+  padding: 0 12px;
+  min-height: 44px;
+}
+html body .app.app .ward-shortcuts button:hover {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+html body .app.app #quick-report .quick-report,
+html body .app.app #quick-report .area-report-actions {
+  background: none;
+  color: white;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  margin: 0;
+  display: block;
+}
+html body .app.app #quick-report h2 {
+  font:
+    700 1.0625rem/28px "Hind Siliguri",
+    sans-serif;
+  color: white;
+  margin: 0;
+}
+html body .app.app #quick-report p {
+  font-size: 1rem;
+  color: #dddfea;
+  margin: 4px 0;
+}
+html body .app.app #quick-report .one-tap-report-buttons {
+  display: flex;
+  gap: 12px;
+  margin: 12px 0;
+}
+html body .app.app #quick-report .one-tap-report-buttons button {
+  background: var(--amber);
+  border: 2px solid var(--amber);
+  color: var(--night);
+  height: 56px;
+  font-size: 1.25rem;
+  flex: 1;
+}
+html body .app.app #quick-report button.quick-report-off {
+  background: var(--coral);
+  border-color: var(--coral);
+}
+html body .app.app #quick-report .report-feedback {
+  background: none;
+  color: white;
+}
+html body .app.app #quick-report .report-error {
+  color: var(--coral);
+  background: none;
+}
+html body .app.app .civic-home .editorial-hero-index {
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  align-items: center;
+  background: none;
+  padding: 16px 0;
+  border: 0;
+  border-bottom: 1px solid var(--civic-line);
+}
+html body .app.app .editorial-hero-index .editorial-index-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: none;
+  padding: 0 8px;
+  border: 0;
+  text-decoration: none;
+  color: var(--brand);
+  min-height: 48px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.editorial-index-item svg {
+  width: 20px;
+  height: 20px;
+}
+.pulse-title,
+.day-labels {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.pulse-title h2,
+.city-pulse p {
+  margin: 0;
+}
+.pulse-title svg,
+.day-rain {
+  color: var(--brand);
+}
+.city-pulse p,
+.pulse-title span {
+  color: var(--civic-muted);
+}
+.pulse-table {
+  padding: 8px 24px;
+  border-radius: 16px;
+  background: #fff;
+  margin-top: 24px;
+  box-shadow: var(--civic-shadow);
+}
+html body .app.app .pulse-row {
+  background: none;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 112px 1fr 104px 20px;
+  gap: 16px;
+  color: var(--text);
+  min-height: 56px;
+  text-align: left;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+.pulse-row + .pulse-row {
+  border-top: 1px solid var(--civic-line) !important;
+}
+.pulse-row:is(:hover, [aria-pressed="true"]) {
+  background: var(--paper) !important;
+}
+.wave {
+  height: 36px;
+  width: 100%;
+  stroke: var(--unknown);
+  stroke-width: 2;
+  stroke-dasharray: 2 6;
+  fill: none;
+}
+.pulse-row strong {
+  justify-content: center;
+  border-radius: 24px;
+  color: #41475c;
+  background: #f0f1f6;
+  padding: 4px;
+}
+[data-power="on"] .wave {
+  stroke: #bd7900;
+  stroke-dasharray: none;
+  animation: beat 1.8s infinite;
+}
+[data-power="off"] .wave {
+  stroke: #c93b2c;
+  stroke-dasharray: none;
+}
+[data-power="on"] strong {
+  background: var(--amber);
+  color: var(--night);
+}
+[data-power="off"] strong {
+  background: var(--coral);
+  color: var(--night);
+}
+@keyframes beat {
+  50% {
+    transform: scaleY(0.6);
+  }
+}
+.storm-strip,
+.rain-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 48px;
+  background: var(--amber);
+  color: var(--night);
+  padding: 4px var(--edge);
+}
+.storm-strip a {
+  color: #501020;
+  text-decoration: underline;
+}
+.rain-chip {
+  width: fit-content;
+  min-height: 32px;
+  font-size: 1rem;
+  background: #30344b;
+  color: white;
+  border-radius: 16px;
+  padding: 0 12px;
+  margin-bottom: 12px;
+}
+.day-bar {
+  margin: 24px 0;
+}
+.day-track,
+.day-rain {
+  position: relative;
+  height: 16px;
+  margin: 8px;
+}
+.day-track {
+  background: #e6ded4;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.day-track i,
+.day-rain svg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.day-track i {
+  background: var(--brand);
+}
+.day-rain svg {
+  transform: translateX(-50%);
+}
+html body .app.app .city-map-frame,
+html body .app.app .city-map-frame iframe {
+  height: 480px;
+  max-height: none;
+}
+.city-map-frame[data-night="true"] iframe {
+  filter: invert(0.93) hue-rotate(180deg);
+}
+html body .app.app .civic-footer {
+  display: block;
+  background: var(--night);
+  color: #fffaf2;
+  width: 100%;
+  max-width: none;
+  padding: 64px 0 32px;
+  margin: 0;
+  border: none;
+}
+html body .app.app .civic-footer > * {
+  width: var(--row);
+  margin: auto;
+  max-width: none;
+}
+.foot-columns {
+  display: grid;
+  grid-template-columns: 1fr 0.7fr 1.2fr 1fr;
+  gap: 32px;
+  text-align: left;
+}
+html body .app.app .civic-footer :is(h2, p, a, span, strong, small, summary) {
+  color: #fffaf2;
+}
+html body .app.app .civic-footer h2 {
+  font-size: 1.25rem;
+  margin: 0 0 12px;
+}
+html body .app.app .civic-footer :is(p, small) {
+  font-size: 1rem;
+  line-height: 1.6;
+  margin: 12px 0;
+}
+html body .app.app .civic-footer a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  border: 0;
+  font-size: 1rem;
+}
+html body .app.app .civic-footer #emergency-contact,
+html body .app.app #emergency-contact :is(ul, li, a, details, summary, div) {
+  display: block;
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+  margin: 0;
+  color: white;
+}
+html
+  body
+  .app.app
+  #emergency-contact
+  :is(
+    .emergency-provider-call,
+    .emergency-danger-copy p,
+    .emergency-provider-copy p,
+    .emergency-heading p,
+    .call-prefix
+  ) {
+  display: none;
+}
+html
+  body
+  .app.app
+  #emergency-contact
+  :is(.emergency-provider, .emergency-danger-link, .emergency-provider-copy) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+html body .app.app #emergency-contact :is(.hotline-number, .emergency-number) {
+  background: none;
+  color: var(--amber);
+  font-size: 1.25rem;
+  padding: 0;
+}
+html body .app.app .civic-footer .foot-note {
+  font-size: 14px;
+  line-height: 22px;
+  margin: 24px auto;
+}
+html body .app.app .civic-footer > nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  border-top: 1px solid #494b5b;
+  padding-top: 24px;
+}
+.civic-footer > nav > span {
+  margin-right: auto;
+}
+
+@media (max-width: 1199px) {
+  html body .app.app {
+    --edge: 24px;
+    --space: 72px;
+    --bar: 64px;
+  }
+  .app.app
+    .civic-header
+    :is(.civic-main-nav, .account-actions, .site-header-inner > .reading-menu) {
+    display: none;
+  }
+  .app.app .civic-header .civic-mobile-toggle,
+  .app.app .civic-drawer .mobile-account-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .app.app .civic-header .area-ribbon {
+    margin-left: auto;
+  }
+  .lamp-art {
+    width: 200px;
+  }
+  .foot-columns {
+    grid-template-columns: 1fr 1fr;
+  }
+  .locate span {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  html body .app.app {
+    --edge: 16px;
+    --space: 48px;
+    --bar: 56px;
+    padding-bottom: calc(64px + env(safe-area-inset-bottom));
+  }
+  html body .app.app h1 {
+    font-size: 2rem;
+    line-height: 1.375;
+  }
+  html body .app.app h2 {
+    font-size: 1.5rem;
+    line-height: 1.4167;
+  }
+  html body .app.app .card {
+    padding: 16px;
+  }
+  .app.app .civic-header .site-header-inner {
+    gap: 4px;
+  }
+  .app.app .civic-header .brand {
+    font-size: 16px;
+    gap: 4px;
+  }
+  .app.app .civic-header .civic-mobile-toggle,
+  .app.app .civic-header .emergency-header-link span,
+  .header-area svg:last-child {
+    display: none;
+  }
+  html body .app.app .civic-header .header-area {
+    padding: 0 8px;
+    max-width: min(32vw, 155px);
+    font-size: 1rem;
+  }
+  .app.app .civic-header .emergency-header-link b {
+    display: inline;
+  }
+  html body .app.app .civic-header .emergency-header-link {
+    padding: 0 8px;
+  }
+  html body .app.app .civic-mobile-bottom {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 59;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    padding: 0 0 env(safe-area-inset-bottom);
+    background: var(--paper);
+    border-top: 1px solid var(--civic-line);
+  }
+  html body .app.app .civic-mobile-bottom > * {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 64px;
+    line-height: 22px;
+    font-size: 1rem;
+    color: var(--text);
+    padding: 0;
+    background: none;
+    border: none;
+  }
+  html body .app.app .civic-mobile-bottom [aria-current] {
+    color: var(--brand);
+    font-weight: 700;
+    background: #f5e6df;
+  }
+  .night-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 32px 0 96px;
+    min-height: auto;
+  }
+  .night-copy {
+    width: 100%;
+    text-align: center;
+    margin: auto;
+  }
+  .night-place,
+  .night-copy h1 span,
+  .ward-shortcuts {
+    justify-content: center;
+  }
+  .night-place {
+    margin-bottom: 4px;
+  }
+  .lamp-art {
+    width: 140px;
+  }
+  .lamp {
+    width: 100%;
+  }
+  .night-sky {
+    height: 88px;
+    background-size: 150% 100%;
+  }
+  .ward-shortcuts svg {
+    display: none;
+  }
+  html body .app.app .ward-shortcuts button {
+    padding: 0 8px;
+  }
+  html body .app.app .civic-home .editorial-hero-index {
+    gap: 8px;
+    justify-content: space-between;
+  }
+  html body .app.app .editorial-hero-index .editorial-index-item {
+    flex-direction: column;
+    gap: 4px;
+    text-align: center;
+    padding: 0;
+  }
+  .foot-columns {
+    grid-template-columns: 1fr;
+  }
+  html body .app.app .civic-footer {
+    padding: 48px 0 24px;
+  }
+  html body .app.app .city-map-frame,
+  html body .app.app .city-map-frame iframe {
+    height: 360px;
+  }
+  html body .app.app .pulse-row {
+    gap: 4px;
+    grid-template-columns: 104px 1fr 96px 16px;
+  }
+  .pulse-table {
+    padding: 4px 12px;
+  }
+  .storm-strip {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body .app.app *,
+  html body .app.app *:before,
+  html body .app.app *:after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+html body .app.app {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+}
+html body .app.app .civic-header .site-header-inner .brand {
+  white-space: nowrap;
+}
+html body .app.app .civic-header .brand-icon,
+html body .app.app .night-copy .btn-primary svg {
+  display: inline-block;
+}
+html body .app.app .civic-header .brand b,
+html body .app.app #main h2 {
+  color: var(--text);
+}
+html body .app.app #main .night-copy h2 {
+  color: white;
+}
+html
+  body
+  .app.app
+  .civic-header
+  .site-header-inner
+  :is(.header-area, .emergency-header-link) {
+  width: auto;
+  flex-shrink: 0;
+}
+html body .app.app .civic-header .site-header-inner .header-area span {
+  display: block;
+  white-space: nowrap;
+}
+@media (min-width: 768px) {
+  html body .app.app .civic-header .emergency-header-link span {
+    display: block;
+  }
+}
+@media (max-width: 767px) {
+  html body .app.app .civic-header .header-area {
+    max-width: min(28vw, 152px);
+    padding: 0 6px;
+  }
+  html body .app.app .civic-header .header-area svg {
+    display: none;
+  }
+  html body .app.app .civic-header .site-header-inner .emergency-header-link {
+    min-width: 62px;
+    padding: 0 4px;
+  }
+  html body .app.app .civic-header .site-header-inner .brand {
+    font-size: 15px;
+    gap: 4px;
+  }
+  html body .app.app .civic-header .brand-icon {
+    width: 24px;
+    height: 24px;
+  }
+  html body .app.app #quick-report .one-tap-report-buttons button {
+    font-size: 1rem;
+    white-space: normal;
+    line-height: 1.2;
+    padding: 4px;
+  }
+}
+@media (max-width: 359px) {
+  html body .app.app .civic-header .brand-icon {
+    display: none;
+  }
+}
+html body .app.app .civic-footer:has(#emergency-contact) {
+  background: var(--night);
+  height: auto;
+  max-height: none;
+  border-radius: 0;
+  grid-template-columns: none;
+  grid-template-rows: none;
+}
+html body .app.app .civic-footer #emergency-contact :is(h2, h3, p) {
+  color: white;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+html body .app.app .civic-footer #emergency-contact h2 {
+  font-size: 1.25rem;
+  margin-bottom: 12px;
+}
+html
+  body
+  .app.app
+  .civic-footer
+  #emergency-contact
+  :is(div, a, ul, li, summary, strong) {
+  min-height: 0;
+  height: auto;
+  position: static;
+  line-height: 1.4;
+  max-width: 100%;
+  border-radius: 0;
+}
+html body .app.app .civic-footer #emergency-contact :is(a, summary) {
+  min-height: 48px;
+}
+html body .app.app .civic-footer #emergency-contact .emergency-danger-copy svg {
+  display: none;
+}
+html body .app.app .civic-footer #emergency-contact .emergency-more-trigger {
+  display: list-item;
+  cursor: pointer;
+}
+.app.app .report-error a {
+  color: white;
+  text-decoration: underline;
+}
+
+html
+  body
+  .app.app
+  .civic-footer
+  #emergency-contact
+  :is(.emergency-provider, .emergency-danger-link, .emergency-provider-copy) {
+  flex-direction: row;
+  justify-content: start;
+  text-align: left;
+  width: auto;
+}
+html body .app.app .civic-footer #emergency-contact .emergency-danger-copy {
+  width: auto;
+}
+html body .app.app #quick-report .one-tap-report-buttons button {
+  transition: filter 180ms ease-in-out;
+}
+html body .app.app #quick-report .one-tap-report-buttons button:hover {
+  filter: brightness(1.1);
+}
+
+@media (min-width: 1200px) and (max-width: 1340px) {
+  html[lang="en"] .app.app .civic-header .civic-main-nav {
+    gap: 12px;
+    margin-left: 4px;
+  }
+  html[lang="en"] .app.app .civic-header .site-header-inner {
+    gap: 8px;
+  }
+  html[lang="en"] .app.app .civic-header .header-area {
+    max-width: 128px;
+  }
+}
+@media (max-width: 767px) {
+  html[lang="en"] body .app.app .civic-mobile-bottom > * {
+    font:
+      700 1rem/1.4 Arial,
+      sans-serif;
+  }
+  html[lang="en"] body .app.app .editorial-hero-index .editorial-index-item {
+    font-size: 1rem;
+  }
+}

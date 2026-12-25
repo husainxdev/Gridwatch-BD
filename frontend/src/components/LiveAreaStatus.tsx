@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { formatNumber } from "../bangla";
 import { shortTime } from "../client";
-import type { CommunitySummary } from "../evidence-types";
+import type { AreaPowerStatus, CommunitySummary } from "../evidence-types";
 import { LuActivity, LuClock, LuInfo } from "../icons";
 import { useTranslations } from "../language";
 import { pollInterval } from "../polling";
@@ -49,36 +49,46 @@ export function LiveAreaStatus({
   fresh,
   loading,
   compact = false,
+  areaStatus,
+  isStale = false,
 }: {
   summary?: CommunitySummary | null;
   fresh: boolean;
   loading?: boolean;
   compact?: boolean;
+  areaStatus?: AreaPowerStatus;
+  isStale?: boolean;
 }) {
   const t = useTranslations();
   const state =
-    !summary || !fresh
+    !summary || !fresh || isStale
       ? loading && !summary
         ? "loading"
         : "stale"
-      : !summary.unique_reporters
-        ? "empty"
-        : summary.with_power > 0 && summary.without_power > 0
-          ? "mixed"
-          : summary.low_confidence
-            ? "uncertain"
-            : summary.without_power > 0
-              ? "off"
-              : summary.with_power > 0
-                ? "on"
-                : "empty";
+      : areaStatus === "VERIFIED_SCHEDULED_OUTAGE" ||
+          areaStatus === "CONFIRMED_OUTAGE"
+        ? "off"
+        : !summary.unique_reporters
+          ? "empty"
+          : summary.with_power > 0 && summary.without_power > 0
+            ? "mixed"
+            : summary.low_confidence || areaStatus === "UNVERIFIED_USER_REPORTS"
+              ? "uncertain"
+              : summary.without_power > 0
+                ? "off"
+                : summary.with_power > 0
+                  ? "on"
+                  : "empty";
   const labels = {
     loading: "সাম্প্রতিক রিপোর্ট লোড হচ্ছে…",
-    stale: "লাইভ অবস্থা এখন নিশ্চিত নয়",
-    empty: "এখনো তথ্য নেই",
+    stale: "তথ্য পুরোনো — বর্তমান অবস্থা অজানা",
+    empty: "বর্তমান অবস্থা অজানা — এখনো যাচাইকৃত তথ্য নেই",
     mixed: "মিশ্র রিপোর্ট — কারও আছে, কারও নেই",
-    uncertain: "রিপোর্ট কম — অবস্থা নিশ্চিত নয়",
-    off: "বিদ্যুৎ নেই বলে রিপোর্ট এসেছে",
+    uncertain: "অযাচাইকৃত ব্যবহারকারী রিপোর্ট — অবস্থা নিশ্চিত নয়",
+    off:
+      areaStatus === "VERIFIED_SCHEDULED_OUTAGE"
+        ? "যাচাইকৃত ঘোষিত বিদ্যুৎ বিভ্রাট চলছে"
+        : "বিদ্যুৎ নেই বলে রিপোর্ট এসেছে",
     on: "বিদ্যুৎ আছে বলে রিপোর্ট এসেছে",
   };
   const Icon = state === "loading" || state === "stale" ? LuClock : LuActivity;
@@ -123,7 +133,7 @@ export function LiveAreaStatus({
         </>
       )}
       {state === "stale" && (
-        <p>{t("হালনাগাদ তথ্য না আসা পর্যন্ত পুরোনো রিপোর্ট লাইভ নয়।")}</p>
+        <p>{t("সর্বশেষ যাচাই পুরোনো; সরাসরি ফিডার সংযোগ নেই।")}</p>
       )}
       {summary?.latest_observed_at && (
         <p className="live-area-time">

@@ -4,6 +4,7 @@ import { useLanguage } from "../language";
 
 import { useEffect, useRef, useState } from "react";
 import { useSelectedArea } from "../selected-area";
+import { LuLocateFixed } from "react-icons/lu";
 import { LuMic, LuSearch } from "../icons";
 import { Button, TextInput } from "./ui";
 
@@ -20,13 +21,7 @@ type Recognition = {
   abort: () => void;
 };
 
-export function HomeAreaSearch({
-  cities,
-  children,
-}: {
-  cities: string[];
-  children: React.ReactNode;
-}) {
+export function HomeAreaSearch() {
   const { locale, t } = useLanguage();
   const [narrow, setNarrow] = useState(true);
   const [ready, setReady] = useState(false);
@@ -131,8 +126,50 @@ export function HomeAreaSearch({
       setMessage("কথা বলে খোঁজা শুরু হয়নি। এলাকার নাম লিখুন।");
     }
   }
+  const [locating, setLocating] = useState(false);
+  function locate() {
+    cancelListening();
+    const bn = locale === "bn";
+    function unavailable() {
+      setLocating(false);
+      setMessage(
+        bn
+          ? "অবস্থান পাওয়া যায়নি। এলাকার নাম লিখুন।"
+          : "Location unavailable. Search by name.",
+      );
+      input.current?.focus();
+    }
+    if (!navigator.geolocation) return unavailable();
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setLocating(false);
+        if (!input.current) return;
+        const distance = Math.hypot(
+          (coords.latitude - 24.895) * 111,
+          (coords.longitude - 91.87) * 101,
+        );
+        if (distance > 20 || coords.accuracy > 15000) {
+          setMessage(
+            bn
+              ? "কাছের এলাকা মেলেনি। নাম লিখে খুঁজুন।"
+              : "No nearby match. Search by name.",
+          );
+          return;
+        }
+        const name = bn ? "সিলেট" : "Sylhet";
+        setQuery(name);
+        open(input.current, name);
+      },
+      unavailable,
+      { enableHighAccuracy: false, timeout: 7000, maximumAge: 60000 },
+    );
+  }
   return (
     <div className="home-area-search">
+      <label className="sr-only" htmlFor="home-area-search">
+        {t("এলাকার নাম খুঁজুন")}
+      </label>
       <form
         className="home-area-search-form"
         role="search"
@@ -151,7 +188,9 @@ export function HomeAreaSearch({
           placeholder={
             narrow
               ? t("এলাকা বা ওয়ার্ড")
-              : t("এলাকা বা ওয়ার্ড লিখুন (যেমন: আম্বরখানা, ওয়ার্ড ২)")
+              : locale === "en"
+                ? "Enter an area, e.g. Sylhet, Ward 1"
+                : "এলাকার নাম লিখুন, যেমন: সিলেট, ওয়ার্ড ১"
           }
           value={query}
           onChange={(event) => {
@@ -160,7 +199,7 @@ export function HomeAreaSearch({
           }}
         />
         <Button
-          className="btn-outline"
+          className="btn-outline voice-search"
           type="button"
           disabled={!ready || listening}
           aria-label={t("কথা বলে এলাকা খুঁজুন")}
@@ -168,35 +207,24 @@ export function HomeAreaSearch({
         >
           <LuMic aria-hidden="true" />
         </Button>
+        <button
+          type="button"
+          className="locate"
+          onClick={locate}
+          disabled={!ready || locating}
+          aria-label={locale === "bn" ? "আমার লোকেশন" : "My location"}
+        >
+          <LuLocateFixed aria-hidden="true" />
+          <span>
+            {locating ? "…" : locale === "bn" ? "আমার লোকেশন" : "My location"}
+          </span>
+        </button>
         <Button className="btn-primary" disabled={!ready}>
           <LuSearch aria-hidden="true" />
-          {t("খুঁজুন")}
+          <span className="sr-only">{t("খুঁজুন")}</span>
         </Button>
       </form>
       {message && <p role="status">{t(message)}</p>}
-      <div className="quick-places">
-        {children}
-        {!!cities.length && (
-          <div
-            className="civic-city-chips"
-            role="group"
-            aria-label={t("দ্রুত বাছুন")}
-          >
-            <span>{t("দ্রুত বাছুন")}</span>
-            {cities.map((city) => (
-              <Button
-                type="button"
-                className="btn-outline"
-                key={city}
-                disabled={!ready}
-                onClick={(event) => open(event.currentTarget, city)}
-              >
-                {t(city)}
-              </Button>
-            ))}
-          </div>
-        )}
-      </div>
     </div>
   );
 }

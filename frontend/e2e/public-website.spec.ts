@@ -97,7 +97,9 @@ test("area loading failure has an honest retry and successful empty state", asyn
     page.locator(".home-area-search-form .btn-primary"),
   ).toBeEnabled();
   await page.locator(".home-area-search-form .btn-primary").click();
-  const picker = page.locator(".civic-cascade");
+  const picker = page
+    .getByRole("dialog", { name: "এলাকা বদলান" })
+    .locator(".civic-cascade");
   await expect(picker.getByText(/এলাকার তালিকা আংশিক/)).toBeVisible();
   await expect(
     picker.getByText("এখনো কোনো এলাকা প্রকাশিত হয়নি।", { exact: false }),

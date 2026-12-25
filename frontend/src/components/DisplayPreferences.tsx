@@ -110,7 +110,9 @@ export function DisplayPreferences() {
         type="button"
         className="reading-trigger btn-outline"
         disabled={!ready}
-        aria-label={t("পড়ার সুবিধা")}
+        aria-label={
+          (locale === "bn" ? "বাংলা" : "EN") + " · " + t("পড়ার সুবিধা")
+        }
         aria-haspopup="dialog"
         aria-controls={id}
         aria-expanded={open}
@@ -119,7 +121,7 @@ export function DisplayPreferences() {
           setOpen(true);
         }}
       >
-        <span aria-hidden="true">{locale === "bn" ? "অ" : "Aa"}</span>
+        <span aria-hidden="true">{locale === "bn" ? "বাংলা" : "EN"}</span>
         <LuChevronDown aria-hidden="true" />
       </Button>
       <dialog

@@ -69,20 +69,20 @@ def test_expired_report_moves_to_history_and_drops_from_summary(accounts, monkey
     )
 
 
-def test_same_type_cooldown_applies_across_intervening_types_and_browser_accounts(
+def test_area_cooldown_applies_across_types_and_browser_accounts(
     accounts,
 ):
     browser = str(uuid.uuid4())
     other_browser = str(uuid.uuid4())
     assert send(accounts, device_id=browser).status_code == 201
-    assert send(accounts, kind="power_back", device_id=browser).status_code == 201
     for response in (
+        send(accounts, kind="power_back", device_id=browser),
         send(accounts, device_id=other_browser),
         send(accounts, user=1, device_id=browser),
     ):
         assert response.status_code == 429
         assert "আপনি ইতিমধ্যে রিপোর্ট করেছেন" in response.json()["detail"]
-        assert 1 <= int(response.headers["Retry-After"]) <= 600
+        assert 1790 <= int(response.headers["Retry-After"]) <= 1800
     assert send(accounts, user=1, device_id=other_browser).status_code == 201
     assert send(accounts, area=1, device_id=browser).status_code == 201
 
@@ -97,6 +97,7 @@ def test_device_cooldown_serializes_different_accounts(accounts):
 
 
 def test_hourly_limit_applies_to_each_account_and_device(accounts, monkeypatch):
+    monkeypatch.setattr(get_settings(), "report_cooldown_seconds", 0)
     monkeypatch.setattr(get_settings(), "report_rate_limit", 2)
     browser = str(uuid.uuid4())
     assert send(accounts, device_id=browser).status_code == 201
@@ -111,7 +112,8 @@ def test_hourly_limit_applies_to_each_account_and_device(accounts, monkeypatch):
     assert send(accounts, user=1, device_id=str(uuid.uuid4())).status_code == 201
 
 
-def test_summary_counts_latest_account_and_browser_once(accounts):
+def test_summary_counts_latest_account_and_browser_once(accounts, monkeypatch):
+    monkeypatch.setattr(get_settings(), "report_cooldown_seconds", 0)
     client, locations, *_ = accounts
     browser = str(uuid.uuid4())
     assert send(accounts, device_id=browser).status_code == 201
@@ -153,7 +155,8 @@ def test_guest_idempotency_and_account_device_rate_limit(accounts, monkeypatch):
         "/api/reports/guest",
         json=body | {"kind": "power_back", "idempotency_key": str(uuid.uuid4())},
     )
-    assert restored.status_code == 201
+    assert restored.status_code == 429
+    assert send(accounts, area=1, device_id=browser).status_code == 201
     assert send(accounts, area=1, device_id=browser).status_code == 429
 
 

@@ -39,16 +39,18 @@ export function ElectricityFacts() {
   return (
     <section className="national-facts" aria-labelledby="national-title">
       <div>
-        <strong className="facts-source">{t("সারা দেশ · বিশ্বব্যাংক")}</strong>
+        <strong className="facts-source">
+          {t("জাতীয় প্রেক্ষাপট · সারা দেশ (পিজিসিবি ও বিশ্বব্যাংক)")}
+        </strong>
         <h2 id="national-title">
           {t(
-            "বাংলাদেশের বিদ্যুৎ চিত্র · {0}",
+            "বাংলাদেশের জাতীয় বিদ্যুৎ প্রেক্ষাপট · {0}",
             displayDigits(String(latest.year)),
           )}
         </h2>
         <p>
           {t(
-            "এটি সারা দেশের বছরভিত্তিক হিসাব। আপনার এলাকার আজকের খবর উপরে দেখুন।",
+            "এটি পিজিসিবি ও বিশ্বব্যাংকের জাতীয় পর্যায়ের সারা দেশের প্রেক্ষাপট—সিলেটের স্থানীয় কোনো এলাকার বর্তমান বিদ্যুৎ অবস্থা নয়।",
           )}
         </p>
       </div>
@@ -96,34 +98,48 @@ export function ElectricityFacts() {
   );
 }
 
-export function useVerifiedWards() {
-  const [wards, setWards] = useState<Location[] | null>(null);
+type WardListResult = Location[] & {
+  fetchError?: string;
+  retry?: () => void;
+};
+
+export function useVerifiedWards(): WardListResult | null {
+  const [wards, setWards] = useState<WardListResult | null>(null);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
+    setWards(null);
     api<Page<Location>>(
       "/api/locations?kind=ward&status=verified&page_size=5",
       { signal: controller.signal },
       false,
     )
-      .then((data) =>
-        setWards(
-          data.items.filter(
-            (item) =>
-              item.kind === "ward" &&
-              item.verification_status === "verified" &&
-              item.slug.startsWith("sylhet-city-ward-"),
-          ),
-        ),
-      )
-      .catch(() => {
-        if (!controller.signal.aborted) setWards([]);
+      .then((data) => {
+        if (controller.signal.aborted) return;
+        const filtered = data.items.filter(
+          (item) =>
+            item.kind === "ward" &&
+            item.verification_status === "verified" &&
+            item.slug.startsWith("sylhet-city-ward-"),
+        ) as WardListResult;
+        setWards(filtered);
+      })
+      .catch((err) => {
+        if (controller.signal.aborted) return;
+        const failed = [] as WardListResult;
+        failed.fetchError =
+          err instanceof Error
+            ? err.message
+            : "ওয়ার্ডের তালিকা আনা যায়নি। আবার চেষ্টা করুন।";
+        failed.retry = () => setAttempt((n) => n + 1);
+        setWards(failed);
       });
     return () => controller.abort();
-  }, []);
+  }, [attempt]);
   return wards;
 }
 
-export function WardShortcuts({ wards }: { wards: Location[] | null }) {
+export function WardShortcuts({ wards }: { wards: WardListResult | null }) {
   const t = useTranslations(),
     label = usePlaceLabel();
   const selection = useSelectedArea();
@@ -140,6 +156,17 @@ export function WardShortcuts({ wards }: { wards: Location[] | null }) {
             <SkeletonLine />
           </div>
         ))}
+      </div>
+    );
+  if (wards.fetchError)
+    return (
+      <div className="ward-shortcuts" role="alert">
+        <p>{t(wards.fetchError)}</p>
+        {wards.retry && (
+          <Button type="button" className="btn-outline" onClick={wards.retry}>
+            {t("আবার চেষ্টা করুন")}
+          </Button>
+        )}
       </div>
     );
   if (!wards.length) return null;

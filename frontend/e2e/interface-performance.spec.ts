@@ -69,6 +69,11 @@ test("notice placeholders hold the layout while the connection is slow", async (
     "/api/locations?kind=ward&status=verified&page_size=1",
   );
   const area = (await locations.json()).items[0];
+  // The server-rendered skeleton can appear before the throttled browser
+  // has downloaded the scripts that request the notices.
+  const pendingNotices = page.waitForRequest("**/api/notices?**", {
+    timeout: 60_000,
+  });
   await page.goto(`/notices?location_id=${area.id}`, {
     waitUntil: "domcontentloaded",
   });
@@ -76,6 +81,7 @@ test("notice placeholders hold the layout while the connection is slow", async (
   await expect(notices).toHaveAttribute("aria-busy", "true", {
     timeout: 20000,
   });
+  await pendingNotices;
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   const before = await notices.boundingBox();
   const swapStart = await page.evaluate(() => performance.now());

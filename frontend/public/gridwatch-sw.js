@@ -1,4 +1,4 @@
-const cacheName = "gridwatch-public-v2";
+const cacheName = "gridwatch-public-v3";
 const publicPage = new Set(["/", "/notices", "/sources", "/help", "/tools"]);
 const publicApi = new Set([
   "/api/notices",
@@ -44,6 +44,8 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(navigate(request, url));
   } else if (
     url.pathname.startsWith("/_next/static/") ||
+    url.pathname.startsWith("/art/") ||
+    url.pathname.startsWith("/fonts/") ||
     url.pathname.endsWith(".webp")
   ) {
     event.respondWith(asset(request));
@@ -57,13 +59,53 @@ self.addEventListener("fetch", (event) => {
   }
 });
 
+self.addEventListener("message", (event) => {
+  if (
+    event.data?.type !== "save-public-home" ||
+    !Array.isArray(event.data.assets)
+  )
+    return;
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(cacheName);
+      const assets = new Set(
+        event.data.assets.filter((value) => {
+          const url = new URL(value, self.location.origin);
+          return (
+            url.origin === self.location.origin &&
+            /^\/(?:_next\/static|art|fonts)\/.+\.(?:js|css|svg|woff2)$/.test(
+              url.pathname,
+            )
+          );
+        }),
+      );
+      await Promise.allSettled(
+        [...assets]
+          .slice(0, 60)
+          .map((value) =>
+            asset(
+              new Request(value, { credentials: "omit", cache: "force-cache" }),
+            ),
+          ),
+      );
+      if (!(await cache.match("/"))) {
+        const response = await fetch("/", { credentials: "omit" });
+        if (
+          response.ok &&
+          response.headers.get("Content-Type")?.includes("text/html")
+        )
+          await cache.put("/", response);
+      }
+    })().catch(() => {}),
+  );
+});
 async function navigate(request, url) {
   const cache = await caches.open(cacheName);
   try {
     const response = await fetch(request);
     // Only the public shell is cacheable. All account data is fetched separately.
     if (response.ok && publicPage.has(url.pathname) && !url.search) {
-      await eventCache(cache, url.pathname, response.clone(), 35);
+      await eventCache(cache, url.pathname, response.clone(), 90);
     }
     return response;
   } catch {
@@ -139,7 +181,8 @@ async function eventCache(cache, key, response, limit) {
     if (keys.length > limit) {
       const excess = keys
         .filter(
-          (request) => !new URL(request.url).pathname.endsWith("/offline.html"),
+          (request) =>
+            !["/offline.html", "/"].includes(new URL(request.url).pathname),
         )
         .slice(0, keys.length - limit);
       await Promise.all(excess.map((request) => cache.delete(request)));

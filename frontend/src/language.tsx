@@ -41,16 +41,6 @@ export function LanguageProvider({
   const [locale, setLocale] = useState(initialLocale);
   const choose = useCallback((next: Locale) => {
     document.documentElement.lang = next;
-    document.title = translate(next, "GridWatch BD — বিদ্যুতের খবর");
-    document
-      .querySelector('meta[name="description"]')
-      ?.setAttribute(
-        "content",
-        translate(
-          next,
-          "আপনার এলাকার ঘোষিত বিদ্যুৎ বন্ধের সময়সূচি ও মূল নোটিশ দেখুন, নিজের সংযোগের খবর জানান এবং কাজের সময় মিলিয়ে নিন।",
-        ),
-      );
     const secure = location.protocol === "https:" ? "; Secure" : "";
     document.cookie = `${languagePreference}=${next}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
     try {

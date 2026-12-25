@@ -38,7 +38,7 @@ import {
   LuZap,
 } from "./icons";
 import toast from "react-hot-toast";
-import { ApiError, api, shortTime } from "./client";
+import { ApiError, api, randomUuid, shortTime } from "./client";
 import type { DashboardStatus, Episode } from "./evidence-types";
 import { useSession } from "./session";
 import { usePolling } from "./polling";
@@ -186,7 +186,7 @@ export function DashboardView({
             location_id: target,
             kind,
             device_id: reportBrowserId(),
-            idempotency_key: crypto.randomUUID(),
+            idempotency_key: randomUuid(),
             note,
           };
     setPending(body);
@@ -365,6 +365,8 @@ export function DashboardView({
         <LiveAreaStatus
           summary={data?.community}
           fresh={communityFresh}
+          areaStatus={data?.area_status}
+          isStale={dashboard.stale || Boolean(data?.is_stale)}
           loading={dashboard.loading}
         />
       )}
@@ -411,11 +413,22 @@ export function DashboardView({
       )}
       {(actionError || dashboard.error) && (
         <div className="alert alert-error section-gap" role="alert">
-          {actionError || dashboard.error}
-          {dashboard.error &&
-            !actionError &&
-            data &&
-            t(" — পুরোনো তথ্য থাকতে পারে; শূন্য ধরে নেবেন না।")}
+          <span>
+            {actionError || dashboard.error}
+            {dashboard.error &&
+              !actionError &&
+              data &&
+              t(" — পুরোনো তথ্য থাকতে পারে; শূন্য ধরে নেবেন না।")}
+          </span>
+          {dashboard.error && !actionError && (
+            <Button
+              type="button"
+              className="btn-outline"
+              onClick={() => void dashboard.refresh()}
+            >
+              {t("আবার চেষ্টা করুন")}
+            </Button>
+          )}
         </div>
       )}
       {!selection.loading && !selected && (
@@ -430,7 +443,11 @@ export function DashboardView({
         </EmptyState>
       )}
       {loading && (
-        <SkeletonMessage>{t("ড্যাশবোর্ডের তথ্য লোড হচ্ছে…")}</SkeletonMessage>
+        <SkeletonMessage>
+          {dashboard.phase === "waking_backend"
+            ? t("সার্ভার চালু হচ্ছে, একটু অপেক্ষা করুন…")
+            : t("ড্যাশবোর্ডের তথ্য লোড হচ্ছে…")}
+        </SkeletonMessage>
       )}
       {(selected || loading) && (
         <>
@@ -496,14 +513,29 @@ export function DashboardView({
       {selected && (
         <div className="dashboard-record-grid">
           <Card title={t("সাম্প্রতিক নোটিশ")}>
-            {latestNotices.loading && <SkeletonLine />}
+            {latestNotices.loading && (
+              <SkeletonMessage>
+                {latestNotices.phase === "waking_backend"
+                  ? t("সার্ভার চালু হচ্ছে, একটু অপেক্ষা করুন…")
+                  : t("নোটিশ লোড হচ্ছে…")}
+              </SkeletonMessage>
+            )}
             {latestNotices.error && (
-              <p role="alert">{t(latestNotices.error)}</p>
+              <div role="alert">
+                <p>{t(latestNotices.error)}</p>
+                <Button
+                  type="button"
+                  className="btn-outline"
+                  onClick={() => void latestNotices.refresh()}
+                >
+                  {t("আবার চেষ্টা করুন")}
+                </Button>
+              </div>
             )}
             {latestNotices.data?.items.map((notice) => (
               <NoticeCard key={notice.id} notice={notice} />
             ))}
-            {latestNotices.data?.total === 0 && (
+            {!latestNotices.error && latestNotices.data?.total === 0 && (
               <EmptyState
                 title={t("সাম্প্রতিক নোটিশ নেই")}
                 action={{ label: t("নোটিশ দেখুন"), to: "/notices" }}
@@ -514,7 +546,18 @@ export function DashboardView({
           </Card>
           <Card title={t("সংরক্ষিত কাজ ও স্মরণিকা")}>
             {tasks.loading && <SkeletonLine />}
-            {tasks.error && <p role="alert">{t(tasks.error)}</p>}
+            {tasks.error && (
+              <div role="alert">
+                <p>{t(tasks.error)}</p>
+                <Button
+                  type="button"
+                  className="btn-outline"
+                  onClick={() => void tasks.refresh()}
+                >
+                  {t("আবার চেষ্টা করুন")}
+                </Button>
+              </div>
+            )}
             {tasks.data?.items.map((task) => (
               <Surface as="div" key={task.id} className="record">
                 <strong>{task.title}</strong>
@@ -535,7 +578,7 @@ export function DashboardView({
                 </Button>
               </Surface>
             ))}
-            {tasks.data?.total === 0 && (
+            {!tasks.error && tasks.data?.total === 0 && (
               <EmptyState
                 title={t("এখনো কাজ সংরক্ষিত নেই")}
                 action={{

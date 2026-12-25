@@ -59,8 +59,8 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env", extra="ignore", hide_input_in_errors=True
     )
-    db_pool_size: int = Field(default=3, ge=1, le=20)
-    db_max_overflow: int = Field(default=2, ge=0, le=20)
+    db_pool_size: int = Field(default=5, ge=1, le=20)
+    db_max_overflow: int = Field(default=5, ge=0, le=20)
     db_pool_timeout: int = Field(default=10, ge=1, le=60)
     db_pool_recycle: int = Field(default=300, ge=30, le=3600)
     release_revision: str = Field(
@@ -71,12 +71,12 @@ class Settings(BaseSettings):
     notice_feed_url: str | None = None
     notice_feed_area_slug: str | None = None
     notice_source_stale_hours: int = Field(default=24, ge=1, le=720)
-    community_min_reporters: int = Field(default=3, ge=2, le=100)
+    community_min_reporters: int = Field(default=3, ge=3, le=100)
     community_window_minutes: int = Field(default=60, ge=5, le=1440)
     report_backdate_hours: int = Field(default=24, ge=1, le=168)
     report_future_seconds: int = Field(default=300, ge=0, le=600)
     report_rate_limit: int = Field(default=20, ge=1, le=1000)
-    report_cooldown_seconds: int = Field(default=600, ge=0, le=3600)
+    report_cooldown_seconds: int = Field(default=1800, ge=0, le=3600)
     guest_report_ip_limit: int = Field(default=10, ge=1, le=1000)
     guest_report_ip_window_seconds: int = Field(default=600, ge=60, le=3600)
     report_ip_burst_limit: int = Field(default=60, ge=1, le=1000)
@@ -84,6 +84,7 @@ class Settings(BaseSettings):
     auth_rate_limit: int = Field(default=60, ge=1, le=10000)
     auth_rate_window_seconds: int = Field(default=60, ge=1, le=86400)
     database_url: str
+    database_url_unpooled: str | None = None
     jwt_secret: str | None = None
     smtp_host: str | None = None
     smtp_port: int = 1025
@@ -126,19 +127,36 @@ class Settings(BaseSettings):
             ) from None
         return parsed.render_as_string(hide_password=False)
 
+    @field_validator("database_url_unpooled", mode="before")
+    @classmethod
+    def optional_unpooled_postgres_url(cls, value):
+        if value is None:
+            return None
+        if isinstance(value, str) and not value.strip():
+            return None
+        return cls.postgres_url(str(value))
+
     @model_validator(mode="after")
     def release_configuration(self):
         url = make_url(self.database_url)
-        if self.demo_instance and not (url.database or "").startswith(
-            "gridwatch_demo_"
-        ):
-            raise ValueError(
-                "Demo instances require a separate gridwatch_demo_ database"
-            )
-        if (url.database or "").startswith(
-            "gridwatch_demo_"
-        ) and not self.demo_instance:
-            raise ValueError("A gridwatch_demo_ database must keep DEMO_INSTANCE=true")
+        unpooled_url = (
+            make_url(self.database_url_unpooled) if self.database_url_unpooled else None
+        )
+        for candidate in (url, unpooled_url):
+            if candidate is None:
+                continue
+            if self.demo_instance and not (candidate.database or "").startswith(
+                "gridwatch_demo_"
+            ):
+                raise ValueError(
+                    "Demo instances require a separate gridwatch_demo_ database"
+                )
+            if (candidate.database or "").startswith(
+                "gridwatch_demo_"
+            ) and not self.demo_instance:
+                raise ValueError(
+                    "A gridwatch_demo_ database must keep DEMO_INSTANCE=true"
+                )
         if self.app_env == "production":
             front = urlsplit(self.frontend_url)
             if (
@@ -158,6 +176,14 @@ class Settings(BaseSettings):
                     "Production CORS must contain only the exact trusted frontend origin"
                 )
             if url.query.get("sslmode") not in ("require", "verify-ca", "verify-full"):
+                raise ValueError(
+                    "Production PostgreSQL requires an explicit TLS sslmode"
+                )
+            if unpooled_url is not None and unpooled_url.query.get("sslmode") not in (
+                "require",
+                "verify-ca",
+                "verify-full",
+            ):
                 raise ValueError(
                     "Production PostgreSQL requires an explicit TLS sslmode"
                 )

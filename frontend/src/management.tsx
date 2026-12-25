@@ -7,7 +7,14 @@ import {
 import { formatNumber, uiLabel } from "./bangla";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "./navigation";
-import { api, bdToIso, shortTime, type Page } from "./client";
+import {
+  api,
+  ApiError,
+  bdToIso,
+  shortTime,
+  type FetchPhase,
+  type Page,
+} from "./client";
 import {
   Card,
   TextInput,
@@ -23,24 +30,44 @@ export function useRequest<T>(path: string) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [phase, setPhase] = useState<FetchPhase>("loading");
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const c = new AbortController();
     setData(null);
     setError("");
     setLoading(true);
-    api<T>(path, { signal: c.signal })
+    setPhase("loading");
+    api<T>(path, {
+      signal: c.signal,
+      onPhaseChange: (nextPhase) => {
+        if (!c.signal.aborted) setPhase(nextPhase);
+      },
+    })
       .then((x) => {
-        if (!c.signal.aborted) setData(x);
+        if (!c.signal.aborted) {
+          setData(x);
+          setPhase("success");
+        }
       })
       .catch((e) => {
-        if (!c.signal.aborted) setError(e.message);
+        if (!c.signal.aborted) {
+          setError(e.message);
+          setPhase(e instanceof ApiError ? e.kind : "error_server");
+        }
       })
       .finally(() => {
         if (!c.signal.aborted) setLoading(false);
       });
     return () => c.abort();
-  }, [path]);
-  return { data, error, loading };
+  }, [path, attempt]);
+  return {
+    data,
+    error,
+    loading,
+    phase,
+    reload: () => setAttempt((n) => n + 1),
+  };
 }
 export function useList<T>(endpoint: string, version = 0, area?: string) {
   const [params, setParams] = useSearchParams();
@@ -80,6 +107,8 @@ type ListState = {
   update: (key: string, value: string) => void;
   page: number;
   clear: () => void;
+  reload?: () => void;
+  phase?: FetchPhase;
   error: string;
   loading: boolean;
   data: Page<unknown> | null;
@@ -237,8 +266,23 @@ export function ListControls({
       <Button className="btn-sm" onClick={list.clear}>
         {t("ফিল্টার মুছুন")}
       </Button>
-      {list.loading && <p role="status">{t("লোড হচ্ছে…")}</p>}
-      {list.error && <p role="alert">{t(list.error)}</p>}
+      {list.loading && (
+        <p role="status">
+          {list.phase === "waking_backend"
+            ? t("সার্ভার চালু হচ্ছে, একটু অপেক্ষা করুন…")
+            : t("লোড হচ্ছে…")}
+        </p>
+      )}
+      {list.error && (
+        <div role="alert">
+          <p>{t(list.error)}</p>
+          {list.reload && (
+            <Button className="btn-sm" type="button" onClick={list.reload}>
+              {t("আবার চেষ্টা করুন")}
+            </Button>
+          )}
+        </div>
+      )}
       {list.data && (
         <div className="pager">
           <span>

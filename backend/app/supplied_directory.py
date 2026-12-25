@@ -144,7 +144,7 @@ def read_source(path=SOURCE_FILE):
 def import_supplied_directory(db, path=SOURCE_FILE):
     if get_settings().demo_instance:
         raise ValueError("Do not mix source directories with fictional instances")
-    review = json.loads(REVIEW_FILE.read_text())
+    review = json.loads(REVIEW_FILE.read_text(encoding="utf-8"))
     # Verify the approved file before letting SQLite parse its schema at all.
     if hashlib.sha256(Path(path).read_bytes()).hexdigest() != review["file_sha256"]:
         raise ValueError("This file has no matching reviewed manifest")

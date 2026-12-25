@@ -253,7 +253,13 @@ def test_summary_latest_per_person_stale_rejected_and_demo(accounts, monkeypatch
     )
 
 
-def test_dashboard_still_off_preserves_episode_and_personal_times(accounts):
+def test_dashboard_still_off_preserves_episode_and_personal_times(
+    accounts, monkeypatch
+):
+    from app.config import get_settings
+
+    # Replay consecutive samples to exercise history independently of submission limits.
+    monkeypatch.setattr(get_settings(), "report_cooldown_seconds", 0)
     c, areas, _, headers = accounts
 
     def send(user, kind):

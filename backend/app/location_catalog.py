@@ -20,7 +20,7 @@ CATALOG = Path(__file__).resolve().parents[2] / "data/sylhet-city-locations.v1.j
 
 
 def load_catalog():
-    data = json.loads(CATALOG.read_text())
+    data = json.loads(CATALOG.read_text(encoding="utf-8"))
     if data["version"] != 1 or len(data["locations"]) != 45:
         raise ValueError("Unsupported administrative catalog")
     sources = {source["key"]: source for source in data["sources"]}

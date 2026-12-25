@@ -238,6 +238,23 @@ function AreaStore({
         if (!account) {
           try {
             window.localStorage.setItem(guestKey, id);
+            // On first visit the initial navigation happened before the service worker existed.
+            if (
+              "serviceWorker" in navigator &&
+              location.pathname === "/" &&
+              document.documentElement.dataset.lowData !== "true"
+            ) {
+              void navigator.serviceWorker.ready
+                .then(({ active }) => {
+                  active?.postMessage({
+                    type: "save-public-home",
+                    assets: performance
+                      .getEntriesByType("resource")
+                      .map((entry) => entry.name),
+                  });
+                })
+                .catch(() => {});
+            }
           } catch {
             /* Session still works. */
           }

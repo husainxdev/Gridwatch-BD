@@ -95,7 +95,13 @@ def test_home_summary_counts_published_unique_areas_and_enriches_notices(account
             assert notices[0]["schedule"]["status"] == "announced"
 
 
-def test_public_overview_privacy_visibility_latest_counts_and_bounds(accounts):
+def test_public_overview_privacy_visibility_latest_counts_and_bounds(
+    accounts, monkeypatch
+):
+    from app.config import get_settings
+
+    # Replay consecutive samples to exercise history independently of submission limits.
+    monkeypatch.setattr(get_settings(), "report_cooldown_seconds", 0)
     client, areas, people, headers = accounts
     area = areas[0]
     instant = now()

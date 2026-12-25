@@ -3,7 +3,14 @@
 import { usePlaceLabel, useTranslations } from "../language";
 
 import { useEffect, useRef, useState } from "react";
-import { ApiError, api, shortTime, type Location, type Page } from "../client";
+import {
+  ApiError,
+  api,
+  randomUuid,
+  shortTime,
+  type Location,
+  type Page,
+} from "../client";
 import { formatNumber } from "../bangla";
 import type { CommunitySummary, Report } from "../evidence-types";
 import { LuCheck, LuLoaderCircle, LuX } from "../icons";
@@ -21,9 +28,11 @@ type Pulse = { recent: CommunitySummary; without_power_by_interval: number[] };
 export function QuickReport({
   onReport,
   compact = false,
+  hero = false,
 }: {
   onReport: () => Promise<void>;
   compact?: boolean;
+  hero?: boolean;
 }) {
   const { user, checking } = useSession();
   return (
@@ -31,6 +40,7 @@ export function QuickReport({
       key={checking ? "checking" : (user?.id ?? "guest")}
       onReport={onReport}
       compact={compact}
+      hero={hero}
     />
   );
 }
@@ -38,9 +48,11 @@ export function QuickReport({
 function ReportPanel({
   onReport,
   compact,
+  hero,
 }: {
   onReport: () => Promise<void>;
   compact: boolean;
+  hero: boolean;
 }) {
   const t = useTranslations();
   const placeLabel = usePlaceLabel();
@@ -67,11 +79,13 @@ function ReportPanel({
   const inFlight = useRef(false);
   const [busy, setBusy] = useState<"power_off" | "power_back" | null>(null);
   const [receipt, setReceipt] = useState<Report | null>(null);
+  const [suggestLogin, setSuggestLogin] = useState(false);
   const [error, setError] = useState("");
   const [showPulse, setShowPulse] = useState(false);
   const [autoPulse, setAutoPulse] = useState(false);
   useEffect(() => {
     const root = document.documentElement;
+    if (hero) return;
     const update = () => setAutoPulse(root.dataset.lowData !== "true");
     update();
     const observer = new MutationObserver(update);
@@ -80,7 +94,7 @@ function ReportPanel({
       attributeFilter: ["data-low-data"],
     });
     return () => observer.disconnect();
-  }, []);
+  }, [hero]);
   const pending = useRef<{ key: string; area: string; kind: string } | null>(
     null,
   );
@@ -105,14 +119,13 @@ function ReportPanel({
     }
     const retry = pending.current;
     const key =
-      retry?.area === area.id && retry.kind === kind
-        ? retry.key
-        : crypto.randomUUID();
+      retry?.area === area.id && retry.kind === kind ? retry.key : randomUuid();
     pending.current = { key, area: area.id, kind };
     inFlight.current = true;
     setBusy(kind);
     setReceipt(null);
     setError("");
+    setSuggestLogin(false);
     try {
       const report = await api<Report>(
         user ? "/api/reports" : "/api/reports/guest",
@@ -129,7 +142,9 @@ function ReportPanel({
       pending.current = null;
       if (activeArea.current === area.id) setReceipt(report);
       // Refresh failures must not turn a confirmed submission into a failure.
-      await Promise.allSettled([pulse.refresh(), onReport()]);
+      await Promise.allSettled(
+        hero ? [onReport()] : [pulse.refresh(), onReport()],
+      );
     } catch (cause) {
       if (
         cause instanceof ApiError &&
@@ -138,6 +153,12 @@ function ReportPanel({
       )
         pending.current = null;
       if (activeArea.current === area.id) {
+        setSuggestLogin(
+          !user &&
+            cause instanceof ApiError &&
+            cause.status === 429 &&
+            !cause.message.includes("ইতিমধ্যে"),
+        );
         setError(
           cause instanceof ApiError
             ? cause.message
@@ -165,7 +186,7 @@ function ReportPanel({
           : "quick-report civic-section civic-area-status"
       }
     >
-      {area && <AreaControl compact />}
+      {area && !hero && <AreaControl compact />}
       {loading || checking ? (
         <SkeletonLine />
       ) : !area ? (
@@ -219,6 +240,11 @@ function ReportPanel({
                 type="button"
                 className="btn-primary quick-report-on"
                 disabled={busy !== null}
+                aria-label={
+                  hero && receipt?.kind === "power_back"
+                    ? undefined
+                    : t("বিদ্যুৎ আছে")
+                }
                 onClick={() => void send("power_back")}
               >
                 {busy === "power_back" ? (
@@ -229,12 +255,19 @@ function ReportPanel({
                 ) : (
                   <LuCheck aria-hidden="true" />
                 )}
-                {t("বিদ্যুৎ আছে")}
+                {hero && receipt?.kind === "power_back"
+                  ? t("রিপোর্ট জমা হয়েছে")
+                  : t(hero ? "আছে" : "বিদ্যুৎ আছে")}
               </Button>
               <Button
                 type="button"
                 className="btn-outline quick-report-off"
                 disabled={busy !== null}
+                aria-label={
+                  hero && receipt?.kind === "power_off"
+                    ? undefined
+                    : t("বিদ্যুৎ নেই")
+                }
                 onClick={() => void send("power_off")}
               >
                 {busy === "power_off" ? (
@@ -242,19 +275,28 @@ function ReportPanel({
                     className="report-submit-spinner"
                     aria-hidden="true"
                   />
+                ) : hero && receipt?.kind === "power_off" ? (
+                  <LuCheck aria-hidden="true" />
                 ) : (
                   <LuX aria-hidden="true" />
                 )}
-                {t("বিদ্যুৎ নেই")}
+                {hero && receipt?.kind === "power_off"
+                  ? t("রিপোর্ট জমা হয়েছে")
+                  : t(hero ? "নেই" : "বিদ্যুৎ নেই")}
               </Button>
             </div>
-            <a className="area-report-office-link" href="#emergency-contact">
-              {t("বিদ্যুৎ অফিসে যোগাযোগ")}
-            </a>
+            {!hero && (
+              <a className="area-report-office-link" href="#emergency-contact">
+                {t("বিদ্যুৎ অফিসে যোগাযোগ")}
+              </a>
+            )}
             <div className="report-feedback" role="status" aria-live="polite">
               {receipt ? (
                 <>
-                  <p>{t("ধন্যবাদ, আপনার সংযোগের রিপোর্ট জমা হয়েছে।")}</p>
+                  <p>
+                    <LuCheck aria-hidden="true" />
+                    {t("রিপোর্ট জমা হয়েছে")}
+                  </p>
                   <p>
                     {t(
                       "{0} · {1} · {2}",
@@ -274,7 +316,7 @@ function ReportPanel({
             </div>
             {error && (
               <p className="field-error report-error" role="alert">
-                {t(error)}
+                {t(error)} {suggestLogin && <a href="/login">{t("প্রবেশ")}</a>}
               </p>
             )}
           </div>
@@ -338,27 +380,29 @@ function ReportPanel({
               )}
             </section>
           )}
-          <details
-            className="area-pulse-details"
-            onToggle={(event) => setShowPulse(event.currentTarget.open)}
-          >
-            <summary>
-              {t(
-                autoPulse
-                  ? "গত ১০ মিনিটের হিসাব"
-                  : "গত এক ঘণ্টার রিপোর্ট দেখুন",
-              )}
-            </summary>
-            {recent && (
-              <p>
+          {!hero && (
+            <details
+              className="area-pulse-details"
+              onToggle={(event) => setShowPulse(event.currentTarget.open)}
+            >
+              <summary>
                 {t(
-                  "বিদ্যুৎ আছে: {0} · বিদ্যুৎ নেই: {1}",
-                  formatNumber(recent.with_power),
-                  formatNumber(recent.without_power),
+                  autoPulse
+                    ? "গত ১০ মিনিটের হিসাব"
+                    : "গত এক ঘণ্টার রিপোর্ট দেখুন",
                 )}
-              </p>
-            )}
-          </details>
+              </summary>
+              {recent && (
+                <p>
+                  {t(
+                    "বিদ্যুৎ আছে: {0} · বিদ্যুৎ নেই: {1}",
+                    formatNumber(recent.with_power),
+                    formatNumber(recent.without_power),
+                  )}
+                </p>
+              )}
+            </details>
+          )}
         </>
       )}
     </Card>
