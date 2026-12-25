@@ -36,6 +36,7 @@ from .registry import public_router as public_registry_router
 from .registry import router as registry_router
 from .schema_version import SCHEMA_HEAD, can_serve
 from .security import secret_key
+from .utility_contacts import router as utility_contacts_router
 
 API_CONTRACT_VERSION = "0.3.0"
 READY_TIMEOUT_SECONDS = 3.0
@@ -207,6 +208,7 @@ app.include_router(notifications_router)
 app.include_router(managed_notices_router)
 app.include_router(registry_router)
 app.include_router(public_registry_router)
+app.include_router(utility_contacts_router)
 
 # Do not reflect Pydantic's raw input (passwords/reset tokens) in API responses.
 

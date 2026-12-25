@@ -3,6 +3,7 @@ import {
   searchNeighborhoods,
   type Neighborhood,
 } from "./neighborhoods";
+import { searchUtilityContacts } from "../sylhet-official-contacts";
 import { pinKey, placePinKey } from "./pins";
 import { useEffect, useRef, useState } from "react";
 import { LuSearch, LuShare2, LuX, LuPin, LuBell } from "react-icons/lu";
@@ -203,10 +204,35 @@ export function Search({ select }: { select: (id: string) => void }) {
     kind: l("গ্রাম", "Village"),
     pick: () => jumpVillage(v),
   }));
+  const utilityChoices: Choice[] =
+    Array.from(term).length >= 2
+      ? searchUtilityContacts(term)
+          .slice(0, 3)
+          .map((contact) => ({
+            key: "utility:" + contact.id,
+            label: l(contact.label[0], contact.label[1]),
+            detail:
+              l(contact.provider[0], contact.provider[1]) +
+              " · " +
+              (en
+                ? contact.phones.join(" / ")
+                : contact.phones
+                    .join(" / ")
+                    .replace(/\d/g, (n) => "০১২৩৪৫৬৭৮৯"[Number(n)])),
+            kind: l("বিদ্যুৎ অফিস", "Utility office"),
+            pick: () => {
+              const url = new URL("/notices", window.location.origin);
+              url.searchParams.set("contact", term);
+              url.hash = "sylhet-contacts";
+              window.location.assign(url.toString());
+            },
+          }))
+      : [];
   const matches: Choice[] = term
     ? [
         ...towns,
         ...new Map(verified.map((item) => [item.key, item])).values(),
+        ...utilityChoices,
         ...villageChoices,
         ...(villageTotal > villageChoices.length
           ? [
