@@ -1,6 +1,9 @@
 import villageIndex from "./sylhet-village-index.json";
 import type { AreaStatus, Location } from "../../src/evidence-types";
 
+export const runtime = "nodejs";
+export const maxDuration = 60;
+
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const cityId = "48e560bc-d9c2-5907-a86f-62dd970de143";
 
@@ -12,7 +15,7 @@ function upstream() {
 async function source<T>(path: string, seconds: number): Promise<T> {
   const response = await fetch(upstream() + path, {
     next: { revalidate: seconds },
-    signal: AbortSignal.timeout(8000),
+    signal: AbortSignal.timeout(45000),
   });
   if (!response.ok) throw new Error("Public area evidence unavailable");
   return response.json() as Promise<T>;

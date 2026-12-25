@@ -59,8 +59,8 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env", extra="ignore", hide_input_in_errors=True
     )
-    db_pool_size: int = Field(default=3, ge=1, le=20)
-    db_max_overflow: int = Field(default=2, ge=0, le=20)
+    db_pool_size: int = Field(default=5, ge=1, le=20)
+    db_max_overflow: int = Field(default=5, ge=0, le=20)
     db_pool_timeout: int = Field(default=10, ge=1, le=60)
     db_pool_recycle: int = Field(default=300, ge=30, le=3600)
     release_revision: str = Field(
@@ -84,6 +84,7 @@ class Settings(BaseSettings):
     auth_rate_limit: int = Field(default=60, ge=1, le=10000)
     auth_rate_window_seconds: int = Field(default=60, ge=1, le=86400)
     database_url: str
+    database_url_unpooled: str | None = None
     jwt_secret: str | None = None
     smtp_host: str | None = None
     smtp_port: int = 1025
@@ -125,6 +126,13 @@ class Settings(BaseSettings):
                 "A valid PostgreSQL psycopg connection URL is required"
             ) from None
         return parsed.render_as_string(hide_password=False)
+
+    @field_validator("database_url_unpooled")
+    @classmethod
+    def optional_unpooled_postgres_url(cls, value):
+        if value is None or not str(value).strip():
+            return None
+        return cls.postgres_url(str(value).strip())
 
     @model_validator(mode="after")
     def release_configuration(self):

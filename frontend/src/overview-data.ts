@@ -38,6 +38,8 @@ export function useOverviewData(params: URLSearchParams) {
     ? snapshot?.notice_source_status
     : notices.data?.source_status;
   const failed = Boolean(target.error) || source?.state === "fetch_failed";
+  const waking =
+    target.phase === "waking_backend" || summary.phase === "waking_backend";
   async function refresh() {
     setRefreshing(true);
     try {
@@ -59,6 +61,7 @@ export function useOverviewData(params: URLSearchParams) {
     target,
     source,
     failed,
+    waking,
     refresh,
   };
 }

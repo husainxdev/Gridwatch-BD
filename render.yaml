@@ -1,0 +1,39 @@
+# Render Free-Tier Blueprint for GridWatch BD FastAPI Backend (512MB RAM + Neon Free)
+# Uptime probe uses zero-DB /healthz so periodic health checks do not wake Neon compute.
+services:
+  - type: web
+    name: gridwatch-bd-api
+    runtime: python
+    plan: free
+    autoDeploy: false
+    buildCommand: sh scripts/render-build.sh
+    preDeployCommand: backend/.venv/bin/python scripts/release-migrate.py --expected-database "$EXPECTED_DATABASE_NAME"
+    startCommand: backend/.venv/bin/python scripts/serve.py --workers 1
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12"
+      - key: APP_ENV
+        value: production
+      - key: DEMO_ENABLED
+        value: "false"
+      - key: DEMO_INSTANCE
+        value: "false"
+      - key: DB_POOL_SIZE
+        value: "5"
+      - key: DB_MAX_OVERFLOW
+        value: "5"
+      - key: DB_POOL_RECYCLE
+        value: "300"
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_URL_UNPOOLED
+        sync: false
+      - key: EXPECTED_DATABASE_NAME
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false

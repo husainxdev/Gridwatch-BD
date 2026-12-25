@@ -20,6 +20,10 @@ export type Event = {
   location_id: string;
   started_at: string;
   restored_at: string | null;
+  actual_started_at?: string;
+  actual_restored_at?: string | null;
+  scheduled_start_at?: null;
+  scheduled_end_at?: null;
   start_evidence: string;
   restoration_evidence: string | null;
   verified_at: string;
@@ -179,111 +183,296 @@ export function csrf() {
 }
 export const OFFLINE_CACHE_EVENT = "gridwatch-offline-cache";
 
+export type FetchPhase =
+  | "loading"
+  | "waking_backend"
+  | "error_timeout"
+  | "error_offline"
+  | "error_server"
+  | "success";
+
+export type FetchErrorKind = "error_timeout" | "error_offline" | "error_server";
+
+export const WAKING_BACKEND_THRESHOLD_MS = 4000;
+export const DEFAULT_GET_TIMEOUT_MS = 45000;
+export const DEFAULT_MUTATION_TIMEOUT_MS = 20000;
+export const MAX_GET_RETRIES = 2;
+const DEFAULT_GET_RETRY_BACKOFF_MS = [350, 800] as const;
+const RETRYABLE_GET_STATUSES = new Set([408, 429, 500, 502, 503, 504]);
+
+export type ApiOptions = RequestInit & {
+  onPhaseChange?: (phase: FetchPhase) => void;
+  wakingThresholdMs?: number;
+  timeoutMs?: number;
+  maxRetries?: number;
+  retryBackoffMs?: readonly number[];
+};
+
 export class ApiError extends Error {
+  public readonly kind: FetchErrorKind;
   constructor(
     message: string,
     public status: number,
+    kind?: FetchErrorKind,
   ) {
     super(message);
+    this.kind =
+      kind ??
+      (status === 0
+        ? "error_offline"
+        : status === 408 || status === 504
+          ? "error_timeout"
+          : "error_server");
   }
 }
+
+function isBrowserOffline(): boolean {
+  return typeof navigator !== "undefined" && navigator.onLine === false;
+}
+
+function waitForBackoff(
+  ms: number,
+  signal?: AbortSignal | null,
+): Promise<void> {
+  if (ms <= 0) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(signal.reason ?? new DOMException("Aborted", "AbortError"));
+      return;
+    }
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(signal?.reason ?? new DOMException("Aborted", "AbortError"));
+    };
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
 export async function api<T>(
   path: string,
-  options: RequestInit = {},
+  options: ApiOptions = {},
   retry = true,
 ): Promise<T> {
-  const attemptedAccessToken = accessToken;
-  const attemptedUserId = credentials?.user.id;
-  const headers = new Headers(options.headers);
-  if (options.body) headers.set("Content-Type", "application/json");
-  if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
-  if (["POST", "PUT", "DELETE"].includes(options.method || ""))
-    headers.set("X-CSRF-Token", csrf());
-  const timeoutController = new AbortController();
-  let timedOut = false;
-  const callerSignal = options.signal;
-  const onCallerAbort = () => timeoutController.abort();
-  if (callerSignal) {
-    if (callerSignal.aborted) timeoutController.abort();
-    else callerSignal.addEventListener("abort", onCallerAbort, { once: true });
-  }
-  const timeoutId = setTimeout(() => {
-    timedOut = true;
-    timeoutController.abort();
-  }, 8000);
-  let response: Response;
+  const {
+    onPhaseChange,
+    wakingThresholdMs = WAKING_BACKEND_THRESHOLD_MS,
+    timeoutMs,
+    maxRetries,
+    retryBackoffMs = DEFAULT_GET_RETRY_BACKOFF_MS,
+    ...fetchInit
+  } = options;
+
+  const method = (fetchInit.method || "GET").toUpperCase();
+  const isIdempotentGet = method === "GET";
+  // NEVER auto-retry POST report submissions or other state-mutating requests.
+  const allowedRetries = isIdempotentGet
+    ? Math.min(Math.max(0, maxRetries ?? MAX_GET_RETRIES), MAX_GET_RETRIES)
+    : 0;
+  const perAttemptTimeoutMs =
+    timeoutMs ??
+    (isIdempotentGet ? DEFAULT_GET_TIMEOUT_MS : DEFAULT_MUTATION_TIMEOUT_MS);
+
+  const callerSignal = fetchInit.signal;
+  let settled = false;
+  onPhaseChange?.("loading");
+  const wakingTimer = setTimeout(() => {
+    if (!settled && !callerSignal?.aborted) {
+      onPhaseChange?.("waking_backend");
+    }
+  }, wakingThresholdMs);
+
+  const finishWithError = (err: ApiError): never => {
+    settled = true;
+    clearTimeout(wakingTimer);
+    onPhaseChange?.(err.kind);
+    throw err;
+  };
+
   try {
-    response = await fetch(base + path, {
-      ...options,
-      signal: timeoutController.signal,
-      headers,
-      credentials: "same-origin",
-    });
-  } catch (error) {
-    if (timedOut && !callerSignal?.aborted) {
-      throw new ApiError(apiErrorLabel(504, ""), 504);
-    }
-    throw error;
-  } finally {
-    clearTimeout(timeoutId);
-    callerSignal?.removeEventListener("abort", onCallerAbort);
-  }
-  if (
-    response.status === 401 &&
-    retry &&
-    accessToken &&
-    path != "/api/auth/refresh"
-  ) {
-    if (attemptedUserId && credentials?.user.id !== attemptedUserId)
-      throw new ApiError(
-        "অ্যাকাউন্ট বদলেছে। বর্তমান অ্যাকাউন্ট থেকে আবার জমা দিন।",
-        409,
-      );
-    try {
-      // Another request may have already refreshed while this 401 was in flight.
-      if (attemptedAccessToken === accessToken) await renewToken();
-      if (attemptedUserId && credentials?.user.id !== attemptedUserId)
-        throw new ApiError(
-          "অ্যাকাউন্ট বদলেছে। বর্তমান অ্যাকাউন্ট থেকে আবার জমা দিন।",
-          409,
+    for (let attempt = 0; attempt <= allowedRetries; attempt++) {
+      const attemptedAccessToken = accessToken;
+      const attemptedUserId = credentials?.user.id;
+      const headers = new Headers(fetchInit.headers);
+      if (fetchInit.body) headers.set("Content-Type", "application/json");
+      if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
+      if (["POST", "PUT", "DELETE", "PATCH"].includes(method))
+        headers.set("X-CSRF-Token", csrf());
+
+      const timeoutController = new AbortController();
+      let timedOut = false;
+      const onCallerAbort = () => timeoutController.abort();
+      if (callerSignal) {
+        if (callerSignal.aborted) timeoutController.abort();
+        else
+          callerSignal.addEventListener("abort", onCallerAbort, { once: true });
+      }
+      const timeoutId = setTimeout(() => {
+        timedOut = true;
+        timeoutController.abort();
+      }, perAttemptTimeoutMs);
+
+      let response: Response;
+      try {
+        response = await fetch(base + path, {
+          ...fetchInit,
+          method,
+          signal: timeoutController.signal,
+          headers,
+          credentials: "same-origin",
+        });
+      } catch (error) {
+        clearTimeout(timeoutId);
+        callerSignal?.removeEventListener("abort", onCallerAbort);
+
+        if (callerSignal?.aborted) {
+          settled = true;
+          clearTimeout(wakingTimer);
+          throw error;
+        }
+
+        if (isBrowserOffline()) {
+          return finishWithError(
+            new ApiError(
+              translate(
+                documentLocale(),
+                "ইন্টারনেট সংযোগ নেই। সংযোগ এলে আবার চেষ্টা করুন।",
+              ),
+              0,
+              "error_offline",
+            ),
+          );
+        }
+
+        if (attempt < allowedRetries) {
+          const delay =
+            retryBackoffMs[Math.min(attempt, retryBackoffMs.length - 1)] ?? 400;
+          await waitForBackoff(delay, callerSignal);
+          continue;
+        }
+
+        if (timedOut) {
+          return finishWithError(
+            new ApiError(apiErrorLabel(504, ""), 504, "error_timeout"),
+          );
+        }
+
+        return finishWithError(
+          new ApiError(apiErrorLabel(502, ""), 502, "error_server"),
         );
-      return api<T>(path, options, false);
-    } catch (e) {
-      if (e instanceof ApiError && e.status === 409) throw e;
-      setAccessToken(null);
+      } finally {
+        clearTimeout(timeoutId);
+        callerSignal?.removeEventListener("abort", onCallerAbort);
+      }
+
+      if (
+        response.status === 401 &&
+        retry &&
+        accessToken &&
+        path != "/api/auth/refresh"
+      ) {
+        if (attemptedUserId && credentials?.user.id !== attemptedUserId) {
+          return finishWithError(
+            new ApiError(
+              "অ্যাকাউন্ট বদলেছে। বর্তমান অ্যাকাউন্ট থেকে আবার জমা দিন।",
+              409,
+              "error_server",
+            ),
+          );
+        }
+        try {
+          // Another request may have already refreshed while this 401 was in flight.
+          if (attemptedAccessToken === accessToken) await renewToken();
+          if (attemptedUserId && credentials?.user.id !== attemptedUserId) {
+            return finishWithError(
+              new ApiError(
+                "অ্যাকাউন্ট বদলেছে। বর্তমান অ্যাকাউন্ট থেকে আবার জমা দিন।",
+                409,
+                "error_server",
+              ),
+            );
+          }
+          settled = true;
+          clearTimeout(wakingTimer);
+          return await api<T>(path, options, false);
+        } catch (e) {
+          if (e instanceof ApiError && e.status === 409) {
+            return finishWithError(e);
+          }
+          setAccessToken(null);
+        }
+      }
+
+      if (!response.ok) {
+        if (
+          attempt < allowedRetries &&
+          RETRYABLE_GET_STATUSES.has(response.status) &&
+          !callerSignal?.aborted
+        ) {
+          const delay =
+            retryBackoffMs[Math.min(attempt, retryBackoffMs.length - 1)] ?? 400;
+          await waitForBackoff(delay, callerSignal);
+          continue;
+        }
+
+        let detail = "অনুরোধটি সম্পন্ন করা যায়নি।";
+        try {
+          const data = await response.json();
+          detail = Array.isArray(data.fields)
+            ? data.fields
+                .map(
+                  (f: { field: string; message: string }) =>
+                    `${f.field.replace(/^body\./, "")}: ${f.message}`,
+                )
+                .join("; ")
+            : typeof data.detail === "string"
+              ? data.detail
+              : detail;
+        } catch {}
+
+        const kind: FetchErrorKind =
+          response.status === 408 || response.status === 504
+            ? "error_timeout"
+            : "error_server";
+        return finishWithError(
+          new ApiError(
+            apiErrorLabel(response.status, detail),
+            response.status,
+            kind,
+          ),
+        );
+      }
+
+      if (
+        typeof window !== "undefined" &&
+        response.headers.get("X-GridWatch-Offline-Cache") === "1"
+      ) {
+        window.dispatchEvent(
+          new CustomEvent(OFFLINE_CACHE_EVENT, {
+            detail: {
+              path,
+              cachedAt: response.headers.get("X-GridWatch-Cached-At"),
+            },
+          }),
+        );
+      }
+
+      settled = true;
+      clearTimeout(wakingTimer);
+      onPhaseChange?.("success");
+      return response.status === 204 ? (undefined as T) : await response.json();
     }
-  }
-  if (!response.ok) {
-    let detail = "অনুরোধটি সম্পন্ন করা যায়নি।";
-    try {
-      const data = await response.json();
-      detail = Array.isArray(data.fields)
-        ? data.fields
-            .map(
-              (f: { field: string; message: string }) =>
-                `${f.field.replace(/^body\./, "")}: ${f.message}`,
-            )
-            .join("; ")
-        : typeof data.detail === "string"
-          ? data.detail
-          : detail;
-    } catch {}
-    throw new ApiError(apiErrorLabel(response.status, detail), response.status);
-  }
-  if (
-    typeof window !== "undefined" &&
-    response.headers.get("X-GridWatch-Offline-Cache") === "1"
-  ) {
-    window.dispatchEvent(
-      new CustomEvent(OFFLINE_CACHE_EVENT, {
-        detail: {
-          path,
-          cachedAt: response.headers.get("X-GridWatch-Cached-At"),
-        },
-      }),
+
+    return finishWithError(
+      new ApiError(apiErrorLabel(504, ""), 504, "error_timeout"),
     );
+  } finally {
+    settled = true;
+    clearTimeout(wakingTimer);
   }
-  return response.status === 204 ? (undefined as T) : response.json();
 }
 export function shortTime(value: string | null) {
   if (!value) return translate(documentLocale(), "প্রকাশের সময় অজানা");
