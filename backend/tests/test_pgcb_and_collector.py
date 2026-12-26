@@ -1,7 +1,7 @@
 """Pure-Python unit tests for PGCB live fetcher and Sylhet multi-source collector."""
 
 import importlib.util
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from fastapi.testclient import TestClient
@@ -38,7 +38,7 @@ def test_parse_pgcb_html_english_and_bangla_digits():
 
 def test_pgcb_cache_and_stale_fallback():
     clear_pgcb_cache()
-    t0 = datetime(2026, 12, 26, 15, 0, tzinfo=timezone.utc)
+    t0 = datetime(2026, 12, 26, 15, 0, tzinfo=UTC)
     calls = 0
 
     def ok_fetch():

@@ -644,7 +644,6 @@ export default function Verdict({
         <div id="electricity-overview">
           <ElectricityFacts showTrend />
         </div>
-        <FeederComplaintCard neighborhood={neighborhood ?? undefined} />
         <article
           className="panel coverage-summary"
           aria-labelledby="coverage-title"
@@ -718,6 +717,7 @@ export default function Verdict({
           <SylhetDistrictMap />
         </div>
       </section>
+      <FeederComplaintCard neighborhood={neighborhood ?? undefined} />
     </CivicShell>
   );
 }

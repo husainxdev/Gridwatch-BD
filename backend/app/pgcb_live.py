@@ -6,7 +6,7 @@ import json
 import logging
 import re
 import threading
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from html.parser import HTMLParser
 from typing import Literal
 from urllib.error import HTTPError, URLError
@@ -183,7 +183,7 @@ def clear_pgcb_cache() -> None:
 def get_pgcb_live(
     *,
     fetcher=fetch_pgcb_html,
-    now_fn=lambda: datetime.now(timezone.utc),
+    now_fn=lambda: datetime.now(UTC),
     ttl_seconds: int = CACHE_TTL_SECONDS,
 ) -> PgcbLiveResponse:
     """Return cached or freshly fetched PGCB national hourly grid metrics."""

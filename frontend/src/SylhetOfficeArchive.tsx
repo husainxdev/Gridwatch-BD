@@ -78,7 +78,10 @@ export function SylhetOfficeArchive() {
             "নোটিশ, বিভাগ বা ফিডার খুঁজুন…",
             "Filter notices, divisions or feeders…",
           )}
-          aria-label={l("আর্কাইভ নোটিশ খুঁজুন", "Filter archived notices")}
+          aria-label={l(
+            "সিলেট অফিসের আর্কাইভ ফিল্টার করুন",
+            "Filter Sylhet office archive",
+          )}
         />
         <button
           type="button"
