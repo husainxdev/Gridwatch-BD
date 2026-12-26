@@ -182,13 +182,14 @@ def clear_pgcb_cache() -> None:
 
 def get_pgcb_live(
     *,
-    fetcher=fetch_pgcb_html,
-    now_fn=lambda: datetime.now(UTC),
+    fetcher=None,
+    now_fn=None,
     ttl_seconds: int = CACHE_TTL_SECONDS,
 ) -> PgcbLiveResponse:
     """Return cached or freshly fetched PGCB national hourly grid metrics."""
     global _cached_snapshot, _cached_at
-    instant = now_fn()
+    active_fetcher = fetch_pgcb_html if fetcher is None else fetcher
+    instant = datetime.now(UTC) if now_fn is None else now_fn()
     with _cache_lock:
         if (
             _cached_snapshot is not None
@@ -198,7 +199,7 @@ def get_pgcb_live(
             return _cached_snapshot
 
     try:
-        html = fetcher()
+        html = active_fetcher()
         points = parse_pgcb_html(html)
         if not points:
             raise ValueError("No hourly demand/loadshed rows parsed from PGCB page")
