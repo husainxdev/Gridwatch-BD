@@ -34,6 +34,7 @@ jobs:
         run: backend/.venv/bin/python scripts/test.py
       - run: backend/.venv/bin/python scripts/validate-release-config.py
       - run: python3 scripts/test-release-gate.py
+      - run: python3 scripts/test-sylhet-notice-workflow.py
       - if: always()
         run: docker compose stop db
   frontend:
