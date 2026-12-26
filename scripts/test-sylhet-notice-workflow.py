@@ -54,9 +54,7 @@ def eval_step_gate(has_db_output: str, prior_success: bool) -> bool:
     return prior_success and has_db_output == "true"
 
 
-def run_summary_script(
-    script: str, has_db_env: str, with_sync_summary: bool
-) -> str:
+def run_summary_script(script: str, has_db_env: str, with_sync_summary: bool) -> str:
     with tempfile.TemporaryDirectory() as tmpdir:
         tmp = Path(tmpdir)
         (tmp / "sylhet-notice-review.json").write_text(
