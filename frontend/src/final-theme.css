@@ -1425,7 +1425,10 @@ body:has(#gw[data-theme="dark"]),
 #gw :is(.site-menu-popup nav a, .site-menu-more > a)[aria-current="page"],
 #gw :is(.site-menu-popup nav a, .site-menu-more > a)[aria-current="page"]:hover,
 #gw
-  :is(.site-menu-popup nav a, .site-menu-more > a)[aria-current="page"]:focus-visible {
+  :is(
+    .site-menu-popup nav a,
+    .site-menu-more > a
+  )[aria-current="page"]:focus-visible {
   background: var(--pill-active-bg);
   color: var(--pill-active-text);
   font-weight: 600;
