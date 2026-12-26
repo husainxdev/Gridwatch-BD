@@ -1,22 +1,85 @@
-name: Sylhet outage notice review
+name: Sylhet outage notice sync
 on:
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Dry run DB sync without writing to PostgreSQL
+        type: boolean
+        default: false
   schedule:
-    - cron: '23 * * * *'
+    - cron: '23 */2 * * *'
 permissions:
   contents: read
+concurrency:
+  group: sylhet-notice-sync
+  cancel-in-progress: false
 jobs:
-  collect:
+  collect-and-sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: sudo apt-get update && sudo apt-get install -y poppler-utils
-      - run: python3 scripts/discover-sylhet-notices.py > sylhet-notice-review.json
+      - name: Install PDF text extractor
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - name: Collect notices from Sylhet BPDB & PBS portals
+        run: python3 scripts/discover-sylhet-notices.py --output sylhet-notice-review.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: sylhet-notice-review
           path: sylhet-notice-review.json
+      - name: Set up Python & uv for DB sync
+        if: ${{ secrets.DATABASE_URL != '' }}
+        uses: astral-sh/setup-uv@v7
+        with:
+          python-version: '3.12'
+          version: '0.12.23'
+      - name: Install backend dependencies
+        if: ${{ secrets.DATABASE_URL != '' }}
+        run: uv sync --project backend --frozen
+      - name: Sync draft notices into PostgreSQL
+        id: sync
+        if: ${{ secrets.DATABASE_URL != '' }}
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
+        run: |
+          args=(--input sylhet-notice-review.json)
+          if [ "$DRY_RUN" = "true" ]; then
+            args+=(--dry-run)
+          fi
+          backend/.venv/bin/python scripts/sync-sylhet-notices.py "${args[@]}" | tee sync-summary.json
+      - name: Write workflow summary
+        if: always()
+        env:
+          HAS_DB: ${{ secrets.DATABASE_URL != '' && 'yes' || 'no' }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+
+          lines = ["## Sylhet Notice Sync Summary", ""]
+          review_path = Path("sylhet-notice-review.json")
+          if review_path.exists():
+              data = json.loads(review_path.read_text(encoding="utf-8"))
+              offices = data.get("offices", [])
+              candidates = sum(len(o.get("candidates", [])) for o in offices)
+              lines.append(f"- **Portals checked:** {len(offices)}")
+              lines.append(f"- **Candidates found:** {candidates}")
+          else:
+              lines.append("- Discovery output file was not created.")
+
+          sync_path = Path("sync-summary.json")
+          if sync_path.exists():
+              lines.append(f"- **DB sync output:** `{sync_path.read_text(encoding='utf-8').strip()}`")
+          elif os.environ.get("HAS_DB") != "yes":
+              lines.append(
+                  "- **DB sync skipped:** Add `DATABASE_URL` in GitHub Repository Secrets to enable automatic draft import."
+              )
+
+          summary_file = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary_file:
+              Path(summary_file).write_text("\n".join(lines) + "\n", encoding="utf-8")
+          PY
