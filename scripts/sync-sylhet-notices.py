@@ -183,7 +183,9 @@ def load_report(args: argparse.Namespace) -> list[dict]:
 def main() -> int:
     logging.basicConfig(level=logging.INFO)
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--input", help="Path to discover-sylhet-notices.py JSON output")
+    parser.add_argument(
+        "--input", help="Path to discover-sylhet-notices.py JSON output"
+    )
     parser.add_argument(
         "--live",
         action="store_true",

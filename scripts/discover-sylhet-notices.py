@@ -264,7 +264,9 @@ def inspect_notice(entry):
 
 def scan(source):
     host = urlsplit(source).hostname
-    office = OFFICE_BY_HOST.get(host, {"code": "unknown", "name_bn": "সিলেট বিদ্যুৎ অফিস"})
+    office = OFFICE_BY_HOST.get(
+        host, {"code": "unknown", "name_bn": "সিলেট বিদ্যুৎ অফিস"}
+    )
     entries = {}
     page = last_page = 1
     while page <= min(last_page, MAX_LIST_PAGES):
