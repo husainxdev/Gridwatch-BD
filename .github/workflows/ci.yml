@@ -1,0 +1,108 @@
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches:
+      - main
+      - "release/**"
+
+permissions:
+  contents: read
+
+jobs:
+  backend-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: gridwatch_test_ci
+          POSTGRES_USER: gridwatch
+          POSTGRES_PASSWORD: ci_ephemeral_only_placeholder
+        ports:
+          - "127.0.0.1:5433:5432"
+        options: >-
+          --health-cmd="pg_isready -U gridwatch -d gridwatch_test_ci"
+          --health-interval=3s
+          --health-timeout=3s
+          --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+          version: "0.12.23"
+      - name: Install backend dependencies
+        run: uv sync --project backend --frozen
+      - name: Ruff lint & format check
+        run: |
+          backend/.venv/bin/ruff check backend scripts
+          backend/.venv/bin/ruff format --check backend scripts
+      - name: Alembic migration check on ephemeral Postgres service
+        working-directory: backend
+        env:
+          APP_ENV: test
+          DEMO_ENABLED: "false"
+          DEMO_INSTANCE: "false"
+          DATABASE_URL: postgresql+psycopg://gridwatch:ci_ephemeral_only_placeholder@127.0.0.1:5433/gridwatch_test_ci
+          DATABASE_URL_UNPOOLED: postgresql+psycopg://gridwatch:ci_ephemeral_only_placeholder@127.0.0.1:5433/gridwatch_test_ci
+          JWT_SECRET: ci-ephemeral-test-only-signing-key-0123456789abcdef
+          FRONTEND_URL: http://localhost:5173
+          CORS_ORIGINS: '["http://localhost:5173","http://127.0.0.1:5173"]'
+        run: |
+          .venv/bin/python -m alembic upgrade head
+          .venv/bin/python -m alembic downgrade 0001
+          .venv/bin/python -m alembic upgrade head
+          .venv/bin/python -m alembic check
+      - name: Initialize isolated local test configuration
+        run: backend/.venv/bin/python scripts/init-local.py
+      - name: Start disposable Postgres container for full pytest suite
+        run: |
+          docker compose pull db || { sleep 10 && docker compose pull db; }
+          docker compose up -d --wait db
+      - name: Run pytest suite and release config checks
+        run: |
+          backend/.venv/bin/python scripts/test.py
+          backend/.venv/bin/python scripts/validate-release-config.py
+      - name: Stop disposable Postgres container
+        if: always()
+        run: docker compose stop db
+
+  frontend-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      GRIDWATCH_API_TARGET: http://127.0.0.1:8000
+      RELEASE_REVISION: unversioned
+      NEXT_PUBLIC_DEMO_INSTANCE: "false"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install frontend dependencies
+        run: npm ci
+      - name: Format check
+        run: npm run format:check
+      - name: Lint and TypeScript typecheck
+        run: |
+          npm run lint
+          npx tsc --noEmit
+      - name: Check Next.js release configuration
+        run: npm run check:release
+      - name: Build Next.js production bundle
+        run: npm run build
+      - name: Run frontend configuration, contacts, and live HTTP SEO acceptance tests
+        run: node --test scripts/verify-production.test.mjs scripts/sylhet-official-contacts.test.mjs scripts/seo-metadata.test.mjs

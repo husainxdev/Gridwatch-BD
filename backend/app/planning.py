@@ -35,6 +35,7 @@ from .evidence_service import (
     notice_source_status,
     serialize,
 )
+from .limiting import limit_write
 from .models import (
     Activity,
     EvidenceAudit,
@@ -47,7 +48,11 @@ from .models import (
 from .notification_service import lock_notification_changes, notify_task
 from .security import current_user, now
 
-router = APIRouter(prefix="/api", tags=["activities and personal history"])
+router = APIRouter(
+    prefix="/api",
+    tags=["activities and personal history"],
+    dependencies=[Depends(limit_write)],
+)
 DHAKA = ZoneInfo("Asia/Dhaka")
 
 

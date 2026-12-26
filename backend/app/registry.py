@@ -15,10 +15,15 @@ from .api import find, list_page
 from .db import get_db
 from .evidence import audit, serialize
 from .evidence_service import escape_like
+from .limiting import limit_write
 from .models import ElectricityOffice, EvidenceAudit, FeederMapping, Location, User
 from .security import admin_user, now
 
-router = APIRouter(prefix="/api/admin/registry", tags=["reviewed electricity registry"])
+router = APIRouter(
+    prefix="/api/admin/registry",
+    tags=["reviewed electricity registry"],
+    dependencies=[Depends(limit_write)],
+)
 public_router = APIRouter(
     prefix="/api/locations", tags=["reviewed electricity registry"]
 )

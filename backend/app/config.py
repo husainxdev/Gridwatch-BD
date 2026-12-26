@@ -83,6 +83,8 @@ class Settings(BaseSettings):
     report_ip_burst_window_seconds: int = Field(default=60, ge=10, le=3600)
     auth_rate_limit: int = Field(default=60, ge=1, le=10000)
     auth_rate_window_seconds: int = Field(default=60, ge=1, le=86400)
+    write_rate_limit: int = Field(default=120, ge=1, le=10000)
+    write_rate_window_seconds: int = Field(default=60, ge=1, le=86400)
     database_url: str
     database_url_unpooled: str | None = None
     jwt_secret: str | None = None
@@ -95,7 +97,7 @@ class Settings(BaseSettings):
     frontend_url: str = "http://localhost:5173"
     app_env: Literal["development", "test", "production"] = "development"
     demo_enabled: bool = False
-    cors_origins: list[str] = ["http://localhost:5173"]
+    cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
 
     @field_validator("frontend_url")
     @classmethod
@@ -105,9 +107,11 @@ class Settings(BaseSettings):
     @field_validator("cors_origins")
     @classmethod
     def explicit_origins(cls, value):
-        if "*" in value:
+        if not value:
+            raise ValueError("CORS_ORIGINS must specify at least one explicit origin")
+        if any("*" in str(origin) for origin in value):
             raise ValueError("Credentialed CORS requires explicit origins")
-        return [canonical_web_origin(origin) for origin in value]
+        return list(dict.fromkeys(canonical_web_origin(origin) for origin in value))
 
     @field_validator("database_url")
     @classmethod

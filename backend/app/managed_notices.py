@@ -19,6 +19,7 @@ from .evidence_service import (
     build_location_coverage,
     notice_json,
 )
+from .limiting import limit_write
 from .models import Location, Notice, Schedule, User
 from .notification_service import (
     lock_notification_changes,
@@ -27,7 +28,11 @@ from .notification_service import (
 )
 from .security import admin_user, now
 
-router = APIRouter(prefix="/api/admin/managed-notices", tags=["notice management"])
+router = APIRouter(
+    prefix="/api/admin/managed-notices",
+    tags=["notice management"],
+    dependencies=[Depends(limit_write)],
+)
 
 
 class ManagedNoticeBody(NoticeBody):
