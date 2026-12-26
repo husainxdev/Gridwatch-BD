@@ -13,6 +13,7 @@ import {
   LuCheck,
   LuCircleAlert,
   LuCloudLightning,
+  LuMessageCircle,
   LuPlugZap,
   LuRotateCcw,
   LuUnplug,
@@ -29,7 +30,15 @@ import type { AreaStatus } from "../evidence-types";
 import { QuickReport } from "../components/QuickReport";
 import { SylhetClock } from "./SylhetClock";
 import { hour, useWeatherForecast } from "./Diagram";
-import { Actions, read, Search, useLabels } from "./Controls";
+import {
+  Actions,
+  buildWhatsAppShareUrl,
+  read,
+  Search,
+  useLabels,
+} from "./Controls";
+import { FeederComplaintCard } from "./FeederComplaintCard";
+import { PgcbLiveBar } from "./PgcbLiveBar";
 import { pinnedAreas, placePinKey } from "./pins";
 import { CivicShell } from "../CivicShell";
 
@@ -78,6 +87,12 @@ export default function Verdict({
   const [revision, bump] = useState(0);
   const [lastRefresh, setLastRefresh] = useState(0);
   const [pins, setPins] = useState<string[]>([]);
+  const [shareOrigin, setShareOrigin] = useState(
+    "https://gridwatch-bd.vercel.app",
+  );
+  useEffect(() => {
+    setShareOrigin(window.location.origin);
+  }, []);
   const [placePins, setPlacePins] = useState<string[]>([]);
   const [votes, setVotes] = useState<Partial<Record<Neighborhood["en"], Vote>>>(
     {},
@@ -575,33 +590,61 @@ export default function Verdict({
             update={neighborhood ? setPlacePins : setPins}
           />
         </div>
-        {neighborhood && !sample && (
-          <div className="verdict-area-notices">
+        <div className="verdict-area-notices">
+          {(neighborhood || area) && (
             <a
-              href={
-                hasConnection && data
-                  ? "/notices?location_id=" + encodeURIComponent(data.area.id)
-                  : "/notices#sylhet-offices"
-              }
+              className="verdict-whatsapp-link"
+              href={buildWhatsAppShareUrl({
+                areaLabel: neighborhood
+                  ? l(neighborhood.bn, neighborhood.en)
+                  : area
+                    ? name(area)
+                    : l("সিলেট", "Sylhet"),
+                status: state,
+                en,
+                sample: !!sample,
+                neighborhoodEn: neighborhood?.en,
+                locationId: area?.id,
+                origin: shareOrigin,
+              })}
+              target="_blank"
+              rel="noreferrer"
             >
-              {l("বিদ্যুৎ অফিসের নোটিশ দেখুন", "See utility notices")}
+              <LuMessageCircle size={15} aria-hidden />
+              {l("হোয়াটসঅ্যাপে শেয়ার করুন", "Share on WhatsApp")}
             </a>
-            {!hasConnection && (
-              <small>
-                {l(
-                  "রিপোর্ট পাঠাতে আগে সার্চে আপনার যাচাই করা ওয়ার্ড বাছুন।",
-                  "Choose your verified ward in search before sending a report.",
-                )}
-              </small>
-            )}
-          </div>
-        )}
+          )}
+          {neighborhood && !sample && (
+            <>
+              <a
+                href={
+                  hasConnection && data
+                    ? "/notices?location_id=" + encodeURIComponent(data.area.id)
+                    : "/notices#sylhet-offices"
+                }
+              >
+                {l("বিদ্যুৎ অফিসের নোটিশ দেখুন", "See utility notices")}
+              </a>
+              {!hasConnection && (
+                <small>
+                  {l(
+                    "রিপোর্ট পাঠাতে আগে সার্চে আপনার যাচাই করা ওয়ার্ড বাছুন।",
+                    "Choose your verified ward in search before sending a report.",
+                  )}
+                </small>
+              )}
+            </>
+          )}
+        </div>
       </section>
+
+      <PgcbLiveBar />
 
       <section className="bottom-grid">
         <div id="electricity-overview">
           <ElectricityFacts showTrend />
         </div>
+        <FeederComplaintCard neighborhood={neighborhood ?? undefined} />
         <article
           className="panel coverage-summary"
           aria-labelledby="coverage-title"
