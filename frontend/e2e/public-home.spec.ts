@@ -133,6 +133,17 @@ test("public home renders real area evidence, preserves stale facts and changes 
   await expect(
     page.getByRole("heading", { name: locations[0].name_bn }),
   ).toBeVisible();
+  const brief = page.locator(".schedule-brief");
+  await expect(brief.getByText(title)).toBeVisible();
+  await expect(brief.locator("time")).toHaveCount(2);
+  await expect(brief.locator("a[target=_blank]")).toHaveAttribute(
+    "href",
+    "https://example.com/fictional-public-notice",
+  );
+  await expect(brief.locator(".schedule-action")).toHaveAttribute(
+    "href",
+    "/notices?location_id=" + area,
+  );
   await openSettings(page);
   await page.getByRole("banner").getByRole("link", { name: "সব সেবা" }).click();
   const switcher = page.getByRole("navigation", { name: "সেবা বাছুন" });

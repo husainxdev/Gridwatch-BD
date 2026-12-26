@@ -10,6 +10,8 @@ import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import {
   LuActivity,
+  LuCalendarDays,
+  LuArrowRight,
   LuCheck,
   LuCircleAlert,
   LuCloudLightning,
@@ -223,6 +225,20 @@ export default function Verdict({
     : area
       ? name(area)
       : l("সিলেট", "Sylhet");
+  const selected = hasConnection && !sample ? data : null;
+  const source = selected?.notice_source_status;
+  const next = selected?.next_notice;
+  const showNotice =
+    next &&
+    selected.available &&
+    !failed &&
+    source?.state === "verified_notice" &&
+    Date.parse(next.starts_at) > now &&
+    Date.parse(next.ends_at) > Date.parse(next.starts_at);
+  const noticePath =
+    hasConnection && area && !sample
+      ? "/notices?location_id=" + encodeURIComponent(area.id)
+      : "/notices";
   const ageLabel = (age: number) =>
     age === 0
       ? l("এইমাত্র", "Just now")
@@ -323,321 +339,377 @@ export default function Verdict({
         </ul>
       </nav>
 
-      <section
-        className="hero-card home-status-card"
-        id="area-status-view"
-        aria-labelledby="home-area-title"
-        data-status={state}
-        data-sample={!!sample}
-      >
-        <svg
-          className="verdict-bridge-backdrop"
-          viewBox="0 0 560 145"
-          preserveAspectRatio="xMaxYMid meet"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <path
-            className="verdict-bridge-silhouette"
-            d="M12 109h536v8H12zM32 108C90 42 177 20 280 20s190 22 248 88z"
-          />
-          <g className="verdict-bridge-truss">
-            <path d="M12 109h536M32 108C90 42 177 20 280 20s190 22 248 88M56 91h448M106 57v51m58-72v72m58-83v83m58-88v88m58-83v83m58-72v72m58-51v51M56 91l50 17 58-72 58 72 58-88 58 88 58-72 58 72 50-17M96 108v19m368-19v19" />
-            <path d="M58 132c32-7 61-7 91 0s59 7 89 0 60-7 89 0 60 7 89 0 60-7 89 0" />
-          </g>
-          <path className="verdict-bridge-glint" d="M61 91h438" />
-          <path
-            className="verdict-bridge-sweep"
-            d="M61 91h438"
-            pathLength="100"
-          />
-        </svg>
-        <div className="hero-live-bar">
-          <div className="live-pill verdict-status-heading">
-            {sample || data?.instance_mode === "demo" ? (
-              <span>{l("নমুনা", "Sample")}</span>
-            ) : (
-              <span className="verdict-live-badge">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <circle cx="12" cy="12" r="4.35" fill="currentColor" />
-                  <path d="M10.75 9.6v4.8l3.75-2.4Z" fill="white" />
-                  <g
-                    fill="none"
-                    stroke="currentColor"
-                    strokeLinecap="round"
-                    strokeWidth="1.6"
-                  >
-                    <path
-                      className="verdict-live-wave"
-                      d="M6.7 7.1a7.5 7.5 0 0 0 0 9.8m10.6-9.8a7.5 7.5 0 0 1 0 9.8"
-                    />
-                    <path
-                      className="verdict-live-wave verdict-live-wave-outer"
-                      d="M3.9 4.6a11.3 11.3 0 0 0 0 14.8m16.2-14.8a11.3 11.3 0 0 1 0 14.8"
-                    />
-                  </g>
-                </svg>
-                LIVE
-              </span>
-            )}
-            {reading?.age !== undefined ? (
-              <span>{ageLabel(reading.age)}</span>
-            ) : !fresh && data?.retrieved_at && !sample ? (
-              <span>
-                {l("শেষ আপডেট ", "Last update ") + shortTime(data.retrieved_at)}
-              </span>
-            ) : null}
-          </div>
-          <button
-            className="btn-refresh"
-            type="button"
-            disabled={!sample && refreshing}
-            onClick={() => void reload()}
-          >
-            <LuRefreshCw
-              size={18}
-              aria-hidden
-              className={refreshing ? "refreshing" : undefined}
-            />
-            {justRefreshed && !failed
-              ? l("এইমাত্র", "Just now")
-              : sample
-                ? l("নমুনা রিফ্রেশ", "Refresh sample")
-                : l("রিফ্রেশ", "Refresh")}
-          </button>
-        </div>
-
-        <div className="hero-main">
-          <div className="hero-icon-wrap">
-            {state === "unknown" ? (
-              <SylhetClock english={en} />
-            ) : (
-              <StatusIcon size={32} aria-hidden />
-            )}
-          </div>
-          <div className="hero-reading" role="status">
-            {(state !== "unknown" || total >= 3) && (
-              <div className="hero-meta-row">
-                <span className={"status-chip " + state}>
-                  <BadgeIcon size={16} aria-hidden />
-                  {state === "on"
-                    ? l("স্বাভাবিক", "Normal")
-                    : state === "off"
-                      ? l("বিভ্রাট", "Outage")
-                      : l("তথ্য কম", "Limited data")}
-                </span>
-                <span className="hero-consensus">
-                  {total < 3
-                    ? l("রিপোর্ট কম", "Too few reports")
-                    : l(
-                        `${num(total)} জনের মধ্যে ${num(agreeing)} জন একমত · নির্ভরযোগ্যতা ${confidence}`,
-                        `${num(agreeing)} of ${num(total)} agree · Confidence ${confidence}`,
-                      )}
-                </span>
-              </div>
-            )}
-            <h2 className="hero-headline" id="home-area-title">
-              {areaName}
-            </h2>
-            <p className="verdict-status-line">
-              {state === "unknown"
-                ? l(
-                    "বিদ্যুতের অবস্থা এখনো নিশ্চিত নয়",
-                    "Electricity status is not yet confirmed",
-                  )
-                : label(state)}
-            </p>
-            <p
-              className="hero-desc"
-              hidden={!sample && (state === "unknown" || (!reading && !failed))}
-            >
-              {reading
-                ? l(
-                    "গত " +
-                      num(sample ? 30 : (community?.window_minutes ?? 30)) +
-                      " মিনিটের রিপোর্টের ভিত্তিতে",
-                    "Based on reports from the last " +
-                      num(sample ? 30 : (community?.window_minutes ?? 30)) +
-                      " minutes",
-                  )
-                : failed
-                  ? l(
-                      "তথ্য আনতে সমস্যা হয়েছে। আবার চেষ্টা করুন।",
-                      "Update failed. Try refreshing.",
-                    )
-                  : null}
-              {sample && (
-                <span className="sample-caption">
-                  {l("নমুনা তথ্য", "Sample data")}
-                </span>
-              )}
-              {sample && (
-                <Link className="sample-caption" to="/?preview=live">
-                  {l("বাস্তব তথ্য দেখুন", "View live data")}
-                </Link>
-              )}
-            </p>
-          </div>
-        </div>
-
-        {showWeather && (
-          <a
-            className="hero-weather"
-            href="https://www.bmd.gov.bd/web/en/warning"
-            target="_blank"
-            rel="noreferrer"
-          >
-            <LuCloudLightning size={18} aria-hidden />
-            <span className="hero-weather-copy">
-              <strong className="hero-weather-message">
-                {l(
-                  "পরের ২ ঘণ্টায় ঝড়ের সম্ভাবনা। ফোন চার্জ দিয়ে রাখুন।",
-                  "Storms are possible in the next two hours. Keep your phone charged.",
-                )}
-              </strong>
-              <small className="hero-weather-source">
-                {sample
-                  ? l("(নমুনা · BMD সতর্কতা)", "(Sample · BMD warning)")
-                  : "(Open-Meteo)"}
-              </small>
-            </span>
-          </a>
-        )}
-
+      <div className="area-feature">
         <section
-          className="home-reporting"
-          aria-labelledby="home-report-prompt"
+          className="hero-card home-status-card"
+          id="area-status-view"
+          aria-labelledby="home-area-title"
+          data-status={state}
+          data-sample={!!sample}
         >
-          <p className="report-prompt" id="home-report-prompt">
-            {l(
-              "আপনার বাসায় এখন কী অবস্থা? এক ট্যাপে জানান:",
-              "How is your connection? Report with one tap:",
-            )}
-          </p>
-          <div className="report-actions">
-            {sample && neighborhood ? (
-              <>
-                {(
-                  [
-                    ["on", LuPlugZap, l("বিদ্যুৎ আছে", "Power on")],
-                    ["off", LuUnplug, l("বিদ্যুৎ নেই", "Power out")],
-                    state === "on"
-                      ? ([
-                          null,
-                          LuActivity,
-                          l("বারবার যাচ্ছে-আসছে", "Power fluctuating"),
-                        ] as const)
-                      : ([
-                          "off",
-                          LuRotateCcw,
-                          l("এখনো আসেনি", "Still out"),
-                        ] as const),
-                  ] as const
-                ).map(([vote, Icon, text], index) => (
-                  <button
-                    type="button"
-                    className="btn-report"
-                    key={text}
-                    data-report={["on", "off", "other"][index]}
-                    onClick={() => {
-                      if (vote)
-                        setVotes((previous) => ({
-                          ...previous,
-                          [neighborhood.en]: vote,
-                        }));
-                      setReceipt(neighborhood.en);
-                    }}
-                  >
-                    <Icon aria-hidden /> {text}
-                  </button>
-                ))}
-                {receipt === neighborhood.en && (
-                  <p className="report-result" role="status">
-                    {l(
-                      "নমুনা রিপোর্ট এই প্রিভিউতে যোগ হয়েছে।",
-                      "Sample observation added to this preview.",
-                    )}
-                  </p>
-                )}
-              </>
-            ) : (
-              <QuickReport
-                key={neighborhood?.en ?? area?.id}
-                inline
-                heroStatus={state}
-                onReport={reload}
-                onChooseConnection={
-                  !hasConnection
-                    ? () => {
-                        document.getElementById("area-search")?.focus();
-                      }
-                    : undefined
-                }
+          <svg
+            className="verdict-bridge-backdrop"
+            viewBox="0 0 560 145"
+            preserveAspectRatio="xMaxYMid meet"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              className="verdict-bridge-silhouette"
+              d="M12 109h536v8H12zM32 108C90 42 177 20 280 20s190 22 248 88z"
+            />
+            <g className="verdict-bridge-truss">
+              <path d="M12 109h536M32 108C90 42 177 20 280 20s190 22 248 88M56 91h448M106 57v51m58-72v72m58-83v83m58-88v88m58-83v83m58-72v72m58-51v51M56 91l50 17 58-72 58 72 58-88 58 88 58-72 58 72 50-17M96 108v19m368-19v19" />
+              <path d="M58 132c32-7 61-7 91 0s59 7 89 0 60-7 89 0 60 7 89 0 60-7 89 0" />
+            </g>
+            <path className="verdict-bridge-glint" d="M61 91h438" />
+            <path
+              className="verdict-bridge-sweep"
+              d="M61 91h438"
+              pathLength="100"
+            />
+          </svg>
+          <div className="hero-live-bar">
+            <div className="live-pill verdict-status-heading">
+              {sample || data?.instance_mode === "demo" ? (
+                <span>{l("নমুনা", "Sample")}</span>
+              ) : (
+                <span className="verdict-live-badge">
+                  <LuActivity aria-hidden size={16} />
+                  {l("স্থানীয় রিপোর্ট", "Local reports")}
+                </span>
+              )}
+              {reading?.age !== undefined ? (
+                <span>{ageLabel(reading.age)}</span>
+              ) : selected?.retrieved_at ? (
+                <span>
+                  {l("তথ্য সংগ্রহ ", "Retrieved ") +
+                    shortTime(selected.retrieved_at)}
+                </span>
+              ) : null}
+            </div>
+            <button
+              className="btn-refresh"
+              type="button"
+              disabled={!sample && refreshing}
+              onClick={() => void reload()}
+            >
+              <LuRefreshCw
+                size={18}
+                aria-hidden
+                className={refreshing ? "refreshing" : undefined}
               />
-            )}
+              {justRefreshed && !failed
+                ? l("এইমাত্র", "Just now")
+                : sample
+                  ? l("নমুনা রিফ্রেশ", "Refresh sample")
+                  : l("রিফ্রেশ", "Refresh")}
+            </button>
           </div>
-        </section>
-        <div
-          className="hero-action-bar home-status-utilities"
-          role="group"
-          aria-label={l("এলাকার অন্যান্য কাজ", "More area actions")}
-        >
-          <Actions
-            neighborhood={neighborhood ?? undefined}
-            sample={!!sample}
-            key={neighborhood?.en ?? area?.id}
-            pins={neighborhood ? placePins : pins}
-            update={neighborhood ? setPlacePins : setPins}
-          />
-        </div>
-        <div className="verdict-area-notices">
-          {(neighborhood || area) && (
+
+          <div className="hero-main">
+            <div className="hero-icon-wrap">
+              {state === "unknown" ? (
+                <SylhetClock english={en} />
+              ) : (
+                <StatusIcon size={32} aria-hidden />
+              )}
+            </div>
+            <div className="hero-reading" role="status">
+              {(state !== "unknown" || total >= 3) && (
+                <div className="hero-meta-row">
+                  <span className={"status-chip " + state}>
+                    <BadgeIcon size={16} aria-hidden />
+                    {state === "on"
+                      ? l("স্বাভাবিক", "Normal")
+                      : state === "off"
+                        ? l("বিভ্রাট", "Outage")
+                        : l("তথ্য কম", "Limited data")}
+                  </span>
+                  <span className="hero-consensus">
+                    {total < 3
+                      ? l("রিপোর্ট কম", "Too few reports")
+                      : l(
+                          `${num(total)} জনের মধ্যে ${num(agreeing)} জন একমত · নির্ভরযোগ্যতা ${confidence}`,
+                          `${num(agreeing)} of ${num(total)} agree · Confidence ${confidence}`,
+                        )}
+                  </span>
+                </div>
+              )}
+              <h2 className="hero-headline" id="home-area-title">
+                {areaName}
+              </h2>
+              <p className="verdict-status-line">
+                {state === "unknown"
+                  ? l(
+                      "বিদ্যুতের অবস্থা এখনো নিশ্চিত নয়",
+                      "Electricity status is not yet confirmed",
+                    )
+                  : label(state)}
+              </p>
+              <p
+                className="hero-desc"
+                hidden={
+                  !sample && (state === "unknown" || (!reading && !failed))
+                }
+              >
+                {reading
+                  ? l(
+                      "গত " +
+                        num(sample ? 30 : (community?.window_minutes ?? 30)) +
+                        " মিনিটের রিপোর্টের ভিত্তিতে",
+                      "Based on reports from the last " +
+                        num(sample ? 30 : (community?.window_minutes ?? 30)) +
+                        " minutes",
+                    )
+                  : failed
+                    ? l(
+                        "তথ্য আনতে সমস্যা হয়েছে। আবার চেষ্টা করুন।",
+                        "Update failed. Try refreshing.",
+                      )
+                    : null}
+                {sample && (
+                  <span className="sample-caption">
+                    {l("নমুনা তথ্য", "Sample data")}
+                  </span>
+                )}
+                {sample && (
+                  <Link className="sample-caption" to="/?preview=live">
+                    {l("বাস্তব তথ্য দেখুন", "View live data")}
+                  </Link>
+                )}
+              </p>
+            </div>
+          </div>
+
+          {showWeather && (
             <a
-              className="verdict-whatsapp-link"
-              href={buildWhatsAppShareUrl({
-                areaLabel: neighborhood
-                  ? l(neighborhood.bn, neighborhood.en)
-                  : area
-                    ? name(area)
-                    : l("সিলেট", "Sylhet"),
-                status: state,
-                en,
-                sample: !!sample,
-                neighborhoodEn: neighborhood?.en,
-                locationId: area?.id,
-                origin: shareOrigin,
-              })}
+              className="hero-weather"
+              href="https://www.bmd.gov.bd/web/en/warning"
               target="_blank"
               rel="noreferrer"
             >
-              <LuMessageCircle size={15} aria-hidden />
-              {l("হোয়াটসঅ্যাপে শেয়ার করুন", "Share on WhatsApp")}
+              <LuCloudLightning size={18} aria-hidden />
+              <span className="hero-weather-copy">
+                <strong className="hero-weather-message">
+                  {l(
+                    "পরের ২ ঘণ্টায় ঝড়ের সম্ভাবনা। ফোন চার্জ দিয়ে রাখুন।",
+                    "Storms are possible in the next two hours. Keep your phone charged.",
+                  )}
+                </strong>
+                <small className="hero-weather-source">
+                  {sample
+                    ? l("(নমুনা · BMD সতর্কতা)", "(Sample · BMD warning)")
+                    : "(Open-Meteo)"}
+                </small>
+              </span>
             </a>
           )}
-          {neighborhood && !sample && (
-            <>
-              <a
-                href={
-                  hasConnection && data
-                    ? "/notices?location_id=" + encodeURIComponent(data.area.id)
-                    : "/notices#sylhet-offices"
-                }
-              >
-                {l("বিদ্যুৎ অফিসের নোটিশ দেখুন", "See utility notices")}
-              </a>
-              {!hasConnection && (
-                <small>
-                  {l(
-                    "রিপোর্ট পাঠাতে আগে সার্চে আপনার যাচাই করা ওয়ার্ড বাছুন।",
-                    "Choose your verified ward in search before sending a report.",
+
+          <section
+            className="home-reporting"
+            aria-labelledby="home-report-prompt"
+          >
+            <p className="report-prompt" id="home-report-prompt">
+              {l(
+                "আপনার বাসায় এখন কী অবস্থা? এক ট্যাপে জানান:",
+                "How is your connection? Report with one tap:",
+              )}
+            </p>
+            <div className="report-actions">
+              {sample && neighborhood ? (
+                <>
+                  {(
+                    [
+                      ["on", LuPlugZap, l("বিদ্যুৎ আছে", "Power on")],
+                      ["off", LuUnplug, l("বিদ্যুৎ নেই", "Power out")],
+                      state === "on"
+                        ? ([
+                            null,
+                            LuActivity,
+
+                            l("বারবার যাচ্ছে-আসছে", "Power fluctuating"),
+                          ] as const)
+                        : ([
+                            "off",
+                            LuRotateCcw,
+                            l("এখনো আসেনি", "Still out"),
+                          ] as const),
+                    ] as const
+                  ).map(([vote, Icon, text], index) => (
+                    <button
+                      type="button"
+                      className="btn-report"
+                      key={text}
+                      data-report={["on", "off", "other"][index]}
+                      onClick={() => {
+                        if (vote)
+                          setVotes((previous) => ({
+                            ...previous,
+                            [neighborhood.en]: vote,
+                          }));
+                        setReceipt(neighborhood.en);
+                      }}
+                    >
+                      <Icon aria-hidden /> {text}
+                    </button>
+                  ))}
+                  {receipt === neighborhood.en && (
+                    <p className="report-result" role="status">
+                      {l(
+                        "নমুনা রিপোর্ট এই প্রিভিউতে যোগ হয়েছে।",
+                        "Sample observation added to this preview.",
+                      )}
+                    </p>
                   )}
-                </small>
+                </>
+              ) : (
+                <QuickReport
+                  key={neighborhood?.en ?? area?.id}
+                  inline
+                  heroStatus={state}
+                  onReport={reload}
+                  onChooseConnection={
+                    !hasConnection
+                      ? () => {
+                          document.getElementById("area-search")?.focus();
+                        }
+                      : undefined
+                  }
+                />
+              )}
+            </div>
+          </section>
+          <div
+            className="hero-action-bar home-status-utilities"
+            role="group"
+            aria-label={l("এলাকার অন্যান্য কাজ", "More area actions")}
+          >
+            <Actions
+              neighborhood={neighborhood ?? undefined}
+              sample={!!sample}
+              key={neighborhood?.en ?? area?.id}
+              pins={neighborhood ? placePins : pins}
+              update={neighborhood ? setPlacePins : setPins}
+            />
+          </div>
+          <div className="verdict-area-notices">
+            {(neighborhood || area) && (
+              <a
+                className="verdict-whatsapp-link"
+                href={buildWhatsAppShareUrl({
+                  areaLabel: neighborhood
+                    ? l(neighborhood.bn, neighborhood.en)
+                    : area
+                      ? name(area)
+                      : l("সিলেট", "Sylhet"),
+                  status: state,
+                  en,
+                  sample: !!sample,
+                  neighborhoodEn: neighborhood?.en,
+                  locationId: area?.id,
+                  origin: shareOrigin,
+                })}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <LuMessageCircle size={15} aria-hidden />
+                {l("হোয়াটসঅ্যাপে শেয়ার করুন", "Share on WhatsApp")}
+              </a>
+            )}
+            {neighborhood && !sample && (
+              <>
+                <a
+                  href={
+                    hasConnection && data
+                      ? "/notices?location_id=" +
+                        encodeURIComponent(data.area.id)
+                      : "/notices#sylhet-offices"
+                  }
+                >
+                  {l("বিদ্যুৎ অফিসের নোটিশ দেখুন", "See utility notices")}
+                </a>
+                {!hasConnection && (
+                  <small>
+                    {l(
+                      "রিপোর্ট পাঠাতে আগে সার্চে আপনার যাচাই করা ওয়ার্ড বাছুন।",
+                      "Choose your verified ward in search before sending a report.",
+                    )}
+                  </small>
+                )}
+              </>
+            )}
+          </div>
+        </section>
+
+        <aside className="schedule-brief" aria-labelledby="schedule-title">
+          <h2 id="schedule-title">
+            <LuCalendarDays aria-hidden size={22} />
+            {l("ঘোষিত সময়সূচি", "Announced schedule")}
+          </h2>
+          {showNotice ? (
+            <>
+              <strong>{next.title}</strong>
+              <p>
+                <time dateTime={next.starts_at}>
+                  {shortTime(next.starts_at)}
+                </time>{" "}
+                – <time dateTime={next.ends_at}>{shortTime(next.ends_at)}</time>{" "}
+                {l("(বাংলাদেশ সময়)", "(Dhaka time)")}
+              </p>
+              <p>
+                {en
+                  ? "Check the original notice for the exact area covered."
+                  : next.coverage_label}
+              </p>
+              {/^https?:\/\//i.test(next.source_url) && (
+                <a
+                  href={next.source_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {l("মূল নোটিশ", "Original notice")} ↗
+                </a>
               )}
             </>
+          ) : (
+            <p>
+              {!hasConnection || !area || sample
+                ? l(
+                    "আপনার এলাকার সময়সূচি দেখতে সার্চ থেকে এলাকা বেছে নিন।",
+                    "Choose an area from search to check its schedule.",
+                  )
+                : failed ||
+                    !selected?.available ||
+                    source?.state !== "verified_notice"
+                  ? l(
+                      "এই এলাকার আসন্ন সময়সূচি নিশ্চিত করা যায়নি।",
+                      "Upcoming schedules for this area are unconfirmed.",
+                    )
+                  : l(
+                      "এই এলাকার জন্য আসন্ন কোনো ঘোষণা পাওয়া যায়নি।",
+                      "No upcoming announcement found for this area.",
+                    )}
+            </p>
           )}
-        </div>
-      </section>
-
+          {source?.checked_at && (
+            <small>
+              {l("উৎস যাচাই", "Source checked")} ·{" "}
+              {shortTime(source.checked_at)}
+            </small>
+          )}
+          <Link className="schedule-action" to={noticePath}>
+            {l("সব নোটিশ দেখুন", "Browse notices")}
+            <LuArrowRight aria-hidden size={18} />
+          </Link>
+          <small>
+            {l(
+              "ঘোষিত সময় বদলাতে পারে। বিদ্যুৎ ফেরার সময় আলাদাভাবে যাচাই করুন।",
+              "Plans can change. Check restoration separately.",
+            )}
+          </small>
+        </aside>
+      </div>
       <PgcbLiveBar />
 
       <section className="bottom-grid">
