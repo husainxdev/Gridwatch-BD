@@ -4,6 +4,7 @@
   background-color: var(--bg);
   color: var(--text);
   letter-spacing: 0;
+  overflow-x: clip;
 }
 
 #gw .tabular {
@@ -61,7 +62,7 @@
   background: var(--surface);
   color: var(--text);
   font-family: inherit;
-  font-size: 14px;
+  font-size: 16px;
   outline: none;
 }
 #gw .search-input:focus {
@@ -1959,6 +1960,7 @@ body {
 }
 
 #gw .feeder-helper {
+  margin-block: 16px;
   padding: 18px;
   display: grid;
   gap: 12px;
@@ -2067,4 +2069,18 @@ body {
 }
 #gw .notice-card-share {
   margin-top: 8px;
+}
+
+#gw .container .power-notice-error {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+}
+#gw .container .power-notice-error .btn {
+  padding: 10px 16px;
+  min-height: 44px;
+  justify-self: start;
 }

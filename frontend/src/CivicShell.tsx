@@ -498,7 +498,7 @@ export function CivicShell({ children }: { children: ReactNode }) {
             </div>
             <div className="footer-bottom">
               <div className="footer-bottom-inner">
-                <p>© 2026 GridWatch BD</p>
+                <p>© 2026 GridWatch BD · Developed by Humaidi</p>
               </div>
             </div>
           </footer>
