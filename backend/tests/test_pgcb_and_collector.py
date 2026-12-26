@@ -47,9 +47,7 @@ def test_pgcb_cache_and_stale_fallback():
         return SAMPLE_PGCB_HTML
 
     first = get_pgcb_live(fetcher=ok_fetch, now_fn=lambda: t0)
-    second = get_pgcb_live(
-        fetcher=ok_fetch, now_fn=lambda: t0 + timedelta(seconds=120)
-    )
+    second = get_pgcb_live(fetcher=ok_fetch, now_fn=lambda: t0 + timedelta(seconds=120))
     assert first.status == "ok"
     assert second.status == "ok"
     assert calls == 1
@@ -95,8 +93,7 @@ def test_multi_source_collector_covers_bpdb_1_to_5_and_pbs():
     assert {"pdb1", "pdb2", "pdb3", "pdb4", "pdb5", "pbs1", "pbs2"}.issubset(codes)
 
     hints = module.extract_hints(
-        "৩৩/১১ কেভি খাদিম ফিডার এবং উপশহর ফিডার "
-        "সকাল ০৮:০০ হতে দুপুর ১২:০০ পর্যন্ত বন্ধ থাকবে।"
+        "৩৩/১১ কেভি খাদিম ফিডার এবং উপশহর ফিডার সকাল ০৮:০০ হতে দুপুর ১২:০০ পর্যন্ত বন্ধ থাকবে।"
     )
     assert hints["feeders"]
     assert hints["time_windows"]
