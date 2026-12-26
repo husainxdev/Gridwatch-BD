@@ -52,7 +52,9 @@ for (const width of [360, 375, 390, 430]) {
       const card = page.locator("#area-status-view");
       const report = card.locator(".report-actions > button");
       const utility = card.locator(".home-status-utilities > button");
-      await expect(card.getByText("LIVE", { exact: true })).toBeVisible();
+      await expect(
+        card.getByText("স্থানীয় রিপোর্ট", { exact: true }),
+      ).toBeVisible();
       await expect(card.locator(".verdict-sylhet-clock")).toBeVisible();
       await expect(card.locator(".verdict-bridge-silhouette")).toBeAttached();
       await expect(page.locator(".verdict-divider-orbit")).toHaveCount(0);
@@ -95,9 +97,7 @@ for (const width of [360, 375, 390, 430]) {
       await expect(card).not.toHaveCSS("box-shadow", "none");
       await expect(card).toHaveCSS(
         "background-color",
-        theme === "dark"
-          ? "rgba(24, 18, 31, 0.94)"
-          : "rgba(255, 255, 255, 0.78)",
+        theme === "dark" ? "rgb(18, 43, 59)" : "rgb(255, 255, 255)",
       );
       await expect(card).not.toHaveCSS("border-top-color", "rgba(0, 0, 0, 0)");
       for (const button of await report.all()) {

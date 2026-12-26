@@ -6,7 +6,7 @@ import {
 } from "./components/DisplayPreferences";
 import { Button, ButtonLink } from "./components/ui";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Link, NavLink, useCurrentPath } from "./navigation";
+import { Link, NavLink, useCurrentPath, safeReturnPath } from "./navigation";
 import {
   LuActivity,
   LuBookOpen,
@@ -69,6 +69,14 @@ export function CivicShell({ children }: { children: ReactNode }) {
   const menu = useRef<HTMLDivElement>(null);
   const currentPath = useCurrentPath();
   const [openFor, setOpenFor] = useState<string | null>(null);
+  const profile = useRef<HTMLDialogElement>(null);
+  const avatar = useRef<HTMLButtonElement>(null);
+  const account = useRef<HTMLDivElement>(null);
+  const target = new URLSearchParams(currentPath.split("?")[1]).get("next");
+  const suffix =
+    target && /^\/(login|register)\?/.test(currentPath)
+      ? "?next=" + encodeURIComponent(safeReturnPath(target))
+      : "";
   const menuOpen = openFor === currentPath;
 
   useEffect(() => {
@@ -91,6 +99,7 @@ export function CivicShell({ children }: { children: ReactNode }) {
     setSigningOut(true);
     try {
       await signOut();
+      account.current?.hidePopover();
       setOpenFor(null);
       toast.success(t("লগআউট হয়েছে"));
     } catch (error) {
@@ -168,7 +177,95 @@ export function CivicShell({ children }: { children: ReactNode }) {
                   WATCH <span className="topbar-gridwatch-country">BD</span>
                 </span>
               </Link>
+              <nav
+                className="grid-nav"
+                aria-label={l("দ্রুত লিংক", "Quick links")}
+                hidden={menuOpen}
+              >
+                {routes.slice(0, 3).map(({ to, label, Icon }) => (
+                  <NavLink key={to} to={to} end={to === "/"}>
+                    <Icon aria-hidden size={17} />
+                    {label}
+                  </NavLink>
+                ))}
+                <NavLink to={services + (area ? "&" : "?") + "section=reports"}>
+                  <LuActivity aria-hidden size={17} />
+                  {l("রিপোর্ট", "Reports")}
+                </NavLink>
+              </nav>
               <div className="top-actions">
+                {!user && !menuOpen && (
+                  <div
+                    className="guest-access"
+                    style={checking ? { visibility: "hidden" } : undefined}
+                  >
+                    <Link to={"/login" + suffix}>{l("লগইন", "Login")}</Link>
+                    <Link to={"/register" + suffix}>
+                      {l("অ্যাকাউন্ট খুলুন", "Register")}
+                    </Link>
+                  </div>
+                )}
+                {user && (
+                  <div className="account-access" key={user.id}>
+                    <button
+                      type="button"
+                      ref={avatar}
+                      className="account-avatar"
+                      popoverTarget="account-popup"
+                      aria-label={l("আমার অ্যাকাউন্ট", "My account")}
+                    >
+                      {Array.from(user.display_name.trim())[0]?.toUpperCase() ||
+                        "•"}
+                    </button>
+                    <div id="account-popup" popover="auto" ref={account}>
+                      <strong>{user.display_name}</strong>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          account.current?.hidePopover();
+                          profile.current?.showModal();
+                        }}
+                      >
+                        {l("প্রোফাইল দেখুন", "View Profile")}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={signingOut}
+                        onClick={() => void logout()}
+                      >
+                        {signingOut ? t("লগআউট হচ্ছে…") : t("লগআউট")}
+                      </button>
+                    </div>
+                    <dialog
+                      ref={profile}
+                      className="account-profile"
+                      aria-labelledby="profile-title"
+                      onClose={() => avatar.current?.focus()}
+                    >
+                      <h2 id="profile-title">
+                        {l("আমার প্রোফাইল", "My profile")}
+                      </h2>
+                      <dl>
+                        <dt>{l("নাম", "Name")}</dt>
+                        <dd>{user.display_name}</dd>
+                        <dt>{l("ইমেইল", "Email")}</dt>
+                        <dd>{user.email}</dd>
+                        <dt>{l("অ্যাকাউন্টের ধরন", "Account type")}</dt>
+                        <dd>
+                          {user.role === "admin"
+                            ? l("প্রশাসক", "Administrator")
+                            : l("ব্যবহারকারী", "User")}
+                        </dd>
+                      </dl>
+                      <button
+                        type="button"
+                        onClick={() => profile.current?.close()}
+                      >
+                        {l("বন্ধ করুন", "Close")}
+                      </button>
+                    </dialog>
+                  </div>
+                )}
                 <button
                   className="icon-btn"
                   id="lang-toggle"
@@ -239,11 +336,17 @@ export function CivicShell({ children }: { children: ReactNode }) {
                     }}
                   >
                     <nav aria-label={t("প্রধান নেভিগেশন")}>
-                      {routes.map(({ to, label, Icon }) => (
-                        <NavLink to={to} key={to} end={to === "/"}>
-                          <Icon aria-hidden size={18} /> {label}
-                        </NavLink>
-                      ))}
+                      {routes
+                        .filter(({ to }) => !user || to !== "/login")
+                        .map(({ to, label, Icon }) => (
+                          <NavLink
+                            to={to === "/login" ? to + suffix : to}
+                            key={to}
+                            end={to === "/"}
+                          >
+                            <Icon aria-hidden size={18} /> {label}
+                          </NavLink>
+                        ))}
                     </nav>
                     <details className="site-menu-more">
                       <summary>
@@ -282,7 +385,10 @@ export function CivicShell({ children }: { children: ReactNode }) {
                           </Button>
                         </>
                       ) : (
-                        <ButtonLink className="btn-primary" to="/register">
+                        <ButtonLink
+                          className="btn-primary"
+                          to={"/register" + suffix}
+                        >
                           {t("অ্যাকাউন্ট খুলুন")}
                         </ButtonLink>
                       )}

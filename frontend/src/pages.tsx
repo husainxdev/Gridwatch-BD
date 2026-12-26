@@ -303,6 +303,9 @@ export function AuthPage({
   return (
     <div className="auth-wrap auth-portal">
       <aside className="auth-showcase" aria-label={t("অ্যাকাউন্টের সুবিধা")}>
+        {(mode === "login" || mode === "register") && (
+          <div className="grid-neighborhood" aria-hidden="true" />
+        )}
         <h2>{t("অ্যাকাউন্টের সুবিধা")}</h2>
         <ul className="auth-feature-list">
           <li>
@@ -344,17 +347,17 @@ export function AuthPage({
           >
             <Button
               type="button"
-              aria-pressed={loginMethod === "phone"}
-              onClick={() => setLoginMethod("phone")}
-            >
-              {t("ফোন ও ওটিপি")}
-            </Button>
-            <Button
-              type="button"
               aria-pressed={loginMethod === "email"}
               onClick={() => setLoginMethod("email")}
             >
               {t("ইমেইল")}
+            </Button>
+            <Button
+              type="button"
+              aria-pressed={loginMethod === "phone"}
+              onClick={() => setLoginMethod("phone")}
+            >
+              {t("ফোন ও ওটিপি")}
             </Button>
           </div>
         )}
