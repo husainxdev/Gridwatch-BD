@@ -25,7 +25,14 @@ import toast from "react-hot-toast";
 import { useSession } from "./session";
 import { NotificationBell } from "./Notifications";
 
-import { LuCloudSun, LuLogIn, LuMoon, LuSun } from "react-icons/lu";
+import {
+  LuArrowUp,
+  LuCloudSun,
+  LuLogIn,
+  LuLogOut,
+  LuMoon,
+  LuSun,
+} from "react-icons/lu";
 import { useLabels, read, store } from "./verdict/Controls";
 import { createContext, useContext } from "react";
 const Night = createContext(false);
@@ -70,6 +77,15 @@ export function CivicShell({ children }: { children: ReactNode }) {
   const currentPath = useCurrentPath();
   const [openFor, setOpenFor] = useState<string | null>(null);
   const menuOpen = openFor === currentPath;
+  const [showTop, setShowTop] = useState(false);
+  useEffect(() => {
+    function onScroll() {
+      setShowTop(window.scrollY > 360);
+    }
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -168,6 +184,62 @@ export function CivicShell({ children }: { children: ReactNode }) {
                   WATCH <span className="topbar-gridwatch-country">BD</span>
                 </span>
               </Link>
+              <nav
+                className="topbar-auth-links"
+                aria-label={l("অ্যাকাউন্ট", "Account")}
+              >
+                {checking ? null : user ? (
+                  <>
+                    {user.role === "admin" && (
+                      <Link
+                        className="topbar-auth-btn topbar-auth-admin"
+                        to="/admin"
+                        aria-label={l("অ্যাডমিন প্যানেল", "Admin panel")}
+                      >
+                        <LuShield aria-hidden size={14} />
+                        <span>{l("অ্যাডমিন প্যানেল", "Admin")}</span>
+                      </Link>
+                    )}
+                    <Link
+                      className="topbar-auth-btn topbar-auth-login"
+                      to="/history"
+                      aria-label={l(
+                        "আমার অ্যাকাউন্ট ও ইতিহাস",
+                        "My account and history",
+                      )}
+                    >
+                      {user.name.split(" ")[0]}
+                    </Link>
+                    <button
+                      type="button"
+                      className="topbar-auth-btn topbar-auth-logout"
+                      disabled={signingOut}
+                      aria-label={l("সেশন থেকে বের হন", "Sign out of session")}
+                      onClick={() => void logout()}
+                    >
+                      <LuLogOut aria-hidden size={14} />
+                      <span>{signingOut ? "…" : l("বের হন", "Logout")}</span>
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      className="topbar-auth-btn topbar-auth-login"
+                      to="/login"
+                      aria-label={l("হিসাবে প্রবেশ করুন", "Sign in to account")}
+                    >
+                      {l("প্রবেশ", "Login")}
+                    </Link>
+                    <Link
+                      className="topbar-auth-btn topbar-auth-register"
+                      to="/register"
+                      aria-label={l("নতুন রেজিস্ট্রেশন", "Create new account")}
+                    >
+                      {l("রেজিস্টার", "Register")}
+                    </Link>
+                  </>
+                )}
+              </nav>
               <div className="top-actions">
                 <button
                   className="icon-btn"
@@ -502,6 +574,16 @@ export function CivicShell({ children }: { children: ReactNode }) {
               </div>
             </div>
           </footer>
+          {showTop && (
+            <button
+              type="button"
+              className="scroll-top-btn"
+              aria-label={l("উপরে যান", "Scroll to top")}
+              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            >
+              <LuArrowUp aria-hidden size={18} />
+            </button>
+          )}
         </div>
       </div>
     </Night.Provider>
