@@ -139,11 +139,19 @@ def run_once(db, source_url, area_slug, fetch=download):
         db.rollback()
         success = False
         # Raw feeds and request URLs may contain private operational details.
-        log.warning(
-            "Notice feed check failed: %s%s",
-            type(error).__name__,
-            f" (HTTP {error.code})" if isinstance(error, HTTPError) else "",
-        )
+        detail = ""
+        if isinstance(error, HTTPError):
+            detail = f" (HTTP {error.code})"
+        elif isinstance(error, ValidationError):
+            fields = [
+                ".".join(str(part) for part in item.get("loc", ()))
+                for item in error.errors()[:5]
+            ]
+            if fields:
+                detail = f" (fields: {', '.join(fields)})"
+        elif isinstance(error, ValueError):
+            detail = f" ({str(error)[:120]})"
+        log.warning("Notice feed check failed: %s%s", type(error).__name__, detail)
     else:
         success = True
     db.add(

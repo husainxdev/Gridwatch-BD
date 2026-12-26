@@ -1404,7 +1404,9 @@ body:has(#gw[data-theme="dark"]),
   box-shadow: var(--shadow-md);
 }
 #gw .site-menu-popup {
-  background: color-mix(in srgb, var(--dialog) 88%, transparent);
+  background: var(--dialog);
+  backdrop-filter: none;
+  z-index: 60;
   font-size: 1rem;
 }
 .site-menu-popup a,
@@ -1413,12 +1415,16 @@ body:has(#gw[data-theme="dark"]),
   border-radius: 8px;
   text-decoration: none;
 }
-#gw :is(.site-menu-popup nav a, .site-menu-more > a):hover {
+#gw :is(.site-menu-popup nav a, .site-menu-more > a):not([aria-current="page"]):hover {
   background: var(--surface-muted);
+  color: var(--text);
 }
-#gw :is(.site-menu-popup nav a, .site-menu-more > a)[aria-current="page"] {
+#gw :is(.site-menu-popup nav a, .site-menu-more > a)[aria-current="page"],
+#gw :is(.site-menu-popup nav a, .site-menu-more > a)[aria-current="page"]:hover,
+#gw :is(.site-menu-popup nav a, .site-menu-more > a)[aria-current="page"]:focus-visible {
   background: var(--pill-active-bg);
   color: var(--pill-active-text);
+  font-weight: 600;
 }
 .site-menu-more,
 .site-menu-emergency {
