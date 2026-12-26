@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import { translate } from "../src/locale";
-import { getSiteLocale, shareMetadata, siteOrigin } from "./site-metadata";
+import {
+  defaultRobots,
+  getSiteLocale,
+  shareMetadata,
+  siteOrigin,
+} from "./site-metadata";
 import type { ReactNode } from "react";
 import Providers from "./providers";
 import "@fontsource/anek-bangla/bengali-800.css";
@@ -17,20 +22,31 @@ import "../src/mobile-home.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getSiteLocale();
-  const title =
+  const titleBn = "GridWatch BD | এলাকার বিদ্যুৎ আপডেট";
+  const titleEn = "GridWatch BD | Local Power Updates";
+  const descriptionBn =
+    "আপনার এলাকার ঘোষিত বিদ্যুৎ বন্ধের সময়সূচি ও মূল নোটিশ দেখুন, নিজের সংযোগের খবর জানান এবং কাজের সময় মিলিয়ে নিন।";
+  const descriptionEn = translate("en", descriptionBn);
+  const title = locale === "en" ? titleEn : titleBn;
+  const description = locale === "en" ? descriptionEn : descriptionBn;
+  const ogTitle =
     locale === "en"
-      ? "GridWatch BD | Local Power Updates"
-      : "GridWatch BD | এলাকার বিদ্যুৎ আপডেট";
-  const description = translate(
-    locale,
-    "আপনার এলাকার ঘোষিত বিদ্যুৎ বন্ধের সময়সূচি ও মূল নোটিশ দেখুন, নিজের সংযোগের খবর জানান এবং কাজের সময় মিলিয়ে নিন।",
-  );
+      ? `${titleEn} · সিলেটের বিদ্যুৎ নোটিশ ও আপডেট`
+      : `${titleBn} · Sylhet Power Notices & Outage Updates`;
+  const ogDescription =
+    locale === "en"
+      ? `${descriptionEn} (${descriptionBn})`
+      : `${descriptionBn} (${descriptionEn})`;
 
   return {
     metadataBase: new URL(siteOrigin),
     title,
     description,
-    ...shareMetadata(locale, title, description, "/"),
+    robots: defaultRobots,
+    alternates: {
+      canonical: "/",
+    },
+    ...shareMetadata(locale, ogTitle, ogDescription, "/"),
   };
 }
 

@@ -98,3 +98,21 @@ def limit_report(request: Request):
             "অল্প সময়ে অনেকবার রিপোর্ট করা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।",
             headers={"Retry-After": str(settings.report_ip_burst_window_seconds)},
         )
+
+
+def limit_write(request: Request):
+    if request.method not in ("POST", "PUT", "PATCH", "DELETE"):
+        return
+    settings = get_settings()
+    host = request.client.host if request.client else "unknown"
+    if not allow_request(
+        "api-write",
+        host,
+        settings.write_rate_limit,
+        settings.write_rate_window_seconds,
+    ):
+        raise HTTPException(
+            429,
+            "Too many write requests; try again later",
+            headers={"Retry-After": str(settings.write_rate_window_seconds)},
+        )

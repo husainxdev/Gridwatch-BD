@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from . import evidence_contracts as contracts
 from .db import get_db
+from .limiting import limit_write
 from .models import (
     Activity,
     FeederMapping,
@@ -26,7 +27,9 @@ from .models import (
 )
 from .security import admin_user, current_user, now
 
-router = APIRouter(prefix="/api", tags=["operational data"])
+router = APIRouter(
+    prefix="/api", tags=["operational data"], dependencies=[Depends(limit_write)]
+)
 KINDS = {
     "division": {None},
     "district": {"division"},

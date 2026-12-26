@@ -60,7 +60,7 @@ from .evidence_service import (
     serialize,
     started_notices,
 )
-from .limiting import limit_guest_report, limit_report
+from .limiting import limit_guest_report, limit_report, limit_write
 from .models import (
     EvidenceAudit,
     Location,
@@ -83,7 +83,11 @@ from .planned_week import dhaka_day, planned_week
 from .schema_version import FLUCTUATION_SCHEMA
 from .security import admin_user, current_user, now
 
-router = APIRouter(prefix="/api", tags=["notices and observations"])
+router = APIRouter(
+    prefix="/api",
+    tags=["notices and observations"],
+    dependencies=[Depends(limit_write)],
+)
 
 
 def audit(db, actor, item, action):
