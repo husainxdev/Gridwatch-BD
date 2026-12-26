@@ -438,6 +438,44 @@ export function Search({ select }: { select: (id: string) => void }) {
   );
 }
 
+export function buildWhatsAppShareUrl({
+  areaLabel,
+  status,
+  en,
+  sample,
+  neighborhoodEn,
+  locationId,
+  origin,
+}: {
+  areaLabel: string;
+  status: "on" | "off" | "unknown";
+  en: boolean;
+  sample: boolean;
+  neighborhoodEn?: string;
+  locationId?: string;
+  origin: string;
+}) {
+  const url = new URL("/", origin);
+  if (sample) url.searchParams.set("preview", "sample");
+  if (neighborhoodEn) url.searchParams.set("neighborhood", neighborhoodEn);
+  else if (locationId) url.searchParams.set("location_id", locationId);
+  const statusText = en
+    ? status === "on"
+      ? "Power reported ON"
+      : status === "off"
+        ? "Power reported OFF"
+        : "Power status unverified"
+    : status === "on"
+      ? "বিদ্যুৎ আছে বলে রিপোর্ট এসেছে"
+      : status === "off"
+        ? "বিদ্যুৎ নেই বলে রিপোর্ট এসেছে"
+        : "বিদ্যুৎ পরিস্থিতি এখনো যাচাই হয়নি";
+  const text = en
+    ? `GridWatch BD — ${areaLabel}: ${statusText}. Check live updates & report: ${url.href}`
+    : `GridWatch BD — ${areaLabel}: ${statusText}। লাইভ আপডেট দেখুন ও রিপোর্ট করুন: ${url.href}`;
+  return "https://wa.me/?text=" + encodeURIComponent(text);
+}
+
 export function Actions({
   pins,
   update,
