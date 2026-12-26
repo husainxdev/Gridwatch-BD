@@ -64,7 +64,7 @@ jobs:
           review_path = Path("sylhet-notice-review.json")
           if review_path.exists():
               data = json.loads(review_path.read_text(encoding="utf-8"))
-              offices = data.get("offices", [])
+              offices = data if isinstance(data, list) else data.get("offices", [])
               candidates = sum(len(o.get("candidates", [])) for o in offices)
               lines.append(f"- **Portals checked:** {len(offices)}")
               lines.append(f"- **Candidates found:** {candidates}")

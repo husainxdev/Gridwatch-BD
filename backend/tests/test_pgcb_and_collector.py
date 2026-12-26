@@ -81,8 +81,12 @@ def test_pgcb_endpoint_openapi_and_response(monkeypatch):
 
 
 def test_multi_source_collector_covers_bpdb_1_to_5_and_pbs():
-    script_path = Path(__file__).resolve().parents[2] / "scripts" / "discover-sylhet-notices.py"
-    spec = importlib.util.spec_from_file_location("discover_sylhet_notices", script_path)
+    script_path = (
+        Path(__file__).resolve().parents[2] / "scripts" / "discover-sylhet-notices.py"
+    )
+    spec = importlib.util.spec_from_file_location(
+        "discover_sylhet_notices", script_path
+    )
     assert spec and spec.loader
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -91,7 +95,8 @@ def test_multi_source_collector_covers_bpdb_1_to_5_and_pbs():
     assert {"pdb1", "pdb2", "pdb3", "pdb4", "pdb5", "pbs1", "pbs2"}.issubset(codes)
 
     hints = module.extract_hints(
-        "৩৩/১১ কেভি খাদিম ফিডার এবং উপশহর ফিডার সকাল ০৮:০০ হতে দুপুর ১২:০০ পর্যন্ত বন্ধ থাকবে।"
+        "৩৩/১১ কেভি খাদিম ফিডার এবং উপশহর ফিডার "
+        "সকাল ০৮:০০ হতে দুপুর ১২:০০ পর্যন্ত বন্ধ থাকবে।"
     )
     assert hints["feeders"]
     assert hints["time_windows"]
