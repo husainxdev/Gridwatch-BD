@@ -562,64 +562,8 @@ export function NoticeBoard() {
   const t = useTranslations();
   const { locale } = useLanguage();
   const en = locale === "en";
-  const { user, checking } = useSession();
   const selection = useSelectedArea();
   const area = selection.area?.id || "";
-  const [syncingDefault, setSyncingDefault] = useState(false);
-  const attemptedDefault = useRef(false);
-  const chooseArea = useRef(selection.choose);
-  useEffect(() => {
-    chooseArea.current = selection.choose;
-  }, [selection.choose]);
-
-  useEffect(() => {
-    if (
-      checking ||
-      user ||
-      selection.loading ||
-      area ||
-      selection.restoreFailed ||
-      attemptedDefault.current
-    ) {
-      return;
-    }
-    attemptedDefault.current = true;
-    const controller = new AbortController();
-    setSyncingDefault(true);
-    void api<{ items: Location[] }>(
-      "/api/locations?search=Sylhet&status=verified&page_size=10",
-      { signal: controller.signal },
-    )
-      .then((res) => {
-        if (controller.signal.aborted) return;
-        const verified = res.items.filter(
-          (item) => item.verification_status === "verified",
-        );
-        const preferred =
-          verified.find(
-            (item) =>
-              item.kind === "city_corporation" &&
-              /sylhet/i.test(item.name_en ?? ""),
-          ) ??
-          verified.find(
-            (item) =>
-              item.kind === "district" && /sylhet/i.test(item.name_en ?? ""),
-          ) ??
-          verified[0];
-        if (preferred) {
-          return chooseArea.current(preferred.id);
-        }
-      })
-      .catch(() => {
-        /* Fall back to manual area selection if default sync fails. */
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setSyncingDefault(false);
-      });
-    return () => controller.abort();
-  }, [checking, user, selection.loading, area, selection.restoreFailed]);
-
-  const waiting = selection.loading || syncingDefault;
   const heading = (
     <AreaPageBanner
       section={t("বিদ্যুৎ অফিসের তথ্য")}
@@ -632,8 +576,8 @@ export function NoticeBoard() {
     <>
       {" "}
       <div className="notice-overview">{heading}</div>
-      {waiting || area ? (
-        <NoticeResults key={area} area={area} waiting={waiting} />
+      {selection.loading || area ? (
+        <NoticeResults key={area} area={area} waiting={selection.loading} />
       ) : (
         <section
           className="notice-overview"
