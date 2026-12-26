@@ -11,6 +11,10 @@ if (env.VERCEL === "1" || env.VERCEL_ENV || env.NETLIFY === "true") {
       throw new Error("Unknown hosting context or non-main production build");
     if (env.RELEASE_REVISION && env.RELEASE_REVISION !== sha)
       throw new Error("Release revision differs from the Git checkout");
-    console.log("Verified production build", sha, await verifyProduction(sha));
+    console.log(
+      "Verified production build",
+      sha,
+      await verifyProduction(sha, undefined, { waitForChecks: vercel }),
+    );
   }
 }
