@@ -132,7 +132,9 @@ def parse_pgcb_html(html: str, limit: int = 24) -> list[PgcbHourlyPoint]:
             continue
         demand = nums[0]
         generation = nums[1]
-        loadshed = nums[2] if len(nums) >= 3 else max(0.0, round(demand - generation, 2))
+        loadshed = (
+            nums[2] if len(nums) >= 3 else max(0.0, round(demand - generation, 2))
+        )
         points.append(
             PgcbHourlyPoint(
                 date=date_val,

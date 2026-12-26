@@ -38,7 +38,7 @@ export function NoticeCard({
     `GridWatch BD — ${notice.title}`,
     areaSummary ? `${en ? "Area" : "এলাকা"}: ${areaSummary}` : "",
     timeSummary ? `${en ? "Time" : "সময়"}: ${timeSummary}` : "",
-    notice.source_url ?? "https://gridwatch-bd.vercel.app/notices",
+    notice.source_url || "https://gridwatch-bd.vercel.app/notices",
   ]
     .filter(Boolean)
     .join("\n");

@@ -113,7 +113,12 @@ def sync_report(
     dry_run: bool = False,
 ) -> dict:
     instant = now()
-    summary = {"sources": len(report), "imported": 0, "failed_sources": 0, "dry_run": dry_run}
+    summary = {
+        "sources": len(report),
+        "imported": 0,
+        "failed_sources": 0,
+        "dry_run": dry_run,
+    }
 
     with SessionLocal() as db:
         area = resolve_verified_area(db, area_slug)
@@ -130,7 +135,9 @@ def sync_report(
             items: list[FeedItem] = []
             seen_ids: set[str] = set()
             for cand in entry.get("candidates") or []:
-                item = candidate_to_feed_item(cand, publisher=publisher, instant=instant)
+                item = candidate_to_feed_item(
+                    cand, publisher=publisher, instant=instant
+                )
                 if item is not None and item.external_id not in seen_ids:
                     seen_ids.add(item.external_id)
                     items.append(item)
