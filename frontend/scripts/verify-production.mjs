@@ -1,4 +1,5 @@
 // Public GitHub metadata only. Run before building or promoting a production revision.
+import timers from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 
 const repo = "husainxdev/Gridwatch-BD";
@@ -13,10 +14,10 @@ const expected = [
   "Release gate",
 ];
 
-async function github(path) {
+async function github(path, timeout = 15_000) {
   const response = await fetch("https://api.github.com/repos/" + repo + path, {
     redirect: "error",
-    signal: AbortSignal.timeout(15000),
+    signal: AbortSignal.timeout(timeout),
     headers: {
       Accept: "application/vnd.github+json",
       "Cache-Control": "no-cache",
@@ -27,9 +28,54 @@ async function github(path) {
   return response.json();
 }
 
-export async function verifyProduction(sha, read = github) {
+const pending = new Set([
+  "requested",
+  "queued",
+  "pending",
+  "waiting",
+  "in_progress",
+]);
+const waitBudget = 25 * 60_000;
+
+function validateRun(run, sha) {
+  if (
+    !run ||
+    !Number.isSafeInteger(run.id) ||
+    run.id < 1 ||
+    !Number.isSafeInteger(run.run_attempt) ||
+    run.run_attempt < 1 ||
+    run.path !== workflow ||
+    run.head_sha !== sha ||
+    run.head_branch !== "main" ||
+    run.event !== "push" ||
+    run.head_repository.full_name.toLowerCase() !== repo.toLowerCase()
+  )
+    throw new Error("Invalid post-merge Checks run for " + sha);
+}
+
+export async function verifyProduction(
+  sha,
+  request = github,
+  {
+    waitForChecks = false,
+    pause = timers.setTimeout,
+    now = () => performance.now(),
+  } = {},
+) {
   if (!/^[a-f0-9]{40}$/.test(sha ?? ""))
     throw new Error("Full commit SHA required");
+  // One budget covers the initial evidence, polling and final revalidation.
+  const deadline = waitForChecks ? now() + waitBudget : Infinity;
+  const remaining = () => {
+    const ms = Math.floor(deadline - now());
+    if (!(ms > 0)) throw new Error("Timed out waiting for Checks on " + sha);
+    return ms;
+  };
+  const read = async (path) => {
+    const data = await request(path, Math.min(15_000, remaining()));
+    remaining();
+    return data;
+  };
   const main = async () => {
     if ((await read("/git/ref/heads/main")).object.sha !== sha)
       throw new Error("Candidate is not the current main tip");
@@ -51,18 +97,37 @@ export async function verifyProduction(sha, read = github) {
     "/actions/workflows/checks.yml/runs?branch=main&event=push&head_sha=" +
     sha +
     "&per_page=1";
-  const latest = async () => (await read(runs)).workflow_runs[0];
-  const run = await latest();
-  if (
-    !run ||
-    run.path !== workflow ||
-    run.head_sha !== sha ||
-    run.head_branch !== "main" ||
-    run.event !== "push" ||
-    run.status !== "completed" ||
-    run.conclusion !== "success" ||
-    run.head_repository.full_name.toLowerCase() !== repo.toLowerCase()
-  )
+  const latest = async () => {
+    const { workflow_runs: list } = await read(runs);
+    if (!Array.isArray(list) || list.length > 1)
+      throw new Error("Invalid GitHub Checks response");
+    if (list.length) validateRun(list[0], sha);
+    return list[0];
+  };
+
+  // Vercel may start before GitHub registers the push run. Back off to
+  // keep both the tip and run queries within the public API request budget.
+  let delay = 15_000;
+  let run = await latest();
+  while (
+    waitForChecks &&
+    (!run || (pending.has(run.status) && run.conclusion === null))
+  ) {
+    console.log(
+      "Waiting for main Checks",
+      sha,
+      run?.status ?? "not registered",
+    );
+    await pause(Math.min(delay, remaining()));
+    delay = Math.min(delay * 2, 90_000);
+    await main();
+    const next = await latest();
+    // Once registered, never switch to different evidence during this build.
+    if (run && (next?.id !== run.id || next.run_attempt !== run.run_attempt))
+      throw new Error("Checks changed during polling");
+    run = next;
+  }
+  if (run?.status !== "completed" || run.conclusion !== "success")
     throw new Error("No successful post-merge Checks run on this SHA");
   const result = await read(
     "/actions/runs/" +
@@ -121,5 +186,9 @@ if (
   }
   if (process.env.RELEASE_REVISION && process.env.RELEASE_REVISION !== sha)
     throw new Error("Release revision mismatch");
-  console.log("Verified", sha, await verifyProduction(sha));
+  console.log(
+    "Verified",
+    sha,
+    await verifyProduction(sha, github, { waitForChecks: target === "vercel" }),
+  );
 }
