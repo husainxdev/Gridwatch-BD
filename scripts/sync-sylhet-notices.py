@@ -23,14 +23,13 @@ BACKEND = ROOT / "backend"
 if str(BACKEND) not in sys.path:
     sys.path.insert(0, str(BACKEND))
 
-from sqlalchemy import select  # noqa: E402
-
-from app.config import get_settings  # noqa: E402
-from app.db import SessionLocal  # noqa: E402
-from app.models import Location, NoticeSourceCheck  # noqa: E402
-from app.notice_feed import FeedItem, FeedPayload, apply_feed  # noqa: E402
-from app.notification_service import lock_notification_changes  # noqa: E402
-from app.security import now  # noqa: E402
+from app.config import get_settings
+from app.db import SessionLocal
+from app.models import Location, NoticeSourceCheck
+from app.notice_feed import FeedItem, FeedPayload, apply_feed
+from app.notification_service import lock_notification_changes
+from app.security import now
+from sqlalchemy import select
 
 log = logging.getLogger(__name__)
 DHAKA_TZ = timezone(timedelta(hours=6))
