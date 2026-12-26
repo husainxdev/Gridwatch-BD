@@ -3,6 +3,7 @@
 import { useLanguage, usePlaceLabel, useTranslations } from "../language";
 
 import { useId, useState, type FormEvent } from "react";
+import { LuMessageCircle } from "react-icons/lu";
 import { api, shortTime } from "../client";
 import type { Notice } from "../evidence-types";
 import { LuCalendar, LuClock, LuMapPin } from "../icons";
@@ -20,9 +21,27 @@ export function NoticeCard({
   feedback?: boolean;
   calendarEligible?: boolean;
 }) {
+  const { locale } = useLanguage();
+  const en = locale === "en";
   const placeLabel = usePlaceLabel();
   const t = useTranslations();
   const schedule = notice.schedule;
+  const areaSummary = schedule
+    ? schedule.coverage.length
+      ? schedule.coverage.map((item) => placeLabel(item.name_bn)).join(" / ")
+      : placeLabel(schedule.location_name)
+    : "";
+  const timeSummary = schedule
+    ? `${shortTime(schedule.starts_at)} — ${shortTime(schedule.ends_at)}`
+    : "";
+  const waText = [
+    `GridWatch BD — ${notice.title}`,
+    areaSummary ? `${en ? "Area" : "এলাকা"}: ${areaSummary}` : "",
+    timeSummary ? `${en ? "Time" : "সময়"}: ${timeSummary}` : "",
+    notice.source_url ?? "https://gridwatch-bd.vercel.app/notices",
+  ]
+    .filter(Boolean)
+    .join("\n");
   return (
     <Card title={notice.title} className="notice-result-card">
       {schedule && (
@@ -96,6 +115,17 @@ export function NoticeCard({
       )}
       {notice.body && <p>{notice.body}</p>}
       <NoticeProvenance notice={notice} linkLabel={t("মূল নোটিশ খুলুন")} />
+      <div className="inline-actions notice-card-share">
+        <a
+          className="verdict-whatsapp-link"
+          href={`https://wa.me/?text=${encodeURIComponent(waText)}`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          <LuMessageCircle size={15} aria-hidden="true" />
+          {en ? "Share on WhatsApp" : "হোয়াটসঅ্যাপে শেয়ার করুন"}
+        </a>
+      </div>
       {calendarEligible && <NoticeCalendar notice={notice} />}
       {feedback && <NoticeFeedback id={notice.id} />}
     </Card>

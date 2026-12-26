@@ -2048,3 +2048,23 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+#gw .office-archive-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 10px 14px;
+}
+#gw .office-archive-search {
+  flex: 1 1 220px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+}
+#gw .office-archive-filter {
+  min-height: 44px;
+  padding: 8px 14px;
+}
+#gw .notice-card-share {
+  margin-top: 8px;
+}

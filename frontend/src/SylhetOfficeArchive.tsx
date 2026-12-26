@@ -1,9 +1,17 @@
 "use client";
+
+import { useState } from "react";
 import archive from "./sylhet-office-notices.json";
 import { useLabels } from "./verdict/Controls";
 
+const OUTAGE_RE =
+  /বিদ্যুৎ|সরবরাহ|বন্ধ|শাটডাউন|লোডশেডিং|মেরামত|রক্ষণাবেক্ষণ|ফিডার|shutdown|outage|load\s*shed|maintenance|feeder|power\s*cut/i;
+
 export function SylhetOfficeArchive() {
   const { l, num, en } = useLabels();
+  const [outageOnly, setOutageOnly] = useState(false);
+  const [query, setQuery] = useState("");
+
   const names: Record<string, string> = {
     pdb: "জেলা বিদ্যুৎ উন্নয়ন বোর্ড অফিস",
     pdb1: "বিউবো, সিলেট বিতরণ বিভাগ ১",
@@ -14,7 +22,22 @@ export function SylhetOfficeArchive() {
     pbs1: "সিলেট পল্লী বিদ্যুৎ সমিতি ১",
     pbs2: "সিলেট পল্লী বিদ্যুৎ সমিতি ২",
   };
-  const total = archive.offices.reduce(
+
+  const term = query.trim().toLowerCase();
+  const filteredOffices = archive.offices.map((office) => {
+    const items = office.items.filter((item) => {
+      if (outageOnly && !OUTAGE_RE.test(item.title)) return false;
+      if (!term) return true;
+      return (
+        item.title.toLowerCase().includes(term) ||
+        (item.date ?? "").toLowerCase().includes(term) ||
+        (names[office.id] ?? office.name).toLowerCase().includes(term)
+      );
+    });
+    return { ...office, items };
+  });
+
+  const total = filteredOffices.reduce(
     (count, office) => count + office.items.length,
     0,
   );
@@ -22,6 +45,7 @@ export function SylhetOfficeArchive() {
     dateStyle: "medium",
     timeZone: "Asia/Dhaka",
   }).format(new Date(archive.checkedAt));
+
   return (
     <section
       className="office-notice-archive"
@@ -44,9 +68,35 @@ export function SylhetOfficeArchive() {
           "Archive notices do not show current power status.",
         )}
       </p>
+      <div className="office-archive-controls">
+        <input
+          type="search"
+          className="office-archive-search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder={l(
+            "নোটিশ, বিভাগ বা ফিডার খুঁজুন…",
+            "Filter notices, divisions or feeders…",
+          )}
+          aria-label={l("আর্কাইভ নোটিশ খুঁজুন", "Filter archived notices")}
+        />
+        <button
+          type="button"
+          className="btn office-archive-filter"
+          aria-pressed={outageOnly}
+          onClick={() => setOutageOnly((prev) => !prev)}
+        >
+          {outageOnly
+            ? l("শুধু বিদ্যুৎ বন্ধের নোটিশ ✓", "Outage notices only ✓")
+            : l("শুধু বিদ্যুৎ বন্ধের নোটিশ", "Outage notices only")}
+        </button>
+      </div>
       <div className="office-notice-grid">
-        {archive.offices.map((office) => (
-          <details key={office.id}>
+        {filteredOffices.map((office) => (
+          <details
+            key={office.id}
+            open={Boolean(term) && office.items.length > 0}
+          >
             <summary>
               <strong>{l(names[office.id] ?? office.name, office.name)}</strong>
               <span className="office-notice-count">
@@ -62,10 +112,15 @@ export function SylhetOfficeArchive() {
               </p>
             ) : !office.items.length ? (
               <p>
-                {l(
-                  "প্রকাশ্য বোর্ডে নোটিশ পাওয়া যায়নি।",
-                  "No entries were found on the public board.",
-                )}
+                {outageOnly || term
+                  ? l(
+                      "এই ফিল্টারে কোনো নোটিশ পাওয়া যায়নি।",
+                      "No notices match this filter.",
+                    )
+                  : l(
+                      "প্রকাশ্য বোর্ডে নোটিশ পাওয়া যায়নি।",
+                      "No entries were found on the public board.",
+                    )}
               </p>
             ) : null}
             {!!office.items.length && (
