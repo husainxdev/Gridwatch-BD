@@ -599,11 +599,11 @@ export function NoticeBoard() {
           verified.find(
             (item) =>
               item.kind === "city_corporation" &&
-              /sylhet/i.test(item.name_en),
+              /sylhet/i.test(item.name_en ?? ""),
           ) ??
           verified.find(
             (item) =>
-              item.kind === "district" && /sylhet/i.test(item.name_en),
+              item.kind === "district" && /sylhet/i.test(item.name_en ?? ""),
           ) ??
           verified[0];
         if (preferred) {

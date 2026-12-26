@@ -1415,13 +1415,17 @@ body:has(#gw[data-theme="dark"]),
   border-radius: 8px;
   text-decoration: none;
 }
-#gw :is(.site-menu-popup nav a, .site-menu-more > a):not([aria-current="page"]):hover {
+#gw
+  :is(.site-menu-popup nav a, .site-menu-more > a):not(
+    [aria-current="page"]
+  ):hover {
   background: var(--surface-muted);
   color: var(--text);
 }
 #gw :is(.site-menu-popup nav a, .site-menu-more > a)[aria-current="page"],
 #gw :is(.site-menu-popup nav a, .site-menu-more > a)[aria-current="page"]:hover,
-#gw :is(.site-menu-popup nav a, .site-menu-more > a)[aria-current="page"]:focus-visible {
+#gw
+  :is(.site-menu-popup nav a, .site-menu-more > a)[aria-current="page"]:focus-visible {
   background: var(--pill-active-bg);
   color: var(--pill-active-text);
   font-weight: 600;
