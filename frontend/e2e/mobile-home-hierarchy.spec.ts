@@ -52,7 +52,13 @@ for (const width of [360, 375, 390, 430]) {
       const card = page.locator("#area-status-view");
       const report = card.locator(".report-actions > button");
       const utility = card.locator(".home-status-utilities > button");
-      await expect(card.getByText("LIVE", { exact: true })).toBeVisible();
+      await expect(card.getByText("LIVE", { exact: true })).toHaveCount(0);
+      await expect(card.locator(".verdict-live-badge")).toHaveText(
+        "যাচাই হয়নি",
+      );
+      await expect(card.locator("[data-provenance]")).toContainText(
+        "সরকারি নোটিশ নেই",
+      );
       await expect(card.locator(".verdict-sylhet-clock")).toBeVisible();
       await expect(card.locator(".verdict-bridge-silhouette")).toBeAttached();
       await expect(page.locator(".verdict-divider-orbit")).toHaveCount(0);
