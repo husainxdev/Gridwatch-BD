@@ -1,5 +1,7 @@
 "use client";
-import { useState } from "react";
+import { bst } from "./verdict/status-summary";
+import { weatherStatus } from "./weather-status";
+import { useEffect, useState } from "react";
 import { LuCloudRain, LuCloudLightning, LuExternalLink } from "react-icons/lu";
 import { usePageRevision } from "./navigation";
 import { useLabels } from "./verdict/Controls";
@@ -10,7 +12,15 @@ export default function Weather() {
   const { en, l, num } = useLabels();
   const [retry, setRetry] = useState(0);
   const revision = usePageRevision();
-  const { data, loading, received } = useWeatherForecast(revision + retry);
+  const { data, loading, received, failed } = useWeatherForecast(
+    revision + retry,
+  );
+  const [now, setNow] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 15000);
+    return () => clearInterval(timer);
+  }, []);
+  const stale = weatherStatus(received, failed, now) === "stale";
   const start = Math.floor(received / hour) * hour;
   const rows = data.filter(
     (item) => item.time >= start && item.time < start + 24 * hour,
@@ -45,7 +55,24 @@ export default function Weather() {
         </div>
       </PageBanner>
       <Surface className="panel" aria-busy={loading}>
-        {loading ? (
+        {!!received && (
+          <p role="status">
+            {l("শেষ যাচাই", "Last checked")} ·{" "}
+            {bst(new Date(received).toISOString(), en)}{" "}
+            {stale && (
+              <>
+                {l("পুরোনো তথ্য", "Stale")}{" "}
+                <Button
+                  disabled={loading}
+                  onClick={() => setRetry((v) => v + 1)}
+                >
+                  {l("আবার চেষ্টা করুন", "Retry")}
+                </Button>
+              </>
+            )}
+          </p>
+        )}
+        {loading && !rows.length ? (
           <p role="status">{l("পূর্বাভাস আসছে…", "Loading forecast…")}</p>
         ) : !rows.length ? (
           <div role="status" className="inline-actions">

@@ -113,6 +113,8 @@ const returnRoutes = new Set([
   "/privacy",
   "/areas",
   "/tools",
+  "/services",
+  "/weather",
 ]);
 export function safeReturnPath(value: string | null): string {
   if (

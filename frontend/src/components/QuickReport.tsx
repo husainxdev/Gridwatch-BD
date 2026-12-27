@@ -17,6 +17,8 @@ import { SkeletonLine } from "./Skeleton";
 import { AreaControl } from "./AreaControl";
 import { useCommunityFreshness } from "./LiveAreaStatus";
 
+import { preview, correction } from "../report-preview";
+import { bst } from "../verdict/status-summary";
 type ReportKind = "power_off" | "power_back" | "still_off" | "fluctuating";
 
 type Pulse = { recent: CommunitySummary; without_power_by_interval: number[] };
@@ -182,11 +184,45 @@ function ReportPanel({
   const pulseFresh = useCommunityFreshness(recent, pulse.stale);
   const buckets = pulse.data?.without_power_by_interval ?? [];
 
+  const [draft, setDraft] = useState<ReturnType<typeof preview> | null>(null);
+  function stage(kind: ReportKind) {
+    if (!area) return;
+    setError("");
+    setLocalReport("");
+    setDraft(preview(area.id, kind, Date.now()));
+  }
   if (inline) {
     const fluctuating = heroStatus === "on";
     const disabled = loading || checking || busy !== null;
+    const en = locale === "en";
+    const current = receipt?.location_id === area?.id ? receipt : null;
+    const opposite = current && correction(current.kind);
+    function confirmDraft() {
+      if (!area || !draft || draft.area !== area.id || disabled) return;
+      setDraft(null);
+      if (draft.kind !== "fluctuating") {
+        void send(draft.kind);
+        return;
+      }
+      setReceipt(null);
+      setError("");
+      try {
+        localStorage.setItem("gridwatch-fluctuation:" + area.id, draft.time);
+        setLocalReport(
+          locale === "bn"
+            ? "ওঠানামার তথ্য এই ডিভাইসে রাখা হয়েছে। কমিউনিটির ভোট অপরিবর্তিত।"
+            : "Fluctuation recorded on this device. Community votes are unchanged.",
+        );
+      } catch {
+        setError(
+          locale === "bn"
+            ? "এই ডিভাইসে তথ্য রাখা যায়নি।"
+            : "Could not save on this device.",
+        );
+      }
+    }
     const feedback =
-      error || localReport || (receipt && t("রিপোর্ট জমা হয়েছে"));
+      error || localReport || (current && t("রিপোর্ট জমা হয়েছে"));
     return (
       <>
         {(
@@ -204,7 +240,7 @@ function ReportPanel({
             onClick={(e) => {
               if (onChooseConnection) return onChooseConnection();
               if (!area) return open(e.currentTarget);
-              void send(kind);
+              stage(kind);
             }}
           >
             <Icon size={19} aria-hidden />
@@ -220,28 +256,10 @@ function ReportPanel({
             if (onChooseConnection) return onChooseConnection();
             if (!area) return open(e.currentTarget);
             if (!fluctuating) {
-              void send(user ? "still_off" : "power_off", "still_off");
+              stage(user ? "still_off" : "power_off");
               return;
             }
-            setReceipt(null);
-            setError("");
-            try {
-              localStorage.setItem(
-                "gridwatch-fluctuation:" + area.id,
-                new Date().toISOString(),
-              );
-              setLocalReport(
-                locale === "bn"
-                  ? "ওঠানামার তথ্য এই ডিভাইসে রাখা হয়েছে। কমিউনিটির ভোট অপরিবর্তিত।"
-                  : "Fluctuation recorded on this device. Community votes are unchanged.",
-              );
-            } catch {
-              setError(
-                locale === "bn"
-                  ? "এই ডিভাইসে তথ্য রাখা যায়নি।"
-                  : "Could not save on this device.",
-              );
-            }
+            stage("fluctuating");
           }}
         >
           {fluctuating ? (
@@ -259,9 +277,53 @@ function ReportPanel({
                 ? "এখনো আসেনি"
                 : "Still out"}
         </button>
-        {feedback && (
+        {area && draft?.area === area.id && (
+          <div className="report-result" style={{ gridColumn: "1 / -1" }}>
+            <p role="status">
+              {placeLabel(area.name_bn, area.name_en)} ·{" "}
+              {t(
+                {
+                  power_back: "বিদ্যুৎ আছে",
+                  power_off: "বিদ্যুৎ নেই",
+                  still_off: "এখনো আসেনি",
+                  fluctuating: "বারবার যাচ্ছে-আসছে",
+                }[draft.kind],
+              )}{" "}
+              · {en ? "Preview time" : "প্রিভিউ সময়"} {bst(draft.time, en)}
+            </p>
+            <button type="button" disabled={disabled} onClick={confirmDraft}>
+              {draft.kind === "fluctuating"
+                ? en
+                  ? "Save on device"
+                  : "ডিভাইসে রাখুন"
+                : en
+                  ? "Confirm & send"
+                  : "নিশ্চিত করে পাঠান"}
+            </button>
+            <button type="button" onClick={() => setDraft(null)}>
+              {en ? "Cancel" : "বাতিল"}
+            </button>
+          </div>
+        )}
+        {feedback && !draft && (
           <p className="report-result" role="status">
-            {feedback}
+            {feedback}{" "}
+            {current && (
+              <>
+                {bst(current.observed_at, en)}{" "}
+                {opposite && (
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => stage(opposite)}
+                  >
+                    {en
+                      ? "Correct with a new report"
+                      : "নতুন রিপোর্ট দিয়ে সংশোধন"}
+                  </button>
+                )}
+              </>
+            )}
           </p>
         )}
       </>
