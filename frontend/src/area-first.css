@@ -606,7 +606,7 @@
   gap: 8px;
 }
 #gw #electricity-overview :is(summary, .trend-controls button) {
-  min-height: 44px;
+  min-height: 48px;
 }
 #gw main #sylhet-neighborhood-map {
   background: var(--grid-card);
