@@ -467,12 +467,12 @@ export function CivicShell({ children }: { children: ReactNode }) {
                         ),
                       },
                       {
-                        to: services + (area ? "&" : "?") + "section=reports",
-                        Icon: LuActivity,
-                        title: l("এলাকার মানুষের রিপোর্ট", "Community reports"),
+                        to: "/sources",
+                        Icon: LuShield,
+                        title: l("তথ্যের উৎস", "Data sources"),
                         caption: l(
-                          "স্থানীয় তথ্য, সরকারি নয়",
-                          "Local reports, not official",
+                          "যাচাই ও সীমাবদ্ধতা",
+                          "Verification and limitations",
                         ),
                       },
                     ].map(({ to, Icon, title, caption }) => (
