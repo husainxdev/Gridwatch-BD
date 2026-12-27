@@ -1,3 +1,4 @@
+import timers from "node:timers/promises";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { verifyProduction } from "./verify-production.mjs";
@@ -68,4 +69,122 @@ test("only the current checked main merge can pass", async () => {
     mutate(state);
     await assert.rejects(verifyProduction(sha, state.read));
   }
+});
+
+function timeline(states) {
+  const f = fixture();
+  const delays = [];
+  let time = 0;
+  const read = async (path) => {
+    if (!path.startsWith("/actions/workflows/")) return f.read(path);
+    assert.equal(
+      path,
+      "/actions/workflows/checks.yml/runs?branch=main&event=push&head_sha=" +
+        sha +
+        "&per_page=1",
+    );
+    const state = states.length > 1 ? states.shift() : states[0];
+    if (state instanceof Error) throw state;
+    return { workflow_runs: state === null ? [] : [{ ...f.run, ...state }] };
+  };
+  const options = {
+    waitForChecks: true,
+    now: () => time,
+    pause: async (ms) => {
+      assert.ok(ms > 0 && ms <= 90_000);
+      delays.push(ms);
+      time += ms;
+    },
+  };
+  return {
+    ...f,
+    delays,
+    options,
+    verify: () => verifyProduction(sha, read, options),
+  };
+}
+const queued = { status: "queued", conclusion: null };
+const running = { status: "in_progress", conclusion: null };
+
+test("Vercel waits through registration and a long push run, then checks every job", async () => {
+  const t = timeline([null, queued, ...Array(10).fill(running), {}]);
+  assert.equal(await t.verify(), "run-42");
+  assert.ok(t.delays.reduce((a, b) => a + b, 0) > 748000);
+  const bad = timeline([running, {}]);
+  bad.jobs.pop();
+  await assert.rejects(bad.verify(), /Missing or unsuccessful/);
+});
+
+test("missing and pending runs time out with bounded polling", async () => {
+  for (const state of [null, running]) {
+    const t = timeline([state]);
+    await assert.rejects(t.verify(), /Timed out/);
+    assert.equal(
+      t.delays.reduce((a, b) => a + b, 0),
+      1500000,
+    );
+    assert.ok(t.delays.length < 25);
+  }
+});
+
+test("never retry terminal, ambiguous, mismatched or unavailable evidence", async () => {
+  for (const state of [
+    { conclusion: "failure" },
+    { conclusion: "cancelled" },
+    { conclusion: "skipped" },
+    { status: "unknown", conclusion: null },
+    { ...queued, head_sha: "b".repeat(40) },
+    { ...running, event: "pull_request" },
+    { ...running, path: "another.yml" },
+    { ...running, head_branch: "other" },
+    { ...running, conclusion: "failure" },
+    new Error("GitHub verification failed: 403"),
+  ]) {
+    const t = timeline([state, {}]);
+    await assert.rejects(t.verify());
+    assert.deepEqual(t.delays, []);
+  }
+});
+test("reject a moving main, changed attempt or replaced run", async () => {
+  const t = timeline([queued, {}]);
+  t.options.pause = async () => {
+    t.main.object.sha = "b".repeat(40);
+  };
+  await assert.rejects(t.verify(), /current main/);
+  for (const changed of [{ run_attempt: 2 }, { id: 43 }, running]) {
+    await assert.rejects(
+      timeline([queued, {}, changed]).verify(),
+      /Checks changed/,
+    );
+  }
+});
+
+test("production prebuild waits on Vercel while previews make no GitHub requests", async (t) => {
+  const previous = process.env;
+  process.env = {
+    VERCEL: "1",
+    VERCEL_ENV: "preview",
+    VERCEL_GIT_COMMIT_REF: "main",
+    VERCEL_GIT_COMMIT_SHA: sha,
+  };
+  t.after(() => {
+    process.env = previous;
+  });
+  const f = fixture();
+  let polls = 0;
+  const fetch = t.mock.method(globalThis, "fetch", async (url) => {
+    const path = url.slice(
+      ("https://api.github.com/repos/" + repo.full_name).length,
+    );
+    if (path.startsWith("/actions/workflows/") && ++polls === 1)
+      return Response.json({ workflow_runs: [] });
+    return Response.json(await f.read(path));
+  });
+  await import("./production-build.mjs?preview");
+  assert.equal(fetch.mock.callCount(), 0);
+  process.env.VERCEL_ENV = "production";
+  const sleep = t.mock.method(timers, "setTimeout", async () => {});
+  await import("./production-build.mjs?production");
+  assert.equal(sleep.mock.callCount(), 1);
+  assert.equal(polls, 3);
 });
