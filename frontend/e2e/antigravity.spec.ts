@@ -26,7 +26,9 @@ test("neighborhood selection updates status and keeps report controls visible", 
     await expect(
       panels.locator("#schedule-panel, .nearby-place-columns"),
     ).toHaveCount(0);
-    await expect(panels.locator('a[href="/notices"]')).toBeVisible();
+    await expect(
+      panels.locator('a[href="/notices?neighborhood=Tilagor"]'),
+    ).toBeVisible();
     await expect(panels.locator('a[href="/areas"]')).toBeVisible();
     for (const section of await sections.all())
       await expect(section).toBeVisible();
