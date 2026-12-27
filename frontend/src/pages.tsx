@@ -690,13 +690,21 @@ function DayButton({
   choose: () => void;
 }) {
   const result = usePolling<NoticePage>(
-    "/api/notices?page_size=1&" + noticeQuery(area, date, office, search, view),
+    !area || !date
+      ? null
+      : "/api/notices?page_size=1&" +
+          noticeQuery(area, date, office, search, view),
     "public",
   );
   const { locale } = useLanguage();
   return (
-    <Button type="button" aria-pressed={selected} onClick={choose}>
-      {label} · {date} (
+    <Button
+      type="button"
+      disabled={!area || !date}
+      aria-pressed={selected}
+      onClick={choose}
+    >
+      {label} · {date || "————–——–——"} (
       {result.error || result.stale
         ? "—"
         : (result.data?.total.toLocaleString(locale) ?? "…")}
@@ -757,17 +765,17 @@ function NoticeResults({ area, waiting }: { area: string; waiting: boolean }) {
         <p className="hint notice-explainer">
           {t("ঘোষিত সময়সূচি বাস্তব বিদ্যুৎ বন্ধ বা ফেরার প্রমাণ নয়।")}
         </p>
-        {area && !waiting && clock && (
+        {(waiting || area) && (
           <div className="inline-actions">
             <span>
               {en
                 ? "Notice count · Asia/Dhaka (BST)"
                 : "নোটিশ সংখ্যা · বাংলাদেশ সময় (BST)"}
             </span>
-            {dhakaDays(clock).map((date, index) => (
+            {(clock ? dhakaDays(clock) : ["", ""]).map((date, index) => (
               <DayButton
-                key={date}
-                area={area}
+                key={index}
+                area={waiting ? "" : area}
                 date={date}
                 label={
                   index ? (en ? "Tomorrow" : "আগামীকাল") : en ? "Today" : "আজ"

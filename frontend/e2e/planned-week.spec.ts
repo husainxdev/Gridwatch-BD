@@ -208,7 +208,9 @@ test("day button sends the selected area, date and announced filter; clear remov
   await expect(page.getByText(noticeTitle, { exact: true })).toBeVisible();
   await expect(page).toHaveURL(/schedule_day=2026-12-21/);
   const selected = noticeQueries.find(
-    (query) => query.get("schedule_day") === selectedDate,
+    (query) =>
+      query.get("include_schedule") === "true" &&
+      query.get("schedule_day") === selectedDate,
   );
   expect(selected?.get("schedule_view")).toBe("announced");
   expect(selected?.get("location_id")).toBe(areaId);
