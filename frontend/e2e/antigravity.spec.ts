@@ -4,6 +4,12 @@ import { expect, test } from "@playwright/test";
 test("neighborhood selection updates status and keeps report controls visible", async ({
   page,
 }) => {
+  await page.route("**/api/home-summary", (route) =>
+    route.fulfill({ json: { verified_areas: 1, verified_notices: null } }),
+  );
+  await page.route("**/api/notices?**", (route) =>
+    route.fulfill({ json: { items: [], total: 0 } }),
+  );
   await page.goto("/");
   const tilagor = /টিলাগ|Tilag/i;
   const chip = page
@@ -18,6 +24,14 @@ test("neighborhood selection updates status and keeps report controls visible", 
   ).toBeVisible();
   await expect(hero.locator(".report-actions .btn-report")).toHaveCount(3);
 
+  await expect(
+    page.locator('main a[href="/notices?neighborhood=Tilagor"]'),
+  ).toHaveCount(1);
+  await expect(
+    page.locator(
+      'main a[href="/services?section=reports&neighborhood=Tilagor"]',
+    ),
+  ).toBeVisible();
   const panels = page.locator(".bottom-grid");
   for (const width of [320, 375, 768, 1440, 1920]) {
     await page.setViewportSize({ width, height: 920 });
@@ -202,4 +216,26 @@ test("area directory panels stay separate and account forms stay centered", asyn
       ).toBeLessThan(2);
     }
   }
+});
+
+test("notice access survives a failed summary and notice refresh", async ({
+  page,
+}) => {
+  for (const path of ["home-summary", "notices?**"])
+    await page.route("**/api/" + path, (route) =>
+      route.fulfill({ status: 503, json: {} }),
+    );
+  await page.goto("/");
+  await page
+    .getByRole("navigation", { name: /এলাকা নির্বাচন|Choose area/ })
+    .getByRole("button", { name: /টিলাগ|Tilag/i })
+    .click();
+  await expect(
+    page
+      .locator(".coverage-summary")
+      .getByRole("button", { name: /আবার চেষ্টা করুন|Retry/ }),
+  ).toBeVisible();
+  await expect(
+    page.locator('main a[href="/notices?neighborhood=Tilagor"]'),
+  ).toBeVisible();
 });

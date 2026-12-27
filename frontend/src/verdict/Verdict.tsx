@@ -263,6 +263,7 @@ export default function Verdict({
     checked,
     en,
   );
+  const showCoverage = !failed || sample || !!summary;
   const route = (path: string) =>
     areaRoute(
       path,
@@ -683,9 +684,11 @@ export default function Verdict({
           )}
           {(neighborhood || area) && !sample && (
             <>
-              <Link to={route("/notices")}>
-                {l("বিদ্যুৎ অফিসের নোটিশ দেখুন", "See utility notices")}
-              </Link>
+              {!showCoverage && (
+                <Link to={route("/notices")}>
+                  {l("বিদ্যুৎ অফিসের নোটিশ দেখুন", "See utility notices")}
+                </Link>
+              )}
               <Link to={route("/services?section=reports")}>
                 {l("রিপোর্ট", "Reports")}
               </Link>
@@ -742,7 +745,7 @@ export default function Verdict({
               </button>
             </div>
           )}
-          {(!failed || sample || summary) && (
+          {showCoverage && (
             <div className="coverage-metrics">
               <Link to="/areas">
                 <span>{l("যাচাই করা এলাকা", "Verified areas")}</span>
