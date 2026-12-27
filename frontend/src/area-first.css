@@ -1,0 +1,529 @@
+/* Shared shell and area dashboard */
+:root,
+#gw {
+  --grid-accent: #00675e;
+  --grid-ink: #102f46;
+  --grid-muted: #435f70;
+  --grid-page: #eff5f7;
+  --grid-card: #fff;
+  --grid-line: #ccdde3;
+  --grid-tint: #dff4ef;
+}
+:root[data-theme="dark"],
+#gw[data-theme="dark"] {
+  --grid-accent: #73e3cf;
+  --grid-ink: #f0f9ff;
+  --grid-muted: #bfd4df;
+  --grid-page: #091823;
+  --grid-card: #122b3b;
+  --grid-line: #345467;
+  --grid-tint: #153f44;
+}
+:root[data-theme] .site-backdrop,
+#gw .app-shell,
+#gw[data-theme] {
+  background: var(--grid-page);
+}
+:root #gw .topbar.site-header {
+  background: var(--grid-card);
+  border-bottom: 1px solid var(--grid-line);
+}
+:root
+  #gw
+  .site-header
+  .brand
+  :is(
+    .topbar-gridwatch-mark,
+    .topbar-gridwatch-grid,
+    .topbar-gridwatch-accent,
+    .topbar-gridwatch-wordmark
+  ) {
+  color: var(--grid-accent);
+  font-style: normal;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+#gw .grid-nav {
+  display: none;
+}
+@media (min-width: 1000px) {
+  #gw .grid-nav:not([hidden]) {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+}
+#gw .grid-nav a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  color: var(--grid-muted);
+  font-weight: 700;
+  text-decoration: none;
+}
+#gw .grid-nav a:is([aria-current="page"], :hover) {
+  background: var(--grid-tint);
+  color: var(--grid-accent);
+}
+#gw main.container {
+  color: var(--grid-ink);
+}
+:root:not([data-theme="dark"]) #gw main .verdict-page-head .page-title,
+:root:not([data-theme="dark"]) #gw main #area-status-view .hero-headline {
+  background-image: linear-gradient(110deg, #123750, #00665a);
+}
+#gw main .verdict-page-head .page-sub {
+  color: var(--grid-muted);
+}
+:root #gw main .area-pills .area-pill.neighborhood-pill:not(.active) {
+  background: var(--grid-card);
+  border: 1px solid var(--grid-line);
+  color: var(--grid-ink);
+  box-shadow: none;
+}
+:root #gw main .area-pills .area-pill.neighborhood-pill:hover {
+  border-color: var(--grid-accent);
+}
+#gw .area-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-block: 18px;
+}
+@media (min-width: 1000px) {
+  #gw .area-feature {
+    grid-template-columns: minmax(0, 2fr) minmax(282px, 1fr);
+    gap: 20px;
+  }
+}
+:root #gw main .area-feature #area-status-view.home-status-card[data-status],
+#gw .schedule-brief,
+#gw main .bottom-grid :is(.coverage-summary, #electricity-overview .panel) {
+  margin: 0;
+  min-width: 0;
+  border: 1px solid var(--grid-line);
+  border-radius: 22px;
+  background: var(--grid-card);
+  box-shadow: 0 6px 22px #07273909;
+}
+:root #gw main .area-feature #area-status-view.home-status-card[data-status] {
+  background-image: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--grid-accent) 7%, transparent),
+    transparent 70%
+  );
+}
+#gw main #area-status-view .verdict-live-badge {
+  color: var(--grid-accent);
+  font-size: 0.87rem;
+}
+#gw #area-status-view .verdict-status-line {
+  color: var(--grid-ink);
+}
+#gw #area-status-view .report-actions .btn-report {
+  border: 1px solid var(--grid-line);
+  color: var(--grid-ink);
+  background: var(--grid-card);
+}
+#gw #area-status-view .report-actions .btn-report:hover {
+  background: var(--grid-tint);
+  border-color: var(--grid-accent);
+}
+#gw .schedule-brief {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: clamp(18px, 2vw, 28px);
+  overflow-wrap: anywhere;
+  color: var(--grid-ink);
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+#gw .schedule-brief h2 {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 0;
+  width: 100%;
+  font-size: 1.35rem;
+  line-height: 1.4;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--grid-line);
+}
+#gw .schedule-brief h2 svg {
+  color: var(--grid-accent);
+  flex: none;
+}
+#gw .schedule-brief p {
+  margin: 0;
+}
+#gw .schedule-brief small {
+  color: var(--grid-muted);
+  font-size: 0.9rem;
+}
+#gw .schedule-brief a {
+  color: var(--grid-accent);
+  font-weight: 700;
+}
+#gw .schedule-brief .schedule-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 18px;
+  min-height: 48px;
+  width: 100%;
+  border-radius: 12px;
+  margin-top: auto;
+  background: var(--grid-accent);
+  color: var(--grid-card);
+  text-decoration: none;
+}
+#gw .schedule-brief .schedule-action:hover {
+  text-decoration: underline;
+}
+#gw main .bottom-grid {
+  gap: 20px;
+}
+#gw main .bottom-grid .coverage-metrics a {
+  background: var(--grid-tint);
+  color: var(--grid-ink);
+  border-radius: 14px;
+}
+:root[data-theme] #gw[data-theme] #emergency-contact.site-footer {
+  grid-template-columns: minmax(0, 1200px);
+  justify-content: center;
+  background: var(--grid-card);
+  border-top: 1px solid var(--grid-line);
+  margin-top: 32px;
+  padding-block: 28px 14px;
+  --violet-accent: var(--grid-accent);
+}
+:root[data-theme] #gw[data-theme] #emergency-contact .footer-outline-brand {
+  font-size: clamp(1.5rem, 4vw, 3rem);
+  color: var(--grid-accent);
+  -webkit-text-fill-color: currentColor;
+  -webkit-text-stroke: 0;
+  font-style: normal;
+}
+:root[data-theme]
+  #gw[data-theme]
+  #emergency-contact
+  :is(.footer-call, .footer-resource-grid a) {
+  border: 1px solid var(--grid-line);
+  background: var(--grid-page);
+  color: var(--grid-ink);
+  border-radius: 12px;
+}
+:root #gw :is(a, button, input, summary, select):focus-visible {
+  outline: 3px solid var(--grid-accent);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  #gw :is(.area-feature, .grid-nav, .area-pills, .site-footer) * {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* Account access */
+#gw .guest-access {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+#gw .guest-access a,
+#gw .account-avatar,
+#gw #account-popup button,
+#gw .account-profile button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 12px;
+  color: var(--grid-accent);
+  background: var(--grid-tint);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  border: 0;
+}
+#gw .guest-access a:last-child,
+#gw .account-avatar,
+#gw .account-profile button {
+  background: var(--grid-accent);
+  color: var(--grid-card);
+}
+#gw .account-avatar {
+  width: 40px;
+  padding: 0;
+  border-radius: 50%;
+}
+#gw #account-popup,
+#gw dialog.account-profile {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(380px, calc(100vw - 32px));
+  max-height: 85dvh;
+  overflow: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding: 24px;
+  border: 1px solid var(--grid-line);
+  border-radius: 20px;
+  box-shadow: 0 16px 64px #00192638;
+  background: var(--grid-card);
+  color: var(--grid-ink);
+  text-align: start;
+}
+#gw #account-popup {
+  inset: 74px max(12px, calc((100vw - 1180px) / 2)) auto auto;
+  margin: 0;
+  width: min(246px, 92vw);
+  padding: 16px;
+}
+#gw #account-popup button,
+#gw .account-profile button {
+  width: 100%;
+  margin-top: 10px;
+}
+#gw #account-popup button:hover,
+#gw .guest-access a:hover {
+  text-decoration: underline;
+}
+#gw dialog.account-profile::backdrop {
+  background: #041c2db3;
+}
+#gw .account-profile dt {
+  margin-top: 15px;
+  font-size: 0.9rem;
+  color: var(--grid-muted);
+}
+#gw .account-profile dd {
+  margin: 4px 0 18px;
+  font-weight: 700;
+}
+#gw #main .auth-portal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 30px;
+  max-width: 1040px;
+  padding-block: clamp(12px, 4vw, 56px);
+  align-items: center;
+}
+#gw #main .auth-portal .auth-showcase {
+  display: none;
+}
+@media (min-width: 900px) {
+  #gw #main .auth-portal {
+    grid-template-columns: 1fr 1fr;
+    gap: 5%;
+  }
+  #gw #main .auth-portal .auth-showcase {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--grid-ink);
+  }
+}
+#gw .grid-neighborhood {
+  aspect-ratio: 480/290;
+  background: url("/grid-neighborhood.svg") center/contain no-repeat;
+  margin-bottom: 24px;
+}
+#gw #main .auth-feature-list {
+  list-style: none;
+  padding: 0;
+}
+#gw #main .auth-feature-list li {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+#gw #main .auth-feature-list li div {
+  display: grid;
+  gap: 3px;
+}
+#gw #main .auth-feature-icon {
+  display: grid;
+  place-items: center;
+  background: var(--grid-tint);
+  color: var(--grid-accent);
+  border-radius: 12px;
+  min-width: 44px;
+  height: 44px;
+}
+#gw #main .auth-portal > .panel {
+  min-width: 0;
+  padding: clamp(16px, 3vw, 38px);
+  border: 1px solid var(--grid-line);
+  border-radius: 24px;
+  background: var(--grid-card);
+  color: var(--grid-ink);
+  box-shadow: 0 10px 42px #092d4210;
+}
+#gw #main .auth-portal :is(h1, h2, label, strong) {
+  color: var(--grid-ink);
+}
+#gw #main .auth-portal .input {
+  border: 1px solid var(--grid-line);
+  border-radius: 12px;
+  background: var(--grid-page);
+  color: var(--grid-ink);
+}
+#gw #main .auth-portal .btn-primary {
+  background: var(--grid-accent);
+  color: var(--grid-card);
+  border-radius: 12px;
+  border-color: transparent;
+}
+#gw #main .auth-portal .auth-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+#gw #main .auth-links a {
+  color: var(--grid-accent);
+  font-weight: 700;
+  text-decoration: underline;
+}
+@media (max-width: 1199px) {
+  #gw .grid-nav:not([hidden]) {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  #gw .guest-access a {
+    font-size: 0.82rem;
+    padding: 4px 7px;
+    white-space: nowrap;
+  }
+  #gw .guest-access {
+    gap: 4px;
+  }
+  #gw .topbar-inner:has(.guest-access) .brand .brand-name {
+    display: none;
+  }
+
+  #gw .topbar-inner:has(.account-avatar) .brand .brand-name {
+    display: none;
+  }
+}
+:root[data-theme] #gw #main .auth-portal .panel h1 {
+  background: none;
+  -webkit-text-fill-color: var(--grid-ink);
+}
+#gw .account-avatar {
+  anchor-name: --avatar;
+}
+@supports (position-anchor: --avatar) {
+  #gw #account-popup {
+    position-anchor: --avatar;
+    top: calc(anchor(bottom) + 12px);
+    right: clamp(12px, anchor(right), calc(100vw - 260px));
+  }
+}
+#gw #main .auth-portal > .panel h1 {
+  font-size: clamp(1.55rem, 2.25vw, 2rem);
+  line-height: 1.3;
+  margin: 0 0 20px;
+}
+#gw #main .auth-portal .auth-methods {
+  gap: 0;
+  border-bottom: 1px solid var(--grid-line);
+  margin: 0 0 22px;
+}
+#gw #main .auth-portal .auth-methods .btn {
+  min-height: 44px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  padding: 6px;
+  color: var(--grid-muted);
+}
+#gw #main .auth-portal .auth-methods .btn[aria-pressed="true"] {
+  border-bottom-color: var(--grid-accent);
+  color: var(--grid-accent);
+  font-weight: 800;
+}
+#gw #main .auth-portal .password-control {
+  position: relative;
+}
+#gw #main .auth-portal .password-control input {
+  padding-right: 52px;
+}
+#gw #main .auth-portal .password-control .btn {
+  position: absolute;
+  right: 2px;
+  padding: 0;
+  width: 44px;
+  min-height: 44px;
+  background: transparent;
+  color: var(--grid-muted);
+  box-shadow: none;
+  border: 0;
+}
+#gw #main .auth-portal .auth-guest.btn {
+  background: transparent;
+  border: 0;
+  color: var(--grid-accent);
+  box-shadow: none;
+  min-height: 40px;
+  margin: 8px 0 0;
+  font-size: 0.95rem;
+  text-decoration: underline;
+}
+#gw #main .auth-portal .auth-links {
+  border-top: 1px solid var(--grid-line);
+  padding-top: 16px;
+  margin-top: 16px;
+  gap: 8px;
+  font-size: 0.93rem;
+}
+#gw #main .auth-portal .auth-feature-list {
+  display: grid;
+  gap: 18px;
+  margin: 18px 0 0;
+}
+#gw #main #gw #main .auth-portal .auth-feature-list li div span {
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+
+/* Authentication accents stay local to the two entry routes. */
+#gw[data-theme]:has(#main:is([data-page="/login"], [data-page="/register"])) {
+  --grid-accent: #1854c9;
+  --grid-ink: #102852;
+  --grid-muted: #405779;
+  --grid-page: #f3f7ff;
+  --grid-line: #d2def3;
+  --grid-tint: #e6efff;
+}
+#gw[data-theme="dark"]:has(
+    #main:is([data-page="/login"], [data-page="/register"])
+  ) {
+  --grid-accent: #91bcff;
+  --grid-ink: #eff5ff;
+  --grid-muted: #c3d3ee;
+  --grid-page: #09152c;
+  --grid-card: #112444;
+  --grid-line: #344f79;
+  --grid-tint: #193862;
+}
+#gw
+  #main:is([data-page="/login"], [data-page="/register"])
+  .auth-portal
+  .input {
+  border-color: var(--grid-muted);
+}
