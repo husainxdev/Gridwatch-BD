@@ -78,6 +78,8 @@ for (const width of [390, 1440]) {
       .locator(".report-actions")
       .getByRole("button", { name: "বিদ্যুৎ আছে", exact: true })
       .click();
+    await expect(page.locator(".report-result")).toContainText("BST");
+    await page.getByRole("button", { name: "নিশ্চিত করে পাঠান" }).click();
     expect((await response).ok()).toBe(true);
     await expect(page.locator(".report-result")).toContainText(
       "রিপোর্ট জমা হয়েছে",

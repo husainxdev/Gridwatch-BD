@@ -34,6 +34,7 @@ import {
   Actions,
   buildWhatsAppShareUrl,
   read,
+  store,
   Search,
   useLabels,
 } from "./Controls";
@@ -42,19 +43,25 @@ import { PgcbLiveBar } from "./PgcbLiveBar";
 import { pinnedAreas, placePinKey } from "./pins";
 import { CivicShell } from "../CivicShell";
 
+import { areaRoute, guestPlaceKey } from "../area-route-state";
+import {
+  shareText,
+  deriveAreaVerdict,
+  bst,
+  observation,
+  planned,
+  provenance,
+  tier,
+} from "./status-summary";
 type Reading = {
   on: number;
   off: number;
+  unique: number;
+  current: boolean;
   age?: number;
   lowConfidence: boolean;
 };
 type Vote = "on" | "off";
-function verdict(reading?: Reading) {
-  if (!reading || reading.lowConfidence || reading.on === reading.off)
-    return "unknown";
-  return reading.on > reading.off ? "on" : "off";
-}
-
 export default function Verdict({
   snapshot,
   fresh,
@@ -75,8 +82,9 @@ export default function Verdict({
   refreshing: boolean;
 }) {
   const { area, choose } = useSelectedArea();
-  const accountId = useSession().user?.id;
-  const [params] = useSearchParams();
+  const { user, checking } = useSession();
+  const accountId = user?.id;
+  const [params, setParams] = useSearchParams();
   const { en, l, name, num } = useLabels();
   const mapStage = useRef<HTMLDivElement>(null);
   const mapRequested = params.get("view") === "map";
@@ -123,19 +131,18 @@ export default function Verdict({
     neighborhood && sampleMode ? sampleAreas[neighborhood.en] : null;
   const forecast = useWeatherForecast(revision, !sample);
   const data = snapshot && snapshot.area.id === area?.id ? snapshot : null;
-  const community = fresh ? data?.community : undefined;
+  const community = data?.community;
+  const freshness = observation(
+    community,
+    now,
+    fresh && !failed && !!data?.available,
+  );
   const verifiedReading: Reading | undefined = community
     ? {
+        unique: community.unique_reporters,
+        current: freshness === "current",
         on: community.with_power,
         off: community.without_power,
-        age: community.latest_observed_at
-          ? Math.max(
-              0,
-              Math.floor(
-                (now - Date.parse(community.latest_observed_at)) / 60000,
-              ),
-            )
-          : undefined,
         lowConfidence: community.low_confidence,
       }
     : undefined;
@@ -153,6 +160,10 @@ export default function Verdict({
       : undefined;
 
   useEffect(() => {
+    if (!checking && !accountId && !deepLink && !sharedPlace && !sampleMode) {
+      const place = neighborhoods.find((p) => p.en === read(guestPlaceKey));
+      if (place) setLocality({ place, locationId: null });
+    }
     setPins(pinnedAreas(accountId));
     setPlacePins([]);
     try {
@@ -168,7 +179,7 @@ export default function Verdict({
     } catch {
       // The overview also works with unavailable browser storage.
     }
-  }, [accountId]);
+  }, [accountId, checking]);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 15000);
@@ -187,6 +198,8 @@ export default function Verdict({
     const entry = sampleAreas[place.en];
     const vote = votes[place.en];
     return {
+      current: true,
+      unique: entry.on + entry.off,
       on: entry.on + Number(vote === "on"),
       off: entry.off + Number(vote === "off"),
       age: vote === "on" || vote === "off" ? 0 : entry.age,
@@ -194,35 +207,68 @@ export default function Verdict({
     };
   }
   function selectNeighborhood(place: Neighborhood) {
-    setLocality({ place, locationId: deepLink });
+    if (!sampleMode && !accountId) store(guestPlaceKey, place.en);
+    if (!sampleMode) {
+      setParams(
+        (previous) => {
+          previous.delete("location_id");
+          previous.set("neighborhood", place.en);
+          return previous;
+        },
+        { replace: true },
+      );
+    }
+    setLocality({ place, locationId: sampleMode ? deepLink : null });
   }
   const hasConnection =
     !neighborhood || (!sample && verifiedPlace === neighborhood);
   const reading = neighborhood ? readingFor(neighborhood) : verifiedReading;
-  const state = verdict(reading);
+  const state = deriveAreaVerdict(reading);
   const total = (reading?.on ?? 0) + (reading?.off ?? 0);
   const agreeing = Math.max(reading?.on ?? 0, reading?.off ?? 0);
   const ratio = total ? agreeing / total : 0;
+  const level = tier(total, ratio);
   const confidence =
-    ratio >= 0.75 && total >= 10
+    level === "high"
       ? l("উচ্চ", "High")
-      : ratio >= 0.6 && total >= 5
+      : level === "medium"
         ? l("মাঝারি", "Medium")
         : l("কম", "Low");
+  const selected = hasConnection && !sample ? data : null;
+  const preview = !!sample || selected?.instance_mode === "demo";
+  const notice = planned(selected?.next_notice, selected?.schedules?.items[0]);
+  const stale = !!selected && freshness === "stale";
+  const observed = bst(selected?.community?.latest_observed_at, en);
+  const checked = bst(selected?.retrieved_at, en);
   const StatusIcon = state === "on" ? LuZap : LuZapOff;
   const BadgeIcon =
     state === "on" ? LuCheck : state === "off" ? LuCircleAlert : LuActivity;
-  const label = (value: ReturnType<typeof verdict>) =>
+  const label = (value: ReturnType<typeof deriveAreaVerdict>) =>
     value === "on"
-      ? l("বিদ্যুৎ আছে", "Power on")
+      ? l("রিপোর্ট অনুযায়ী বিদ্যুৎ আছে", "Power reported on")
       : value === "off"
-        ? l("বিদ্যুৎ নেই", "Power out")
+        ? l("রিপোর্ট অনুযায়ী বিদ্যুৎ নেই", "Power reported off")
         : l("নিশ্চিত তথ্য নেই", "Unconfirmed");
   const areaName = neighborhood
     ? l(neighborhood.bn, neighborhood.en)
     : area
       ? name(area)
       : l("সিলেট", "Sylhet");
+  const message = shareText(
+    areaName,
+    state,
+    preview,
+    stale,
+    observed,
+    checked,
+    en,
+  );
+  const route = (path: string) =>
+    areaRoute(
+      path,
+      hasConnection && !sample ? area?.id : undefined,
+      neighborhood?.en,
+    );
   const ageLabel = (age: number) =>
     age === 0
       ? l("এইমাত্র", "Just now")
@@ -232,7 +278,8 @@ export default function Verdict({
       point.time >= Math.floor(now / hour) * hour &&
       point.time < now + 2 * hour,
   );
-  const showWeather = sample || upcomingWeather.some(({ storm }) => storm);
+  const showWeather =
+    sample || (!forecast.failed && upcomingWeather.some(({ storm }) => storm));
   const justRefreshed = lastRefresh > 0 && now - lastRefresh < 3000;
   const chipStatuses = {
     on: l("বিদ্যুৎ আছে", "Power on"),
@@ -286,7 +333,7 @@ export default function Verdict({
         aria-label={l("এলাকা নির্বাচন", "Choose area")}
       >
         {orderedPlaces.map((place) => {
-          const status = verdict(readingFor(place));
+          const status = deriveAreaVerdict(readingFor(place));
           return (
             <button
               key={place.en}
@@ -354,39 +401,18 @@ export default function Verdict({
         </svg>
         <div className="hero-live-bar">
           <div className="live-pill verdict-status-heading">
-            {sample || data?.instance_mode === "demo" ? (
-              <span>{l("নমুনা", "Sample")}</span>
-            ) : (
-              <span className="verdict-live-badge">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <circle cx="12" cy="12" r="4.35" fill="currentColor" />
-                  <path d="M10.75 9.6v4.8l3.75-2.4Z" fill="white" />
-                  <g
-                    fill="none"
-                    stroke="currentColor"
-                    strokeLinecap="round"
-                    strokeWidth="1.6"
-                  >
-                    <path
-                      className="verdict-live-wave"
-                      d="M6.7 7.1a7.5 7.5 0 0 0 0 9.8m10.6-9.8a7.5 7.5 0 0 1 0 9.8"
-                    />
-                    <path
-                      className="verdict-live-wave verdict-live-wave-outer"
-                      d="M3.9 4.6a11.3 11.3 0 0 0 0 14.8m16.2-14.8a11.3 11.3 0 0 1 0 14.8"
-                    />
-                  </g>
-                </svg>
-                LIVE
-              </span>
-            )}
-            {reading?.age !== undefined ? (
+            <span className="verdict-live-badge">
+              {preview
+                ? l("নমুনা", "Sample")
+                : stale
+                  ? l("পুরোনো তথ্য", "Stale")
+                  : state === "unknown"
+                    ? l("যাচাই হয়নি", "Unverified")
+                    : l("সাম্প্রতিক রিপোর্ট", "Recent reports")}
+            </span>
+            {sample && reading?.age !== undefined && (
               <span>{ageLabel(reading.age)}</span>
-            ) : !fresh && data?.retrieved_at && !sample ? (
-              <span>
-                {l("শেষ আপডেট ", "Last update ") + shortTime(data.retrieved_at)}
-              </span>
-            ) : null}
+            )}
           </div>
           <button
             className="btn-refresh"
@@ -416,19 +442,45 @@ export default function Verdict({
             )}
           </div>
           <div className="hero-reading" role="status">
-            {(state !== "unknown" || total >= 3) && (
+            {provenance(preview, total > 0, !!notice, en).map((line) => (
+              <p key={line} data-provenance>
+                {line}
+              </p>
+            ))}
+            {observed && (
+              <div>
+                {l("পর্যবেক্ষণ", "Observed")} · {observed}
+              </div>
+            )}
+            {checked && (
+              <div>
+                {l("শেষ যাচাই", "Last checked")} · {checked}
+              </div>
+            )}
+            {(total > 0 || stale) && (
               <div className="hero-meta-row">
                 <span className={"status-chip " + state}>
                   <BadgeIcon size={16} aria-hidden />
                   {state === "on"
-                    ? l("স্বাভাবিক", "Normal")
+                    ? l("বিদ্যুৎ থাকার রিপোর্ট", "Reported on")
                     : state === "off"
-                      ? l("বিভ্রাট", "Outage")
+                      ? l("বিদ্যুৎ না থাকার রিপোর্ট", "Reported off")
                       : l("তথ্য কম", "Limited data")}
                 </span>
                 <span className="hero-consensus">
-                  {total < 3
-                    ? l("রিপোর্ট কম", "Too few reports")
+                  {state === "unknown"
+                    ? num(total) +
+                      l(" রিপোর্ট · ", " reports · ") +
+                      (stale
+                        ? l("পুরোনো তথ্য", "Stale")
+                        : total < 3 || (reading?.unique ?? 0) < 3
+                          ? l(
+                              "রিপোর্ট বা রিপোর্টকারী কম",
+                              "Too few reports or reporters",
+                            )
+                          : ratio < 0.6
+                            ? l("মতভেদ", "Mixed reports")
+                            : l("যাচাই হয়নি", "Unverified"))
                     : l(
                         `${num(total)} জনের মধ্যে ${num(agreeing)} জন একমত · নির্ভরযোগ্যতা ${confidence}`,
                         `${num(agreeing)} of ${num(total)} agree · Confidence ${confidence}`,
@@ -447,25 +499,21 @@ export default function Verdict({
                   )
                 : label(state)}
             </p>
-            <p
-              className="hero-desc"
-              hidden={!sample && (state === "unknown" || (!reading && !failed))}
-            >
-              {reading
-                ? l(
-                    "গত " +
-                      num(sample ? 30 : (community?.window_minutes ?? 30)) +
-                      " মিনিটের রিপোর্টের ভিত্তিতে",
-                    "Based on reports from the last " +
-                      num(sample ? 30 : (community?.window_minutes ?? 30)) +
-                      " minutes",
-                  )
-                : failed
-                  ? l(
-                      "তথ্য আনতে সমস্যা হয়েছে। আবার চেষ্টা করুন।",
-                      "Update failed. Try refreshing.",
-                    )
-                  : null}
+            <p className="hero-desc" hidden={!reading && !sample}>
+              {reading && total > 0 && !sample && (
+                <span>
+                  {l(
+                    `${num(total)} রিপোর্ট · ${num(reading.unique)} জন · আছে ${num(reading.on)}, নেই ${num(reading.off)}। `,
+                    `${num(total)} reports · ${num(reading.unique)} reporters · ${num(reading.on)} on, ${num(reading.off)} off. `,
+                  )}
+                </span>
+              )}
+              {reading &&
+                l(
+                  `${num(sample ? 30 : (community?.window_minutes ?? 30))} মিনিটে অন্তত ৩ জন ও ৩ রিপোর্ট। কম ৩–৪ ও মাঝারি ৫+ এর জন্য অন্তত ৬০% একমত, উচ্চ ১০+ ও অন্তত ৭৫%।`,
+                  `Within ${sample ? 30 : (community?.window_minutes ?? 30)} min, minimum 3 reporters and 3 reports. Low 3–4 and medium 5+ require ≥60% agreement. High requires 10+ and ≥75%.`,
+                )}
+              {failed && selected && l(" হালনাগাদ ব্যর্থ।", " Refresh failed.")}
               {sample && (
                 <span className="sample-caption">
                   {l("নমুনা তথ্য", "Sample data")}
@@ -510,8 +558,8 @@ export default function Verdict({
         >
           <p className="report-prompt" id="home-report-prompt">
             {l(
-              "আপনার বাসায় এখন কী অবস্থা? এক ট্যাপে জানান:",
-              "How is your connection? Report with one tap:",
+              "আপনার বাসার বর্তমান অবস্থা বাছুন",
+              "Choose your current connection status",
             )}
           </p>
           <div className="report-actions">
@@ -583,6 +631,7 @@ export default function Verdict({
           aria-label={l("এলাকার অন্যান্য কাজ", "More area actions")}
         >
           <Actions
+            message={message}
             neighborhood={neighborhood ?? undefined}
             sample={!!sample}
             key={neighborhood?.en ?? area?.id}
@@ -590,18 +639,36 @@ export default function Verdict({
             update={neighborhood ? setPlacePins : setPins}
           />
         </div>
+        {notice && (
+          <aside data-planned-notice="true">
+            <strong>{notice.title}</strong>
+            {"status_label" in notice &&
+              typeof notice.status_label === "string" && (
+                <p>{notice.status_label}</p>
+              )}
+            <p>
+              {bst(notice.starts_at, en)} – {bst(notice.ends_at, en)} ·{" "}
+              {notice.coverage_label}
+            </p>
+            {/^https?:\/\//i.test(notice.source_url) && (
+              <a href={notice.source_url}>
+                {l("মূল নোটিশ", "Official source")}
+              </a>
+            )}
+            <p>
+              {l(
+                "ঘোষিত সময় বর্তমান বিদ্যুৎ পরিস্থিতি নিশ্চিত করে না।",
+                "A planned schedule does not confirm live power status.",
+              )}
+            </p>
+          </aside>
+        )}
         <div className="verdict-area-notices">
           {(neighborhood || area) && (
             <a
               className="verdict-whatsapp-link"
               href={buildWhatsAppShareUrl({
-                areaLabel: neighborhood
-                  ? l(neighborhood.bn, neighborhood.en)
-                  : area
-                    ? name(area)
-                    : l("সিলেট", "Sylhet"),
-                status: state,
-                en,
+                message,
                 sample: !!sample,
                 neighborhoodEn: neighborhood?.en,
                 locationId: area?.id,
@@ -614,17 +681,14 @@ export default function Verdict({
               {l("হোয়াটসঅ্যাপে শেয়ার করুন", "Share on WhatsApp")}
             </a>
           )}
-          {neighborhood && !sample && (
+          {(neighborhood || area) && !sample && (
             <>
-              <a
-                href={
-                  hasConnection && data
-                    ? "/notices?location_id=" + encodeURIComponent(data.area.id)
-                    : "/notices#sylhet-offices"
-                }
-              >
+              <Link to={route("/notices")}>
                 {l("বিদ্যুৎ অফিসের নোটিশ দেখুন", "See utility notices")}
-              </a>
+              </Link>
+              <Link to={route("/services?section=reports")}>
+                {l("রিপোর্ট", "Reports")}
+              </Link>
               {!hasConnection && (
                 <small>
                   {l(
@@ -689,7 +753,7 @@ export default function Verdict({
                 </strong>
                 <span>{l("এলাকা খুঁজুন", "Find an area")} →</span>
               </Link>
-              <Link to="/notices">
+              <Link to={route("/notices")}>
                 <span>{l("যাচাই করা নোটিশ", "Verified notices")}</span>
                 <strong>
                   {summary?.verified_notices != null &&
