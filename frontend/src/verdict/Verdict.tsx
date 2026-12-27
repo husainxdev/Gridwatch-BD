@@ -2,7 +2,7 @@
 
 import { ElectricityFacts } from "../components/ElectricityFacts";
 import type { HomeSummary } from "../components/CivicHomeSections";
-import { SylhetDistrictMap } from "./SylhetDistrictMap";
+import { DistrictList, SylhetDistrictMap } from "./SylhetDistrictMap";
 
 import { neighborhoods, type Neighborhood } from "./neighborhoods";
 import { sampleAreas } from "./preview-data";
@@ -70,6 +70,9 @@ export default function Verdict({
   samplePreview,
   initialTime,
   failed,
+  loading,
+  summaryFailed,
+  summaryLoading,
   summary,
   refresh,
   refreshing,
@@ -79,6 +82,9 @@ export default function Verdict({
   samplePreview: boolean;
   initialTime: number;
   failed: boolean;
+  loading: boolean;
+  summaryFailed: boolean;
+  summaryLoading: boolean;
   summary: HomeSummary | null | undefined;
   refresh: () => Promise<void>;
   refreshing: boolean;
@@ -265,6 +271,31 @@ export default function Verdict({
     checked,
     en,
   );
+  const evidenceLines =
+    !preview && !notice && !total
+      ? failed
+        ? [
+            l(
+              "রিপোর্ট ও নোটিশ যাচাই করা যায়নি",
+              "Reports and notices could not be verified",
+            ),
+          ]
+        : loading
+          ? [l("তথ্য যাচাই চলছে…", "Checking available information…")]
+          : !selected
+            ? [
+                l(
+                  "স্থানীয় রিপোর্ট দেখতে যাচাই করা এলাকা বাছুন",
+                  "Select a verified area for local reports",
+                ),
+              ]
+            : provenance(false, false, false, en)
+      : provenance(preview, total > 0, !!notice, en);
+  const missingTotal = summaryLoading
+    ? l("লোড হচ্ছে…", "Loading…")
+    : summaryFailed
+      ? l("যাচাই হয়নি", "Unverified")
+      : l("তথ্য নেই", "No data");
   const showCoverage = !failed || sample || !!summary;
   const route = (path: string) =>
     areaRoute(
@@ -383,7 +414,7 @@ export default function Verdict({
         </ul>
       </nav>
 
-      <div className="area-feature">
+      <div className="area-feature" data-scheduled={!!showNotice}>
         <section
           className="hero-card home-status-card"
           id="area-status-view"
@@ -455,8 +486,12 @@ export default function Verdict({
                 <StatusIcon size={32} aria-hidden />
               )}
             </div>
-            <div className="hero-reading" role="status">
-              {provenance(preview, total > 0, !!notice, en).map((line) => (
+            <div
+              className="hero-reading"
+              role="status"
+              aria-busy={loading && !preview}
+            >
+              {evidenceLines.map((line) => (
                 <p key={line} data-provenance>
                   {line}
                 </p>
@@ -756,22 +791,24 @@ export default function Verdict({
             </>
           ) : (
             <p>
-              {!hasConnection || !area || sample
-                ? l(
-                    "আপনার এলাকার সময়সূচি দেখতে সার্চ থেকে এলাকা বেছে নিন।",
-                    "Choose an area from search to check its schedule.",
-                  )
-                : failed ||
-                    !selected?.available ||
-                    source?.state !== "verified_notice"
+              {loading && !sample && area && hasConnection
+                ? l("সময়সূচি খোঁজা হচ্ছে…", "Checking schedules…")
+                : !hasConnection || !area || sample
                   ? l(
-                      "এই এলাকার আসন্ন সময়সূচি নিশ্চিত করা যায়নি।",
-                      "Upcoming schedules for this area are unconfirmed.",
+                      "আপনার এলাকার সময়সূচি দেখতে সার্চ থেকে এলাকা বেছে নিন।",
+                      "Choose an area from search to check its schedule.",
                     )
-                  : l(
-                      "এই এলাকার জন্য আসন্ন কোনো ঘোষণা পাওয়া যায়নি।",
-                      "No upcoming announcement found for this area.",
-                    )}
+                  : failed ||
+                      !selected?.available ||
+                      source?.state !== "verified_notice"
+                    ? l(
+                        "এই এলাকার আসন্ন সময়সূচি নিশ্চিত করা যায়নি।",
+                        "Upcoming schedules for this area are unconfirmed.",
+                      )
+                    : l(
+                        "এই এলাকার জন্য আসন্ন কোনো ঘোষণা পাওয়া যায়নি।",
+                        "No upcoming announcement found for this area.",
+                      )}
             </p>
           )}
           {source?.checked_at && (
@@ -797,9 +834,6 @@ export default function Verdict({
       <PgcbLiveBar />
 
       <section className="bottom-grid">
-        <div id="electricity-overview">
-          <ElectricityFacts showTrend />
-        </div>
         <article
           className="panel coverage-summary"
           aria-labelledby="coverage-title"
@@ -815,15 +849,24 @@ export default function Verdict({
               </small>
             )}
           </header>
-          {failed && !sample && (
+          {(failed || summaryFailed) && !sample && (
             <div className="power-notice-error" role="alert">
-              <strong>{l("নোটিশ আনা যায়নি", "Could not load notices")}</strong>
-              <p>
-                {l(
-                  "বিদ্যুৎ অফিসের তথ্য এই মুহূর্তে যাচাই করা যাচ্ছে না।",
-                  "Utility information cannot be verified right now.",
-                )}
-              </p>
+              <strong>
+                {failed
+                  ? l("নোটিশ আনা যায়নি", "Could not load notices")
+                  : l(
+                      "এলাকা ও নোটিশের মোট সংখ্যা যাচাই করা যায়নি",
+                      "Area and notice totals could not be verified",
+                    )}
+              </strong>
+              {failed && (
+                <p>
+                  {l(
+                    "বিদ্যুৎ অফিসের তথ্য এই মুহূর্তে যাচাই করা যাচ্ছে না।",
+                    "Utility information cannot be verified right now.",
+                  )}
+                </p>
+              )}
               <button
                 type="button"
                 className="btn btn-outline"
@@ -841,7 +884,7 @@ export default function Verdict({
                 <strong>
                   {summary?.verified_areas
                     ? num(summary.verified_areas)
-                    : l("তথ্য নেই", "No data")}
+                    : missingTotal}
                 </strong>
                 <span>{l("এলাকা খুঁজুন", "Find an area")} →</span>
               </Link>
@@ -852,24 +895,23 @@ export default function Verdict({
                   (summary.verified_notices > 0 ||
                     summary.notice_source_status?.checked_at)
                     ? num(summary.verified_notices)
-                    : l("তথ্য নেই", "No data")}
+                    : missingTotal}
                 </strong>
                 <span>{l("সময়সূচি দেখুন", "View schedules")} →</span>
               </Link>
             </div>
           )}
-          <p>
-            {l(
-              "ঘোষিত সময়সূচি থেকে কোনো এলাকার বর্তমান বিদ্যুৎ পরিস্থিতি নিশ্চিত করা যায় না।",
-              "A published schedule cannot confirm whether an area has power right now.",
-            )}
-          </p>
         </article>
+        <div id="electricity-overview">
+          <ElectricityFacts showTrend />
+        </div>
         <div
           className="verdict-map-card"
           id="sylhet-neighborhood-map"
           ref={mapStage}
         >
+          <h2>{l("সিলেট জেলার মানচিত্র", "Sylhet district map")}</h2>
+          <DistrictList />
           <SylhetDistrictMap />
         </div>
       </section>

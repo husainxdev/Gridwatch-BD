@@ -199,12 +199,12 @@
   justify-content: center;
   background: var(--grid-card);
   border-top: 1px solid var(--grid-line);
-  margin-top: 32px;
-  padding-block: 28px 14px;
+  margin-top: 18px;
+  padding-block: 14px 8px;
   --violet-accent: var(--grid-accent);
 }
 :root[data-theme] #gw[data-theme] #emergency-contact .footer-outline-brand {
-  font-size: clamp(1.5rem, 4vw, 3rem);
+  font-size: clamp(1.4rem, 3vw, 2rem);
   color: var(--grid-accent);
   -webkit-text-fill-color: currentColor;
   -webkit-text-stroke: 0;
@@ -409,7 +409,7 @@
   }
   #gw .guest-access {
     /* Reserve the same space before and after the Bangla font loads. */
-    inline-size: 9.25rem;
+    inline-size: 7.5rem;
     gap: 4px;
   }
   #gw .guest-access a {
@@ -532,4 +532,152 @@
   .auth-portal
   .input {
   border-color: var(--grid-muted);
+}
+
+/* Local evidence first, then district navigation and national context. */
+#gw main .area-feature {
+  margin-block: 12px;
+  gap: 12px;
+}
+#gw main .schedule-brief {
+  padding: 16px;
+  gap: 8px;
+  font-size: 1rem;
+}
+#gw main .schedule-brief h2 {
+  padding-bottom: 6px;
+  font-size: 1.16rem;
+}
+#gw main .area-feature[data-scheduled="false"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 850px) {
+  #gw .area-feature[data-scheduled="false"] .schedule-brief {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 4px 24px;
+  }
+  #gw .area-feature[data-scheduled="false"] .schedule-brief h2 {
+    grid-row: 1 / span 3;
+    border: 0;
+    padding: 0;
+  }
+}
+#gw #area-status-view [data-provenance] {
+  font-size: 0.92rem;
+  line-height: 1.5;
+  margin-block: 4px;
+  color: var(--grid-muted);
+}
+#gw #area-status-view .report-actions .btn-report {
+  min-height: 48px;
+  font-weight: 700;
+}
+#gw main .bottom-grid {
+  gap: 14px;
+}
+#gw main .bottom-grid > .coverage-summary {
+  grid-column: 1 / -1;
+}
+#gw
+  main
+  .bottom-grid
+  :is(
+    .coverage-summary,
+    #electricity-overview .national-facts,
+    .verdict-map-card
+  ) {
+  padding: clamp(12px, 1.5vw, 18px);
+  gap: 10px;
+}
+#gw #electricity-overview .national-facts {
+  grid-template-columns: minmax(0, 1fr);
+}
+#gw #electricity-overview dl {
+  margin: 0;
+  gap: 8px;
+}
+#gw #electricity-overview dl div {
+  padding: 10px;
+  border-radius: 10px;
+}
+#gw #electricity-overview .electricity-trend {
+  gap: 8px;
+}
+#gw #electricity-overview :is(summary, .trend-controls button) {
+  min-height: 48px;
+}
+#gw main #sylhet-neighborhood-map {
+  background: var(--grid-card);
+  color: var(--grid-ink);
+  border: 1px solid var(--grid-line);
+  border-radius: 22px;
+}
+#gw #sylhet-neighborhood-map h2 {
+  font-size: 1.2rem;
+  margin: 0;
+}
+#gw .district-options summary,
+#gw .district-options a {
+  cursor: pointer;
+  color: var(--grid-accent);
+  font-weight: 600;
+  line-height: 1.5;
+  min-height: 44px;
+  padding-block: 10px;
+}
+#gw .district-options ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(124px, 100%), 1fr));
+  gap: 6px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 12px;
+}
+#gw .district-options a {
+  display: block;
+  padding-inline: 8px;
+  background: var(--grid-tint);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 1000px) {
+  #gw main .bottom-grid:has(#electricity-overview) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  #gw main .bottom-grid #electricity-overview {
+    grid-column: 1;
+  }
+  #gw main .bottom-grid #sylhet-neighborhood-map {
+    grid-column: 2;
+  }
+}
+:root
+  #gw
+  .site-header
+  .top-actions
+  :is(.guest-access a, .icon-btn, .account-avatar) {
+  min-height: 44px;
+  min-width: 44px;
+}
+@media (max-width: 375px) {
+  :root #gw .site-header .top-actions {
+    gap: 2px;
+  }
+  :root #gw .site-header .guest-access a {
+    font-size: 0.78rem;
+    padding-inline: 2px;
+  }
+}
+
+@media (max-width: 640px) {
+  #gw .verdict-page-head .page-sub {
+    display: none;
+  }
+}
+#gw .topbar .brand {
+  min-height: 44px;
 }
