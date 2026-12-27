@@ -29,6 +29,12 @@ export function HomeOverview({
       fresh={communityFresh}
       samplePreview={samplePreview}
       initialTime={initialTime}
+      savedAt={
+        board.offlineCached || (board.error && board.data)
+          ? board.retrievedAt
+          : null
+      }
+      fromCache={board.offlineCached}
       loading={target.loading}
       summaryLoading={summary.loading}
       summaryFailed={!!summary.error || summary.stale}
