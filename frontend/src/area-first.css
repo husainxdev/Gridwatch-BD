@@ -681,3 +681,192 @@
 #gw .topbar .brand {
   min-height: 44px;
 }
+
+#gw .local-kicker {
+  font-weight: 700;
+  color: var(--grid-accent);
+}
+#gw .local-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#gw .local-days a {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 16px;
+  min-height: 48px;
+  border-radius: 14px;
+  background: var(--grid-tint);
+  color: var(--grid-accent);
+}
+#gw .local-pins {
+  margin-bottom: 8px;
+  background: var(--grid-card);
+  border-radius: 14px;
+  padding-inline: 12px;
+}
+#gw .local-pins summary {
+  padding: 12px 0;
+  min-height: 48px;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--grid-accent);
+}
+#gw .local-pins div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(3, 48px);
+  gap: 4px;
+  padding-block: 4px;
+}
+#gw .local-pins button {
+  border: 0;
+  background: var(--grid-tint);
+  color: var(--grid-accent);
+  border-radius: 10px;
+  min-height: 48px;
+  font: inherit;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+#gw .local-pins button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#gw .mobile-dock {
+  display: none;
+}
+@media (max-width: 768px) {
+  html:has(.mobile-dock) {
+    scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+  #gw .app-shell:has(.mobile-dock) {
+    padding-bottom: calc(78px + env(safe-area-inset-bottom));
+  }
+  #gw .mobile-dock:not([hidden]) {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 40;
+    background: var(--grid-card);
+    box-shadow: 0 -4px 18px #122b3b12;
+    border-top: 1px solid var(--grid-line);
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 5px 4px calc(5px + env(safe-area-inset-bottom));
+  }
+  #gw .mobile-dock :is(a, button) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 3px;
+    min-height: 56px;
+    border: 0;
+    border-radius: 14px;
+    background: none;
+    text-decoration: none;
+    color: var(--grid-muted);
+    font: inherit;
+    font-size: 0.83rem;
+    font-weight: 600;
+    padding: 3px;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+  #gw .mobile-dock svg {
+    width: 20px;
+    height: 20px;
+  }
+  #gw .mobile-dock [aria-current="page"] {
+    color: var(--grid-accent);
+    background: var(--grid-tint);
+    font-weight: 700;
+  }
+  #gw:has(input:focus, textarea:focus, dialog[open]) .mobile-dock {
+    display: none;
+  }
+}
+#gw .recent-areas {
+  padding: 12px;
+}
+#gw .recent-areas strong {
+  width: 100%;
+}
+#gw .recent-areas button {
+  color: var(--grid-accent);
+  background: var(--grid-tint);
+  font: inherit;
+  border: 0;
+  border-radius: 12px;
+  padding: 8px;
+  cursor: pointer;
+  min-height: 48px;
+  overflow-wrap: anywhere;
+}
+#gw .offline-evidence {
+  border-inline-start: 4px solid var(--grid-accent);
+  background: var(--grid-tint);
+  padding: 10px;
+  margin-block: 8px;
+  border-radius: 8px;
+  color: var(--grid-ink);
+}
+#gw .offline-evidence p {
+  margin: 0;
+}
+#gw .home-skeleton {
+  width: 100%;
+  max-width: 26rem;
+  display: grid;
+  gap: 6px;
+  margin-block: 8px;
+}
+#gw .home-skeleton .skeleton-line {
+  display: block;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--grid-line);
+}
+#gw .home-skeleton .skeleton-line-medium {
+  width: 68%;
+}
+#gw .home-skeleton .skeleton-line-short {
+  width: 42%;
+}
+#gw .feeder-helper :is(summary, .feeder-portal-link) {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--grid-accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+#gw .feeder-helper summary {
+  display: list-item;
+  padding-block: 12px;
+}
+#gw .inbox-filter {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  border: 0;
+  padding: 8px 0;
+  margin-block: 12px;
+  min-width: 0;
+}
+#gw .inbox-filter button {
+  background: var(--grid-card);
+  border: 1px solid var(--grid-line);
+  border-radius: 16px;
+  min-height: 48px;
+  padding: 6px 14px;
+  font: inherit;
+  color: var(--grid-ink);
+  cursor: pointer;
+}
+#gw .inbox-filter button[aria-pressed="true"] {
+  background: var(--grid-tint);
+  color: var(--grid-accent);
+  font-weight: 700;
+  border-color: currentColor;
+}

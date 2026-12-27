@@ -34,3 +34,21 @@ export function hierarchy(
     .filter(Boolean)
     .join(" › ");
 }
+
+export function recentLabels(raw: string | null, selected?: string) {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw ?? "[]");
+  } catch {
+    parsed = [];
+  }
+  const labels = Array.isArray(parsed) ? parsed : [];
+  return [
+    ...new Set(
+      [selected, ...labels].filter(
+        (x): x is string =>
+          typeof x === "string" && x.trim().length > 0 && x.length <= 150,
+      ),
+    ),
+  ].slice(0, 5);
+}

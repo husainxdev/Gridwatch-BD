@@ -1,21 +1,31 @@
 "use client";
 
 import { LuExternalLink, LuPhone, LuZap } from "react-icons/lu";
-import { SYLHET_HELPLINES, type Neighborhood } from "./neighborhoods";
+import { FeederDetails } from "../components/FeederDetails";
+import {
+  sylhetUtilityContacts,
+  contactsCheckedOn,
+} from "../sylhet-official-contacts";
+import type { Neighborhood } from "./neighborhoods";
+import type { Location } from "../client";
 import { useLabels } from "./Controls";
 
 export function FeederComplaintCard({
   neighborhood,
+  area,
 }: {
   neighborhood?: Neighborhood;
+  area?: Location;
 }) {
-  const { l } = useLabels();
-  const title = neighborhood
-    ? l(
-        `${neighborhood.bn} — অফিস ও অভিযোগ`,
-        `${neighborhood.en} — Office & complaints`,
-      )
-    : l("সিলেট বিদ্যুৎ অভিযোগ ও ফিডার", "Sylhet power complaints & feeders");
+  const { l, name } = useLabels();
+  const title = area
+    ? name(area) + l(" — অভিযোগ ও সহায়তা", " — Complaints and help")
+    : neighborhood
+      ? l(
+          `${neighborhood.bn} — অফিস ও অভিযোগ`,
+          `${neighborhood.en} — Office & complaints`,
+        )
+      : l("সিলেট বিদ্যুৎ অভিযোগ ও ফিডার", "Sylhet power complaints & feeders");
 
   return (
     <article
@@ -28,49 +38,47 @@ export function FeederComplaintCard({
           {title}
         </h2>
       </header>
-      {neighborhood ? (
-        <div className="feeder-helper-meta">
-          <p className="feeder-division">
-            <strong>
-              {l(neighborhood.division_bn, neighborhood.division_en)}
-            </strong>
-            <span>{l(neighborhood.feeders_bn, neighborhood.feeders_en)}</span>
-          </p>
-          <a
-            className="feeder-portal-link"
-            href={neighborhood.portal_url}
-            target="_blank"
-            rel="noreferrer"
-          >
-            {l("অফিসিয়াল নোটিশ বোর্ড", "Official notice board")}{" "}
-            <LuExternalLink size={14} aria-hidden />
-          </a>
-        </div>
-      ) : (
-        <p className="feeder-helper-note">
-          {l(
-            "উপরে এলাকা বাছলে সম্ভাব্য বিপিডিবি বিভাগ ও ফিডার দেখাবে। সরাসরি অভিযোগ করতে নিচের নম্বরে কল করুন।",
-            "Select a Sylhet neighborhood above to see its likely BPDB division and feeders, or call a helpline below.",
-          )}
-        </p>
+      {area?.verification_status === "verified" && (
+        <FeederDetails key={area.id} locationId={area.id} />
       )}
+      <p className="feeder-helper-note">
+        {l(
+          "বিলের সরবরাহকারী দেখে কল করুন। এগুলো সাধারণ কল সেন্টার, আপনার ফিডারের সরাসরি নম্বর নয়।",
+          "Match the provider on your bill. These are general call centres, not direct feeder numbers.",
+        )}
+      </p>
       <div className="feeder-helplines">
-        {SYLHET_HELPLINES.map((item) => (
-          <a
-            key={item.tel}
-            className="feeder-call-btn"
-            href={`tel:${item.tel}`}
-          >
-            <LuPhone size={15} aria-hidden />
-            <span>
-              <small>{l(item.label_bn, item.label_en)}</small>
-              <strong className="tabular">
-                {l(item.display_bn, item.display_en)}
-              </strong>
-            </span>
-          </a>
-        ))}
+        {sylhetUtilityContacts
+          .filter((item) => item.id === "bpdb" || item.id === "palli")
+          .map((item) => (
+            <div key={item.id}>
+              <a className="feeder-call-btn" href={"tel:" + item.phone}>
+                <LuPhone aria-hidden />
+                <span>
+                  <small>{l(item.label[0], item.label[1])}</small>
+                  <strong>
+                    {l(
+                      item.phone.replace(/\d/g, (n) => "০১২৩৪৫৬৭৮৯"[Number(n)]),
+                      item.phone,
+                    )}
+                  </strong>
+                </span>
+              </a>
+            </div>
+          ))}
       </div>
+      <a
+        className="feeder-portal-link"
+        href={sylhetUtilityContacts[0].source.url}
+        target="_blank"
+        rel="noreferrer"
+      >
+        {l("বিদ্যুৎ বিভাগের তালিকা", "Power Division directory")} ·{" "}
+        {contactsCheckedOn} <LuExternalLink aria-hidden />
+      </a>
+      <a className="feeder-portal-link" href="/notices#sylhet-contacts">
+        {l("সিলেটের অভিযোগ কেন্দ্রগুলো", "Sylhet complaint desks")}
+      </a>
       <p className="feeder-disclaimer">
         {l(
           "বিলে লেখা বিদ্যুৎ অফিস ও গ্রাহক নম্বর দেখে কল করলে দ্রুত সমাধান পাওয়া যায়।",

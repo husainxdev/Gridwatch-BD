@@ -29,3 +29,15 @@ test("ordered parents", () =>
     ),
     "Division › খ",
   ));
+
+import { recentLabels } from "./search-state.ts";
+test("recent selected labels are bounded, unique and safe on malformed storage", () => {
+  assert.deepEqual(recentLabels("broken", "সিলেট"), ["সিলেট"]);
+  assert.deepEqual(recentLabels('[null,5,"a","b","c","d","e","f"]', "c"), [
+    "c",
+    "a",
+    "b",
+    "d",
+    "e",
+  ]);
+});
