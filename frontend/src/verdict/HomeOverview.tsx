@@ -18,6 +18,7 @@ export function HomeOverview({
     communityFresh,
     failed,
     board,
+    target,
     refresh,
     refreshing,
   } = useOverviewData(params);
@@ -28,6 +29,9 @@ export function HomeOverview({
       fresh={communityFresh}
       samplePreview={samplePreview}
       initialTime={initialTime}
+      loading={target.loading}
+      summaryLoading={summary.loading}
+      summaryFailed={!!summary.error || summary.stale}
       failed={failed || board.stale}
       summary={summary.stale ? null : summary.data}
       refresh={refresh}
