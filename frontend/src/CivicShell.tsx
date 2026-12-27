@@ -200,7 +200,13 @@ export function CivicShell({ children }: { children: ReactNode }) {
                     style={checking ? { visibility: "hidden" } : undefined}
                   >
                     <Link to={"/login" + suffix}>{l("লগইন", "Login")}</Link>
-                    <Link to={"/register" + suffix}>
+                    <Link
+                      to={"/register" + suffix}
+                      aria-label={l(
+                        "নিবন্ধন করে অ্যাকাউন্ট খুলুন",
+                        "Register a new account",
+                      )}
+                    >
                       {l("নিবন্ধন", "Register")}
                     </Link>
                   </div>
