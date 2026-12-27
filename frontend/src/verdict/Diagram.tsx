@@ -11,8 +11,9 @@ export function useWeatherForecast(revision: number, enabled = true) {
   const [result, setResult] = useState<{
     data: Weather[];
     received: number;
+    failed: boolean;
     revision: number;
-  }>({ data: [], received: 0, revision: -1 });
+  }>({ data: [], received: 0, failed: false, revision: -1 });
   useEffect(() => {
     if (!enabled) return;
     const controller = new AbortController();
@@ -28,16 +29,19 @@ export function useWeatherForecast(revision: number, enabled = true) {
           false,
         );
         if (!controller.signal.aborted) {
+          if (!Array.isArray(response) || !response.length)
+            throw new Error("Unavailable");
           last = Date.now();
           setResult({
-            data: Array.isArray(response) ? response : [],
+            failed: false,
+            data: response,
             received: last,
             revision,
           });
         }
       } catch {
         if (!controller.signal.aborted)
-          setResult({ data: [], received: Date.now(), revision });
+          setResult((old) => ({ ...old, failed: true, revision }));
       } finally {
         pending = false;
       }

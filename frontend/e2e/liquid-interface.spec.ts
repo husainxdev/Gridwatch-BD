@@ -11,7 +11,9 @@ test("the responsive overview keeps navigation and reading preferences usable", 
     "নির্ভরযোগ্যতা উচ্চ",
   );
   await expect(page.locator(".hero-card .btn-share")).toBeVisible();
-  await expect(page.locator(".verdict-status-line")).toHaveText("বিদ্যুৎ আছে");
+  await expect(page.locator(".verdict-status-line")).toHaveText(
+    "রিপোর্ট অনুযায়ী বিদ্যুৎ আছে",
+  );
   await expect(page.locator(".search-icon")).toBeVisible();
   await expect(page.locator(".hero-consensus")).toContainText(
     "১৫ জনের মধ্যে ১৩ জন একমত",

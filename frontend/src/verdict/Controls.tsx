@@ -1,4 +1,9 @@
 import {
+  searchState,
+  hierarchy,
+  aliasKey as areaSearchKey,
+} from "./search-state";
+import {
   neighborhoods,
   searchNeighborhoods,
   type Neighborhood,
@@ -38,12 +43,6 @@ export function read(key: string) {
   }
 }
 
-function areaSearchKey(name: string | null | undefined) {
-  return (name ?? "")
-    .normalize("NFKC")
-    .toLocaleLowerCase()
-    .replace(/[^\p{L}\p{N}\p{M}]/gu, "");
-}
 function spellingDistance(left: string, right: string) {
   const a = Array.from(left),
     b = Array.from(right);
@@ -81,12 +80,14 @@ export function Search({ select }: { select: (id: string) => void }) {
   const [wards, setWards] = useState<WardMatch[]>([]);
   const [villageReady, setVillageReady] = useState(false);
   const [villageTotal, setVillageTotal] = useState(0);
+  const [retry, setRetry] = useState(0);
+  const [villageFailed, setVillageFailed] = useState(false);
   const term = query.trim();
-  const prefix = term.normalize("NFKC").toLocaleLowerCase();
+  const prefix = areaSearchKey(term) || term;
   const includes = (v: string | null | undefined) =>
-    v?.normalize("NFKC").toLocaleLowerCase().includes(prefix);
+    areaSearchKey(v).includes(prefix);
   const starts = (v: string | null | undefined) =>
-    v?.normalize("NFKC").toLocaleLowerCase().startsWith(prefix);
+    areaSearchKey(v).startsWith(prefix);
   const showPower = () => {
     document
       .querySelector("#gw .hero-card")
@@ -171,7 +172,7 @@ export function Search({ select }: { select: (id: string) => void }) {
             key: ward.id,
             label: en ? (ward.name_en ?? ward.name_bn) : ward.name_bn,
             detail: l("সিলেট সিটি", "Sylhet city"),
-            kind: l("ওয়ার্ড", "Ward"),
+            kind: l("যাচাই করা ওয়ার্ড", "Verified ward"),
             pick: () => {
               select(ward.id);
               showPower();
@@ -186,8 +187,11 @@ export function Search({ select }: { select: (id: string) => void }) {
           .map((area) => ({
             key: area.id,
             label: name(area),
-            detail: "",
-            kind: l("এলাকা", "Area"),
+            detail: area.ancestor_names?.join(" › ") ?? "",
+            kind:
+              area.kind === "ward"
+                ? l("যাচাই করা ওয়ার্ড", "Verified ward")
+                : l("যাচাই করা এলাকা", "Verified area"),
             pick: () => {
               select(area.id);
               showPower();
@@ -200,7 +204,7 @@ export function Search({ select }: { select: (id: string) => void }) {
     label: v.name_en,
     detail:
       v.upazila?.replace(/ Upazila$/, "") ?? l("সিলেট জেলা", "Sylhet district"),
-    kind: l("গ্রাম", "Village"),
+    kind: l("জনশুমারির গ্রাম", "Census fallback"),
     pick: () => jumpVillage(v),
   }));
   const matches: Choice[] = term
@@ -213,7 +217,7 @@ export function Search({ select }: { select: (id: string) => void }) {
               {
                 key: "all-village-matches",
                 label: l("গ্রামের সব মিল দেখুন", "See all matching villages"),
-                kind: l("গ্রাম", "Village"),
+                kind: l("জনশুমারির গ্রাম", "Census fallback"),
                 detail: "",
                 pick: () => jumpVillage(),
               },
@@ -235,6 +239,12 @@ export function Search({ select }: { select: (id: string) => void }) {
   useEffect(() => {
     if (!term || !open) return;
     const c = new AbortController();
+    setVillageFailed(false);
+    setVillages([]);
+    setVillageTotal(0);
+    setFailed(false);
+    setVillageReady(false);
+    setItems(null);
     const timer = setTimeout(() => {
       void fetch(
         "/nearby-evidence?" +
@@ -243,6 +253,7 @@ export function Search({ select }: { select: (id: string) => void }) {
       )
         .then((r) => (r.ok ? r.json() : null))
         .then((data) => {
+          if (!Array.isArray(data?.items)) throw new Error("Invalid response");
           if (!c.signal.aborted) {
             setVillages(data?.items ?? []);
             setVillageTotal(data?.total ?? 0);
@@ -250,14 +261,17 @@ export function Search({ select }: { select: (id: string) => void }) {
           }
         })
         .catch(() => {
-          if (!c.signal.aborted) setVillageReady(true);
+          if (!c.signal.aborted) {
+            setVillageFailed(true);
+            setVillageReady(true);
+          }
         });
     }, 75);
     return () => {
       clearTimeout(timer);
       c.abort();
     };
-  }, [term, open]);
+  }, [query, open, retry, en]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (
@@ -277,13 +291,21 @@ export function Search({ select }: { select: (id: string) => void }) {
     const c = new AbortController();
     const timer = setTimeout(
       () =>
-        api<{ items: { area: Location }[] }>(
+        api<{ items: { area: Location; ancestors?: Location[] }[] }>(
           "/api/areas/suggest?q=" + encodeURIComponent(term) + "&limit=8",
           { signal: c.signal },
           false,
         )
           .then((r) => {
-            if (!c.signal.aborted) setItems(r.items.map((s) => s.area));
+            if (!c.signal.aborted)
+              setItems(
+                r.items.map((s) => ({
+                  ...s.area,
+                  ancestor_names: s.ancestors
+                    ? [hierarchy(s.ancestors, en)]
+                    : s.area.ancestor_names,
+                })),
+              );
           })
           .catch(() => {
             if (!c.signal.aborted) {
@@ -297,7 +319,7 @@ export function Search({ select }: { select: (id: string) => void }) {
       clearTimeout(timer);
       c.abort();
     };
-  }, [term, open]);
+  }, [query, open, retry, en]);
   function pick(index: number) {
     matches[index]?.pick();
     setQuery("");
@@ -305,8 +327,21 @@ export function Search({ select }: { select: (id: string) => void }) {
     setItems(null);
   }
   const shown = open && !!term;
+  const phase = searchState(
+    items !== null,
+    villageReady,
+    failed || villageFailed,
+    matches.length,
+  );
   return (
-    <div className="search-wrap" role="search" aria-busy={!ready}>
+    <div
+      className="search-wrap"
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+      }}
+      role="search"
+      aria-busy={!ready}
+    >
       <div className="search-input-box">
         <button
           className="search-icon"
@@ -340,7 +375,7 @@ export function Search({ select }: { select: (id: string) => void }) {
           value={query}
           onFocus={() => setOpen(true)}
           onClick={() => setOpen(true)}
-          onBlur={() => setOpen(false)}
+
           onChange={(e) => {
             setQuery(e.target.value);
             setItems(null);
@@ -398,58 +433,73 @@ export function Search({ select }: { select: (id: string) => void }) {
         <span className="search-kbd">/</span>
       </div>
       <div
-        role="listbox"
-        id="matches"
         className={"search-dropdown search-place-menu" + (shown ? " open" : "")}
       >
-        {matches.length ? (
-          matches.map((match, i) => (
-            <button
-              key={match.key}
-              role="option"
-              aria-selected={active === i}
-              id={"match" + i}
-              tabIndex={-1}
-              className={"search-item" + (active === i ? " focused" : "")}
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => pick(i)}
-            >
-              <span>
-                <strong>{match.label}</strong>
-                {match.detail && <small>{match.detail}</small>}
-              </span>
-              <i>{match.kind}</i>
-            </button>
-          ))
-        ) : (
-          <div className="search-item">
-            {failed && villageReady
-              ? l("খোঁজা যায়নি। আবার চেষ্টা করুন", "Search failed. Try again")
-              : items && villageReady
-                ? l(
-                    "এলাকা পাওয়া যায়নি। বানান বদলে দেখুন",
-                    "No results. Try another spelling",
-                  )
-                : l("খুঁজছি…", "Searching…")}
+        {shown && (
+          <div role="status" aria-live="polite">
+            {phase === "loading"
+              ? l("খুঁজছি…", "Searching…")
+              : phase === "error"
+                ? l("খোঁজা যায়নি। আবার চেষ্টা করুন", "Search failed. Try again")
+                : phase === "no_match"
+                  ? l(
+                      "এলাকা পাওয়া যায়নি। বানান বদলে দেখুন",
+                      "No results. Try another spelling",
+                    )
+                  : null}
           </div>
         )}
+        {shown && phase === "error" && (
+          <button
+            type="button"
+            onClick={() => {
+              input.current?.focus();
+              setRetry((n) => n + 1);
+            }}
+          >
+            {l("আবার চেষ্টা করুন", "Retry")}
+          </button>
+        )}
+        {shown && phase === "no_match" && (
+          <a href={"/areas?search=" + encodeURIComponent(term)}>
+            {l("এলাকার তালিকা", "Search directory")}
+          </a>
+        )}
+        <div role="listbox" id="matches">
+          {matches.length
+            ? matches.map((match, i) => (
+                <button
+                  key={match.key}
+                  role="option"
+                  aria-selected={active === i}
+                  id={"match" + i}
+                  tabIndex={-1}
+                  className={"search-item" + (active === i ? " focused" : "")}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => pick(i)}
+                >
+                  <span>
+                    <strong>{match.label}</strong>
+                    {match.detail && <small>{match.detail}</small>}
+                  </span>
+                  <i>{match.kind}</i>
+                </button>
+              ))
+            : null}
+        </div>
       </div>
     </div>
   );
 }
 
 export function buildWhatsAppShareUrl({
-  areaLabel,
-  status,
-  en,
+  message,
   sample,
   neighborhoodEn,
   locationId,
   origin,
 }: {
-  areaLabel: string;
-  status: "on" | "off" | "unknown";
-  en: boolean;
+  message: string;
   sample: boolean;
   neighborhoodEn?: string;
   locationId?: string;
@@ -459,24 +509,12 @@ export function buildWhatsAppShareUrl({
   if (sample) url.searchParams.set("preview", "sample");
   if (neighborhoodEn) url.searchParams.set("neighborhood", neighborhoodEn);
   else if (locationId) url.searchParams.set("location_id", locationId);
-  const statusText = en
-    ? status === "on"
-      ? "Power reported ON"
-      : status === "off"
-        ? "Power reported OFF"
-        : "Power status unverified"
-    : status === "on"
-      ? "বিদ্যুৎ আছে বলে রিপোর্ট এসেছে"
-      : status === "off"
-        ? "বিদ্যুৎ নেই বলে রিপোর্ট এসেছে"
-        : "বিদ্যুৎ পরিস্থিতি এখনো যাচাই হয়নি";
-  const text = en
-    ? `GridWatch BD — ${areaLabel}: ${statusText}. Check live updates & report: ${url.href}`
-    : `GridWatch BD — ${areaLabel}: ${statusText}। লাইভ আপডেট দেখুন ও রিপোর্ট করুন: ${url.href}`;
+  const text = message + " " + url.href;
   return "https://wa.me/?text=" + encodeURIComponent(text);
 }
 
 export function Actions({
+  message,
   pins,
   update,
   neighborhood,
@@ -484,6 +522,7 @@ export function Actions({
 }: {
   neighborhood?: Neighborhood;
   sample: boolean;
+  message: string;
   pins: string[];
   update: (ids: string[]) => void;
 }) {
@@ -495,6 +534,7 @@ export function Actions({
   const locationKey = neighborhood ? "place:" + neighborhood.en : area?.id;
   const key = "gw_alerts_" + (user?.id ?? "guest") + ":" + locationKey;
   const pinned = !!locationKey && pins.includes(locationKey);
+  const [feedback, setFeedback] = useState("");
   async function share() {
     const url = new URL("/", window.location.origin);
     if (sample) url.searchParams.set("preview", "sample");
@@ -502,14 +542,22 @@ export function Actions({
     else if (area) url.searchParams.set("location_id", area.id);
     try {
       if (navigator.share)
-        await navigator.share({ title: "GridWatch BD", url: url.href });
+        await navigator.share({
+          title: "GridWatch BD",
+          text: message,
+          url: url.href,
+        });
       else {
-        await navigator.clipboard.writeText(url.href);
+        await navigator.clipboard.writeText(message + " " + url.href);
         toast.success(l("লিংক কপি হয়েছে", "Link copied"));
       }
+      setFeedback(l("শেয়ারের তথ্য প্রস্তুত", "Share details ready"));
     } catch (error) {
-      if (!(error instanceof Error && error.name === "AbortError"))
-        toast.error(l("শেয়ার করা যায়নি", "Could not share"));
+      setFeedback(
+        error instanceof Error && error.name === "AbortError"
+          ? ""
+          : l("শেয়ার করা যায়নি", "Could not share"),
+      );
     }
   }
   return (
@@ -544,6 +592,7 @@ export function Actions({
       >
         <LuBell size={16} aria-hidden /> {l("অ্যালার্ট", "Alerts")}
       </button>
+      {feedback && <span role="status">{feedback}</span>}
       <button className="btn-share" type="button" onClick={() => void share()}>
         <LuShare2 size={16} aria-hidden /> {l("শেয়ার", "Share")}
       </button>

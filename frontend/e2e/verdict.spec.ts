@@ -34,6 +34,8 @@ test("Area search, alerts, theme, vote, refresh and map", async ({ page }) => {
     .locator(".report-actions")
     .getByRole("button", { name: "বিদ্যুৎ আছে", exact: true })
     .click();
+  await expect(page.locator(".report-result")).toContainText("BST");
+  await page.getByRole("button", { name: "নিশ্চিত করে পাঠান" }).click();
   expect((await submission).ok()).toBeTruthy();
   await expect(page.locator(".report-result")).toContainText(
     "রিপোর্ট জমা হয়েছে",

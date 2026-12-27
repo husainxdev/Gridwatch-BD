@@ -1,3 +1,4 @@
+import { dhakaDays, noticeQuery } from "./notice-filters";
 import { useLanguage, usePlaceLabel, useTranslations } from "./language";
 import { AdminNotices } from "./AdminNotices";
 import {
@@ -669,6 +670,48 @@ function UpcomingAreaNotice({ area }: { area: string }) {
   );
 }
 
+function DayButton({
+  area,
+  date,
+  label,
+  selected,
+  office,
+  search,
+  view,
+  choose,
+}: {
+  area: string;
+  date: string;
+  label: string;
+  selected: boolean;
+  office: string;
+  search: string;
+  view: string;
+  choose: () => void;
+}) {
+  const result = usePolling<NoticePage>(
+    !area || !date
+      ? null
+      : "/api/notices?page_size=1&" +
+          noticeQuery(area, date, office, search, view),
+    "public",
+  );
+  const { locale } = useLanguage();
+  return (
+    <Button
+      type="button"
+      disabled={!area || !date}
+      aria-pressed={selected}
+      onClick={choose}
+    >
+      {label} · {date || "————–——–——"} (
+      {result.error || result.stale
+        ? "—"
+        : (result.data?.total.toLocaleString(locale) ?? "…")}
+      )
+    </Button>
+  );
+}
 function NoticeResults({ area, waiting }: { area: string; waiting: boolean }) {
   const t = useTranslations();
   const { locale } = useLanguage();
@@ -691,11 +734,26 @@ function NoticeResults({ area, waiting }: { area: string; waiting: boolean }) {
     [query, setQuery] = useState(""),
     [page, setPage] = useState(1),
     [sort, setSort] = useState<"newest" | "oldest">("newest");
+  const [office, setOffice] = useState("");
+  const [clock, setClock] = useState<number>();
+  useEffect(() => {
+    const tick = () => setClock(Date.now());
+    tick();
+    const id = setInterval(tick, 30000);
+    return () => clearInterval(id);
+  }, []);
   const notices = usePolling<NoticePage>(
     waiting
       ? null
-      : `/api/notices?page=${page}&page_size=10&include_schedule=true&sort=${sort}&search=${encodeURIComponent(query)}${area ? `&location_id=${encodeURIComponent(area)}` : ""}${view ? `&schedule_view=${view}` : ""}${day ? `&schedule_day=${encodeURIComponent(day)}` : ""}`,
+      : `/api/notices?page=${page}&page_size=10&include_schedule=true&sort=${sort}&${noticeQuery(area, day, office, query, view)}`,
     "public",
+  );
+  const issuers = Array.from(
+    new Set(
+      [office, ...(notices.data?.items.map((n) => n.publisher) ?? [])].filter(
+        Boolean,
+      ),
+    ),
   );
   const pending = waiting || notices.loading;
   const unchecked =
@@ -707,6 +765,58 @@ function NoticeResults({ area, waiting }: { area: string; waiting: boolean }) {
         <p className="hint notice-explainer">
           {t("ঘোষিত সময়সূচি বাস্তব বিদ্যুৎ বন্ধ বা ফেরার প্রমাণ নয়।")}
         </p>
+        {(waiting || area) && (
+          <div className="inline-actions">
+            <span>
+              {en
+                ? "Notice count · Asia/Dhaka (BST)"
+                : "নোটিশ সংখ্যা · বাংলাদেশ সময় (BST)"}
+            </span>
+            {(clock ? dhakaDays(clock) : ["", ""]).map((date, index) => (
+              <DayButton
+                key={index}
+                area={waiting ? "" : area}
+                date={date}
+                label={
+                  index ? (en ? "Tomorrow" : "আগামীকাল") : en ? "Today" : "আজ"
+                }
+                selected={date === day}
+                office={office}
+                search={query}
+                view={view}
+                choose={() => changeFilters(view, date)}
+              />
+            ))}
+          </div>
+        )}
+        <Field label={en ? "Issuer / office" : "প্রকাশক / দপ্তর"}>
+          <Select
+            value={office}
+            onChange={(e) => {
+              setOffice(e.target.value);
+              setPage(1);
+            }}
+          >
+            <option value="">{en ? "All issuers" : "সব প্রকাশক"}</option>
+            {issuers.map((o) => (
+              <option key={o} value={o}>
+                {o}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        <Button
+          type="button"
+          onClick={() => {
+            setOffice("");
+            setSearch("");
+            setQuery("");
+            setSort("newest");
+            changeFilters("", "");
+          }}
+        >
+          {en ? "Reset filters" : "ফিল্টার মুছুন"}
+        </Button>
         <Field label={en ? "Schedule status" : "সময়সূচির ধরন"}>
           <Select
             value={view}
