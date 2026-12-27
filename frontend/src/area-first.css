@@ -408,7 +408,13 @@
     white-space: nowrap;
   }
   #gw .guest-access {
+    /* Reserve the same space before and after the Bangla font loads. */
+    inline-size: 9.25rem;
     gap: 4px;
+  }
+  #gw .guest-access a {
+    flex: 1 0 auto;
+    padding-inline: 4px;
   }
   #gw .topbar-inner:has(.guest-access) .brand .brand-name {
     display: none;
