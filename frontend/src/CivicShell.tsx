@@ -201,7 +201,7 @@ export function CivicShell({ children }: { children: ReactNode }) {
                   >
                     <Link to={"/login" + suffix}>{l("লগইন", "Login")}</Link>
                     <Link to={"/register" + suffix}>
-                      {l("অ্যাকাউন্ট খুলুন", "Register")}
+                      {l("নিবন্ধন", "Register")}
                     </Link>
                   </div>
                 )}
