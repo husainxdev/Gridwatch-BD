@@ -30,18 +30,23 @@ jobs:
         with:
           name: sylhet-notice-review
           path: sylhet-notice-review.json
+      - name: Check database configuration
+        id: db-config
+        env:
+          HAS_DB: ${{ secrets.DATABASE_URL != '' && 'true' || 'false' }}
+        run: echo "has_db=$HAS_DB" >> "$GITHUB_OUTPUT"
       - name: Set up Python & uv for DB sync
-        if: ${{ secrets.DATABASE_URL != '' }}
+        if: steps.db-config.outputs.has_db == 'true'
         uses: astral-sh/setup-uv@v7
         with:
           python-version: '3.12'
           version: '0.12.23'
       - name: Install backend dependencies
-        if: ${{ secrets.DATABASE_URL != '' }}
+        if: steps.db-config.outputs.has_db == 'true'
         run: uv sync --project backend --frozen
       - name: Sync draft notices into PostgreSQL
         id: sync
-        if: ${{ secrets.DATABASE_URL != '' }}
+        if: steps.db-config.outputs.has_db == 'true'
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
