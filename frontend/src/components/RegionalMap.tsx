@@ -167,13 +167,7 @@ export function RegionalMap({
                 )}
               </div>
               {area && (
-                <a
-                  href={
-                    "/?location_id=" +
-                    encodeURIComponent(area.id) +
-                    "#area-status-view"
-                  }
-                >
+                <a href="?section=notices#area-overview">
                   {en ? "View area details" : "এলাকার খবর দেখুন"}
                 </a>
               )}
