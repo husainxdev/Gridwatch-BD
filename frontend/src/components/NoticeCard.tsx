@@ -35,6 +35,11 @@ export function NoticeCard({
     ? `${shortTime(schedule.starts_at)} — ${shortTime(schedule.ends_at)}`
     : "";
   const waText = [
+    schedule?.status === "cancelled"
+      ? en
+        ? "Cancelled schedule"
+        : "বাতিল সময়সূচি"
+      : "",
     `GridWatch BD — ${notice.title}`,
     areaSummary ? `${en ? "Area" : "এলাকা"}: ${areaSummary}` : "",
     timeSummary ? `${en ? "Time" : "সময়"}: ${timeSummary}` : "",
@@ -78,7 +83,10 @@ export function NoticeCard({
           </p>
           {!!schedule.history?.length && (
             <details>
-              <summary>{t("পরিবর্তনের ইতিহাস")}</summary>
+              <summary>
+                {t("পরিবর্তনের ইতিহাস")} (
+                {schedule.history.length.toLocaleString(locale)})
+              </summary>
               <ul>
                 {schedule.history.map((change, index) => (
                   <li key={`${change.changed_at}-${index}`}>
@@ -92,6 +100,19 @@ export function NoticeCard({
                       }[change.change_type],
                     )}{" "}
                     · {shortTime(change.changed_at)}
+                    {change.change_type === "cancelled" &&
+                      change.previous_starts_at &&
+                      !change.new_starts_at && (
+                        <p>
+                          {locale === "en" ? "Cancelled window" : "বাতিল সময়"}{" "}
+                          ·{" "}
+                          <del>
+                            {shortTime(change.previous_starts_at)}
+                            {change.previous_ends_at &&
+                              " — " + shortTime(change.previous_ends_at)}
+                          </del>
+                        </p>
+                      )}
                     {change.previous_starts_at && change.new_starts_at && (
                       <p>
                         {t("শুরুর সময়")} ·{" "}

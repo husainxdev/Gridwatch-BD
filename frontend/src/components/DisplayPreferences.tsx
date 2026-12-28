@@ -241,7 +241,9 @@ export function DisplayPreferences() {
           <div>
             <span id={`${id}-data`}>{t("লাইট মোড")}</span>
             <small id={`${id}-data-help`}>
-              {t("কাচের প্রভাব ও অ্যানিমেশন বন্ধ রাখুন")}
+              {locale === "en"
+                ? "Reduce motion and skip optional home weather and grid feeds"
+                : "অ্যানিমেশন কমান এবং হোমপেজে আবহাওয়া ও জাতীয় গ্রিডের তথ্য লোড বন্ধ রাখুন"}
             </small>
           </div>
           <Button
