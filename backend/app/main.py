@@ -11,6 +11,7 @@ from . import evidence_contracts as public_out
 from .admin_workspace import router as admin_workspace_router
 from .api import router as api_router
 from .area_insights import router as area_insights_router
+from .area_review import router as area_review_router
 from .area_suggest import router as area_suggest_router
 from .auth import router as auth_router
 from .config import NETLIFY_SITE, VERCEL_SITE, deployment_tag, get_settings
@@ -133,6 +134,7 @@ app.include_router(evidence_router)
 app.include_router(api_router)
 app.include_router(area_insights_router)
 app.include_router(area_suggest_router)
+app.include_router(area_review_router)
 app.include_router(admin_workspace_router)
 app.include_router(planning_router)
 app.include_router(notifications_router)
