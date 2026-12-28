@@ -1,3 +1,4 @@
+import { MonthPicker } from "./components/AreaTools";
 import { dhakaDays, noticeQuery } from "./notice-filters";
 import { useLanguage, usePlaceLabel, useTranslations } from "./language";
 import { AdminNotices } from "./AdminNotices";
@@ -792,6 +793,15 @@ function NoticeResults({ area, waiting }: { area: string; waiting: boolean }) {
             ))}
           </div>
         )}
+        {area && clock ? (
+          <MonthPicker
+            key={area + day}
+            en={en}
+            day={day}
+            today={dhakaDays(clock)[0]}
+            choose={(d) => changeFilters(view, d)}
+          />
+        ) : null}
         <Field label={en ? "Issuer / office" : "প্রকাশক / দপ্তর"}>
           <Select
             value={office}

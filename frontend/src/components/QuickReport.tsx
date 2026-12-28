@@ -137,6 +137,7 @@ function ReportPanel({
         : crypto.randomUUID();
     pending.current = { key, area: area.id, kind };
     inFlight.current = true;
+    setDraft(null);
     setBusy(action);
     setLocalReport("");
     setReceipt(null);
@@ -329,6 +330,9 @@ function ReportPanel({
       </>
     );
   }
+  const fix =
+    receipt && receipt.location_id === area?.id && correction(receipt.kind);
+  const en = locale === "en";
   return (
     <Card
       title={t("নিজের সংযোগের অবস্থা জানান")}
@@ -436,7 +440,7 @@ function ReportPanel({
               {t("বিদ্যুৎ অফিসে যোগাযোগ")}
             </a>
             <div className="report-feedback" role="status" aria-live="polite">
-              {receipt ? (
+              {receipt && receipt.location_id === area.id ? (
                 <>
                   <p>{t("ধন্যবাদ, আপনার সংযোগের রিপোর্ট জমা হয়েছে।")}</p>
                   <p>
@@ -449,6 +453,35 @@ function ReportPanel({
                       shortTime(receipt.observed_at),
                     )}
                   </p>
+                  {fix &&
+                    (draft?.area === area.id && draft.kind === fix ? (
+                      <div>
+                        <p>
+                          {placeLabel(area.name_bn, area.name_en)} ·{" "}
+                          {t(
+                            fix === "power_back"
+                              ? "বিদ্যুৎ আছে"
+                              : "বিদ্যুৎ নেই",
+                          )}{" "}
+                          · {bst(draft.time, en)}
+                        </p>
+                        <p>
+                          {en
+                            ? "Sends a new report and keeps the original."
+                            : "আগেরটি রেখে নতুন রিপোর্ট পাঠানো হবে।"}
+                        </p>
+                        <Button type="button" onClick={() => void send(fix)}>
+                          {en ? "Confirm & send" : "নিশ্চিত করে পাঠান"}
+                        </Button>
+                        <Button type="button" onClick={() => setDraft(null)}>
+                          {en ? "Cancel" : "বাতিল"}
+                        </Button>
+                      </div>
+                    ) : (
+                      <Button type="button" onClick={() => stage(fix)}>
+                        {en ? "Correct report" : "রিপোর্ট সংশোধন"}
+                      </Button>
+                    ))}
                 </>
               ) : busy ? (
                 t("রিপোর্ট জমা হচ্ছে…")
