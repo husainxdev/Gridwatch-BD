@@ -7,17 +7,25 @@ export function SignalLog({
   en,
   state,
   at,
+  watch,
+  watchOff,
+  onWatch,
 }: {
   en: boolean;
   state: Point["state"] | "unknown";
   at?: string | null;
+  watch: boolean;
+  watchOff: boolean;
+  onWatch: (value: boolean) => void;
 }) {
   const [points, setPoints] = useState<Point[]>([]);
   const last = useRef<Point | undefined>(undefined);
-  const [watch, setWatch] = useState(false);
+
   const [alert, setAlert] = useState("");
   useEffect(() => {
     const prev = last.current;
+    const enabled = state === "on" ? watch : watchOff;
+    if (!enabled) setAlert("");
     if (state === "unknown") {
       last.current = undefined;
       setAlert("");
@@ -33,8 +41,8 @@ export function SignalLog({
     setPoints((old) =>
       [next, ...old.filter((p) => p.at !== next.at)].slice(0, 10),
     );
-    setAlert(watch && prev?.state === "off" && state === "on" ? next.at : "");
-  }, [state, at, watch]);
+    setAlert(enabled && prev ? next.at : "");
+  }, [state, at, watch, watchOff]);
   return (
     <div className="gw-signals">
       <details>
@@ -73,8 +81,7 @@ export function SignalLog({
             type="checkbox"
             checked={watch}
             onChange={(e) => {
-              setWatch(e.target.checked);
-              setAlert("");
+              onWatch(e.target.checked);
             }}
           />{" "}
           {en
@@ -83,14 +90,19 @@ export function SignalLog({
         </label>
       </details>
       <div role="status">
-        {alert && watch && state === "on" && (
-          <strong>
-            {en
-              ? "Most reports now indicate power. Check your own connection."
-              : "বেশিরভাগ রিপোর্টে এখন বিদ্যুৎ আছে। নিজের সংযোগ যাচাই করুন।"}{" "}
-            {bst(alert, en)}
-          </strong>
-        )}
+        {alert &&
+          ((watch && state === "on") || (watchOff && state === "off")) && (
+            <strong>
+              {state === "off"
+                ? en
+                  ? "Most reports now indicate no power. Check your own connection."
+                  : "বেশিরভাগ রিপোর্টে এখন বিদ্যুৎ নেই। নিজের সংযোগ যাচাই করুন।"
+                : en
+                  ? "Most reports now indicate power. Check your own connection."
+                  : "বেশিরভাগ রিপোর্টে এখন বিদ্যুৎ আছে। নিজের সংযোগ যাচাই করুন।"}{" "}
+              {bst(alert, en)}
+            </strong>
+          )}
       </div>
     </div>
   );
@@ -108,6 +120,9 @@ export function MonthPicker({
   choose: (d: string) => void;
 }) {
   const [month, setMonth] = useState((day || today).slice(0, 7));
+  useEffect(() => {
+    setMonth((day || today).slice(0, 7));
+  }, [day, today]);
   const days = monthDays(month);
   const date = new Date(days[0] + "T00:00:00Z");
   const locale = en ? "en-GB" : "bn-BD";
@@ -166,6 +181,10 @@ export function MonthPicker({
           <button
             type="button"
             key={d}
+            title={new Date(d + "T00:00:00Z").toLocaleDateString(locale, {
+              dateStyle: "full",
+              timeZone: "UTC",
+            })}
             aria-current={d === today ? "date" : undefined}
             aria-pressed={day === d}
             style={{ gridColumn: i ? undefined : date.getUTCDay() + 1 }}

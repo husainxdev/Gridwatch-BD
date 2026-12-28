@@ -62,34 +62,46 @@ self.addEventListener("fetch", (event) => {
   }
 });
 
-async function navigate(request, url) {
-  const cache = await caches.open(cacheName);
+// Storage can be denied even when the network works.
+async function openCache() {
   try {
-    const response = await fetch(request);
+    return await caches.open(cacheName);
+  } catch {
+    return null;
+  }
+}
+
+async function navigate(request, url) {
+  const cache = await openCache();
+  try {
+    const response = await fetch(request, { cache: "no-cache" });
     // Only the public shell is cacheable. All account data is fetched separately.
-    if (response.ok && publicPage.has(url.pathname) && !url.search) {
+    if (cache && response.ok && publicPage.has(url.pathname) && !url.search) {
       await eventCache(cache, url.pathname, response.clone(), 35);
     }
     return response;
   } catch {
     return (
-      (publicPage.has(url.pathname) && (await cache.match(url.pathname))) ||
-      (await cache.match("/offline.html"))
+      (publicPage.has(url.pathname) &&
+        (await cache?.match(url.pathname).catch(() => null))) ||
+      (await cache?.match("/offline.html").catch(() => null)) ||
+      Response.error()
     );
   }
 }
 
 async function asset(request) {
-  const cache = await caches.open(cacheName);
-  const cached = await cache.match(request);
+  const cache = await openCache();
+  const cached = await cache?.match(request).catch(() => null);
   if (cached) return cached;
   const response = await fetch(request);
-  if (response.ok) await eventCache(cache, request, response.clone(), 90);
+  if (cache && response.ok)
+    await eventCache(cache, request, response.clone(), 90);
   return response;
 }
 
 async function publicData(request, url) {
-  const cache = await caches.open(cacheName);
+  const cache = await openCache();
   const key = url.pathname + url.search;
   try {
     const response = await fetch(
@@ -98,11 +110,10 @@ async function publicData(request, url) {
         headers: { Accept: "application/json" },
       }),
     );
-    if (response.ok) {
+    if (cache && response.status === 200) {
       const headers = new Headers(response.headers);
       headers.set("X-GridWatch-Cached-At", new Date().toISOString());
-      const body = await response.clone().blob();
-      const stamped = new Response(body, {
+      const stamped = new Response(response.clone().body, {
         status: response.status,
         statusText: response.statusText,
         headers,
@@ -111,7 +122,7 @@ async function publicData(request, url) {
     }
     return response;
   } catch {
-    const cached = await cache.match(key);
+    const cached = await cache?.match(key).catch(() => null);
     if (cached) {
       const headers = new Headers(cached.headers);
       headers.set("X-GridWatch-Offline-Cache", "1");

@@ -267,6 +267,31 @@ export default function Verdict({
         : l("কম", "Low");
   const selected = hasConnection && !sample ? data : null;
   const preview = !!sample || selected?.instance_mode === "demo";
+  const alertArea =
+    hasConnection && area
+      ? area.id
+      : neighborhood
+        ? "place:" + neighborhood.en
+        : undefined;
+  const alertKey = "gw_alerts_" + (accountId ?? "guest") + ":" + alertArea;
+  const [settings, setSettings] = useState<{
+    key: string;
+    values: boolean[];
+  }>();
+  const prefs = settings?.key === alertKey ? settings.values : [false, false];
+  useEffect(() => {
+    setSettings({
+      key: alertKey,
+      values: [0, 1].map((i) => read(alertKey + i) === "true"),
+    });
+  }, [alertKey]);
+  function setAlertPref(i: number, checked: boolean) {
+    setSettings({
+      key: alertKey,
+      values: prefs.map((v, index) => (index === i ? checked : v)),
+    });
+    store(alertKey + i, String(checked));
+  }
   const notice = planned(selected?.next_notice, selected?.schedules?.items[0]);
   const stale = !!selected && freshness === "stale";
   const observed = bst(selected?.community?.latest_observed_at, en);
@@ -662,7 +687,10 @@ export default function Verdict({
 
           {area && hasConnection && !preview && (
             <SignalLog
-              key={area.id}
+              key={alertKey}
+              watch={prefs[0]}
+              watchOff={prefs[1]}
+              onWatch={(checked) => setAlertPref(0, checked)}
               en={en}
               state={
                 fromCache || !fresh || failed
@@ -775,6 +803,9 @@ export default function Verdict({
             aria-label={l("এলাকার অন্যান্য কাজ", "More area actions")}
           >
             <Actions
+              prefs={prefs}
+              setAlertPref={setAlertPref}
+              alertsAvailable={!!area && hasConnection && !preview}
               message={message}
               neighborhood={neighborhood ?? undefined}
               sample={!!sample}
