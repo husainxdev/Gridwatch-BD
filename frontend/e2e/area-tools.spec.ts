@@ -87,6 +87,7 @@ test("calendar preserves selected area, leap day and BST", async ({ page }) => {
   await picker.locator("summary").click();
   await picker.getByRole("button", { name: /^(29|২৯)$/ }).click();
   await expect(page).toHaveURL(/schedule_day=2028-02-29/);
+  await expect(picker.getByRole("button", { name: /^(29|২৯)$/ })).toBeFocused();
   expect(new URL(page.url()).searchParams.get("location_id")).toBe(wards[0].id);
 });
 test("fresh majority shift triggers opted-in page message with optional feeds disabled", async ({
@@ -96,6 +97,7 @@ test("fresh majority shift triggers opted-in page message with optional feeds di
     localStorage.setItem("gridwatch-low-data", "1"),
   );
   let on = false;
+  let later = false;
   const feeds: string[] = [];
   page.on("request", (req) => {
     if (/sylhet-weather|pgcb-live/.test(req.url())) feeds.push(req.url());
@@ -115,7 +117,7 @@ test("fresh majority shift triggers opted-in page message with optional feeds di
           unique_reporters: 5,
           low_confidence: false,
           latest_observed_at: new Date(
-            Date.now() - (on ? 20000 : 60000),
+            Date.now() - (later ? 5000 : on ? 20000 : 60000),
           ).toISOString(),
           window_minutes: 30,
         },
@@ -130,6 +132,12 @@ test("fresh majority shift triggers opted-in page message with optional feeds di
   await log.locator("summary").click();
   await expect(log.locator("li")).toHaveCount(1);
   await log.getByRole("checkbox").check();
+  await page.locator("#btn-alert").click();
+  const toggles = page.locator(".alert-backdrop").getByRole("switch");
+  await expect(toggles.first()).toBeChecked();
+  await toggles.last().check();
+  await expect(toggles.last()).toBeChecked();
+  await page.keyboard.press("Escape");
   on = true;
   await page.locator("#area-status-view .btn-refresh").click();
   await expect(log.locator("li")).toHaveCount(2);
@@ -138,6 +146,13 @@ test("fresh majority shift triggers opted-in page message with optional feeds di
       .getByRole("status")
       .filter({ hasText: /Most reports now|নিজের সংযোগ যাচাই/ }),
   ).toBeVisible();
+  later = true;
+  on = false;
+  await page.locator("#area-status-view .btn-refresh").click();
+  await expect(log.locator("li")).toHaveCount(3);
+  await expect(page.locator(".gw-signals [role=status]")).toContainText(
+    /no power|বিদ্যুৎ নেই/,
+  );
   expect(feeds).toEqual([]);
 });
 test("full report correction waits for confirmation and supports cancel", async ({

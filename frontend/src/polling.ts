@@ -83,10 +83,9 @@ class Entry<T> {
             status: null,
             error: "",
             loading: false,
-            retrievedAt:
-              servedOffline && offlineSavedAt
-                ? offlineSavedAt
-                : new Date().toISOString(),
+            retrievedAt: servedOffline
+              ? offlineSavedAt
+              : new Date().toISOString(),
             offlineCached: servedOffline,
           });
         }

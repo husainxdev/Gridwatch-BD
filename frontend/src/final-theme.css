@@ -2095,6 +2095,11 @@ body {
 #gw .gw-month [aria-current="date"] {
   text-decoration: underline;
 }
+#gw .gw-month .calendar-pending {
+  padding-block: 10px;
+  min-height: 44px;
+  font-weight: 650;
+}
 #gw :is(.gw-signals, .gw-help, .gw-month) summary {
   padding-block: 10px;
   min-height: 44px;
@@ -2255,4 +2260,28 @@ body {
   #gw .release-card dl > div {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+#gw .alert-modal .alert-close,
+#gw .alert-modal .switch {
+  min-width: 44px;
+  height: 44px;
+}
+#gw .alert-modal .switch-slider {
+  inset-block: 10px;
+  pointer-events: none;
+}
+#gw .alert-modal .switch input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+#gw .alert-modal .switch input:disabled {
+  cursor: not-allowed;
+}
+#gw .alert-modal .switch input:disabled + .switch-slider {
+  opacity: 0.55;
 }

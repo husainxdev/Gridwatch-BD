@@ -584,6 +584,9 @@ export function buildWhatsAppShareUrl({
 }
 
 export function Actions({
+  prefs,
+  setAlertPref,
+  alertsAvailable,
   message,
   pins,
   update,
@@ -591,6 +594,9 @@ export function Actions({
   sample,
 }: {
   neighborhood?: Neighborhood;
+  prefs: boolean[];
+  setAlertPref: (index: number, value: boolean) => void;
+  alertsAvailable: boolean;
   sample: boolean;
   message: string;
   pins: string[];
@@ -598,11 +604,8 @@ export function Actions({
 }) {
   const { l, name } = useLabels(),
     { area, open } = useSelectedArea();
-  const { user } = useSession();
   const modal = useRef<HTMLDialogElement>(null);
-  const [prefs, setPrefs] = useState([false, false]);
   const locationKey = neighborhood ? "place:" + neighborhood.en : area?.id;
-  const key = "gw_alerts_" + (user?.id ?? "guest") + ":" + locationKey;
   const pinned = !!locationKey && pins.includes(locationKey);
   const [feedback, setFeedback] = useState("");
   async function share() {
@@ -652,7 +655,6 @@ export function Actions({
         id="btn-alert"
         onClick={(e) => {
           if (!locationKey) return open(e.currentTarget);
-          setPrefs([0, 1].map((i) => read(key + i) === "true"));
           modal.current?.showModal();
         }}
       >
@@ -696,10 +698,13 @@ export function Actions({
                 <div className="alert-row-title">{label}</div>
                 <div className="alert-row-sub">
                   {i === 0
-                    ? l("এলাকায় বিদ্যুৎ ফেরার খবর", "Power restoration updates")
+                    ? l(
+                        "অধিকাংশ রিপোর্ট নেই থেকে আছে হলে",
+                        "Reports shift from mostly off to mostly on",
+                      )
                     : l(
-                        "লোডশেডিং বা বিভ্রাট শুরুর খবর",
-                        "Power interruption updates",
+                        "অধিকাংশ রিপোর্ট আছে থেকে নেই হলে",
+                        "Reports shift from mostly on to mostly off",
                       )}
                 </div>
               </div>
@@ -708,11 +713,11 @@ export function Actions({
                   type="checkbox"
                   role="switch"
                   aria-label={label}
-                  checked={prefs[i]}
+                  disabled={!alertsAvailable}
+                  checked={alertsAvailable && prefs[i]}
                   onChange={(e) => {
                     const checked = e.target.checked;
-                    setPrefs(prefs.map((x, j) => (j === i ? checked : x)));
-                    store(key + i, String(checked));
+                    setAlertPref(i, checked);
                   }}
                 />
                 <span className="switch-slider" />
@@ -720,10 +725,15 @@ export function Actions({
             </div>
           ))}
           <p className="alert-demo-note">
-            {l(
-              "পছন্দ এই ব্রাউজারে রাখা হয়। পুশ অ্যালার্ট এখনো চালু হয়নি।",
-              "Preferences are stored in this browser. Push alerts are unavailable.",
-            )}
+            {alertsAvailable
+              ? l(
+                  "পেজ খোলা থাকলে স্থানীয় রিপোর্টের পরিবর্তন দেখাবে। এটি বিদ্যুৎ অফিসের তথ্য বা পুশ নোটিফিকেশন নয়।",
+                  "Messages appear while this page is open. Community reports only. No utility confirmation or push notifications.",
+                )
+              : l(
+                  "বার্তা পেতে লাইভ পেজে যাচাই করা এলাকা বাছুন।",
+                  "Select a verified area outside sample mode to enable messages.",
+                )}
           </p>
         </div>
       </dialog>

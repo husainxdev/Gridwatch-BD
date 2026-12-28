@@ -47,11 +47,11 @@ if (
 ) {
   throw new Error("Do not deploy demo, browser-test or local website builds");
 }
+const commit =
+  process.env.RELEASE_REVISION ||
+  (netlify ? process.env.COMMIT_REF : process.env.VERCEL_GIT_COMMIT_SHA) ||
+  "";
 if (hosted) {
-  const commit =
-    process.env.RELEASE_REVISION ||
-    (netlify ? process.env.COMMIT_REF : process.env.VERCEL_GIT_COMMIT_SHA) ||
-    "";
   if (
     !/^[0-9a-f]{40}$/.test(commit) ||
     (process.env.RELEASE_REVISION &&
@@ -63,6 +63,12 @@ if (hosted) {
   }
 }
 const config: NextConfig = {
+  // Bind static metadata and the localized server page to the same public build ID.
+  env: {
+    GRIDWATCH_BUILD_REVISION: /^[0-9a-f]{40}$/.test(commit)
+      ? commit
+      : "unversioned",
+  },
   poweredByHeader: false,
   reactStrictMode: true,
   devIndicators: false,
