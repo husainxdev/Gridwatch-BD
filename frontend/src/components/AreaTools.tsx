@@ -116,10 +116,7 @@ export function MonthPicker({
     setMonth(date.toISOString().slice(0, 7));
   }
   return (
-    <details className="gw-month">
-      <summary>
-        {en ? "Schedule calendar · BST" : "সময়সূচির ক্যালেন্ডার · BST"}
-      </summary>
+    <>
       <p>
         {en
           ? "Select a date to check notices. Dates alone do not indicate outages."
@@ -178,6 +175,6 @@ export function MonthPicker({
           </button>
         ))}
       </div>
-    </details>
+    </>
   );
 }
