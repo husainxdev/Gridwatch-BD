@@ -28,7 +28,7 @@ test("the responsive overview keeps navigation and reading preferences usable", 
     .not.toBe(light);
   await expect(page.locator(".area-pill.active")).toHaveCSS(
     "background-color",
-    "rgb(248, 250, 252)",
+    "rgb(145, 188, 255)",
   );
   await page.setViewportSize({ width: 390, height: 800 });
   await expect(quick).toBeHidden();
