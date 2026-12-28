@@ -101,7 +101,7 @@ for (const width of [360, 375, 390, 430]) {
       await expect(card).not.toHaveCSS("box-shadow", "none");
       await expect(card).toHaveCSS(
         "background-color",
-        theme === "dark" ? "rgb(18, 43, 59)" : "rgb(255, 255, 255)",
+        theme === "dark" ? "rgb(17, 36, 68)" : "rgb(255, 255, 255)",
       );
       await expect(card).not.toHaveCSS("border-top-color", "rgba(0, 0, 0, 0)");
       for (const button of await report.all()) {
