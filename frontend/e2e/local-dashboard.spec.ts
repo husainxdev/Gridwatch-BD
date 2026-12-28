@@ -236,3 +236,79 @@ test("offline evidence without a cache timestamp never claims a new save", async
     /not yet confirmed|নিশ্চিত নয়/,
   );
 });
+
+test("signed-in transfer keeps device pins and only sends explicit verified IDs", async ({
+  page,
+  baseURL,
+}) => {
+  await page.context().addCookies([
+    { name: "gridwatch_csrf", value: "dummy", url: baseURL! },
+    { name: "gridwatch-language", value: "en", url: baseURL! },
+  ]);
+  await page.route("**/api/auth/refresh", (r) =>
+    r.fulfill({
+      json: {
+        user: {
+          id,
+          display_name: "Test",
+          email: "dummy@example.invalid",
+          role: "user",
+        },
+        access_token: "dummy",
+      },
+    }),
+  );
+  let writes = 0;
+  await page.route("**/api/saved-areas?page=*", (r) =>
+    r.fulfill({
+      json: {
+        items: [
+          { ...area, available: true },
+          {
+            ...area,
+            available: false,
+            id: "12345678-1234-4123-8123-123456789abd",
+          },
+        ],
+        page_size: 100,
+        total: 2,
+      },
+    }),
+  );
+  await page.route("**/api/saved-areas/" + id, (r) => {
+    if (r.request().method() === "POST") writes++;
+    return r.fulfill({ json: { saved: true } });
+  });
+  await page.goto("/?location_id=" + id);
+  const panel = page
+    .locator(".local-pins")
+    .filter({ has: page.locator(".gw-transfer") });
+  await panel.locator("summary").click();
+  await panel.getByRole("button", { name: "Import from account" }).click();
+  await expect(panel.locator("fieldset div")).toHaveCount(1);
+  expect(writes).toBe(0);
+  await panel.getByRole("button", { name: "Copy to account" }).click();
+  await expect.poll(() => writes).toBe(1);
+  await page.route("**/api/areas/feedback", (r) =>
+    r.fulfill({ status: 201, json: { received: true } }),
+  );
+  await page.goto("/services?section=help");
+  await page
+    .locator("details")
+    .filter({ has: page.locator(".gw-review") })
+    .locator("summary")
+    .click();
+  const review = page.locator(".gw-review");
+  await review.getByLabel("Area or ward").fill("Test ward");
+  await review.getByLabel("District").fill("Test district");
+  const request = page.waitForRequest("**/api/areas/feedback");
+  await review.getByRole("button", { name: "Send for review" }).click();
+  expect((await request).postDataJSON()).toEqual({
+    district: "Test district",
+    area: "Test ward",
+    reason: "missing",
+  });
+  await expect(review.getByRole("status")).toContainText(
+    "Submitted for review",
+  );
+});

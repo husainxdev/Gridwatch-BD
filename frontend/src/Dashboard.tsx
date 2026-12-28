@@ -1,4 +1,4 @@
-import { usePlaceLabel, useTranslations } from "./language";
+import { useLanguage, usePlaceLabel, useTranslations } from "./language";
 import type { Activity, NoticePage } from "./evidence-types";
 import { SavedAreaSwitcher } from "./components/SavedAreaSwitcher";
 import { Agenda, TodayPlan, TodayStatus } from "./components/DailyPlan";
@@ -255,6 +255,7 @@ export function DashboardView({
       hour < 12 ? "শুভ সকাল" : hour < 17 ? "শুভ অপরাহ্ণ" : "শুভ সন্ধ্যা",
     );
   }, []);
+  const { locale } = useLanguage();
   const plan = data?.today_plan;
   const knownNoticeState = data?.notice_source_status.state;
   const noticesKnown =
@@ -280,6 +281,19 @@ export function DashboardView({
               {t(greeting)}, {firstName}
             </PageHeading>
           </PageBanner>
+          <nav
+            className="gw-shortcuts"
+            aria-label={
+              locale === "en" ? "Personal alerts" : "ব্যক্তিগত বার্তা"
+            }
+          >
+            <Link to="/notifications">
+              {locale === "en" ? "Inbox" : "বার্তা"}
+            </Link>
+            <Link to="/notifications/settings">
+              {locale === "en" ? "Notification settings" : "বার্তার সেটিংস"}
+            </Link>
+          </nav>
           <span className="sr-only" role="status">
             {refreshing ? t("রিপোর্ট ও ইতিহাস হালনাগাদ হচ্ছে…") : ""}
           </span>

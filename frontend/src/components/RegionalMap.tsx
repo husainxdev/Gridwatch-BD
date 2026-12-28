@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useSelectedArea } from "../selected-area";
 import type { AreaStatus } from "../evidence-types";
+import { bst, deriveAreaVerdict, observation } from "../verdict/status-summary";
 import { formatNumber } from "../bangla";
 import { useLanguage, usePlaceLabel } from "../language";
 import { LuChevronDown, LuExternalLink, LuMapPin } from "../icons";
@@ -49,7 +50,23 @@ export function RegionalMap({
     area && snapshot?.area?.id === area.id && snapshot.available
       ? snapshot
       : null;
-  const recent = fresh ? current?.community : null;
+  const recent =
+    fresh &&
+    current?.instance_mode === "pilot" &&
+    observation(current.community, Date.now(), true) === "current"
+      ? current.community
+      : null;
+  const status = deriveAreaVerdict(
+    recent
+      ? {
+          on: recent.with_power,
+          off: recent.without_power,
+          unique: recent.unique_reporters,
+          lowConfidence: recent.low_confidence,
+          current: true,
+        }
+      : undefined,
+  );
   const [pending, setPending] = useState(false);
   const [slow, setSlow] = useState(false);
   const { locale } = useLanguage();
@@ -150,11 +167,34 @@ export function RegionalMap({
                 )}
               </div>
               {area && (
-                <a href="?section=notices#area-overview">
+                <a
+                  href={
+                    "/?location_id=" +
+                    encodeURIComponent(area.id) +
+                    "#area-status-view"
+                  }
+                >
                   {en ? "View area details" : "এলাকার খবর দেখুন"}
                 </a>
               )}
             </div>
+            {recent && (
+              <p>
+                {en ? "Community reports" : "স্থানীয় রিপোর্ট"} ·{" "}
+                {status === "on"
+                  ? en
+                    ? "Mostly on"
+                    : "বেশিরভাগের আছে"
+                  : status === "off"
+                    ? en
+                      ? "Mostly off"
+                      : "বেশিরভাগের নেই"
+                    : en
+                      ? "Unconfirmed"
+                      : "অনিশ্চিত"}{" "}
+                · {bst(recent.latest_observed_at, en)}
+              </p>
+            )}
             <label className="map-scale">
               {en ? "Map view" : "মানচিত্রে দেখুন"}
               <select
