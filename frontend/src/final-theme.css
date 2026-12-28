@@ -2131,3 +2131,128 @@ body {
   padding-block: 10px;
   text-decoration: underline;
 }
+
+#gw .release-card {
+  box-sizing: border-box;
+  width: min(100%, 42rem);
+  min-width: 0;
+  margin: clamp(12px, 4vw, 40px) auto;
+  padding: clamp(16px, 4vw, 32px);
+  color: var(--text);
+  container-type: inline-size;
+}
+#gw .release-card header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 1rem;
+}
+#gw .release-card header svg {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  padding: 10px;
+  box-sizing: border-box;
+  background: var(--surface-muted);
+  border-radius: 12px;
+}
+#gw #release-title {
+  margin: 0;
+  font-size: clamp(1.3rem, 3vw, 1.7rem);
+  line-height: 1.35;
+  color: inherit;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+#gw .release-card dl {
+  margin: 0;
+}
+#gw .release-card dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+  align-items: center;
+  gap: 8px;
+  padding: 14px 0;
+  border-top: 1px solid var(--border);
+}
+#gw .release-card dl > div:last-child {
+  grid-template-columns: minmax(0, 1fr);
+  padding-bottom: 0;
+}
+#gw
+  :is(.release-card, .help-step, .evidence-facts, .village-detail)
+  :is(dt, dd) {
+  overflow-wrap: anywhere;
+  min-width: 0;
+  line-height: 1.5;
+}
+#gw :is(.release-card, .help-step, .evidence-facts) dt {
+  color: var(--text-muted);
+  font-size: 0.94rem;
+  font-weight: 500;
+}
+#gw :is(.release-card, .help-step) dd {
+  margin: 0;
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 600;
+}
+#gw .help-step dt {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  margin: 12px 0 4px;
+}
+#gw .release-mode {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 20px;
+  background: var(--surface-muted);
+}
+#gw .revision-code {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  border-radius: 12px;
+  background: var(--surface-muted);
+  padding: 6px 6px 6px 12px;
+}
+#gw .revision-code code {
+  font:
+    500 0.875rem/1.6 ui-monospace,
+    monospace;
+  min-width: 0;
+  user-select: all;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  letter-spacing: normal;
+  color: inherit;
+}
+#gw .revision-code button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--surface-solid);
+  border: 1px solid var(--border);
+  color: inherit;
+  cursor: pointer;
+}
+#gw .revision-code button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+@container (width < 16rem) {
+  #gw .revision-code {
+    flex-direction: column;
+    align-items: start;
+  }
+  #gw .revision-code button {
+    align-self: end;
+  }
+  #gw .release-card dl > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
