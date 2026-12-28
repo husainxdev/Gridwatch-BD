@@ -1,5 +1,6 @@
 "use client";
 
+import { ReportBreakdown } from "./ReportBreakdown";
 import { SkeletonLine } from "../components/Skeleton";
 import { ElectricityFacts } from "../components/ElectricityFacts";
 import type { HomeSummary } from "../components/CivicHomeSections";
@@ -13,6 +14,7 @@ import {
   LuActivity,
   LuCalendarDays,
   LuArrowRight,
+  LuExternalLink,
   LuCheck,
   LuCircleAlert,
   LuCloudLightning,
@@ -355,6 +357,7 @@ export default function Verdict({
   const next = selected?.next_notice;
   const showNotice =
     next &&
+    !fromCache &&
     selected.available &&
     !failed &&
     source?.state === "verified_notice" &&
@@ -405,6 +408,129 @@ export default function Verdict({
     setLastRefresh(timestamp);
   }
 
+  const dashboard = !!area && hasConnection && !preview;
+  const schedule = (
+    <aside
+      className="schedule-brief"
+      data-planned-notice={notice ? "true" : undefined}
+      aria-labelledby="schedule-title"
+    >
+      <h2 id="schedule-title">
+        <LuCalendarDays aria-hidden size={22} />
+        {l("ঘোষিত সময়সূচি", "Announced schedule")}
+      </h2>
+      {area && hasConnection && !preview && (
+        <div className="local-days">
+          {dhakaDays(now).map((date, i) => (
+            <Link
+              key={date}
+              to={"/notices?" + noticeQuery(area.id, date, "", "", "")}
+            >
+              {i ? l("আগামীকাল", "Tomorrow") : l("আজ", "Today")}
+            </Link>
+          ))}
+        </div>
+      )}
+      {loading && !preview && area && hasConnection && (
+        <div className="home-skeleton">
+          <SkeletonLine />
+          <SkeletonLine width="medium" />
+        </div>
+      )}
+      {showNotice ? (
+        <>
+          <strong>{next.title}</strong>
+          <p>
+            <time dateTime={next.starts_at}>{bst(next.starts_at, en)}</time> –{" "}
+            <time dateTime={next.ends_at}>{bst(next.ends_at, en)}</time>{" "}
+          </p>
+          <p>
+            {en
+              ? "Check the original notice for the exact area covered."
+              : next.coverage_label}
+          </p>
+          {/^https?:\/\//i.test(next.source_url) && (
+            <a href={next.source_url} target="_blank" rel="noopener noreferrer">
+              {l("মূল নোটিশ", "Original notice")}{" "}
+              <LuExternalLink size={15} aria-hidden />
+            </a>
+          )}
+        </>
+      ) : (
+        <p>
+          {loading && !sample && area && hasConnection
+            ? l("সময়সূচি খোঁজা হচ্ছে…", "Checking schedules…")
+            : !hasConnection || !area || sample
+              ? l(
+                  "স্থানীয় রিপোর্ট ও ঘোষিত সময়সূচি একসঙ্গে দেখতে এলাকা বাছুন।",
+                  "Choose an area to see local reports and announced schedules together.",
+                )
+              : failed ||
+                  fromCache ||
+                  !!notice ||
+                  !selected?.available ||
+                  !["verified_notice", "no_notices"].includes(
+                    source?.state ?? "",
+                  )
+                ? l(
+                    "এই এলাকার আসন্ন সময়সূচি নিশ্চিত করা যায়নি।",
+                    "Upcoming schedules for this area are unconfirmed.",
+                  )
+                : l(
+                    "এই এলাকার জন্য আসন্ন কোনো ঘোষণা পাওয়া যায়নি।",
+                    "No upcoming announcement found for this area.",
+                  )}
+        </p>
+      )}
+      {!dashboard && !preview && (!area || !hasConnection) && (
+        <button
+          type="button"
+          className="dashboard-start"
+          onClick={() => document.getElementById("area-search")?.focus()}
+        >
+          {l(
+            "ড্যাশবোর্ডের জন্য এলাকা খুঁজুন",
+            "Find an area for your dashboard",
+          )}
+          <LuArrowRight aria-hidden size={17} />
+        </button>
+      )}
+      {notice && !showNotice && (
+        <div className="previous-notice">
+          <small>{l("নোটিশের রেকর্ড", "Notice on file")}</small>
+          <strong>{notice.title}</strong>
+          {"status_label" in notice &&
+            typeof notice.status_label === "string" && (
+              <p>{notice.status_label}</p>
+            )}
+          <p>
+            {bst(notice.starts_at, en)} – {bst(notice.ends_at, en)} ·{" "}
+            {notice.coverage_label}
+          </p>
+          {/^https?:\/\//i.test(notice.source_url) && (
+            <a href={notice.source_url}>{l("মূল নোটিশ", "Official source")}</a>
+          )}
+        </div>
+      )}
+      {bst(source?.checked_at, en) && (
+        <small>
+          {l("উৎস যাচাই", "Source checked")} · {bst(source?.checked_at, en)}
+        </small>
+      )}
+      <small>
+        {l(
+          "ঘোষিত সময় বর্তমান বিদ্যুৎ পরিস্থিতি নিশ্চিত করে না।",
+          "A planned schedule does not confirm live power status.",
+        )}
+      </small>
+      {(showNotice || dashboard) && (
+        <Link className="schedule-action" to={noticePath}>
+          {l("সব নোটিশ দেখুন", "Browse notices")}
+          <LuArrowRight aria-hidden size={18} />
+        </Link>
+      )}
+    </aside>
+  );
   return (
     <CivicShell>
       <section className="page-head verdict-page-head">
@@ -488,7 +614,11 @@ export default function Verdict({
         </ul>
       </nav>
 
-      <div className="area-feature" data-scheduled={!!showNotice}>
+      <div
+        className="area-feature"
+        data-dashboard={dashboard}
+        data-scheduled={!!showNotice}
+      >
         <section
           className="hero-card home-status-card"
           id="area-status-view"
@@ -581,7 +711,6 @@ export default function Verdict({
                     )
                   : label(state)}
               </p>
-
               {selected && !preview && (fromCache || savedAt) && (
                 <div className="offline-evidence">
                   <strong>
@@ -613,78 +742,97 @@ export default function Verdict({
                   {line}
                 </p>
               ))}
-              {observed && (
+              {!dashboard && observed && (
                 <div>
                   {l("পর্যবেক্ষণ", "Observed")} · {observed}
                 </div>
               )}
               {checked && (
-                <div>
+                <div className="dashboard-checked">
                   {l("শেষ যাচাই", "Last checked")} · {checked}
                 </div>
               )}
-              {(total > 0 || stale) && (
-                <div className="hero-meta-row">
-                  <span className={"status-chip " + state}>
-                    <BadgeIcon size={16} aria-hidden />
-                    {state === "on"
-                      ? l("বিদ্যুৎ থাকার রিপোর্ট", "Reported on")
-                      : state === "off"
-                        ? l("বিদ্যুৎ না থাকার রিপোর্ট", "Reported off")
-                        : l("তথ্য কম", "Limited data")}
-                  </span>
-                  <span className="hero-consensus">
-                    {state === "unknown"
-                      ? num(total) +
-                        l(" রিপোর্ট · ", " reports · ") +
-                        (stale
-                          ? l("পুরোনো তথ্য", "Stale")
-                          : total < 3 || (reading?.unique ?? 0) < 3
-                            ? l(
-                                "রিপোর্ট বা রিপোর্টকারী কম",
-                                "Too few reports or reporters",
-                              )
-                            : ratio < 0.6
-                              ? l("মতভেদ", "Mixed reports")
-                              : l("যাচাই হয়নি", "Unverified"))
-                      : l(
-                          `${num(total)} জনের মধ্যে ${num(agreeing)} জন একমত · নির্ভরযোগ্যতা ${confidence}`,
-                          `${num(agreeing)} of ${num(total)} agree · Confidence ${confidence}`,
-                        )}
-                  </span>
-                </div>
-              )}
-              <p className="hero-desc" hidden={!reading && !sample}>
-                {reading && total > 0 && !sample && (
-                  <span>
-                    {l(
-                      `${num(total)} রিপোর্ট · ${num(reading.unique)} জন · আছে ${num(reading.on)}, নেই ${num(reading.off)}। `,
-                      `${num(total)} reports · ${num(reading.unique)} reporters · ${num(reading.on)} on, ${num(reading.off)} off. `,
-                    )}
-                  </span>
-                )}
-                {reading &&
-                  l(
-                    `${num(sample ? 30 : (community?.window_minutes ?? 30))} মিনিটে অন্তত ৩ জন ও ৩ রিপোর্ট। কম ৩–৪ ও মাঝারি ৫+ এর জন্য অন্তত ৬০% একমত, উচ্চ ১০+ ও অন্তত ৭৫%।`,
-                    `Within ${sample ? 30 : (community?.window_minutes ?? 30)} min, minimum 3 reporters and 3 reports. Low 3–4 and medium 5+ require ≥60% agreement. High requires 10+ and ≥75%.`,
+              {!dashboard && (
+                <>
+                  {" "}
+                  {(total > 0 || stale) && (
+                    <div className="hero-meta-row">
+                      <span className={"status-chip " + state}>
+                        <BadgeIcon size={16} aria-hidden />
+                        {state === "on"
+                          ? l("বিদ্যুৎ থাকার রিপোর্ট", "Reported on")
+                          : state === "off"
+                            ? l("বিদ্যুৎ না থাকার রিপোর্ট", "Reported off")
+                            : l("তথ্য কম", "Limited data")}
+                      </span>
+                      <span className="hero-consensus">
+                        {state === "unknown"
+                          ? num(total) +
+                            l(" রিপোর্ট · ", " reports · ") +
+                            (stale
+                              ? l("পুরোনো তথ্য", "Stale")
+                              : total < 3 || (reading?.unique ?? 0) < 3
+                                ? l(
+                                    "রিপোর্ট বা রিপোর্টকারী কম",
+                                    "Too few reports or reporters",
+                                  )
+                                : ratio < 0.6
+                                  ? l("মতভেদ", "Mixed reports")
+                                  : l("যাচাই হয়নি", "Unverified"))
+                          : l(
+                              `${num(total)} জনের মধ্যে ${num(agreeing)} জন একমত · নির্ভরযোগ্যতা ${confidence}`,
+                              `${num(agreeing)} of ${num(total)} agree · Confidence ${confidence}`,
+                            )}
+                      </span>
+                    </div>
                   )}
-                {failed &&
-                  selected &&
-                  l(" হালনাগাদ ব্যর্থ।", " Refresh failed.")}
-                {sample && (
-                  <span className="sample-caption">
-                    {l("নমুনা তথ্য", "Sample data")}
-                  </span>
-                )}
-                {sample && (
-                  <Link className="sample-caption" to="/?preview=live">
-                    {l("বাস্তব তথ্য দেখুন", "View live data")}
-                  </Link>
-                )}
-              </p>
+                  <p className="hero-desc" hidden={!reading && !sample}>
+                    {reading && total > 0 && !sample && (
+                      <span>
+                        {l(
+                          `${num(total)} রিপোর্ট · ${num(reading.unique)} জন · আছে ${num(reading.on)}, নেই ${num(reading.off)}। `,
+                          `${num(total)} reports · ${num(reading.unique)} reporters · ${num(reading.on)} on, ${num(reading.off)} off. `,
+                        )}
+                      </span>
+                    )}
+                    {reading &&
+                      l(
+                        `${num(sample ? 30 : (community?.window_minutes ?? 30))} মিনিটে অন্তত ৩ জন ও ৩ রিপোর্ট। কম ৩–৪ ও মাঝারি ৫+ এর জন্য অন্তত ৬০% একমত, উচ্চ ১০+ ও অন্তত ৭৫%।`,
+                        `Within ${sample ? 30 : (community?.window_minutes ?? 30)} min, minimum 3 reporters and 3 reports. Low 3–4 and medium 5+ require ≥60% agreement. High requires 10+ and ≥75%.`,
+                      )}
+                    {failed &&
+                      selected &&
+                      l(" হালনাগাদ ব্যর্থ।", " Refresh failed.")}
+                    {sample && (
+                      <span className="sample-caption">
+                        {l("নমুনা তথ্য", "Sample data")}
+                      </span>
+                    )}
+                    {sample && (
+                      <Link className="sample-caption" to="/?preview=live">
+                        {l("বাস্তব তথ্য দেখুন", "View live data")}
+                      </Link>
+                    )}
+                  </p>
+                </>
+              )}
             </div>
           </div>
 
+          {dashboard && (
+            <div className="dashboard-overview">
+              <ReportBreakdown
+                community={selected?.community}
+                confidence={state === "unknown" ? null : confidence}
+                observed={observed}
+                loading={loading}
+                available={!!selected?.available && !failed}
+                stale={stale || fromCache || !!savedAt}
+                href={route("/services?section=reports")}
+              />
+              {schedule}
+            </div>
+          )}
           {area && hasConnection && !preview && (
             <SignalLog
               key={alertKey}
@@ -814,30 +962,6 @@ export default function Verdict({
               update={(ids) => changePins(ids, !!neighborhood)}
             />
           </div>
-          {notice && !showNotice && (
-            <aside data-planned-notice="true">
-              <strong>{notice.title}</strong>
-              {"status_label" in notice &&
-                typeof notice.status_label === "string" && (
-                  <p>{notice.status_label}</p>
-                )}
-              <p>
-                {bst(notice.starts_at, en)} – {bst(notice.ends_at, en)} ·{" "}
-                {notice.coverage_label}
-              </p>
-              {/^https?:\/\//i.test(notice.source_url) && (
-                <a href={notice.source_url}>
-                  {l("মূল নোটিশ", "Official source")}
-                </a>
-              )}
-              <p>
-                {l(
-                  "ঘোষিত সময় বর্তমান বিদ্যুৎ পরিস্থিতি নিশ্চিত করে না।",
-                  "A planned schedule does not confirm live power status.",
-                )}
-              </p>
-            </aside>
-          )}
           <div className="verdict-area-notices">
             {(neighborhood || area) && (
               <a
@@ -858,14 +982,16 @@ export default function Verdict({
             )}
             {(neighborhood || area) && !sample && (
               <>
-                {!showCoverage && (
+                {!dashboard && !showCoverage && (
                   <Link to={route("/notices")}>
                     {l("বিদ্যুৎ অফিসের নোটিশ দেখুন", "See utility notices")}
                   </Link>
                 )}
-                <Link to={route("/services?section=reports")}>
-                  {l("রিপোর্ট", "Reports")}
-                </Link>
+                {!dashboard && (
+                  <Link to={route("/services?section=reports")}>
+                    {l("রিপোর্ট", "Reports")}
+                  </Link>
+                )}
                 {!hasConnection && (
                   <small>
                     {l(
@@ -879,99 +1005,7 @@ export default function Verdict({
           </div>
         </section>
 
-        <aside
-          className="schedule-brief"
-          data-planned-notice={showNotice ? "true" : undefined}
-          aria-labelledby="schedule-title"
-        >
-          <h2 id="schedule-title">
-            <LuCalendarDays aria-hidden size={22} />
-            {l("ঘোষিত সময়সূচি", "Announced schedule")}
-          </h2>
-          {area && hasConnection && !preview && (
-            <div className="local-days">
-              {dhakaDays(now).map((date, i) => (
-                <Link
-                  key={date}
-                  to={"/notices?" + noticeQuery(area.id, date, "", "", "")}
-                >
-                  {i ? l("আগামীকাল", "Tomorrow") : l("আজ", "Today")}
-                </Link>
-              ))}
-            </div>
-          )}
-          {loading && !preview && area && hasConnection && (
-            <div className="home-skeleton">
-              <SkeletonLine />
-              <SkeletonLine width="medium" />
-            </div>
-          )}
-          {showNotice ? (
-            <>
-              <strong>{next.title}</strong>
-              <p>
-                <time dateTime={next.starts_at}>{bst(next.starts_at, en)}</time>{" "}
-                –{" "}
-                <time dateTime={next.ends_at}>
-                  {bst(next.ends_at, en)}
-                </time>{" "}
-              </p>
-              <p>
-                {en
-                  ? "Check the original notice for the exact area covered."
-                  : next.coverage_label}
-              </p>
-              {/^https?:\/\//i.test(next.source_url) && (
-                <a
-                  href={next.source_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {l("মূল নোটিশ", "Original notice")} ↗
-                </a>
-              )}
-            </>
-          ) : (
-            <p>
-              {loading && !sample && area && hasConnection
-                ? l("সময়সূচি খোঁজা হচ্ছে…", "Checking schedules…")
-                : !hasConnection || !area || sample
-                  ? l(
-                      "আপনার এলাকার সময়সূচি দেখতে সার্চ থেকে এলাকা বেছে নিন।",
-                      "Choose an area from search to check its schedule.",
-                    )
-                  : failed ||
-                      !selected?.available ||
-                      source?.state !== "verified_notice"
-                    ? l(
-                        "এই এলাকার আসন্ন সময়সূচি নিশ্চিত করা যায়নি।",
-                        "Upcoming schedules for this area are unconfirmed.",
-                      )
-                    : l(
-                        "এই এলাকার জন্য আসন্ন কোনো ঘোষণা পাওয়া যায়নি।",
-                        "No upcoming announcement found for this area.",
-                      )}
-            </p>
-          )}
-          {source?.checked_at && (
-            <small>
-              {l("উৎস যাচাই", "Source checked")} ·{" "}
-              {shortTime(source.checked_at)}
-            </small>
-          )}
-          {showNotice && (
-            <Link className="schedule-action" to={noticePath}>
-              {l("সব নোটিশ দেখুন", "Browse notices")}
-              <LuArrowRight aria-hidden size={18} />
-            </Link>
-          )}
-          <small>
-            {l(
-              "ঘোষিত সময় বর্তমান বিদ্যুৎ পরিস্থিতি নিশ্চিত করে না।",
-              "A planned schedule does not confirm live power status.",
-            )}
-          </small>
-        </aside>
+        {!dashboard && schedule}
       </div>
       {optionalFeeds && <PgcbLiveBar />}
 
