@@ -183,8 +183,8 @@
 :root:not([data-theme="dark"]) {
   --text: #231d29;
   --text-secondary: #423b48;
-  --light-heading-violet: #88288c;
-  --light-heading-rose: #b82257;
+  --light-heading-violet: var(--grid-ink);
+  --light-heading-rose: var(--grid-accent);
   --light-heading-gradient: linear-gradient(
     105deg,
     var(--light-heading-violet),
@@ -225,10 +225,10 @@
 
 /* Use the area shortcuts' palette for other neutral choice controls. */
 :root:not([data-theme="dark"]) #gw {
-  --light-choice-ink: #421476;
-  --light-choice-edge: #dfcaee;
-  --light-choice-active: #eee4fb;
-  --light-choice-active-edge: #bea1dc;
+  --light-choice-ink: var(--grid-accent);
+  --light-choice-edge: var(--grid-line);
+  --light-choice-active: var(--grid-tint);
+  --light-choice-active-edge: var(--grid-accent);
 }
 
 :root:not([data-theme="dark"])
@@ -258,7 +258,7 @@
   ):is(.active, [aria-pressed="true"], [aria-selected="true"]) {
   background: var(--light-choice-active);
   border-color: var(--light-choice-active-edge);
-  box-shadow: inset 0 0 0 1px rgb(121 74 180 / 0.13);
+  box-shadow: inset 0 0 0 1px rgb(24 84 201 / 0.13);
   color: var(--light-choice-ink);
 }
 
@@ -278,7 +278,7 @@
       [aria-pressed="true"],
       [aria-selected="true"]
     ):hover {
-    background: linear-gradient(112deg, #f4e7ff, #e7dbfa);
+    background: var(--grid-tint);
     border-color: var(--light-choice-active-edge);
     color: var(--light-choice-ink);
   }
@@ -293,7 +293,7 @@
     main .explorer-kind > select,
     main .btn-outline:not(.btn-primary, .btn-danger, [href^="tel:"])
   ):focus-visible {
-  outline: 2px solid #6746a0;
+  outline: 2px solid var(--grid-accent);
   outline-offset: 2px;
 }
 
