@@ -21,6 +21,7 @@ export function NearbyWardCompare({
 }) {
   const [wards, setWards] = useState<Ward[]>([]);
   const [left, setLeft] = useState("");
+  const [third, setThird] = useState("");
   const [right, setRight] = useState("");
   const [readings, setReadings] = useState<Reading[]>([]);
   const [requested, setRequested] = useState<string[]>([]);
@@ -75,7 +76,8 @@ export function NearbyWardCompare({
       });
     return () => controller.abort();
   }, [requested]);
-  const canCompare = !!left && !!right && left !== right;
+  const canCompare =
+    !!left && !!right && left !== right && third !== left && third !== right;
   return (
     <section
       className="nearby-ward-compare"
@@ -83,7 +85,10 @@ export function NearbyWardCompare({
     >
       <div className="nearby-compare-heading">
         <h4 id="nearby-compare-title">
-          {l("দুই ওয়ার্ডের বিদ্যুৎ তুলনা", "Power across two wards")}
+          {l(
+            "দুই বা তিন ওয়ার্ডের বিদ্যুৎ তুলনা",
+            "Power across two or three wards",
+          )}
         </h4>
         {wards.length > 0 && (
           <span>
@@ -104,13 +109,19 @@ export function NearbyWardCompare({
       )}
       {!!wards.length && (
         <form
+          onChange={() => {
+            setRequested([]);
+            setReadings([]);
+            setError(false);
+            setLoading(false);
+          }}
           onSubmit={(event) => {
             event.preventDefault();
             if (!canCompare) return;
             setError(false);
             setReadings([]);
             setLoading(true);
-            setRequested([left, right]);
+            setRequested([left, right, third].filter(Boolean));
           }}
         >
           <label>
@@ -121,7 +132,7 @@ export function NearbyWardCompare({
                 <option
                   key={ward.id}
                   value={ward.id}
-                  disabled={ward.id === right}
+                  disabled={ward.id === right || ward.id === third}
                 >
                   {label(ward)}
                 </option>
@@ -136,9 +147,24 @@ export function NearbyWardCompare({
                 <option
                   key={ward.id}
                   value={ward.id}
-                  disabled={ward.id === left}
+                  disabled={ward.id === left || ward.id === third}
                 >
                   {label(ward)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {l("তৃতীয় ওয়ার্ড (ঐচ্ছিক)", "Third ward (optional)")}
+            <select value={third} onChange={(e) => setThird(e.target.value)}>
+              <option value="">{l("বাদ দিন", "None")}</option>
+              {wards.map((w) => (
+                <option
+                  key={w.id}
+                  value={w.id}
+                  disabled={w.id === left || w.id === right}
+                >
+                  {label(w)}
                 </option>
               ))}
             </select>
@@ -165,9 +191,7 @@ export function NearbyWardCompare({
         </p>
       )}
       {loading && (
-        <p role="status">
-          {l("দুই ওয়ার্ডের তথ্য দেখা হচ্ছে…", "Checking the two wards…")}
-        </p>
+        <p role="status">{l("ওয়ার্ডের তথ্য দেখা হচ্ছে…", "Checking wards…")}</p>
       )}
       {!!readings.length && (
         <div className="nearby-ward-results" aria-live="polite">
@@ -178,7 +202,9 @@ export function NearbyWardCompare({
                 <span className="nearby-ward-result-index">
                   {index === 0
                     ? l("প্রথম এলাকা", "First area")
-                    : l("দ্বিতীয় এলাকা", "Second area")}
+                    : index === 1
+                      ? l("দ্বিতীয় এলাকা", "Second area")
+                      : l("তৃতীয় এলাকা", "Third area")}
                 </span>
                 <h4>{ward ? label(ward) : reading.id}</h4>
                 {!reading.available ? (
