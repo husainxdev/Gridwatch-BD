@@ -215,3 +215,18 @@ test.describe("375px mobile", () => {
     await expectCalendarFile(download);
   });
 });
+
+for (const minutes of [15, 30])
+  test("opt-in calendar alarm " + minutes, async ({ page, baseURL }) => {
+    const { card } = await loadNotice(page, baseURL!, "eligible");
+    await card.getByLabel("Calendar reminder").selectOption(String(minutes));
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      card.getByRole("button", { name: buttonName }).click(),
+    ]);
+    const content = await readFile(await download.path(), "utf8");
+    expect(content).toContain(
+      "BEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:-PT" + minutes + "M\r\n",
+    );
+    expect(content).toContain("URL:" + sourceUrl);
+  });

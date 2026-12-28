@@ -1,9 +1,11 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import { bst } from "../verdict/status-summary";
-import { transition, monthDays, type Point } from "../area-tools";
+import { transition, samples, monthDays, type Point } from "../area-tools";
 
 export function SignalLog({
+  refresh,
+  scope,
   en,
   state,
   at,
@@ -11,6 +13,8 @@ export function SignalLog({
   watchOff,
   onWatch,
 }: {
+  refresh: () => Promise<void>;
+  scope: string;
   en: boolean;
   state: Point["state"] | "unknown";
   at?: string | null;
@@ -21,6 +25,38 @@ export function SignalLog({
   const [points, setPoints] = useState<Point[]>([]);
   const last = useRef<Point | undefined>(undefined);
 
+  const key = "gw-history:" + scope;
+  const [history, setHistory] = useState<Point[] | null>(null);
+  const [period, setPeriod] = useState<7 | 30>(7);
+  const [storageError, setStorageError] = useState(false);
+  const [notify, setNotify] = useState(false);
+  const [blocked, setBlocked] = useState(false);
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(key);
+      if (saved !== null)
+        setHistory(samples(JSON.parse(saved), Date.now(), 30));
+    } catch {
+      setStorageError(true);
+    }
+  }, [key]);
+  const recording = history !== null;
+  useEffect(() => {
+    if (!recording || !at || state === "unknown") return;
+    setHistory(
+      (old) => old && samples([...old, { at, state }], Date.now(), 30),
+    );
+  }, [recording, state, at]);
+  useEffect(() => {
+    if (history)
+      try {
+        localStorage.setItem(key, JSON.stringify(history));
+      } catch {
+        setStorageError(true);
+      }
+  }, [history, key]);
+  const recent = samples(history, Date.now(), period);
+  const off = recent.filter((p) => p.state === "off").length;
   const [alert, setAlert] = useState("");
   useEffect(() => {
     const prev = last.current;
@@ -43,6 +79,58 @@ export function SignalLog({
     );
     setAlert(enabled && prev ? next.at : "");
   }, [state, at, watch, watchOff]);
+  // Standard polling pauses on hidden tabs. Resume only for a single opted-in area.
+  const refreshRef = useRef(refresh);
+  useEffect(() => {
+    refreshRef.current = refresh;
+  }, [refresh]);
+  useEffect(() => {
+    if (!watch && !watchOff) {
+      setNotify(false);
+      return;
+    }
+    if (!notify) return;
+    const timer = window.setInterval(() => {
+      if (!document.hidden || !navigator.onLine) return;
+      if (Notification.permission !== "granted") {
+        setNotify(false);
+        setBlocked(true);
+        return;
+      }
+      void refreshRef.current().catch(() => setBlocked(true));
+    }, 120000);
+    return () => window.clearInterval(timer);
+  }, [notify, watch, watchOff]);
+  const sent = useRef("");
+  useEffect(() => {
+    if (
+      !notify ||
+      !alert ||
+      sent.current === alert ||
+      state === "unknown" ||
+      !(state === "on" ? watch : watchOff)
+    )
+      return;
+    sent.current = alert;
+    if (document.visibilityState !== "hidden") return;
+    const message =
+      state === "on"
+        ? en
+          ? "Most reports now indicate power"
+          : "অধিকাংশ রিপোর্টে এখন বিদ্যুৎ আছে"
+        : en
+          ? "Most reports now indicate no power"
+          : "অধিকাংশ রিপোর্টে এখন বিদ্যুৎ নেই";
+    void navigator.serviceWorker
+      .getRegistration()
+      .then((reg) => {
+        if (!reg?.active) throw Error();
+        return reg.showNotification("GridWatch BD", {
+          body: message + " · " + bst(alert, en),
+        });
+      })
+      .catch(() => setBlocked(true));
+  }, [alert, state, notify, en, watch, watchOff]);
   return (
     <div className="gw-signals">
       <details>
@@ -88,6 +176,109 @@ export function SignalLog({
             ? "Show a message when reports shift from mostly off to mostly on while this page is open"
             : "পেজ খোলা থাকলে অধিকাংশ রিপোর্ট ‘নেই’ থেকে ‘আছে’ হলে বার্তা দেখান"}
         </label>
+        {(watch || watchOff) && (
+          <label>
+            <input
+              type="checkbox"
+              checked={notify}
+              onChange={async (e) => {
+                if (!e.target.checked) {
+                  setNotify(false);
+                  return;
+                }
+                sent.current = alert;
+                try {
+                  if (
+                    !("Notification" in window) ||
+                    !("serviceWorker" in navigator) ||
+                    (await Notification.requestPermission()) !== "granted"
+                  )
+                    throw Error();
+                  if (
+                    !(await navigator.serviceWorker.getRegistration())?.active
+                  )
+                    throw Error();
+                  setNotify(true);
+                  setBlocked(false);
+                } catch {
+                  setBlocked(true);
+                }
+              }}
+            />
+            {en
+              ? "Check every 2 minutes while this tab is in the background and notify me. The browser may pause checks."
+              : "ট্যাব পেছনে খোলা থাকলে ২ মিনিট পরপর যাচাই করে বার্তা দিন। ব্রাউজার যাচাই থামাতে পারে।"}
+          </label>
+        )}
+        {blocked && (
+          <p role="status">
+            {en
+              ? "Device notifications unavailable. Check browser permissions."
+              : "ডিভাইসে বার্তা দেওয়া যায়নি। ব্রাউজারের অনুমতি দেখুন।"}
+          </p>
+        )}
+        <label>
+          <input
+            type="checkbox"
+            checked={recording}
+            onChange={(e) => {
+              setStorageError(false);
+              if (e.target.checked) setHistory([]);
+              else {
+                setHistory(null);
+                try {
+                  localStorage.removeItem(key);
+                } catch {
+                  setStorageError(true);
+                }
+              }
+            }}
+          />
+          {en
+            ? "Keep up to 30 days of observations on this device. Turn off to erase."
+            : "এই ডিভাইসে সর্বোচ্চ ৩০ দিনের পর্যবেক্ষণ রাখুন। বন্ধ করলে মুছে যাবে।"}
+        </label>
+        {storageError && (
+          <p role="status">
+            {en
+              ? "Local storage failed. Check browser settings."
+              : "স্থানীয় সংরক্ষণে সমস্যা। ব্রাউজার সেটিংস দেখুন।"}
+          </p>
+        )}
+        {recording && (
+          <div className="gw-trends">
+            {([7, 30] as const).map((d) => (
+              <button
+                type="button"
+                key={d}
+                aria-pressed={period === d}
+                onClick={() => setPeriod(d)}
+              >
+                {en ? d + " days" : d.toLocaleString("bn") + " দিন"}
+              </button>
+            ))}
+            <p role="status">
+              {!recent.length
+                ? en
+                  ? "No qualifying samples"
+                  : "যথেষ্ট তথ্য নেই"
+                : en
+                  ? "Observations · mostly on " +
+                    (recent.length - off) +
+                    " · mostly off " +
+                    off
+                  : "পর্যবেক্ষণ · বেশিরভাগের আছে " +
+                    (recent.length - off).toLocaleString("bn") +
+                    " · নেই " +
+                    off.toLocaleString("bn")}
+            </p>
+            <small>
+              {en
+                ? "Up to 1,500 distinct observation times seen here. Not outage counts or durations."
+                : "এখানে দেখা সর্বোচ্চ ১,৫০০টি আলাদা পর্যবেক্ষণ। বিভ্রাটের সংখ্যা বা সময়কাল নয়।"}
+            </small>
+          </div>
+        )}
       </details>
       <div role="status">
         {alert &&

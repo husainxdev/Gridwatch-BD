@@ -15,3 +15,29 @@ test("unknown, invalid and replayed observations cannot trigger restoration", ()
   assert.equal(transition(first, "unknown", "2026-01-01T10:01:00Z"), undefined);
   assert.equal(transition(first, "on", "2026-01-01T10:01:00Z")?.state, "on");
 });
+import { samples, newerBuild } from "./area-tools.ts";
+test("sample history ignores missing, future, invalid, duplicate and expired observations", () => {
+  const now = Date.parse("2026-01-31T10:00Z"),
+    a = { at: "2026-01-31T09:59Z", state: "off" },
+    b = { at: "2026-01-10T10:00Z", state: "on" };
+  const raw = [
+    a,
+    b,
+    null,
+    a,
+    { ...a, state: "unknown" },
+    { ...a, at: "invalid" },
+    { ...a, at: "2026-02-01T01:00Z" },
+    { ...b, at: "2025-12-12T00:00Z" },
+  ];
+  assert.deepEqual(samples(raw, now, 7), [a]);
+  assert.deepEqual(samples(raw, now, 30), [a, b]);
+  assert.deepEqual(samples(null, now, 30), []);
+});
+test("release check needs two distinct commit identifiers", () => {
+  const current = "a".repeat(40);
+  assert.ok(newerBuild(current, "f".repeat(40)));
+  for (const other of [current, null, "unversioned", "abc"])
+    assert.ok(!newerBuild(current, other));
+  assert.ok(!newerBuild("unversioned", current));
+});

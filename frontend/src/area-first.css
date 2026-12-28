@@ -1057,3 +1057,93 @@
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
+
+#gw :is(.gw-trends, .gw-reminder, .gw-transfer, .gw-shortcuts) {
+  display: flex;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-block: 0.75rem;
+}
+#gw :is(.gw-trends, .gw-transfer) :is(small, p) {
+  flex-basis: 100%;
+  margin: 0;
+}
+#gw .gw-review form {
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  align-items: end;
+}
+#gw .gw-review form p {
+  grid-column: 1/-1;
+}
+#gw .gw-review label {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+#gw
+  :is(
+    .gw-trends,
+    .gw-review,
+    .gw-reminder,
+    .gw-transfer,
+    .gw-shortcuts,
+    .offline-banner
+  )
+  :is(button, input, select, a) {
+  border: 1px solid var(--grid-line);
+  background: var(--grid-tint);
+  color: var(--grid-accent);
+  min-height: 44px;
+  padding: 0.55rem 0.85rem;
+  font: inherit;
+  border-radius: 12px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+#gw .gw-review input {
+  background: var(--grid-card);
+  color: var(--grid-ink);
+  cursor: text;
+}
+#gw .gw-trends button[aria-pressed="true"] {
+  border: 2px solid currentColor;
+  font-weight: 700;
+  text-decoration: underline;
+}
+#gw
+  :is(
+    .gw-review,
+    .gw-trends,
+    .gw-shortcuts,
+    .gw-reminder,
+    .gw-transfer,
+    .offline-banner
+  )
+  :focus-visible {
+  outline: 3px solid var(--grid-accent);
+  outline-offset: 2px;
+}
+#gw .gw-signals label {
+  min-height: 44px;
+}
+@media (max-width: 480px) {
+  #gw .dashboard-overview {
+    gap: 0.6rem;
+  }
+  #gw .dashboard-overview :is(.report-breakdown, .schedule-brief) {
+    padding: 0.85rem;
+  }
+  #gw .gw-shortcuts a {
+    flex: auto;
+    text-align: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #gw .dashboard-overview .skeleton-line {
+    animation: none;
+  }
+}
