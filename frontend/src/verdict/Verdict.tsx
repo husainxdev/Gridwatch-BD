@@ -1,5 +1,6 @@
 "use client";
 
+import { SkeletonLine } from "../components/Skeleton";
 import { ElectricityFacts } from "../components/ElectricityFacts";
 import type { HomeSummary } from "../components/CivicHomeSections";
 import { DistrictList, SylhetDistrictMap } from "./SylhetDistrictMap";
@@ -42,9 +43,11 @@ import {
 } from "./Controls";
 import { FeederComplaintCard } from "./FeederComplaintCard";
 import { PgcbLiveBar } from "./PgcbLiveBar";
-import { pinnedAreas, placePinKey } from "./pins";
+import { LocalPins } from "./LocalPins";
+import { savePins, pinnedAreas, placePinKey } from "./pins";
 import { CivicShell } from "../CivicShell";
 
+import { dhakaDays, noticeQuery } from "../notice-filters";
 import { areaRoute, guestPlaceKey } from "../area-route-state";
 import {
   shareText,
@@ -71,6 +74,8 @@ export default function Verdict({
   initialTime,
   failed,
   loading,
+  savedAt,
+  fromCache,
   summaryFailed,
   summaryLoading,
   summary,
@@ -83,6 +88,8 @@ export default function Verdict({
   initialTime: number;
   failed: boolean;
   loading: boolean;
+  savedAt: string | null;
+  fromCache: boolean;
   summaryFailed: boolean;
   summaryLoading: boolean;
   summary: HomeSummary | null | undefined;
@@ -138,7 +145,8 @@ export default function Verdict({
   const sample =
     neighborhood && sampleMode ? sampleAreas[neighborhood.en] : null;
   const forecast = useWeatherForecast(revision, !sample);
-  const data = snapshot && snapshot.area.id === area?.id ? snapshot : null;
+  const data =
+    snapshot?.area && snapshot.area.id === area?.id ? snapshot : null;
   const community = data?.community;
   const freshness = observation(
     community,
@@ -179,11 +187,13 @@ export default function Verdict({
         read(placePinKey(accountId)) ?? "[]",
       );
       if (Array.isArray(preferences))
-        setPlacePins(
-          preferences.filter(
-            (value): value is string => typeof value === "string",
+        setPlacePins([
+          ...new Set(
+            preferences.filter((value): value is string =>
+              neighborhoods.some((place) => "place:" + place.en === value),
+            ),
           ),
-        );
+        ]);
     } catch {
       // The overview also works with unavailable browser storage.
     }
@@ -331,6 +341,13 @@ export default function Verdict({
     unknown: l("নিশ্চিত নয়", "Unconfirmed"),
   };
 
+  function changePins(ids: string[], places = false) {
+    if (!savePins(ids, places, accountId)) {
+      toast.error(l("পিন সংরক্ষণ করা যায়নি", "Could not save pins"));
+      return;
+    }
+    (places ? setPlacePins : setPins)(ids);
+  }
   async function select(id: string) {
     setLocality(null);
     try {
@@ -372,6 +389,25 @@ export default function Verdict({
         </div>
       </section>
 
+      {!checking && !sampleMode && (
+        <>
+          <LocalPins
+            key={accountId ?? "guest"}
+            ids={pins}
+            save={(ids) => changePins(ids)}
+            choose={select}
+          />
+          <LocalPins
+            places
+            ids={placePins}
+            save={(ids) => changePins(ids, true)}
+            choose={(id) => {
+              const p = neighborhoods.find((p) => "place:" + p.en === id);
+              if (p) selectNeighborhood(p);
+            }}
+          />
+        </>
+      )}
       <nav
         className="area-pills"
         aria-label={l("এলাকা নির্বাচন", "Choose area")}
@@ -491,6 +527,48 @@ export default function Verdict({
               role="status"
               aria-busy={loading && !preview}
             >
+              {area && hasConnection && !preview && (
+                <small className="local-kicker">
+                  {l("আমার এলাকা", "My area")}
+                </small>
+              )}
+              <h2 className="hero-headline" id="home-area-title">
+                {areaName}
+              </h2>
+              <p className="verdict-status-line">
+                {state === "unknown"
+                  ? l(
+                      "বিদ্যুতের অবস্থা এখনো নিশ্চিত নয়",
+                      "Electricity status is not yet confirmed",
+                    )
+                  : label(state)}
+              </p>
+              {selected && !preview && (fromCache || savedAt) && (
+                <div className="offline-evidence">
+                  <strong>
+                    {fromCache
+                      ? l("অফলাইন কপি", "Offline copy")
+                      : l("আগের তথ্য", "Previous snapshot")}
+                  </strong>
+                  <p>
+                    {l(
+                      "পুরোনো তথ্য · বর্তমান অবস্থা নিশ্চিত নয়",
+                      "Stale data · current status unknown",
+                    )}
+                  </p>
+                  {bst(savedAt, en) && (
+                    <small>
+                      {l("শেষ সংরক্ষণ", "Last saved")} · {bst(savedAt, en)}
+                    </small>
+                  )}
+                </div>
+              )}
+              {loading && !preview && !selected && (
+                <div className="home-skeleton">
+                  <SkeletonLine width="medium" />
+                  <SkeletonLine width="short" />
+                </div>
+              )}
               {evidenceLines.map((line) => (
                 <p key={line} data-provenance>
                   {line}
@@ -537,17 +615,6 @@ export default function Verdict({
                   </span>
                 </div>
               )}
-              <h2 className="hero-headline" id="home-area-title">
-                {areaName}
-              </h2>
-              <p className="verdict-status-line">
-                {state === "unknown"
-                  ? l(
-                      "বিদ্যুতের অবস্থা এখনো নিশ্চিত নয়",
-                      "Electricity status is not yet confirmed",
-                    )
-                  : label(state)}
-              </p>
               <p className="hero-desc" hidden={!reading && !sample}>
                 {reading && total > 0 && !sample && (
                   <span>
@@ -687,7 +754,7 @@ export default function Verdict({
               sample={!!sample}
               key={neighborhood?.en ?? area?.id}
               pins={neighborhood ? placePins : pins}
-              update={neighborhood ? setPlacePins : setPins}
+              update={(ids) => changePins(ids, !!neighborhood)}
             />
           </div>
           {notice && !showNotice && (
@@ -764,15 +831,33 @@ export default function Verdict({
             <LuCalendarDays aria-hidden size={22} />
             {l("ঘোষিত সময়সূচি", "Announced schedule")}
           </h2>
+          {area && hasConnection && !preview && (
+            <div className="local-days">
+              {dhakaDays(now).map((date, i) => (
+                <Link
+                  key={date}
+                  to={"/notices?" + noticeQuery(area.id, date, "", "", "")}
+                >
+                  {i ? l("আগামীকাল", "Tomorrow") : l("আজ", "Today")}
+                </Link>
+              ))}
+            </div>
+          )}
+          {loading && !preview && area && hasConnection && (
+            <div className="home-skeleton">
+              <SkeletonLine />
+              <SkeletonLine width="medium" />
+            </div>
+          )}
           {showNotice ? (
             <>
               <strong>{next.title}</strong>
               <p>
-                <time dateTime={next.starts_at}>
-                  {shortTime(next.starts_at)}
+                <time dateTime={next.starts_at}>{bst(next.starts_at, en)}</time>{" "}
+                –{" "}
+                <time dateTime={next.ends_at}>
+                  {bst(next.ends_at, en)}
                 </time>{" "}
-                – <time dateTime={next.ends_at}>{shortTime(next.ends_at)}</time>{" "}
-                {l("(বাংলাদেশ সময়)", "(Dhaka time)")}
               </p>
               <p>
                 {en
@@ -915,7 +1000,10 @@ export default function Verdict({
           <SylhetDistrictMap />
         </div>
       </section>
-      <FeederComplaintCard neighborhood={neighborhood ?? undefined} />
+      <FeederComplaintCard
+        area={hasConnection && !preview ? (area ?? undefined) : undefined}
+        neighborhood={neighborhood ?? undefined}
+      />
     </CivicShell>
   );
 }

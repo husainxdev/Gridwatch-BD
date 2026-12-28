@@ -25,7 +25,14 @@ import toast from "react-hot-toast";
 import { useSession } from "./session";
 import { NotificationBell } from "./Notifications";
 
-import { LuCloudSun, LuLogIn, LuMoon, LuSun } from "react-icons/lu";
+import { areaRoute } from "./area-route-state";
+import {
+  LuUserRound,
+  LuCloudSun,
+  LuLogIn,
+  LuMoon,
+  LuSun,
+} from "react-icons/lu";
 import { useLabels, read, store } from "./verdict/Controls";
 import { createContext, useContext } from "react";
 const Night = createContext(false);
@@ -116,7 +123,24 @@ export function CivicShell({ children }: { children: ReactNode }) {
     { to: "/login", label: l("লগইন", "Log in"), Icon: LuLogIn },
     { to: "/admin", label: l("অ্যাডমিন", "Admin"), Icon: LuShield },
   ];
-  const home = currentPath.split("?")[0] === "/";
+  const [path, search] = currentPath.split("?");
+  const home = path === "/";
+  const query = new URLSearchParams(search);
+  const guest = query.get("neighborhood");
+  const mobilePath = (dest: string) =>
+    areaRoute(dest, guest ? undefined : area?.id, guest ?? undefined);
+  const mobileNav = [
+    "/",
+    "/notices",
+    "/areas",
+    "/services",
+    "/weather",
+    "/dashboard",
+    "/notifications",
+    "/sources",
+    "/help",
+  ].includes(path);
+
   return (
     <Night.Provider value={dark}>
       <div id="gw" data-theme={dark ? "dark" : "light"} lang={locale}>
@@ -428,6 +452,64 @@ export function CivicShell({ children }: { children: ReactNode }) {
           >
             {children}
           </main>
+          {mobileNav && (
+            <nav
+              className="mobile-dock"
+              aria-label={l("মোবাইল নেভিগেশন", "Mobile navigation")}
+              hidden={menuOpen}
+            >
+              <Link
+                to={mobilePath("/")}
+                aria-current={home ? "page" : undefined}
+              >
+                <LuLayoutGrid aria-hidden />
+                {l("হোম", "Home")}
+              </Link>
+              <Link
+                to={mobilePath("/services?section=map")}
+                aria-current={
+                  path === "/services" && query.get("section") === "map"
+                    ? "page"
+                    : undefined
+                }
+              >
+                <LuMapPin aria-hidden />
+                {l("ম্যাপ", "Map")}
+              </Link>
+              <Link
+                to={mobilePath("/services?section=reports")}
+                aria-current={
+                  path === "/services" && query.get("section") === "reports"
+                    ? "page"
+                    : undefined
+                }
+              >
+                <LuActivity aria-hidden />
+                {l("রিপোর্ট", "Reports")}
+              </Link>
+              <Link
+                to={mobilePath("/notices")}
+                aria-current={path === "/notices" ? "page" : undefined}
+              >
+                <LuBookOpen aria-hidden />
+                {l("নোটিশ", "Notices")}
+              </Link>
+              {user ? (
+                <button
+                  type="button"
+                  onClick={() => profile.current?.showModal()}
+                >
+                  <LuUserRound aria-hidden />
+                  {l("প্রোফাইল", "Profile")}
+                </button>
+              ) : (
+                <Link to={"/login?next=" + encodeURIComponent(currentPath)}>
+                  <LuUserRound aria-hidden />
+                  {l("প্রোফাইল", "Profile")}
+                </Link>
+              )}
+            </nav>
+          )}
           <footer className="site-footer" id="emergency-contact">
             <div className="footer-brand-rail">
               <div
