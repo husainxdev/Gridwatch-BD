@@ -19,7 +19,7 @@ export function FeederComplaintCard({
 }) {
   const { l, name } = useLabels();
   const title = area
-    ? name(area) + l(" — অভিযোগ ও সহায়তা", " — Complaints and help")
+    ? l("বিদ্যুৎ অভিযোগ ও সহায়তা", "Power complaints and help")
     : neighborhood
       ? l(
           `${neighborhood.bn} — অফিস ও অভিযোগ`,
@@ -38,6 +38,7 @@ export function FeederComplaintCard({
           {title}
         </h2>
       </header>
+      {area && <p>{name(area)}</p>}
       {area?.verification_status === "verified" && (
         <FeederDetails key={area.id} locationId={area.id} />
       )}
