@@ -1,23 +1,43 @@
 /* Shared shell and area dashboard */
 :root,
 #gw {
-  --grid-accent: #00675e;
-  --grid-ink: #102f46;
-  --grid-muted: #435f70;
-  --grid-page: #eff5f7;
+  --grid-accent: #1854c9;
+  --grid-ink: #102852;
+  --grid-muted: #405779;
+  --grid-page: #f3f7ff;
   --grid-card: #fff;
-  --grid-line: #ccdde3;
-  --grid-tint: #dff4ef;
+  --grid-line: #d2def3;
+  --grid-tint: #e6efff;
 }
 :root[data-theme="dark"],
 #gw[data-theme="dark"] {
-  --grid-accent: #73e3cf;
-  --grid-ink: #f0f9ff;
-  --grid-muted: #bfd4df;
-  --grid-page: #091823;
-  --grid-card: #122b3b;
-  --grid-line: #345467;
-  --grid-tint: #153f44;
+  --grid-accent: #91bcff;
+  --grid-ink: #eff5ff;
+  --grid-muted: #c3d3ee;
+  --grid-page: #09152c;
+  --grid-card: #112444;
+  --grid-line: #344f79;
+  --grid-tint: #193862;
+}
+
+:root[data-theme],
+#gw[data-theme] {
+  --text: var(--grid-ink);
+  --text-secondary: var(--grid-muted);
+  --text-muted: var(--grid-muted);
+  --bg: var(--grid-page);
+  --surface: var(--grid-card);
+  --surface-solid: var(--grid-card);
+  --surface-muted: var(--grid-tint);
+  --dialog: var(--grid-card);
+  --border: var(--grid-line);
+  --brand-accent: var(--grid-accent);
+  --violet-accent: var(--grid-accent);
+  --brand-tint: var(--grid-tint);
+  --violet-tint: var(--grid-tint);
+  --pill-active-bg: var(--grid-accent);
+  --pill-active-text: var(--grid-card);
+  --progress: var(--grid-accent);
 }
 :root[data-theme] .site-backdrop,
 #gw .app-shell,
@@ -73,7 +93,11 @@
 }
 :root:not([data-theme="dark"]) #gw main .verdict-page-head .page-title,
 :root:not([data-theme="dark"]) #gw main #area-status-view .hero-headline {
-  background-image: linear-gradient(110deg, #123750, #00665a);
+  background-image: linear-gradient(
+    110deg,
+    var(--grid-ink),
+    var(--grid-accent)
+  );
 }
 #gw main .verdict-page-head .page-sub {
   color: var(--grid-muted);
@@ -507,26 +531,6 @@
   line-height: 1.5;
 }
 
-/* Authentication accents stay local to the two entry routes. */
-#gw[data-theme]:has(#main:is([data-page="/login"], [data-page="/register"])) {
-  --grid-accent: #1854c9;
-  --grid-ink: #102852;
-  --grid-muted: #405779;
-  --grid-page: #f3f7ff;
-  --grid-line: #d2def3;
-  --grid-tint: #e6efff;
-}
-#gw[data-theme="dark"]:has(
-    #main:is([data-page="/login"], [data-page="/register"])
-  ) {
-  --grid-accent: #91bcff;
-  --grid-ink: #eff5ff;
-  --grid-muted: #c3d3ee;
-  --grid-page: #09152c;
-  --grid-card: #112444;
-  --grid-line: #344f79;
-  --grid-tint: #193862;
-}
 #gw
   #main:is([data-page="/login"], [data-page="/register"])
   .auth-portal
@@ -1400,4 +1404,54 @@
   #gw .area-explorer .explorer-content {
     grid-template-columns: minmax(0, 1fr) minmax(16rem, 27%);
   }
+}
+
+/* Keep result labels readable on both the picker and the directory. */
+#gw main .search-place-menu.open,
+#gw .area-suggestion-panel {
+  color: var(--grid-ink);
+  background: var(--grid-card);
+  border: 1px solid var(--grid-line);
+  border-radius: 16px;
+}
+#gw main .search-place-menu .search-item[role="option"],
+#gw .area-suggestion-row,
+#gw .nearby-village-names .village-entry-link {
+  color: var(--grid-ink);
+  background: var(--grid-card);
+  padding: 10px 12px;
+  text-align: start;
+  overflow-wrap: anywhere;
+  min-height: 48px;
+}
+#gw :is(.search-item, .area-suggestion-row, .village-entry-link) > span {
+  min-width: 0;
+}
+#gw main .search-place-menu .search-item strong,
+#gw .village-entry-link .village-entry-text strong {
+  color: var(--grid-ink);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+#gw main .search-place-menu .search-item small,
+#gw .village-entry-link .village-entry-text small {
+  font-size: 0.875rem;
+  color: var(--grid-muted);
+}
+#gw main .search-place-menu .search-item i,
+#gw .nearby-village-names .village-letter {
+  background: var(--grid-tint);
+  color: var(--grid-accent);
+  font-size: 0.8125rem;
+  max-width: 40%;
+  white-space: normal;
+}
+#gw
+  main
+  .search-place-menu
+  .search-item[role="option"]:is(:hover, [aria-selected="true"]),
+#gw .area-suggestion-row:is(:hover, [aria-selected="true"]),
+#gw .nearby-village-names .village-entry-link:is(:hover, :focus-visible) {
+  background: var(--grid-tint);
+  box-shadow: inset 3px 0 var(--grid-accent);
 }
