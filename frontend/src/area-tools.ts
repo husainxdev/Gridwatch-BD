@@ -25,3 +25,33 @@ export function monthDays(month: string) {
   }
   return days;
 }
+
+// One sample per observation timestamp, never an inferred outage interval.
+export function samples(raw: unknown, now: number, days: 7 | 30) {
+  const byTime = new Map<number, Point>();
+  if (Array.isArray(raw))
+    for (const p of raw) {
+      if (
+        !p ||
+        (p.state !== "on" && p.state !== "off") ||
+        typeof p.at !== "string"
+      )
+        continue;
+      const at = Date.parse(p.at);
+      if (at > now - days * 86400000 && at <= now)
+        byTime.set(at, { at: p.at, state: p.state });
+    }
+  return [...byTime.entries()]
+    .sort(([a], [b]) => b - a)
+    .slice(0, 1500)
+    .map(([, p]) => p);
+}
+export function newerBuild(current: string, next: unknown) {
+  const sha = /^[a-f0-9]{40}$/;
+  return (
+    sha.test(current) &&
+    typeof next === "string" &&
+    sha.test(next) &&
+    next !== current
+  );
+}

@@ -131,7 +131,9 @@ test("fresh majority shift triggers opted-in page message with optional feeds di
     .filter({ hasText: /Community signal history|স্থানীয় রিপোর্টের ইতিহাস/ });
   await log.locator("summary").click();
   await expect(log.locator("li")).toHaveCount(1);
-  await log.getByRole("checkbox").check();
+  await log
+    .getByRole("checkbox", { name: /mostly off to mostly on|অধিকাংশ রিপোর্ট/ })
+    .check();
   await page.locator("#btn-alert").click();
   const toggles = page.locator(".alert-backdrop").getByRole("switch");
   await expect(toggles.first()).toBeChecked();
@@ -153,6 +155,32 @@ test("fresh majority shift triggers opted-in page message with optional feeds di
   await expect(page.locator(".gw-signals [role=status]")).toContainText(
     /no power|বিদ্যুৎ নেই/,
   );
+  const storage = log.getByRole("checkbox", {
+    name: /Keep up to 30 days|সর্বোচ্চ ৩০ দিনের/,
+  });
+  await storage.check();
+  await log.locator(".gw-trends button").last().click();
+  await expect(log.locator(".gw-trends button").last()).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        Object.keys(localStorage).some(
+          (k) =>
+            k.startsWith("gw-history:") &&
+            JSON.parse(localStorage.getItem(k)!).length === 1,
+        ),
+      ),
+    )
+    .toBe(true);
+  await storage.uncheck();
+  expect(
+    await page.evaluate(() =>
+      Object.keys(localStorage).some((k) => k.startsWith("gw-history:")),
+    ),
+  ).toBe(false);
   expect(feeds).toEqual([]);
 });
 test("full report correction waits for confirmation and supports cancel", async ({
