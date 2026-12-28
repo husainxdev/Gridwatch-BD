@@ -49,6 +49,7 @@ export function buildNoticeCalendar(
   notice: Notice,
   now: number,
   locale: "bn" | "en",
+  reminder: 0 | 15 | 30 = 0,
 ) {
   const schedule = notice.schedule;
   if (
@@ -79,7 +80,13 @@ export function buildNoticeCalendar(
     : -Infinity;
   const validTo = notice.valid_to ? parseInstant(notice.valid_to) : Infinity;
   if (
-    !(start > now && end > start && validFrom <= start && validTo >= end) ||
+    ![0, 15, 30].includes(reminder) ||
+    !(
+      start > now + reminder * 60000 &&
+      end > start &&
+      validFrom <= start &&
+      validTo >= end
+    ) ||
     !schedule.effective_starts_at ||
     !schedule.effective_ends_at ||
     parseInstant(schedule.effective_starts_at) !== start ||
@@ -138,6 +145,15 @@ export function buildNoticeCalendar(
       `URL:${source.href}`,
       "STATUS:TENTATIVE",
       "TRANSP:TRANSPARENT",
+      ...(reminder
+        ? [
+            "BEGIN:VALARM",
+            "ACTION:DISPLAY",
+            `TRIGGER:-PT${reminder}M`,
+            `DESCRIPTION:${escapeText(summary)}`,
+            "END:VALARM",
+          ]
+        : []),
       "END:VEVENT",
       "END:VCALENDAR",
     ]

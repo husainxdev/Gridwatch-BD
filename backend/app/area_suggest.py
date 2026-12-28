@@ -11,6 +11,7 @@ from .api import loc_json
 from .db import get_db
 from .evidence_contracts import AreaSuggestions
 from .models import Location
+from .search_metrics import measured
 
 router = APIRouter(prefix="/api/areas", tags=["area suggestions"])
 
@@ -101,6 +102,12 @@ def suggest(
     selected_area: uuid.UUID | None = None,
     db: Session = Depends(get_db),
 ):
+    if not q.strip():
+        return {"items": []}
+    return measured(_lookup, q, limit, selected_area, db)
+
+
+def _lookup(q, limit, selected_area, db):
     term = db.scalar(text("SELECT area_suggest_normalize(:query)"), {"query": q})
     if not term:
         return {"items": []}

@@ -1,3 +1,4 @@
+import { SkeletonLine } from "../components/Skeleton";
 import { LuUsers } from "react-icons/lu";
 import { useLabels } from "./Controls";
 import type { CommunitySummary } from "../evidence-types";
@@ -57,7 +58,10 @@ export function ReportBreakdown({
         {l("এলাকার রিপোর্ট", "Area reports")}
       </h2>
       {loading && !community ? (
-        <p role="status">{l("রিপোর্ট খোঁজা হচ্ছে…", "Checking reports…")}</p>
+        <p role="status">
+          <SkeletonLine />
+          {l("রিপোর্ট খোঁজা হচ্ছে…", "Checking reports…")}
+        </p>
       ) : (
         <>
           {counts && (

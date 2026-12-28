@@ -385,9 +385,10 @@ export default function Verdict({
   function changePins(ids: string[], places = false) {
     if (!savePins(ids, places, accountId)) {
       toast.error(l("পিন সংরক্ষণ করা যায়নি", "Could not save pins"));
-      return;
+      return false;
     }
     (places ? setPlacePins : setPins)(ids);
+    return true;
   }
   async function select(id: string) {
     setLocality(null);
@@ -558,6 +559,7 @@ export default function Verdict({
           <LocalPins
             key={accountId ?? "guest"}
             ids={pins}
+            account={!!accountId}
             save={(ids) => changePins(ids)}
             choose={select}
           />
@@ -836,6 +838,8 @@ export default function Verdict({
           {area && hasConnection && !preview && (
             <SignalLog
               key={alertKey}
+              scope={alertKey}
+              refresh={refresh}
               watch={prefs[0]}
               watchOff={prefs[1]}
               onWatch={(checked) => setAlertPref(0, checked)}

@@ -157,11 +157,12 @@ function NoticeCalendar({ notice }: { notice: Notice }) {
   const { locale } = useLanguage();
   const en = locale === "en";
   const hint = useId();
+  const [lead, setLead] = useState<0 | 15 | 30>(0);
   const [failed, setFailed] = useState(false);
   if (!buildNoticeCalendar(notice, Date.now(), locale) && !failed) return null;
 
   function download() {
-    const file = buildNoticeCalendar(notice, Date.now(), locale);
+    const file = buildNoticeCalendar(notice, Date.now(), locale, lead);
     if (!file || !navigator.onLine) {
       setFailed(true);
       return;
@@ -190,6 +191,33 @@ function NoticeCalendar({ notice }: { notice: Notice }) {
 
   return (
     <div>
+      <label className="gw-reminder">
+        {en ? "Calendar reminder" : "ক্যালেন্ডার রিমাইন্ডার"}
+        <select
+          value={lead}
+          onChange={(e) => setLead(Number(e.target.value) as 0 | 15 | 30)}
+        >
+          <option value="0">{en ? "Off" : "বন্ধ"}</option>
+          {([15, 30] as const).map((m) => (
+            <option
+              key={m}
+              value={m}
+              disabled={!buildNoticeCalendar(notice, Date.now(), locale, m)}
+            >
+              {en
+                ? m + " minutes before"
+                : m.toLocaleString("bn") + " মিনিট আগে"}
+            </option>
+          ))}
+        </select>
+      </label>
+      {lead > 0 && (
+        <small>
+          {en
+            ? "Import the file into a calendar that supports alerts. If the reminder time has passed, choose a shorter interval."
+            : "ফাইলটি অ্যালার্ট সমর্থিত ক্যালেন্ডারে যোগ করুন। সময় পেরিয়ে গেলে ছোট ব্যবধান বেছে নিন।"}
+        </small>
+      )}
       <Button
         className="btn-outline"
         type="button"
