@@ -552,13 +552,18 @@
   grid-template-columns: minmax(0, 1fr);
 }
 @media (min-width: 850px) {
-  #gw .area-feature[data-scheduled="false"] .schedule-brief {
+  #gw
+    .area-feature[data-dashboard="false"][data-scheduled="false"]
+    .schedule-brief {
     display: grid;
     grid-template-columns: auto 1fr;
     align-items: center;
     gap: 4px 24px;
   }
-  #gw .area-feature[data-scheduled="false"] .schedule-brief h2 {
+  #gw
+    .area-feature[data-dashboard="false"][data-scheduled="false"]
+    .schedule-brief
+    h2 {
     grid-row: 1 / span 3;
     border: 0;
     padding: 0;
@@ -869,4 +874,186 @@
   color: var(--grid-accent);
   font-weight: 700;
   border-color: currentColor;
+}
+
+/* Keep the selected area's reports and schedule ahead of submission controls. */
+#gw main .area-feature[data-dashboard="true"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+#gw #area-status-view .dashboard-overview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 14px;
+  margin-block: 14px 0;
+  text-align: start;
+}
+#gw .dashboard-overview :is(.report-breakdown, .schedule-brief) {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 9px;
+  margin: 0;
+  min-width: 0;
+  padding: clamp(14px, 2vw, 22px);
+  background: var(--grid-card);
+  border: 1px solid var(--grid-line);
+  border-radius: 16px;
+  font-size: 1rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  color: var(--grid-ink);
+  box-shadow: none;
+}
+#gw .dashboard-overview :is(.report-breakdown, .schedule-brief) h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  padding: 0 0 10px;
+  border: 0;
+  border-bottom: 1px solid var(--grid-line);
+  font-size: 1.15rem;
+  line-height: 1.4;
+  color: var(--grid-ink);
+}
+#gw .dashboard-overview h2 svg {
+  color: var(--grid-accent);
+}
+#gw .report-breakdown :is(dl, dt, dd, p) {
+  margin: 0;
+}
+#gw .report-breakdown :is(.report-tally, dl, dl > div) {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+#gw .report-breakdown :is(small, summary, details p, .report-tally span) {
+  font-size: 0.93rem;
+  color: var(--grid-muted);
+}
+#gw .report-breakdown summary {
+  cursor: pointer;
+  padding-block: 10px;
+  min-height: 44px;
+}
+#gw .report-breakdown dd {
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+#gw .report-split {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #cd6942;
+}
+#gw .report-split span {
+  display: block;
+  height: 100%;
+  background: var(--grid-accent);
+}
+#gw .report-breakdown dt::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  background: var(--grid-accent);
+  margin-right: 6px;
+}
+#gw .report-breakdown dl div:last-child dt::before {
+  background: #cd6942;
+}
+#gw .report-breakdown > a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  margin-top: auto;
+  border-radius: 12px;
+  background: var(--grid-tint);
+  color: var(--grid-accent);
+  font-weight: 700;
+}
+#gw .dashboard-overview :is(a, summary):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+#gw .dashboard-overview .previous-notice {
+  display: grid;
+  gap: 4px;
+}
+#gw .dashboard-overview .schedule-brief .schedule-action {
+  margin-top: auto;
+}
+#gw .area-feature[data-dashboard="true"] .dashboard-checked {
+  color: var(--grid-muted);
+  font-size: 0.91rem;
+}
+@media (max-width: 720px) {
+  #gw #area-status-view .dashboard-overview {
+    gap: 10px;
+    margin-top: 10px;
+  }
+  #gw .dashboard-overview :is(.report-breakdown, .schedule-brief) {
+    padding: 12px;
+    gap: 6px;
+  }
+  #gw .dashboard-overview .report-breakdown {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 6px;
+  }
+  #gw .report-breakdown > * {
+    grid-column: 1/-1;
+  }
+  #gw .report-breakdown > details {
+    grid-column: 1;
+  }
+  #gw .report-breakdown > a {
+    grid-column: 2;
+    align-self: start;
+    margin: 0;
+    min-height: 44px;
+    padding-inline: 8px;
+    font-size: 0.9rem;
+  }
+  #gw .report-breakdown > details[open] {
+    grid-column: 1/-1;
+  }
+  #gw .report-breakdown > details[open] + a {
+    grid-column: 1/-1;
+  }
+  #gw .dashboard-overview .report-breakdown summary {
+    line-height: 1.4;
+  }
+  #gw .dashboard-overview :is(.report-breakdown, .schedule-brief) h2 {
+    font-size: 1.04rem;
+    padding-bottom: 6px;
+  }
+  #gw .dashboard-overview .schedule-brief .local-days a {
+    min-height: 44px;
+  }
+}
+#gw .schedule-brief .dashboard-start {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  width: fit-content;
+  max-width: 100%;
+  text-align: start;
+  color: var(--grid-accent);
+  background: var(--grid-tint);
+  border: 1px solid var(--grid-line);
+  border-radius: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+#gw .schedule-brief .dashboard-start:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
