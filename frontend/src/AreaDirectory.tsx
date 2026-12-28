@@ -13,6 +13,7 @@ import {
   LuArrowRight,
   LuArrowLeft,
   LuMapPin,
+  LuZap,
   LuSearch,
   LuX,
   LuChevronRight,
@@ -474,34 +475,34 @@ export function AreaDirectory() {
                       <span className="explorer-place-icon">
                         <LuMapPin aria-hidden="true" />
                       </span>
-                      <span
-                        className={`explorer-status ${place.branch === "census2022" ? "historical" : place.reportable ? "checked" : "pending"}`}
-                      >
-                        {place.branch === "census2022" ? (
-                          t("২০২২ সালের তালিকা")
-                        ) : place.reportable ? (
-                          <>
-                            <LuCircleCheck aria-hidden="true" />
-                            {t(" প্রশাসনিক পরিচয় যাচাইকৃত")}
-                          </>
-                        ) : (
-                          t("পরিচয় যাচাই বাকি")
-                        )}
-                      </span>
+                      <div className="explorer-identity">
+                        <h3>{name(place)}</h3>
+                        <span className="explorer-type">
+                          {t(labels[place.kind]) || uiLabel(place.kind, t)}
+                          {place.name_en && name(place) !== place.name_en
+                            ? ` · ${place.name_en}`
+                            : ""}
+                        </span>
+                      </div>
                     </div>
-                    <h3>{name(place)}</h3>
-                    <span className="explorer-type">
-                      {t(labels[place.kind]) || uiLabel(place.kind, t)}
-                      {place.name_bn &&
-                      place.name_en &&
-                      place.name_bn !== place.name_en
-                        ? ` · ${place.name_en}`
-                        : ""}
-                    </span>
                     <p className="explorer-path">
                       {place.ancestors.map((node) => node.name).join(" › ") ||
                         t("সিলেট বিভাগের তালিকা")}
                     </p>
+                    <span
+                      className={`explorer-status ${place.branch === "census2022" ? "historical" : place.reportable ? "checked" : "pending"}`}
+                    >
+                      {place.branch === "census2022" ? (
+                        t("২০২২ সালের তালিকা")
+                      ) : place.reportable ? (
+                        <>
+                          <LuCircleCheck aria-hidden="true" />
+                          {t(" প্রশাসনিক পরিচয় যাচাইকৃত")}
+                        </>
+                      ) : (
+                        t("পরিচয় যাচাই বাকি")
+                      )}
+                    </span>
                     {place.branch === "census2022" && (
                       <p className="explorer-card-note">
                         {t(
@@ -509,57 +510,62 @@ export function AreaDirectory() {
                         )}
                       </p>
                     )}
-                    <div className="explorer-card-actions">
-                      {place.children_count > 0 && (
-                        <Button
-                          className="btn-sm btn-outline"
-                          onClick={() => browse(place.id, place.branch)}
+                    {(place.children_count > 0 ||
+                      (place.reportable && place.location_id)) && (
+                      <div className="explorer-card-actions">
+                        {place.children_count > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => browse(place.id, place.branch)}
+                          >
+                            {t("উপ-এলাকা (")}
+                            {number(place.children_count)})
+                            <LuArrowRight aria-hidden="true" />
+                          </button>
+                        )}
+                        {place.reportable && place.location_id && (
+                          <Link
+                            className="explorer-power-link"
+                            to={`/?location_id=${place.location_id}`}
+                          >
+                            <LuZap aria-hidden="true" />
+                            {t("বিদ্যুৎ তথ্য দেখুন")}
+                          </Link>
+                        )}
+                      </div>
+                    )}
+                    <div className="explorer-more">
+                      <details className="explorer-source">
+                        <summary>{t("পরিচয় ও মূল উৎস")}</summary>
+                        <p>
+                          {place.branch === "census2022"
+                            ? t(
+                                "জনশুমারি ২০২২ · উৎস নথির পৃষ্ঠা {0}। প্রতিটি পৃষ্ঠার সঙ্গে মিল পুনরায় যাচাই করা হয়নি।",
+                                place.pdf_page_claimed,
+                              )
+                            : place.reportable
+                              ? t(
+                                  "এই নাম সরকারি উৎসের সঙ্গে মিলেছে। প্রশাসনিক পরিচয় থেকে বিদ্যুৎ সরবরাহের সীমানা নির্ধারণ করা হয় না।",
+                                )
+                              : t(
+                                  "মূল তালিকায় এই নাম আছে; বর্তমান প্রশাসনিক পরিচয় যাচাই বাকি থাকায় রিপোর্ট দেওয়া যাবে না।",
+                                )}
+                        </p>
+                        <a
+                          href={place.source_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
                         >
-                          {t("উপ-এলাকা (")}
-                          {number(place.children_count)})
-                          <LuArrowRight aria-hidden="true" />
-                        </Button>
-                      )}
+                          {place.branch === "census2022"
+                            ? t("জনশুমারির মূল নথি")
+                            : t("সরকারি উৎস খুলুন")}
+                          <LuExternalLink aria-hidden="true" />
+                        </a>
+                      </details>
                       {place.reportable && place.location_id && (
-                        <Link
-                          className="explorer-power-link"
-                          to={`/?location_id=${place.location_id}`}
-                        >
-                          {t("বিদ্যুৎ তথ্য দেখুন")}
-                          <LuArrowRight aria-hidden="true" />
-                        </Link>
+                        <FeederDetails locationId={place.location_id} />
                       )}
                     </div>
-                    <details className="explorer-source">
-                      <summary>{t("পরিচয় ও মূল উৎস")}</summary>
-                      <p>
-                        {place.branch === "census2022"
-                          ? t(
-                              "জনশুমারি ২০২২ · উৎস নথির পৃষ্ঠা {0}। প্রতিটি পৃষ্ঠার সঙ্গে মিল পুনরায় যাচাই করা হয়নি।",
-                              place.pdf_page_claimed,
-                            )
-                          : place.reportable
-                            ? t(
-                                "এই নাম সরকারি উৎসের সঙ্গে মিলেছে। প্রশাসনিক পরিচয় থেকে বিদ্যুৎ সরবরাহের সীমানা নির্ধারণ করা হয় না।",
-                              )
-                            : t(
-                                "মূল তালিকায় এই নাম আছে; বর্তমান প্রশাসনিক পরিচয় যাচাই বাকি থাকায় রিপোর্ট দেওয়া যাবে না।",
-                              )}
-                      </p>
-                      <a
-                        href={place.source_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {place.branch === "census2022"
-                          ? t("জনশুমারির মূল নথি")
-                          : t("সরকারি উৎস খুলুন")}
-                        <LuExternalLink aria-hidden="true" />
-                      </a>
-                    </details>
-                    {place.reportable && place.location_id && (
-                      <FeederDetails locationId={place.location_id} />
-                    )}
                   </li>
                 ))}
               </ul>
