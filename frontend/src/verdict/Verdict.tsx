@@ -42,6 +42,7 @@ import {
   useLabels,
 } from "./Controls";
 import { FeederComplaintCard } from "./FeederComplaintCard";
+import { SignalLog } from "../components/AreaTools";
 import { PgcbLiveBar } from "./PgcbLiveBar";
 import { LocalPins } from "./LocalPins";
 import { savePins, pinnedAreas, placePinKey } from "./pins";
@@ -144,7 +145,19 @@ export default function Verdict({
         (!deepLink && sampleMode ? (pinnedPlace ?? neighborhoods[0]) : null));
   const sample =
     neighborhood && sampleMode ? sampleAreas[neighborhood.en] : null;
-  const forecast = useWeatherForecast(revision, !sample);
+  const [optionalFeeds, setOptionalFeeds] = useState(false);
+  useEffect(() => {
+    const root = document.documentElement;
+    const update = () => setOptionalFeeds(root.dataset.lowData !== "true");
+    const observer = new MutationObserver(update);
+    observer.observe(root, {
+      attributes: true,
+      attributeFilter: ["data-low-data"],
+    });
+    update();
+    return () => observer.disconnect();
+  }, []);
+  const forecast = useWeatherForecast(revision, !sample && optionalFeeds);
   const data =
     snapshot?.area && snapshot.area.id === area?.id ? snapshot : null;
   const community = data?.community;
@@ -543,6 +556,7 @@ export default function Verdict({
                     )
                   : label(state)}
               </p>
+
               {selected && !preview && (fromCache || savedAt) && (
                 <div className="offline-evidence">
                   <strong>
@@ -646,7 +660,19 @@ export default function Verdict({
             </div>
           </div>
 
-          {showWeather && (
+          {area && hasConnection && !preview && (
+            <SignalLog
+              key={area.id}
+              en={en}
+              state={
+                fromCache || !fresh || failed
+                  ? "unknown"
+                  : deriveAreaVerdict(verifiedReading)
+              }
+              at={community?.latest_observed_at}
+            />
+          )}
+          {showWeather && (sample || optionalFeeds) && (
             <a
               className="hero-weather"
               href="https://www.bmd.gov.bd/web/en/warning"
@@ -916,7 +942,7 @@ export default function Verdict({
           </small>
         </aside>
       </div>
-      <PgcbLiveBar />
+      {optionalFeeds && <PgcbLiveBar />}
 
       <section className="bottom-grid">
         <article

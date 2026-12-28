@@ -1,4 +1,5 @@
 "use client";
+import { InstallApp, MappingFeedback } from "./components/ServiceHelp";
 
 import { usePlaceLabel, useTranslations, useLanguage } from "./language";
 import {
@@ -15,6 +16,7 @@ import { shortTime } from "./client";
 import { AreaFinder } from "./components/AreaFinder";
 import { NeighborhoodPulseStory } from "./components/NeighborhoodPulseStory";
 import { RegionalMap } from "./components/RegionalMap";
+import { DistrictList, SylhetDistrictMap } from "./verdict/SylhetDistrictMap";
 import { AreaAtAGlance } from "./components/AreaAtAGlance";
 import { QuickReport } from "./components/QuickReport";
 import { LiveAreaStatus } from "./components/LiveAreaStatus";
@@ -517,10 +519,26 @@ export function ServiceDirectory() {
       )}
       {section === "map" && (
         <RegionalMap snapshot={snapshot} fresh={communityFresh}>
-          {null}
+          <div className="verdict-map-card">
+            <p>
+              {bn
+                ? "এলাকার রিপোর্ট দেখতে মানচিত্র বা তালিকা থেকে বাছুন। এটি বিদ্যুৎ সরবরাহের সীমানা নয়।"
+                : "Select a region on the map or list for reports. These are not utility boundaries."}
+            </p>
+            <DistrictList />
+            <SylhetDistrictMap />
+          </div>
         </RegionalMap>
       )}
-      {section === "help" && <CivicHowAndFaq />}
+      {(section === "help" || section === "find") && (
+        <MappingFeedback en={!bn} />
+      )}
+      {section === "help" && (
+        <>
+          <InstallApp en={!bn} />
+          <CivicHowAndFaq />
+        </>
+      )}
     </div>
   );
 }
