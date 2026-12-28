@@ -793,20 +793,25 @@ function NoticeResults({ area, waiting }: { area: string; waiting: boolean }) {
             ))}
           </div>
         )}
-        <details className="gw-month">
-          <summary>
-            {en ? "Schedule calendar · BST" : "সময়সূচির ক্যালেন্ডার · BST"}
-          </summary>
-          {area && clock ? (
+        {area && clock ? (
+          <details className="gw-month">
+            <summary>
+              {en ? "Schedule calendar · BST" : "সময়সূচির ক্যালেন্ডার · BST"}
+            </summary>
             <MonthPicker
-              key={area + day}
               en={en}
               day={day}
               today={dhakaDays(clock)[0]}
               choose={(d) => changeFilters(view, d)}
             />
-          ) : null}
-        </details>
+          </details>
+        ) : (
+          <div className="gw-month" aria-busy="true">
+            <div className="calendar-pending">
+              {en ? "Loading calendar…" : "ক্যালেন্ডার আসছে…"}
+            </div>
+          </div>
+        )}
         <Field label={en ? "Issuer / office" : "প্রকাশক / দপ্তর"}>
           <Select
             value={office}
