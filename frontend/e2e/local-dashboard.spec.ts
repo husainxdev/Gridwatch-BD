@@ -205,3 +205,34 @@ test("verified local favourite order survives a fresh visit", async ({
   await page.goto("/");
   await expect(page.locator(".hero-headline")).toHaveText(area.name_bn);
 });
+test("offline evidence without a cache timestamp never claims a new save", async ({
+  page,
+}) => {
+  await page.route("**/api/area-overview?**", (r) =>
+    r.fulfill({
+      headers: { "X-GridWatch-Offline-Cache": "1" },
+      json: {
+        area,
+        available: true,
+        instance_mode: "pilot",
+        retrieved_at: "2025-01-01T10:00:00Z",
+        schedules: { items: [] },
+        community: {
+          with_power: 5,
+          without_power: 0,
+          unique_reporters: 5,
+          low_confidence: false,
+          latest_observed_at: "2025-01-01T09:57:00Z",
+          window_minutes: 30,
+        },
+      },
+    }),
+  );
+  await page.goto("/?location_id=" + id);
+  const card = page.locator(".offline-evidence");
+  await expect(card).toBeVisible();
+  await expect(card).not.toContainText(/Last saved|শেষ সংরক্ষণ/);
+  await expect(page.locator(".verdict-status-line")).toContainText(
+    /not yet confirmed|নিশ্চিত নয়/,
+  );
+});
