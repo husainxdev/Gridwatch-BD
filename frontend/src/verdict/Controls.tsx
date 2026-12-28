@@ -1,4 +1,5 @@
 import {
+  recentLabels,
   searchState,
   hierarchy,
   aliasKey as areaSearchKey,
@@ -8,7 +9,7 @@ import {
   searchNeighborhoods,
   type Neighborhood,
 } from "./neighborhoods";
-import { pinKey, placePinKey } from "./pins";
+
 import { useEffect, useRef, useState } from "react";
 import { LuSearch, LuShare2, LuX, LuPin, LuBell } from "react-icons/lu";
 import toast from "react-hot-toast";
@@ -67,6 +68,29 @@ function spellingDistance(left: string, right: string) {
 export function Search({ select }: { select: (id: string) => void }) {
   const { l, name, en } = useLabels();
   const input = useRef<HTMLInputElement>(null);
+  const { user, checking } = useSession();
+  const historyKey = "gw:recent-areas:" + (user?.id ?? "guest");
+  const [recent, setRecent] = useState<string[]>([]);
+  useEffect(() => {
+    setRecent([]);
+    if (checking) return;
+    try {
+      setRecent(recentLabels(sessionStorage.getItem(historyKey)));
+    } catch {
+      /* Search works without storage. */
+    }
+  }, [historyKey, checking]);
+  function saveRecent(labels: string[]) {
+    if (checking) return;
+    setRecent(labels);
+    try {
+      if (labels.length)
+        sessionStorage.setItem(historyKey, JSON.stringify(labels));
+      else sessionStorage.removeItem(historyKey);
+    } catch {
+      /* Session memory only. */
+    }
+  }
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
   const [query, setQuery] = useState(""),
@@ -122,7 +146,7 @@ export function Search({ select }: { select: (id: string) => void }) {
       [place.bn, place.en, ...place.aliases].some(starts),
   );
   const scored =
-    !exactTown && inputKey.length >= 4
+    !exactTown && inputKey.length >= 4 && inputKey.length <= 60
       ? neighborhoods
           .map((place) => ({
             place,
@@ -142,6 +166,11 @@ export function Search({ select }: { select: (id: string) => void }) {
       ...(exactTown ? [exactTown] : []),
       ...(closest ? [closest] : []),
       ...shortlist,
+      ...neighborhoods.filter(
+        (place) =>
+          inputKey.length >= 2 &&
+          townKey(place).some((key) => key.startsWith(inputKey)),
+      ),
       ...scored.map((item) => item.place),
     ]),
   ];
@@ -321,12 +350,16 @@ export function Search({ select }: { select: (id: string) => void }) {
     };
   }, [query, open, retry, en]);
   function pick(index: number) {
-    matches[index]?.pick();
+    const choice = matches[index];
+    if (choice && choice.key !== "all-village-matches")
+      saveRecent(recentLabels(JSON.stringify(recent), choice.label));
+    choice?.pick();
     setQuery("");
     setOpen(false);
     setItems(null);
   }
   const shown = open && !!term;
+  const historyOpen = open && !term && recent.length > 0 && !checking;
   const phase = searchState(
     items !== null,
     villageReady,
@@ -433,8 +466,45 @@ export function Search({ select }: { select: (id: string) => void }) {
         <span className="search-kbd">/</span>
       </div>
       <div
-        className={"search-dropdown search-place-menu" + (shown ? " open" : "")}
+        className={
+          "search-dropdown search-place-menu" +
+          (shown || historyOpen ? " open" : "")
+        }
       >
+        {historyOpen && (
+          <div className="local-days recent-areas">
+            <strong>
+              {l("সম্প্রতি বাছাই করা এলাকা", "Recently selected areas")}
+            </strong>
+            {recent.map((label) => (
+              <button
+                type="button"
+                key={label}
+                onClick={() => {
+                  input.current?.focus();
+                  setQuery(label);
+                  setActive(-1);
+                  setItems(null);
+                  setVillageReady(false);
+                  setVillages([]);
+                  setVillageTotal(0);
+                  setOpen(true);
+                }}
+              >
+                {label}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => {
+                saveRecent([]);
+                input.current?.focus();
+              }}
+            >
+              {l("ইতিহাস মুছুন", "Clear history")}
+            </button>
+          </div>
+        )}
         {shown && (
           <div role="status" aria-live="polite">
             {phase === "loading"
@@ -572,10 +642,6 @@ export function Actions({
             ? pins.filter((id) => id !== locationKey)
             : [locationKey, ...pins];
           update(ids);
-          store(
-            neighborhood ? placePinKey(user?.id) : pinKey(user?.id),
-            JSON.stringify(ids),
-          );
         }}
       >
         <LuPin size={16} aria-hidden />{" "}
