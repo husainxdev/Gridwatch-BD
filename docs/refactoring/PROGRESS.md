@@ -89,3 +89,11 @@ Baseline d8ef9f5. Three focused browser checks reproduced a calendar that ignore
 - Area search leaves composition keys to the input method. Arrow Down and Arrow Up reopen a closed results list when a search term remains. Search actions have larger touch targets and the listbox has a localized accessible name.
 
 Final local production build, TypeScript, formatting, 52 Node tests and 39 focused Chromium cases passed. Calendar buttons measured at least 44 by 44 CSS pixels at widths 320, 390, 768 and 1280. The compact English dark calendar passed the scoped axe checks. Tests used simulated touch, local data and blocked external feeds. No physical device or screen reader walkthrough was performed.
+
+## Batch 9 — sharing, indexing and offline recovery
+
+Baseline 1d27150. Village pages now use the census name, hierarchy and original route in bilingual sharing metadata. They explicitly identify the absence of live village data. The sitemap includes 3,318 census village URLs. Sample previews and account routes request exclusion from indexing.
+
+The install manifest includes localized area, notice and weather shortcuts. The service worker limits static assets and public API entries independently, rejects redirected or non-JSON data for storage and keeps sample previews separate from cached home navigation. The offline fallback can retry the requested URL after reconnection.
+
+Local production build, TypeScript, formatting, 53 Node tests and 14 focused Chromium tests passed. Local tests covered the sitemap, sharing tags and PNG dimensions, install icons, 320px offline recovery, village navigation and notice links. External feeds were blocked. Real crawler indexing, social cache updates and physical device installation remain unverified.

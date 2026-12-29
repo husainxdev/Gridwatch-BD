@@ -18,8 +18,22 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     start_url: "/",
     scope: "/",
     display: "standalone",
-    theme_color: "#0f172a",
-    background_color: "#f8fafc",
+    theme_color: "#1854c9",
+    background_color: "#f3f7ff",
+    shortcuts: [
+      {
+        name: locale === "en" ? "Find an area" : "এলাকা খুঁজুন",
+        url: "/areas",
+      },
+      {
+        name: locale === "en" ? "Power notices" : "বিদ্যুৎ নোটিশ",
+        url: "/notices",
+      },
+      {
+        name: locale === "en" ? "Sylhet weather" : "সিলেটের আবহাওয়া",
+        url: "/weather",
+      },
+    ],
     icons: [
       { src: "/app-icon-192.png", sizes: "192x192", type: "image/png" },
       {
