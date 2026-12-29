@@ -12,9 +12,6 @@ import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import {
   LuActivity,
-  LuCalendarDays,
-  LuArrowRight,
-  LuExternalLink,
   LuCheck,
   LuCircleAlert,
   LuCloudLightning,
@@ -50,14 +47,14 @@ import { LocalPins } from "./LocalPins";
 import { savePins, pinnedAreas, placePinKey } from "./pins";
 import { CivicShell } from "../CivicShell";
 
-import { dhakaDays, noticeQuery } from "../notice-filters";
+import { ScheduleBrief } from "./ScheduleBrief";
 import { areaRoute, guestPlaceKey } from "../area-route-state";
 import {
   shareText,
   deriveAreaVerdict,
   bst,
   observation,
-  planned,
+  summarizeSchedule,
   provenance,
   tier,
 } from "./status-summary";
@@ -294,7 +291,8 @@ export default function Verdict({
     });
     store(alertKey + i, String(checked));
   }
-  const notice = planned(selected?.next_notice, selected?.schedules?.items[0]);
+  const scheduleSummary = summarizeSchedule(selected, now, failed || fromCache);
+  const { notice } = scheduleSummary;
   const stale = !!selected && freshness === "stale";
   const observed = bst(selected?.community?.latest_observed_at, en);
   const checked = bst(selected?.retrieved_at, en);
@@ -353,17 +351,6 @@ export default function Verdict({
       hasConnection && !sample ? area?.id : undefined,
       neighborhood?.en,
     );
-  const source = selected?.notice_source_status;
-  const next = selected?.next_notice;
-  const showNotice =
-    next &&
-    !fromCache &&
-    selected.available &&
-    !failed &&
-    source?.state === "verified_notice" &&
-    Date.parse(next.starts_at) > now &&
-    Date.parse(next.ends_at) > Date.parse(next.starts_at);
-  const noticePath = route("/notices");
   const ageLabel = (age: number) =>
     age === 0
       ? l("এইমাত্র", "Just now")
@@ -411,126 +398,14 @@ export default function Verdict({
 
   const dashboard = !!area && hasConnection && !preview;
   const schedule = (
-    <aside
-      className="schedule-brief"
-      data-planned-notice={notice ? "true" : undefined}
-      aria-labelledby="schedule-title"
-    >
-      <h2 id="schedule-title">
-        <LuCalendarDays aria-hidden size={22} />
-        {l("ঘোষিত সময়সূচি", "Announced schedule")}
-      </h2>
-      {area && hasConnection && !preview && (
-        <div className="local-days">
-          {dhakaDays(now).map((date, i) => (
-            <Link
-              key={date}
-              to={"/notices?" + noticeQuery(area.id, date, "", "", "")}
-            >
-              {i ? l("আগামীকাল", "Tomorrow") : l("আজ", "Today")}
-            </Link>
-          ))}
-        </div>
-      )}
-      {loading && !preview && area && hasConnection && (
-        <div className="home-skeleton">
-          <SkeletonLine />
-          <SkeletonLine width="medium" />
-        </div>
-      )}
-      {showNotice ? (
-        <>
-          <strong>{next.title}</strong>
-          <p>
-            <time dateTime={next.starts_at}>{bst(next.starts_at, en)}</time> –{" "}
-            <time dateTime={next.ends_at}>{bst(next.ends_at, en)}</time>{" "}
-          </p>
-          <p>
-            {en
-              ? "Check the original notice for the exact area covered."
-              : next.coverage_label}
-          </p>
-          {/^https?:\/\//i.test(next.source_url) && (
-            <a href={next.source_url} target="_blank" rel="noopener noreferrer">
-              {l("মূল নোটিশ", "Original notice")}{" "}
-              <LuExternalLink size={15} aria-hidden />
-            </a>
-          )}
-        </>
-      ) : (
-        <p>
-          {loading && !sample && area && hasConnection
-            ? l("সময়সূচি খোঁজা হচ্ছে…", "Checking schedules…")
-            : !hasConnection || !area || sample
-              ? l(
-                  "স্থানীয় রিপোর্ট ও ঘোষিত সময়সূচি একসঙ্গে দেখতে এলাকা বাছুন।",
-                  "Choose an area to see local reports and announced schedules together.",
-                )
-              : failed ||
-                  fromCache ||
-                  !!notice ||
-                  !selected?.available ||
-                  !["verified_notice", "no_notices"].includes(
-                    source?.state ?? "",
-                  )
-                ? l(
-                    "এই এলাকার আসন্ন সময়সূচি নিশ্চিত করা যায়নি।",
-                    "Upcoming schedules for this area are unconfirmed.",
-                  )
-                : l(
-                    "এই এলাকার জন্য আসন্ন কোনো ঘোষণা পাওয়া যায়নি।",
-                    "No upcoming announcement found for this area.",
-                  )}
-        </p>
-      )}
-      {!dashboard && !preview && (!area || !hasConnection) && (
-        <button
-          type="button"
-          className="dashboard-start"
-          onClick={() => document.getElementById("area-search")?.focus()}
-        >
-          {l(
-            "ড্যাশবোর্ডের জন্য এলাকা খুঁজুন",
-            "Find an area for your dashboard",
-          )}
-          <LuArrowRight aria-hidden size={17} />
-        </button>
-      )}
-      {notice && !showNotice && (
-        <div className="previous-notice">
-          <small>{l("নোটিশের রেকর্ড", "Notice on file")}</small>
-          <strong>{notice.title}</strong>
-          {"status_label" in notice &&
-            typeof notice.status_label === "string" && (
-              <p>{notice.status_label}</p>
-            )}
-          <p>
-            {bst(notice.starts_at, en)} – {bst(notice.ends_at, en)} ·{" "}
-            {notice.coverage_label}
-          </p>
-          {/^https?:\/\//i.test(notice.source_url) && (
-            <a href={notice.source_url}>{l("মূল নোটিশ", "Official source")}</a>
-          )}
-        </div>
-      )}
-      {bst(source?.checked_at, en) && (
-        <small>
-          {l("উৎস যাচাই", "Source checked")} · {bst(source?.checked_at, en)}
-        </small>
-      )}
-      <small>
-        {l(
-          "ঘোষিত সময় বর্তমান বিদ্যুৎ পরিস্থিতি নিশ্চিত করে না।",
-          "A planned schedule does not confirm live power status.",
-        )}
-      </small>
-      {(showNotice || dashboard) && (
-        <Link className="schedule-action" to={noticePath}>
-          {l("সব নোটিশ দেখুন", "Browse notices")}
-          <LuArrowRight aria-hidden size={18} />
-        </Link>
-      )}
-    </aside>
+    <ScheduleBrief
+      summary={scheduleSummary}
+      areaId={hasConnection && !sample ? area?.id : undefined}
+      preview={preview}
+      loading={loading}
+      now={now}
+      noticePath={route("/notices")}
+    />
   );
   return (
     <CivicShell>
@@ -619,7 +494,7 @@ export default function Verdict({
       <div
         className="area-feature"
         data-dashboard={dashboard}
-        data-scheduled={!!showNotice}
+        data-scheduled={scheduleSummary.state === "upcoming"}
       >
         <section
           className="hero-card home-status-card"
