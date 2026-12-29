@@ -142,3 +142,28 @@ export function shareText(
         : "সময় অনিশ্চিত";
   return ["GridWatch BD", area, status, time].join(" · ");
 }
+
+export function pulseVerdict(
+  summary:
+    | {
+        latest_observed_at: string | null;
+        window_minutes: number;
+        next_report_expiry_at?: string | null;
+        with_power: number;
+        without_power: number;
+        unique_reporters: number;
+        low_confidence: boolean;
+      }
+    | undefined,
+  fresh: boolean,
+  now: number,
+) {
+  if (!summary) return "unknown";
+  return deriveAreaVerdict({
+    on: summary.with_power,
+    off: summary.without_power,
+    unique: summary.unique_reporters,
+    lowConfidence: summary.low_confidence,
+    current: observation(summary, now, fresh) === "current",
+  });
+}
