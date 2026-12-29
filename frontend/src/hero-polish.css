@@ -617,8 +617,8 @@
 @media (min-width: 800px) {
   #gw .verdict-search-control .search-input {
     box-sizing: border-box;
-    min-height: 42px;
-    height: 42px;
+    min-height: 44px;
+    height: 44px;
   }
 }
 
