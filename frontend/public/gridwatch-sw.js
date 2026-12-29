@@ -1,5 +1,15 @@
 const cacheName = "gridwatch-public-v2";
-const publicPage = new Set(["/", "/notices", "/sources", "/help", "/tools"]);
+const publicPage = new Set([
+  "/",
+  "/notices",
+  "/sources",
+  "/help",
+  "/tools",
+  "/areas",
+  "/weather",
+  "/services",
+  "/privacy",
+]);
 const publicApi = new Set([
   "/api/notices",
   "/api/home-summary",
@@ -76,13 +86,21 @@ async function navigate(request, url) {
   try {
     const response = await fetch(request, { cache: "no-cache" });
     // Only the public shell is cacheable. All account data is fetched separately.
-    if (cache && response.ok && publicPage.has(url.pathname) && !url.search) {
-      await eventCache(cache, url.pathname, response.clone(), 35);
+    if (
+      cache &&
+      response.ok &&
+      !response.redirected &&
+      publicPage.has(url.pathname) &&
+      !url.search
+    ) {
+      // The fixed allowlist already bounds pages. Do not evict assets or API data.
+      await cache.put(url.pathname, response.clone()).catch(() => {});
     }
     return response;
   } catch {
     return (
       (publicPage.has(url.pathname) &&
+        !url.searchParams.has("preview") &&
         (await cache?.match(url.pathname).catch(() => null))) ||
       (await cache?.match("/offline.html").catch(() => null)) ||
       Response.error()
@@ -110,7 +128,12 @@ async function publicData(request, url) {
         headers: { Accept: "application/json" },
       }),
     );
-    if (cache && response.status === 200) {
+    if (
+      cache &&
+      response.status === 200 &&
+      !response.redirected &&
+      response.headers.get("content-type")?.includes("application/json")
+    ) {
       const headers = new Headers(response.headers);
       headers.set("X-GridWatch-Cached-At", new Date().toISOString());
       const stamped = new Response(response.clone().body, {
@@ -151,13 +174,16 @@ async function publicData(request, url) {
 async function eventCache(cache, key, response, limit) {
   try {
     await cache.put(key, response);
-    const keys = await cache.keys();
+    // Keep independent budgets within the existing cache, preserving offline data.
+    const isData = typeof key === "string";
+    const keys = (await cache.keys()).filter((request) => {
+      const path = new URL(request.url).pathname;
+      return isData
+        ? path.startsWith("/api/")
+        : path.startsWith("/_next/static/") || path.endsWith(".webp");
+    });
     if (keys.length > limit) {
-      const excess = keys
-        .filter(
-          (request) => !new URL(request.url).pathname.endsWith("/offline.html"),
-        )
-        .slice(0, keys.length - limit);
+      const excess = keys.slice(0, keys.length - limit);
       await Promise.all(excess.map((request) => cache.delete(request)));
     }
   } catch {
