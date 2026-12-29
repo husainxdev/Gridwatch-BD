@@ -54,3 +54,37 @@ test("weather keeps usable intervals on failed refresh and retries", async ({
       await page.screenshot({ path: "/tmp/gw5-weather-" + width + ".png" });
   }
 });
+
+test("offline weather marks retained data stale and reconnects without manual retry", async ({
+  page,
+  baseURL,
+}) => {
+  await page
+    .context()
+    .addCookies([{ name: "gridwatch-language", value: "en", url: baseURL! }]);
+  let attempts = 0;
+  await page.route("**/sylhet-weather", (route) =>
+    route.fulfill({
+      json: [
+        {
+          time: (Math.floor(Date.now() / 3600000) + 1) * 3600000,
+          rain: ++attempts === 1 ? 17 : 31,
+          storm: false,
+        },
+      ],
+    }),
+  );
+  await page.goto("/weather");
+  const table = page.locator("table.forecast");
+  await expect(table).toContainText("17%");
+  const stale = page.getByRole("status").filter({ hasText: "Stale" });
+  try {
+    await page.context().setOffline(true);
+    await expect(stale).toBeVisible();
+    await expect(table).toContainText("17%");
+  } finally {
+    await page.context().setOffline(false);
+  }
+  await expect(table).toContainText("31%");
+  await expect(stale).toHaveCount(0);
+});

@@ -266,3 +266,34 @@ test("cancelled notice keeps its previous window and cancellation in share text"
     /Cancelled schedule|বাতিল সময়সূচি/,
   );
 });
+
+test("a partial comparison offers retry and keeps both selections", async ({
+  page,
+}) => {
+  let hits = 0;
+  await page.route("**/nearby-evidence?id=*", (route) => {
+    const ids = new URL(route.request().url()).searchParams.getAll("id");
+    return route.fulfill({
+      json: {
+        evidence: (++hits === 1 ? ids.slice(1) : ids).map((id) => ({
+          id,
+          available: false,
+        })),
+      },
+    });
+  });
+  await page.goto("/services?section=find");
+  const panel = page.locator(".nearby-ward-compare");
+  for (let i = 0; i < 2; i++)
+    await panel.locator("select").nth(i).selectOption(wards[i].id);
+  await panel.locator("form button").click();
+  const retry = panel.getByRole("button", { name: "আবার চেষ্টা করুন" });
+  await expect(retry).toBeVisible();
+  await expect(panel.locator(".nearby-ward-results")).toHaveCount(0);
+  await retry.click();
+  await expect(panel.locator(".nearby-ward-results h4")).toHaveText([
+    "Test 0",
+    "Test 1",
+  ]);
+  expect(hits).toBe(2);
+});
