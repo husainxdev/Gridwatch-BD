@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   shareText,
+  pulseVerdict,
   provenance,
   observation,
   deriveAreaVerdict as verdict,
@@ -104,3 +105,30 @@ test("last check is distinct from observation", () =>
     shareText("Area", "unknown", false, false, "", "12 BST", true),
     /unverified · Last checked 12 BST/,
   ));
+
+test("the report skyline and current hour require the same signal as the home page", () => {
+  const summary = {
+    ...c,
+    window_minutes: 30,
+    with_power: 5,
+    without_power: 4,
+    unique_reporters: 9,
+    low_confidence: false,
+  };
+  assert.equal(pulseVerdict(summary, true, now), "unknown");
+  const strong = { ...summary, with_power: 6, unique_reporters: 10 };
+  assert.equal(pulseVerdict(strong, true, now), "on");
+  assert.equal(
+    pulseVerdict({ ...strong, with_power: 4, without_power: 6 }, true, now),
+    "off",
+  );
+  for (const change of [
+    { unique_reporters: 2 },
+    { low_confidence: true },
+    { latest_observed_at: null },
+    { next_report_expiry_at: new Date(now).toISOString() },
+  ])
+    assert.equal(pulseVerdict({ ...strong, ...change }, true, now), "unknown");
+  assert.equal(pulseVerdict(strong, false, now), "unknown");
+  assert.equal(pulseVerdict(strong, true, now + 1800000), "unknown");
+});
