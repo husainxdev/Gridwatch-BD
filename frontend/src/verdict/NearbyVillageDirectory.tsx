@@ -8,41 +8,32 @@ import {
   type Village,
 } from "./village-page";
 
-export function NearbyVillageDirectory({ en }: { en: boolean }) {
-  const [query, setQuery] = useState("");
-  const [committed, setCommitted] = useState("");
+export function NearbyVillageDirectory({
+  en,
+  query,
+  onClear,
+}: {
+  en: boolean;
+  query: string;
+  onClear: () => void;
+}) {
   const [page, setPage] = useState(1);
   const [result, setResult] = useState<VillagePage | null>(null);
   const [pending, setPending] = useState(true);
   const [failed, setFailed] = useState(false);
   const [retry, setRetry] = useState(0);
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const village = params.get("village");
-    if (village) {
-      setQuery(village);
-      setCommitted(village);
-    }
-  }, []);
   const l = (bn: string, eng: string) => (en ? eng : bn);
   const num = (value: number) => value.toLocaleString(en ? "en-GB" : "bn-BD");
   const getName = (row: Village) =>
     (en ? (row.name_en ?? row.name_bn) : (row.name_bn ?? row.name_en)) ??
     l("নাম নেই", "Name unavailable");
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setCommitted(query.trim());
-      setPage(1);
-    }, 70);
-    return () => clearTimeout(timer);
-  }, [query]);
-  useEffect(() => {
     const controller = new AbortController();
     setPending(true);
     setFailed(false);
     const params = new URLSearchParams({
       view: "villages",
-      search: committed,
+      search: query,
       page: String(page),
     });
     void fetch("/nearby-evidence?" + params, { signal: controller.signal })
@@ -58,8 +49,7 @@ export function NearbyVillageDirectory({ en }: { en: boolean }) {
         if (!controller.signal.aborted) setPending(false);
       });
     return () => controller.abort();
-  }, [committed, page, retry]);
-  const busy = pending || query.trim() !== committed;
+  }, [query, page, retry]);
   const pages = Math.max(
     1,
     Math.ceil((result?.total ?? 0) / (result?.pageSize ?? 8)),
@@ -80,19 +70,11 @@ export function NearbyVillageDirectory({ en }: { en: boolean }) {
         )}
       </header>
       {query && (
-        <button
-          className="village-query-clear"
-          type="button"
-          onClick={() => {
-            setQuery("");
-            setCommitted("");
-            setPage(1);
-          }}
-        >
+        <button className="village-query-clear" type="button" onClick={onClear}>
           {l("সব গ্রাম", "All villages")}
         </button>
       )}
-      {busy ? (
+      {pending ? (
         <p role="status">{l("নাম খোঁজা হচ্ছে…", "Loading village names…")}</p>
       ) : failed ? (
         <p role="status">
