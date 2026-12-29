@@ -107,7 +107,10 @@ class Controls {
     await expect(this.page.locator("#site-navigation")).toBeHidden();
   }
 
-  async menu(label: "নোটিশ" | "কাজের সময়" | "ড্যাশবোর্ড" | "এলাকার তথ্য") {
+  async menu(
+    label: "নোটিশ" | "কাজের সময়" | "ড্যাশবোর্ড" | "এলাকার তথ্য",
+    wardId?: string,
+  ) {
     await this.activate(this.page.getByRole("button", { name: "মেনু খুলুন" }));
     const menu = this.page.locator("#site-navigation");
     const paths = {
@@ -117,7 +120,16 @@ class Controls {
       "এলাকার তথ্য": "/",
     };
     if (label === "কাজের সময়" || label === "ড্যাশবোর্ড") await this.openMore();
-    await this.activate(menu.locator(`a[href="${paths[label]}"]`));
+    const target =
+      label === "নোটিশ"
+        ? menu.getByRole("link", { name: "বিজ্ঞপ্তি", exact: true })
+        : menu.locator(`a[href="${paths[label]}"]`);
+    if (label === "নোটিশ")
+      await expect(target).toHaveAttribute(
+        "href",
+        wardId ? `/notices?location_id=${wardId}` : "/notices",
+      );
+    await this.activate(target);
     await expect(menu).toBeHidden();
     await expect(this.page).toHaveURL((url) => url.pathname === paths[label]);
   }
@@ -492,7 +504,7 @@ for (const [index, mode] of modes.entries()) {
       await expect(
         page.getByRole("heading", { name: "কাজের স্মরণিকা", exact: true }),
       ).toBeVisible();
-      await ui.menu("নোটিশ");
+      await ui.menu("নোটিশ", ward.id);
       await verifyWard(page, ward);
       await ui.menu("কাজের সময়");
       await verifyWard(page, ward);

@@ -1,3 +1,4 @@
+import { requestJson, RequestTimeout } from "./json-request";
 import { documentLocale, translate } from "./locale";
 import { displayDigits, apiErrorLabel } from "./bangla";
 
@@ -199,34 +200,24 @@ export async function api<T>(
   if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
   if (["POST", "PUT", "DELETE"].includes(options.method || ""))
     headers.set("X-CSRF-Token", csrf());
-  const timeoutController = new AbortController();
-  let timedOut = false;
-  const callerSignal = options.signal;
-  const onCallerAbort = () => timeoutController.abort();
-  if (callerSignal) {
-    if (callerSignal.aborted) timeoutController.abort();
-    else callerSignal.addEventListener("abort", onCallerAbort, { once: true });
-  }
-  const timeoutId = setTimeout(() => {
-    timedOut = true;
-    timeoutController.abort();
-  }, 20000);
   let response: Response;
+  let body: unknown;
   try {
-    response = await fetch(base + path, {
+    ({ response, data: body } = await requestJson(base + path, {
       ...options,
-      signal: timeoutController.signal,
       headers,
       credentials: "same-origin",
-    });
+    }));
   } catch (error) {
-    if (timedOut && !callerSignal?.aborted) {
+    if (error instanceof RequestTimeout)
       throw new ApiError(apiErrorLabel(504, ""), 504);
-    }
+    if (
+      !options.signal?.aborted &&
+      (options.method ?? "GET") === "GET" &&
+      (error instanceof SyntaxError || error instanceof TypeError)
+    )
+      throw new ApiError(apiErrorLabel(502, ""), 502);
     throw error;
-  } finally {
-    clearTimeout(timeoutId);
-    callerSignal?.removeEventListener("abort", onCallerAbort);
   }
   if (
     response.status === 401 &&
@@ -256,7 +247,7 @@ export async function api<T>(
   if (!response.ok) {
     let detail = "অনুরোধটি সম্পন্ন করা যায়নি।";
     try {
-      const data = await response.json();
+      const data = body as { fields?: unknown; detail?: unknown };
       detail = Array.isArray(data.fields)
         ? data.fields
             .map(
@@ -283,7 +274,7 @@ export async function api<T>(
       }),
     );
   }
-  return response.status === 204 ? (undefined as T) : response.json();
+  return body as T;
 }
 export function shortTime(value: string | null) {
   if (!value) return translate(documentLocale(), "প্রকাশের সময় অজানা");

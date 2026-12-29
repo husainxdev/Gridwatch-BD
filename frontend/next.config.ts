@@ -124,6 +124,15 @@ const config: NextConfig = {
         ],
       },
       {
+        source:
+          "/:section(admin|dashboard|activities|history|notifications|reset|forgot|register|login)/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+      {
+        source: "/gridwatch-sw.js",
+        headers: [{ key: "Cache-Control", value: "no-cache, must-revalidate" }],
+      },
+      {
         source: "/design-preview",
         headers: [
           { key: "X-Robots-Tag", value: "noindex, nofollow" },

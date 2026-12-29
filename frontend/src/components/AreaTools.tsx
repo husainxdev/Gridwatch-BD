@@ -1,7 +1,14 @@
 "use client";
-import { useState, useEffect, useRef } from "react";
+import { calendarLabels } from "../display-time";
+import { useMemo, useState, useEffect, useRef } from "react";
 import { bst } from "../verdict/status-summary";
-import { transition, samples, monthDays, type Point } from "../area-tools";
+import {
+  transition,
+  samples,
+  monthDays,
+  moveCalendarDay,
+  type Point,
+} from "../area-tools";
 
 export function SignalLog({
   refresh,
@@ -310,13 +317,33 @@ export function MonthPicker({
   today: string;
   choose: (d: string) => void;
 }) {
+  const [cursor, setCursor] = useState(day || today);
   const [month, setMonth] = useState((day || today).slice(0, 7));
   useEffect(() => {
     setMonth((day || today).slice(0, 7));
+    setCursor(day || today);
   }, [day, today]);
-  const days = monthDays(month);
-  const date = new Date(days[0] + "T00:00:00Z");
-  const locale = en ? "en-GB" : "bn-BD";
+  const grid = useRef<HTMLDivElement>(null);
+  const pendingFocus = useRef(false);
+  const tabDay =
+    [cursor, day, today].find((d) => d.startsWith(month + "-")) ||
+    month + "-01";
+  useEffect(() => {
+    if (!pendingFocus.current) return;
+    pendingFocus.current = false;
+    grid.current?.querySelector<HTMLButtonElement>('[tabindex="0"]')?.focus();
+  }, [tabDay]);
+  const labels = useMemo(() => calendarLabels(en), [en]);
+  const days = useMemo(
+    () =>
+      monthDays(month).map((day, i) => ({
+        day,
+        title: labels.full(Date.parse(day + "T00:00:00Z")),
+        number: labels.number(i + 1),
+      })),
+    [month, labels],
+  );
+  const date = new Date(month + "-01T00:00:00Z");
   function move(delta: number) {
     date.setUTCMonth(date.getUTCMonth() + delta);
     setMonth(date.toISOString().slice(0, 7));
@@ -337,13 +364,7 @@ export function MonthPicker({
         >
           ‹
         </button>
-        <strong aria-live="polite">
-          {date.toLocaleDateString(locale, {
-            timeZone: "UTC",
-            month: "long",
-            year: "numeric",
-          })}
-        </strong>
+        <strong aria-live="polite">{labels.month(date)}</strong>
         <button
           type="button"
           disabled={month === "2100-12"}
@@ -354,34 +375,57 @@ export function MonthPicker({
         </button>
       </div>
       <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(7,minmax(0,1fr))",
-          textAlign: "center",
-        }}
+        ref={grid}
+        className="month-days"
+        role="group"
+        aria-label={labels.month(date)}
       >
-        {Array.from({ length: 7 }, (_, i) => (
-          <small key={i}>
-            {new Date(Date.UTC(2024, 0, 7 + i)).toLocaleDateString(locale, {
-              weekday: "short",
-              timeZone: "UTC",
-            })}
+        {labels.weekdays.map((name, i) => (
+          <small key={i} aria-hidden="true">
+            {name}
           </small>
         ))}
-        {days.map((d, i) => (
+        {days.map(({ day: d, title, number }, i) => (
           <button
             type="button"
             key={d}
-            title={new Date(d + "T00:00:00Z").toLocaleDateString(locale, {
-              dateStyle: "full",
-              timeZone: "UTC",
-            })}
+            title={title}
             aria-current={d === today ? "date" : undefined}
             aria-pressed={day === d}
-            style={{ gridColumn: i ? undefined : date.getUTCDay() + 1 }}
+            tabIndex={tabDay === d ? 0 : -1}
+            onFocus={() => setCursor(d)}
+            onKeyDown={(event) => {
+              if (
+                event.altKey ||
+                event.ctrlKey ||
+                event.metaKey ||
+                event.shiftKey
+              )
+                return;
+              const columns = Number(
+                getComputedStyle(
+                  event.currentTarget.parentElement!,
+                ).getPropertyValue("--month-columns"),
+              );
+              const next = moveCalendarDay(d, event.key, columns);
+              if (!next) return;
+              event.preventDefault();
+              if (next === d) return;
+              pendingFocus.current = true;
+              setMonth(next.slice(0, 7));
+              setCursor(next);
+            }}
+            style={
+              {
+                "--day-start": i ? "auto" : date.getUTCDay() + 1,
+              } as React.CSSProperties
+            }
             onClick={() => choose(d)}
           >
-            {(i + 1).toLocaleString(locale)}
+            <span aria-hidden="true" className="month-weekday">
+              {labels.weekdays[(date.getUTCDay() + i) % 7]}
+            </span>
+            <span className="month-number">{number}</span>
           </button>
         ))}
       </div>

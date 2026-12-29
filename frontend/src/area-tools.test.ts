@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { transition, monthDays } from "./area-tools.ts";
+import { transition, monthDays, moveCalendarDay } from "./area-tools.ts";
 test("calendar uses civil dates including leap and year boundaries", () => {
   assert.equal(monthDays("2028-02").length, 29);
   assert.equal(monthDays("2027-02").length, 28);
@@ -40,4 +40,21 @@ test("release check needs two distinct commit identifiers", () => {
   for (const other of [current, null, "unversioned", "abc"])
     assert.ok(!newerBuild(current, other));
   assert.ok(!newerBuild("unversioned", current));
+});
+
+test("calendar crosses leap days and clamps month and year limits", () => {
+  assert.equal(moveCalendarDay("2028-02-29", "ArrowRight", 7), "2028-03-01");
+  assert.equal(moveCalendarDay("2028-03-31", "PageUp", 7), "2028-02-29");
+  assert.equal(moveCalendarDay("2027-01-31", "PageDown", 7), "2027-02-28");
+  assert.equal(moveCalendarDay("2000-01-01", "ArrowLeft", 7), "2000-01-01");
+  assert.equal(moveCalendarDay("2100-12-31", "ArrowRight", 7), "2100-12-31");
+  assert.equal(moveCalendarDay("2027-01-01", "Tab", 7), null);
+});
+test("row navigation follows compact and full calendar layouts", () => {
+  assert.equal(moveCalendarDay("2028-02-01", "Home", 7), "2028-02-01");
+  assert.equal(moveCalendarDay("2028-02-01", "End", 7), "2028-02-05");
+  assert.equal(moveCalendarDay("2028-02-29", "End", 4), "2028-02-29");
+  assert.equal(moveCalendarDay("2028-02-08", "Home", 4), "2028-02-05");
+  assert.equal(moveCalendarDay("2028-02-28", "ArrowDown", 4), "2028-03-03");
+  assert.equal(moveCalendarDay("2028-03-03", "ArrowUp", 4), "2028-02-28");
 });

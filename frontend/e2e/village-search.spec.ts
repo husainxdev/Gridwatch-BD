@@ -22,6 +22,7 @@ test("village search opens one site shell and returns to the filtered list", asy
   await expect(card.getByRole("heading", { level: 1 })).toHaveText(
     "Nachharatpur",
   );
+  await expect(card.getByRole("link").last()).toContainText("পৃষ্ঠা ২৪৭");
   await expect(card).toContainText("লাইভ বিদ্যুৎ তথ্য নেই");
   await expect(card.getByRole("link").last()).toHaveAttribute(
     "href",

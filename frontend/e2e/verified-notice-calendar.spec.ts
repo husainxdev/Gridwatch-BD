@@ -230,3 +230,37 @@ for (const minutes of [15, 30])
     );
     expect(content).toContain("URL:" + sourceUrl);
   });
+
+test("an empty issuer filter can be cleared without losing the selected area", async ({
+  page,
+  baseURL,
+}) => {
+  const { card } = await loadNotice(page, baseURL!, "eligible");
+  await page.route("**/api/notices?**", (route) => {
+    const params = new URL(route.request().url()).searchParams;
+    if (!params.has("office")) return route.fallback();
+    return route.fulfill({
+      json: {
+        items: [],
+        page: 1,
+        page_size: 10,
+        total: 0,
+        source_status: {
+          state: "no_notices",
+          checked_at: instant,
+          last_successful_check_at: instant,
+        },
+      },
+    });
+  });
+  const office = page.getByLabel("Issuer / office");
+  await office.selectOption("Fictional utility");
+  await page
+    .getByRole("button", { name: "View all notices", exact: true })
+    .click();
+  await expect(office).toHaveValue("");
+  await expect(card).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(areaId));
+  if (process.env.GW5_CAPTURE)
+    await page.screenshot({ path: "/tmp/gw5-notice.png" });
+});

@@ -63,7 +63,9 @@ export function DirectoryMatches({
                   <span>
                     <strong>{placeLabel(place.name_bn, place.name_en)}</strong>
                     <small>
-                      {place.ancestors.map((node) => node.name).join(" › ")}
+                      {place.ancestors
+                        .map((node) => placeLabel(node.name))
+                        .join(" › ")}
                     </small>
                   </span>
                   <LuArrowRight aria-hidden="true" />

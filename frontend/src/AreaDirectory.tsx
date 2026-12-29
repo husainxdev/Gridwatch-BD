@@ -13,7 +13,6 @@ import {
   LuArrowRight,
   LuArrowLeft,
   LuMapPin,
-  LuZap,
   LuSearch,
   LuX,
   LuChevronRight,
@@ -26,7 +25,7 @@ import {
 import { api, ApiError, type Page } from "./client";
 import { usePageRevision } from "./navigation";
 import { Link, useSearchParams } from "./navigation";
-import { FeederDetails } from "./components/FeederDetails";
+import { DirectoryCard } from "./components/DirectoryCard";
 
 export type DirectoryPlace = {
   id: string;
@@ -191,8 +190,18 @@ export function AreaDirectory() {
       ...(value.trim() ? { search: value.trim() } : {}),
     });
   }
+  function clearQuery() {
+    setQuery("");
+    setParams({
+      branch,
+      ...(kind ? { kind } : {}),
+      ...(parent ? { parent } : {}),
+    });
+    input.current?.focus();
+  }
   function submit(event: FormEvent) {
     event.preventDefault();
+    if (composing) return;
     setParams({
       branch,
       ...(query.trim() ? { search: query.trim() } : {}),
@@ -251,9 +260,10 @@ export function AreaDirectory() {
               onCompositionStart={() => setComposing(true)}
               onCompositionEnd={() => setComposing(false)}
               onKeyDown={(event) => {
-                if (event.key === "Escape") {
-                  searchFor("");
-                  input.current?.focus();
+                if (composing || event.nativeEvent.isComposing) return;
+                if (event.key === "Escape" && query) {
+                  event.preventDefault();
+                  clearQuery();
                 }
                 if (event.key === "ArrowDown" && !busy) {
                   event.preventDefault();
@@ -268,10 +278,7 @@ export function AreaDirectory() {
                 type="button"
                 className="explorer-clear"
                 aria-label={t("অনুসন্ধান মুছুন")}
-                onClick={() => {
-                  searchFor("");
-                  input.current?.focus();
-                }}
+                onClick={clearQuery}
               >
                 <LuX aria-hidden="true" />
               </button>
@@ -470,103 +477,17 @@ export function AreaDirectory() {
             ) : data?.items.length ? (
               <ul className="directory-results explorer-cards">
                 {data.items.map((place) => (
-                  <li className="explorer-card" key={place.id}>
-                    <div className="explorer-card-top">
-                      <span className="explorer-place-icon">
-                        <LuMapPin aria-hidden="true" />
-                      </span>
-                      <div className="explorer-identity">
-                        <h3>{name(place)}</h3>
-                        <span className="explorer-type">
-                          {t(labels[place.kind]) || uiLabel(place.kind, t)}
-                          {place.name_en && name(place) !== place.name_en
-                            ? ` · ${place.name_en}`
-                            : ""}
-                        </span>
-                      </div>
-                    </div>
-                    <p className="explorer-path">
-                      {place.ancestors.map((node) => node.name).join(" › ") ||
-                        t("সিলেট বিভাগের তালিকা")}
-                    </p>
-                    <span
-                      className={`explorer-status ${place.branch === "census2022" ? "historical" : place.reportable ? "checked" : "pending"}`}
-                    >
-                      {place.branch === "census2022" ? (
-                        t("২০২২ সালের তালিকা")
-                      ) : place.reportable ? (
-                        <>
-                          <LuCircleCheck aria-hidden="true" />
-                          {t(" প্রশাসনিক পরিচয় যাচাইকৃত")}
-                        </>
-                      ) : (
-                        t("পরিচয় যাচাই বাকি")
-                      )}
-                    </span>
-                    {place.branch === "census2022" && (
-                      <p className="explorer-card-note">
-                        {t(
-                          "ঐতিহাসিক এলাকার পরিচয়; বর্তমান বিদ্যুৎ রিপোর্টের সঙ্গে যুক্ত নয়।",
-                        )}
-                      </p>
-                    )}
-                    {(place.children_count > 0 ||
-                      (place.reportable && place.location_id)) && (
-                      <div className="explorer-card-actions">
-                        {place.children_count > 0 && (
-                          <button
-                            type="button"
-                            onClick={() => browse(place.id, place.branch)}
-                          >
-                            {t("উপ-এলাকা (")}
-                            {number(place.children_count)})
-                            <LuArrowRight aria-hidden="true" />
-                          </button>
-                        )}
-                        {place.reportable && place.location_id && (
-                          <Link
-                            className="explorer-power-link"
-                            to={`/?location_id=${place.location_id}`}
-                          >
-                            <LuZap aria-hidden="true" />
-                            {t("বিদ্যুৎ তথ্য দেখুন")}
-                          </Link>
-                        )}
-                      </div>
-                    )}
-                    <div className="explorer-more">
-                      <details className="explorer-source">
-                        <summary>{t("পরিচয় ও মূল উৎস")}</summary>
-                        <p>
-                          {place.branch === "census2022"
-                            ? t(
-                                "জনশুমারি ২০২২ · উৎস নথির পৃষ্ঠা {0}। প্রতিটি পৃষ্ঠার সঙ্গে মিল পুনরায় যাচাই করা হয়নি।",
-                                place.pdf_page_claimed,
-                              )
-                            : place.reportable
-                              ? t(
-                                  "এই নাম সরকারি উৎসের সঙ্গে মিলেছে। প্রশাসনিক পরিচয় থেকে বিদ্যুৎ সরবরাহের সীমানা নির্ধারণ করা হয় না।",
-                                )
-                              : t(
-                                  "মূল তালিকায় এই নাম আছে; বর্তমান প্রশাসনিক পরিচয় যাচাই বাকি থাকায় রিপোর্ট দেওয়া যাবে না।",
-                                )}
-                        </p>
-                        <a
-                          href={place.source_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          {place.branch === "census2022"
-                            ? t("জনশুমারির মূল নথি")
-                            : t("সরকারি উৎস খুলুন")}
-                          <LuExternalLink aria-hidden="true" />
-                        </a>
-                      </details>
-                      {place.reportable && place.location_id && (
-                        <FeederDetails locationId={place.location_id} />
-                      )}
-                    </div>
-                  </li>
+                  <DirectoryCard
+                    key={place.id}
+                    place={place}
+                    title={name(place)}
+                    typeLabel={
+                      labels[place.kind]
+                        ? t(labels[place.kind])
+                        : uiLabel(place.kind, t)
+                    }
+                    browse={browse}
+                  />
                 ))}
               </ul>
             ) : (

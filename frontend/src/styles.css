@@ -125,7 +125,7 @@
 #gw .search-input {
   width: 100%;
   height: 42px;
-  padding: 0 42px 0 38px;
+  padding: 0 42px 0 46px;
   transition:
     border-color 0.15s ease,
     box-shadow 0.15s ease;
@@ -1928,7 +1928,7 @@ dialog.reading-panel {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 42px;
+  min-height: 44px;
   padding: 7px 10px;
 }
 .site-menu-more,
@@ -1945,7 +1945,6 @@ dialog.reading-panel {
 }
 .site-menu-emergency a {
   padding: 2px 0;
-  min-height: 32px;
 }
 .service-refresh {
   justify-self: end;
@@ -2471,9 +2470,9 @@ dialog.reading-panel {
 
 #gw .search-input-box > button.search-icon {
   pointer-events: auto;
-  width: 40px;
-  height: 40px;
-  margin-left: 1px;
+  width: 44px;
+  height: 44px;
+  margin-left: 0;
   padding: 0;
   align-items: center;
   justify-content: center;

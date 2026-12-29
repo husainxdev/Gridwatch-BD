@@ -87,3 +87,53 @@ test("offline area data keeps the time of storage and cannot cross area keys", a
   assert.deepEqual(await cached?.json(), { sample: true });
   assert.equal((await load("/api/area-overview?location_id=b"))?.status, 503);
 });
+
+test("page and API cache limits preserve assets, fallback and unrelated data", async () => {
+  const map = new Map<string, Response>();
+  for (const path of ["/offline.html", "/", "/_next/static/demo.js"])
+    map.set(path, new Response(path));
+  for (let i = 0; i < 90; i++)
+    map.set("/api/notices?page=" + i, Response.json({ page: i }));
+  let online = true;
+  let json = true;
+  const keyOf = (key: Request | string) =>
+    typeof key === "string" ? key : key.url.slice(origin.length);
+  const load = setup(
+    async (request) => {
+      if (!online) throw Error("offline");
+      if (request instanceof Request && request.mode === "navigate")
+        return new Response("page");
+      return json ? Response.json({ page: 90 }) : new Response("bad gateway");
+    },
+    async () => ({
+      put: async (key: Request | string, value: Response) =>
+        map.set(keyOf(key), value),
+      match: async (key: Request | string) => map.get(keyOf(key))?.clone(),
+      keys: async () =>
+        Array.from(map.keys(), (path) => new Request(origin + path)),
+      delete: async (key: Request) => map.delete(keyOf(key)),
+    }),
+  );
+  await load("/areas", true);
+  await load("/dashboard", true);
+  await load("/?preview=sample", true);
+  assert.equal(map.size, 94);
+  assert.ok(!map.has("/dashboard"));
+  const path = "/api/notices?page=90";
+  await load(path);
+  assert.equal(map.size, 94);
+  assert.ok(!map.has("/api/notices?page=0"));
+  assert.ok(map.has("/api/notices?page=1"));
+  json = false;
+  await load(path);
+  online = false;
+  assert.deepEqual(await (await load(path))?.json(), { page: 90 });
+  assert.equal(await (await load("/areas", true))?.text(), "page");
+  assert.equal(await (await load("/", true))?.text(), "/");
+  assert.equal(
+    await (await load("/_next/static/demo.js"))?.text(),
+    "/_next/static/demo.js",
+  );
+  for (const url of ["/?preview=sample", "/dashboard"])
+    assert.equal(await (await load(url, true))?.text(), "/offline.html");
+});

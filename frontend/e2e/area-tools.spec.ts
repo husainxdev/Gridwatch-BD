@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { test, expect } from "@playwright/test";
 const id = "12345678-1234-4123-8123-123456789abc";
 const wards = [0, 1, 2].map((i) => ({
@@ -265,4 +266,153 @@ test("cancelled notice keeps its previous window and cancellation in share text"
   expect(new URL(url!).searchParams.get("text")).toMatch(
     /Cancelled schedule|বাতিল সময়সূচি/,
   );
+});
+
+test("a partial comparison offers retry and keeps both selections", async ({
+  page,
+}) => {
+  let hits = 0;
+  await page.route("**/nearby-evidence?id=*", (route) => {
+    const ids = new URL(route.request().url()).searchParams.getAll("id");
+    return route.fulfill({
+      json: {
+        evidence: (++hits === 1 ? ids.slice(1) : ids).map((id) => ({
+          id,
+          available: false,
+        })),
+      },
+    });
+  });
+  await page.goto("/services?section=find");
+  const panel = page.locator(".nearby-ward-compare");
+  for (let i = 0; i < 2; i++)
+    await panel.locator("select").nth(i).selectOption(wards[i].id);
+  await panel.locator("form button").click();
+  const retry = panel.getByRole("button", { name: "আবার চেষ্টা করুন" });
+  await expect(retry).toBeVisible();
+  await expect(panel.locator(".nearby-ward-results")).toHaveCount(0);
+  await retry.click();
+  await expect(panel.locator(".nearby-ward-results h4")).toHaveText([
+    "Test 0",
+    "Test 1",
+  ]);
+  expect(hits).toBe(2);
+});
+
+test("keyboard calendar has one tab stop and keeps selection until activation", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(
+    "/notices?location_id=" + wards[0].id + "&schedule_day=2028-02-29",
+  );
+  const calendar = page.locator(".gw-month");
+  await calendar.locator("summary").click();
+  const selected = calendar.locator('[aria-pressed="true"]');
+  await selected.focus();
+  await page.keyboard.press("ArrowRight");
+  const focused = calendar.locator("button:focus");
+  await expect(focused.locator(".month-number")).toHaveText("১", {
+    timeout: 2000,
+  });
+  await expect(page).toHaveURL(/schedule_day=2028-02-29/);
+  await page.keyboard.press("ArrowDown");
+  await expect(focused.locator(".month-number")).toHaveText("৮");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/schedule_day=2028-03-08/);
+  await expect(selected).toBeFocused();
+  await expect(
+    calendar.locator('button[aria-pressed][tabindex="0"]'),
+  ).toHaveCount(1);
+  await page.keyboard.press("Tab");
+  await expect(focused).toHaveCount(0);
+});
+
+test("calendar dates are touch sized without horizontal overflow", async ({
+  page,
+}) => {
+  await page.goto(
+    "/notices?location_id=" + wards[0].id + "&schedule_day=2028-02-01",
+  );
+  const calendar = page.locator(".gw-month");
+  await calendar.locator("summary").click();
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 1040 });
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    if (process.env.GW8_CAPTURE)
+      await calendar.screenshot({ path: "/tmp/gw8-" + width + ".png" });
+    if (width === 320) {
+      const date = calendar.locator("button[aria-pressed]").nth(16);
+      const label = await date.locator(".month-weekday").boundingBox();
+      const number = await date.locator(".month-number").boundingBox();
+      expect(label!.y + label!.height).toBeLessThanOrEqual(number!.y);
+      expect(
+        await date.evaluate((el) => el.scrollWidth <= el.clientWidth),
+      ).toBe(true);
+    }
+    const boxes = await calendar
+      .locator("button")
+      .evaluateAll((nodes) =>
+        nodes.map((n) => n.getBoundingClientRect().toJSON()),
+      );
+    expect(Math.min(...boxes.map((b) => b.width))).toBeGreaterThanOrEqual(44);
+    expect(Math.min(...boxes.map((b) => b.height))).toBeGreaterThanOrEqual(44);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  }
+});
+
+test("compact English calendar supports dark mode, arrow navigation and activation", async ({
+  page,
+  baseURL,
+}) => {
+  await page
+    .context()
+    .addCookies([{ name: "gridwatch-language", value: "en", url: baseURL! }]);
+  await page.addInitScript(() => localStorage.setItem("gw_v2_theme", "dark"));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 320, height: 950 });
+  await page.goto(
+    "/notices?location_id=" + wards[0].id + "&schedule_day=2028-02-01",
+  );
+  const calendar = page.locator(".gw-month");
+  await calendar.locator("summary").click();
+  await calendar.locator('[aria-pressed="true"]').press("ArrowDown");
+  const focused = calendar.locator("button:focus");
+  await expect(focused).toHaveAccessibleName("5");
+  await expect(focused).toHaveAccessibleDescription(/February/);
+  await expect(focused).toHaveCSS("outline-style", "solid");
+  await page.keyboard.press("Space");
+  await expect(page).toHaveURL(/schedule_day=2028-02-05/);
+  if (process.env.GW8_CAPTURE)
+    await calendar.screenshot({ path: "/tmp/gw8-dark.png" });
+  const result = await new AxeBuilder({ page })
+    .include(".gw-month")
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(result.violations.map((v) => v.id)).toEqual([]);
+});
+
+test.describe("touch calendar", () => {
+  test.use({
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 320, height: 780 },
+  });
+  test("tap selects the requested day and keeps the current area", async ({
+    page,
+  }) => {
+    await page.goto(
+      "/notices?location_id=" + wards[0].id + "&schedule_day=2028-02-01",
+    );
+    const picker = page.locator(".gw-month");
+    await picker.locator("summary").tap();
+    const leap = picker.getByRole("button", { name: "২৯", exact: true });
+    await leap.tap();
+    await expect(leap).toHaveAttribute("aria-pressed", "true");
+    const params = new URL(page.url()).searchParams;
+    expect(params.get("schedule_day")).toBe("2028-02-29");
+    expect(params.get("location_id")).toBe(wards[0].id);
+  });
 });

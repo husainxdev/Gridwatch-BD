@@ -739,6 +739,14 @@ function NoticeResults({ area, waiting }: { area: string; waiting: boolean }) {
     [page, setPage] = useState(1),
     [sort, setSort] = useState<"newest" | "oldest">("newest");
   const [office, setOffice] = useState("");
+  const filtered = Boolean(query || view || day || office);
+  function resetFilters() {
+    setOffice("");
+    setSearch("");
+    setQuery("");
+    setSort("newest");
+    changeFilters("", "");
+  }
   const [clock, setClock] = useState<number>();
   useEffect(() => {
     const tick = () => setClock(Date.now());
@@ -828,16 +836,7 @@ function NoticeResults({ area, waiting }: { area: string; waiting: boolean }) {
             ))}
           </Select>
         </Field>
-        <Button
-          type="button"
-          onClick={() => {
-            setOffice("");
-            setSearch("");
-            setQuery("");
-            setSort("newest");
-            changeFilters("", "");
-          }}
-        >
+        <Button type="button" onClick={resetFilters}>
           {en ? "Reset filters" : "ফিল্টার মুছুন"}
         </Button>
         <Field label={en ? "Schedule status" : "সময়সূচির ধরন"}>
@@ -957,19 +956,15 @@ function NoticeResults({ area, waiting }: { area: string; waiting: boolean }) {
             : !notices.error && (
                 <EmptyState
                   title={
-                    query || view || day
+                    filtered
                       ? t("খোঁজার সঙ্গে মেলে এমন নোটিশ নেই")
                       : t("এই এলাকার জন্য এখনো কোনো ঘোষিত নোটিশ পাওয়া যায়নি।")
                   }
                   action={
-                    query || view || day
+                    filtered
                       ? {
                           label: t("সব নোটিশ দেখুন"),
-                          onClick: () => {
-                            setQuery("");
-                            setSearch("");
-                            changeFilters("", "");
-                          },
+                          onClick: resetFilters,
                         }
                       : {
                           label: t("আবার খুঁজুন"),
@@ -977,7 +972,7 @@ function NoticeResults({ area, waiting }: { area: string; waiting: boolean }) {
                         }
                   }
                 >
-                  {query || view || day
+                  {filtered
                     ? t(
                         "অন্য শিরোনাম দিয়ে খুঁজুন বা এই এলাকার সব নোটিশ দেখুন।",
                       )
