@@ -24,22 +24,9 @@
 
 #gw #emergency-contact.site-footer {
   display: grid;
-  gap: 16px;
-  padding: 14px clamp(4px, 1vw, 10px) 8px;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--text);
   box-shadow: none;
   font-size: 0.9rem;
   line-height: 1.55;
-}
-
-#gw #emergency-contact .footer-kicker {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: 0.75rem;
-  font-weight: 700;
 }
 
 #gw #emergency-contact h2 {
@@ -49,21 +36,21 @@
 }
 
 #gw #emergency-contact .emergency-nums {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 9px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px;
   margin: 0;
 }
 
 #gw #emergency-contact .footer-call {
   display: flex;
-  min-height: 78px;
+  flex: 1 1 8rem;
   flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
+  align-items: center;
+  text-align: center;
   gap: 3px;
   margin: 0;
-  padding: 10px 13px;
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--surface-muted);
@@ -77,6 +64,7 @@
 }
 
 #gw #emergency-contact .footer-call strong {
+  white-space: nowrap;
   font-size: clamp(1.45rem, 3.5vw, 1.8rem);
   line-height: 1.15;
   font-variant-numeric: tabular-nums;
@@ -132,13 +120,6 @@
   text-underline-offset: 3px;
 }
 
-#gw #emergency-contact .footer-sources {
-  display: grid;
-  gap: 2px;
-  color: var(--text-secondary);
-  font-size: 0.82rem;
-}
-
 #gw #emergency-contact nav {
   display: flex;
   flex-wrap: wrap;
@@ -152,37 +133,17 @@
   text-underline-offset: 3px;
 }
 
-#gw #emergency-contact .footer-resources-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 14px;
-  margin-bottom: 7px;
-}
-
 #gw #emergency-contact .footer-resources-head a {
   text-underline-offset: 3px;
-  font-weight: 700;
 }
 
 #gw #emergency-contact .footer-resource-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
   padding: 0;
   list-style: none;
 }
 
 #gw #emergency-contact .footer-resource-grid a {
-  display: flex;
-  align-items: center;
-  gap: 8px;
   height: 100%;
-  min-height: 52px;
-  padding: 7px 4px;
-  border: 0;
-  border-radius: 0;
   background: transparent;
   color: var(--text);
   text-decoration: none;
@@ -233,50 +194,21 @@
   display: grid;
   width: min(100%, 1152px);
   margin-inline: auto;
-  grid-template-columns: 1.25fr 1fr 0.85fr;
-  gap: clamp(18px, 4vw, 46px);
   padding: clamp(24px, 4vw, 42px) clamp(16px, 4vw, 34px);
 }
 
 #gw #emergency-contact .footer-contact-column {
   display: grid;
   align-content: start;
-  gap: 12px;
-}
-
-#gw #emergency-contact .footer-resources-head {
-  align-items: center;
-  margin-bottom: 10px;
-}
-
-#gw #emergency-contact .footer-resource-grid {
-  grid-template-columns: 1fr;
-  gap: 2px;
 }
 
 #gw #emergency-contact .footer-resource-grid a {
-  min-height: 44px;
   padding-inline: 0;
 }
 
 #gw #emergency-contact .footer-resources-head a,
 #gw #emergency-contact nav a {
   color: var(--text);
-}
-
-#gw #emergency-contact .footer-policy-column nav {
-  display: grid;
-  gap: 6px;
-  justify-items: start;
-  padding-top: 8px;
-  border-top: 0;
-}
-
-#gw #emergency-contact .footer-credit {
-  margin: 0;
-  padding: 13px 14px 15px;
-  border-top: 1px solid var(--border);
-  background: transparent;
 }
 
 @media (max-width: 790px) {
@@ -294,12 +226,6 @@
   #gw #emergency-contact .footer-columns {
     grid-template-columns: minmax(0, 1fr);
   }
-
-  #gw #emergency-contact .footer-policy-column nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 14px;
-  }
 }
 
 :root[data-theme="dark"] #gw #emergency-contact.site-footer {
@@ -313,25 +239,11 @@
 #gw #emergency-contact .footer-bottom-inner {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
   width: min(100%, 1152px);
   margin-inline: auto;
-  gap: 5px 16px;
   padding: 12px clamp(16px, 4vw, 34px);
   color: var(--text-secondary);
   font-size: 0.78rem;
-}
-
-#gw #emergency-contact .footer-bottom .footer-credit {
-  padding: 0;
-  border: 0;
-  text-align: start;
-}
-
-#gw #emergency-contact .footer-columns {
-  align-items: start;
-  grid-template-columns: minmax(0, 1.15fr) repeat(2, minmax(0, 1fr));
 }
 
 #gw #emergency-contact .footer-columns :is(h2, h3) {
@@ -341,31 +253,19 @@
   line-height: 1.4;
 }
 
-#gw #emergency-contact .footer-contact-column,
-#gw #emergency-contact .footer-policy-column {
+#gw #emergency-contact .footer-contact-column {
   display: grid;
   align-content: start;
   gap: 9px;
 }
 
 #gw #emergency-contact .footer-resources-head {
-  justify-content: flex-start;
-  gap: 5px 12px;
   margin: 0 0 5px;
 }
 
 #gw #emergency-contact .footer-resources-head a {
   font-size: 0.8rem;
   font-weight: 600;
-}
-
-#gw #emergency-contact .footer-resource-grid {
-  gap: 0;
-}
-
-#gw #emergency-contact .footer-resource-grid a {
-  min-height: 42px;
-  padding: 5px 0;
 }
 
 #gw #emergency-contact .footer-resource-grid li + li {
@@ -375,17 +275,6 @@
 #gw #emergency-contact .footer-resource-grid a > svg,
 #gw #emergency-contact .footer-resource-arrow {
   display: none;
-}
-
-#gw #emergency-contact .footer-policy-column nav {
-  padding: 0;
-  gap: 3px 14px;
-}
-
-#gw #emergency-contact .footer-policy-column nav a {
-  display: inline-flex;
-  min-height: 32px;
-  align-items: center;
 }
 
 @media (max-width: 790px) {
@@ -407,7 +296,6 @@
 }
 
 #gw #emergency-contact .footer-columns {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: clamp(16px, 5vw, 52px);
   row-gap: 14px;
 }
@@ -418,14 +306,7 @@
   border-bottom: 1px solid var(--border);
 }
 
-#gw #emergency-contact .footer-contact-column .footer-call {
-  min-height: 62px;
-}
-
-#gw
-  #emergency-contact
-  .footer-columns
-  > :is(.footer-resources, .footer-policy-column) {
+#gw #emergency-contact .footer-columns > .footer-resources {
   min-width: 0;
   padding-top: 0;
   border-top: 0;
@@ -434,10 +315,6 @@
 #gw #emergency-contact .footer-resources-head {
   min-height: 24px;
   margin-bottom: 6px;
-}
-
-#gw #emergency-contact .footer-policy-column {
-  gap: 6px;
 }
 
 @media (min-width: 650px) {
@@ -461,8 +338,6 @@
 #gw #emergency-contact .footer-brand {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  margin-bottom: 8px;
   color: var(--text);
   text-decoration: none;
 }
@@ -492,78 +367,9 @@
   border-radius: 10px;
 }
 
-@supports (background-clip: text) {
-  #gw
-    #emergency-contact
-    .footer-brand:is(:hover, :focus-visible)
-    .gridwatch-wordmark-name {
-    background: linear-gradient(
-      106deg,
-      #152f58 0%,
-      #245fb2 38%,
-      #3c78cc 65%,
-      #173d77 100%
-    );
-    background-size: 200% 100%;
-    background-clip: text;
-    background-position: 100% 0;
-    animation: gridwatch-footer-blue-sweep 620ms ease-out both;
-  }
-
-  :root[data-theme="dark"]
-    #gw
-    #emergency-contact
-    .footer-brand:is(:hover, :focus-visible)
-    .gridwatch-wordmark-name {
-    background-image: linear-gradient(
-      106deg,
-      #9abdff 0%,
-      #dceaff 38%,
-      #8ed0ff 65%,
-      #b4caff 100%
-    );
-  }
-
-  #gw
-    #emergency-contact
-    .footer-brand:is(:hover, :focus-visible)
-    :is(.gridwatch-wordmark-grid, .gridwatch-wordmark-watch) {
-    -webkit-text-fill-color: transparent;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    #gw
-      #emergency-contact
-      .footer-brand:is(:hover, :focus-visible)
-      .gridwatch-wordmark-name {
-      animation: none;
-    }
-  }
-
-  @media (forced-colors: active) {
-    #gw
-      #emergency-contact
-      .footer-brand:is(:hover, :focus-visible)
-      :is(.gridwatch-wordmark-grid, .gridwatch-wordmark-watch) {
-      -webkit-text-fill-color: LinkText;
-    }
-  }
-}
-
-@keyframes gridwatch-footer-blue-sweep {
-  from {
-    background-position: 0 0;
-  }
-  to {
-    background-position: 100% 0;
-  }
-}
-
 #gw #emergency-contact.site-footer {
   position: relative;
   isolation: isolate;
-}
-#gw #emergency-contact.site-footer {
   --footer-content-width: 1120px;
   --footer-gutter: clamp(18px, 4vw, 36px);
   --footer-section-gap: clamp(22px, 3vw, 38px);
@@ -615,12 +421,6 @@
   margin: 0;
 }
 
-#gw #emergency-contact .emergency-nums {
-  justify-content: stretch;
-  align-items: stretch;
-  gap: 10px;
-}
-
 #gw #emergency-contact .footer-contact-column .footer-call {
   min-width: 0;
   min-height: 72px;
@@ -634,33 +434,13 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 4px 12px;
-  margin-block-end: 8px;
 }
 
 #gw #emergency-contact .footer-resources-head > a {
   flex: none;
 }
 
-#gw #emergency-contact .footer-policy-column {
-  gap: 8px;
-}
-
-#gw #emergency-contact .footer-policy-column nav {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  justify-items: start;
-  align-items: start;
-  gap: 2px 12px;
-}
-
-#gw #emergency-contact .footer-policy-column nav a {
-  min-height: 44px;
-  padding-block: 5px;
-  line-height: 1.3;
-}
-
 #gw #emergency-contact .footer-bottom-inner {
-  padding-block: 14px 18px;
   align-items: center;
   justify-content: space-between;
   gap: 6px 20px;
@@ -707,16 +487,10 @@
     grid-column: auto;
     grid-template-columns: minmax(0, 1fr);
   }
-
-  #gw #emergency-contact .footer-policy-column nav {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 #gw #emergency-contact .footer-columns > .footer-contact-column {
   grid-column: 1 / -1;
   grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
-  padding-block-end: 18px;
   border-block-end: 1px solid var(--border);
 }
 
@@ -775,10 +549,6 @@
   min-width: 0;
 }
 
-#gw #emergency-contact .footer-policy-column nav a {
-  padding-inline: 0;
-}
-
 @media (min-width: 520px) {
   #gw #emergency-contact .footer-resource-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -799,10 +569,6 @@
 
   #gw #emergency-contact .footer-contact-column details {
     grid-column: 2;
-  }
-
-  #gw #emergency-contact .footer-policy-column nav {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

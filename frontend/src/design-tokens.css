@@ -1,4 +1,9 @@
 :root {
+  --card-inset: clamp(0.875rem, 4.1vw, 1rem);
+  --card-gap: clamp(0.75rem, 2vw, 1.125rem);
+  --card-radius: clamp(0.875rem, 2vw, 1.125rem);
+  --card-heading: clamp(1.125rem, 1rem + 0.4vw, 1.3125rem);
+  --page-heading: clamp(1.5rem, 1.18rem + 1.5vw, 2.25rem);
   color-scheme: light;
   --bg: #f1f2f4;
   --surface: rgba(255, 255, 255, 0.82);
@@ -133,4 +138,10 @@
   --chart-amber: #f5aa55;
   --chart-hatch: #4b1530;
   --amber-surface: #412a18;
+}
+
+@media (min-width: 40rem) {
+  :root {
+    --card-inset: clamp(1rem, 2.5vw, 1.375rem);
+  }
 }

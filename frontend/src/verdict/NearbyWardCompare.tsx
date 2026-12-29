@@ -1,17 +1,14 @@
 "use client";
+import { dhakaTime } from "../display-time";
 import { useEffect, useState } from "react";
 
-type Ward = { id: string; name_bn: string; name_en: string | null };
-type Reading = {
-  id: string;
-  available: boolean;
-  checked?: number | null;
-  on?: number | null;
-  off?: number | null;
-  lowConfidence?: boolean;
-  next?: { start: string; end: string; title: string; url: string } | null;
-};
-
+import { nearbyEvidence } from "../json-request";
+import {
+  parseWards,
+  parseReadings,
+  type Ward,
+  type Reading,
+} from "./ward-evidence";
 export function NearbyWardCompare({
   en,
   selectedId,
@@ -21,6 +18,7 @@ export function NearbyWardCompare({
 }) {
   const [wards, setWards] = useState<Ward[]>([]);
   const [left, setLeft] = useState("");
+  const [third, setThird] = useState("");
   const [right, setRight] = useState("");
   const [readings, setReadings] = useState<Reading[]>([]);
   const [requested, setRequested] = useState<string[]>([]);
@@ -31,24 +29,16 @@ export function NearbyWardCompare({
   const label = (ward: Ward) =>
     en ? (ward.name_en ?? ward.name_bn) : ward.name_bn;
   const count = (n: number) => n.toLocaleString(en ? "en-GB" : "bn-BD");
-  const time = (t: string | number) =>
-    new Date(t).toLocaleTimeString(en ? "en-GB" : "bn-BD", {
-      timeZone: "Asia/Dhaka",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-    });
+  const time = (t: string | number) => dhakaTime(t, en);
   useEffect(() => {
     if (wards.length) return;
     const controller = new AbortController();
-    void fetch("/nearby-evidence", { signal: controller.signal })
-      .then(async (r) => {
-        if (!r.ok) throw new Error();
-        const value = (await r.json()) as { wards: Ward[] };
+    void nearbyEvidence(controller.signal)
+      .then((data) => {
+        const list = parseWards(data);
         if (controller.signal.aborted) return;
-        if (!value.wards.length) throw new Error();
-        setWards(value.wards);
-        if (selectedId && value.wards.some((w) => w.id === selectedId))
+        setWards(list);
+        if (selectedId && list.some((w) => w.id === selectedId))
           setLeft(selectedId);
       })
       .catch(() => {
@@ -61,11 +51,10 @@ export function NearbyWardCompare({
     const controller = new AbortController();
     const params = new URLSearchParams();
     requested.forEach((id) => params.append("id", id));
-    void fetch("/nearby-evidence?" + params, { signal: controller.signal })
-      .then(async (r) => {
-        if (!r.ok) throw new Error();
-        const value = (await r.json()) as { evidence: Reading[] };
-        if (!controller.signal.aborted) setReadings(value.evidence);
+    void nearbyEvidence(controller.signal, params)
+      .then((data) => {
+        if (!controller.signal.aborted)
+          setReadings(parseReadings(data, requested));
       })
       .catch(() => {
         if (!controller.signal.aborted) setError(true);
@@ -75,7 +64,8 @@ export function NearbyWardCompare({
       });
     return () => controller.abort();
   }, [requested]);
-  const canCompare = !!left && !!right && left !== right;
+  const canCompare =
+    !!left && !!right && left !== right && third !== left && third !== right;
   return (
     <section
       className="nearby-ward-compare"
@@ -83,7 +73,10 @@ export function NearbyWardCompare({
     >
       <div className="nearby-compare-heading">
         <h4 id="nearby-compare-title">
-          {l("দুই ওয়ার্ডের বিদ্যুৎ তুলনা", "Power across two wards")}
+          {l(
+            "দুই বা তিন ওয়ার্ডের বিদ্যুৎ তুলনা",
+            "Power across two or three wards",
+          )}
         </h4>
         {wards.length > 0 && (
           <span>
@@ -104,13 +97,19 @@ export function NearbyWardCompare({
       )}
       {!!wards.length && (
         <form
+          onChange={() => {
+            setRequested([]);
+            setReadings([]);
+            setError(false);
+            setLoading(false);
+          }}
           onSubmit={(event) => {
             event.preventDefault();
             if (!canCompare) return;
             setError(false);
             setReadings([]);
             setLoading(true);
-            setRequested([left, right]);
+            setRequested([left, right, third].filter(Boolean));
           }}
         >
           <label>
@@ -121,7 +120,7 @@ export function NearbyWardCompare({
                 <option
                   key={ward.id}
                   value={ward.id}
-                  disabled={ward.id === right}
+                  disabled={ward.id === right || ward.id === third}
                 >
                   {label(ward)}
                 </option>
@@ -136,9 +135,24 @@ export function NearbyWardCompare({
                 <option
                   key={ward.id}
                   value={ward.id}
-                  disabled={ward.id === left}
+                  disabled={ward.id === left || ward.id === third}
                 >
                   {label(ward)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {l("তৃতীয় ওয়ার্ড (ঐচ্ছিক)", "Third ward (optional)")}
+            <select value={third} onChange={(e) => setThird(e.target.value)}>
+              <option value="">{l("বাদ দিন", "None")}</option>
+              {wards.map((w) => (
+                <option
+                  key={w.id}
+                  value={w.id}
+                  disabled={w.id === left || w.id === right}
+                >
+                  {label(w)}
                 </option>
               ))}
             </select>
@@ -151,23 +165,22 @@ export function NearbyWardCompare({
       {error && (
         <p role="status">
           {l("তথ্য পাওয়া যায়নি।", "Information unavailable.")}{" "}
-          {!wards.length && (
-            <button
-              type="button"
-              onClick={() => {
-                setError(false);
-                setAttempt((i) => i + 1);
-              }}
-            >
-              {l("আবার চেষ্টা করুন", "Retry")}
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => {
+              setError(false);
+              if (requested.length) {
+                setLoading(true);
+                setRequested([...requested]);
+              } else setAttempt((i) => i + 1);
+            }}
+          >
+            {l("আবার চেষ্টা করুন", "Retry")}
+          </button>
         </p>
       )}
       {loading && (
-        <p role="status">
-          {l("দুই ওয়ার্ডের তথ্য দেখা হচ্ছে…", "Checking the two wards…")}
-        </p>
+        <p role="status">{l("ওয়ার্ডের তথ্য দেখা হচ্ছে…", "Checking wards…")}</p>
       )}
       {!!readings.length && (
         <div className="nearby-ward-results" aria-live="polite">
@@ -178,7 +191,9 @@ export function NearbyWardCompare({
                 <span className="nearby-ward-result-index">
                   {index === 0
                     ? l("প্রথম এলাকা", "First area")
-                    : l("দ্বিতীয় এলাকা", "Second area")}
+                    : index === 1
+                      ? l("দ্বিতীয় এলাকা", "Second area")
+                      : l("তৃতীয় এলাকা", "Third area")}
                 </span>
                 <h4>{ward ? label(ward) : reading.id}</h4>
                 {!reading.available ? (

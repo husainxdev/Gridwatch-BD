@@ -10,9 +10,7 @@ type SlotKind = "on" | "off" | "scheduled" | "unknown";
 type Props = {
   area: { id: string; name_bn: string; name_en?: string | null } | null;
   snapshot?: AreaStatus | null;
-  fresh: boolean;
-  visualState: "idle" | "quiet" | "on" | "off" | "mixed";
-  hasLiveReports: boolean;
+  verdict: "on" | "off" | "unknown";
 };
 
 const BUILDINGS = [
@@ -28,7 +26,7 @@ const BUILDINGS = [
 
 function computeHourlySlots(
   snapshot: AreaStatus | null | undefined,
-  fresh: boolean,
+  verdict: Props["verdict"],
 ): SlotKind[] {
   const slots: SlotKind[] = Array.from({ length: 24 }, () => "unknown");
   if (!snapshot) return slots;
@@ -57,6 +55,8 @@ function computeHourlySlots(
       23,
       Math.max(0, Math.floor((t - startMs) / 3_600_000)),
     );
+    // The final cell is labelled "Now". A single report cannot decide it.
+    if (idx === 23) continue;
     if (report.kind === "power_back") {
       slots[idx] = "on";
     } else if (report.kind === "power_off" || report.kind === "still_off") {
@@ -64,41 +64,24 @@ function computeHourlySlots(
     }
   }
 
-  if (fresh && snapshot.community.unique_reporters > 0) {
-    const { with_power, without_power } = snapshot.community;
-    if (with_power > without_power) slots[23] = "on";
-    else if (without_power > with_power) slots[23] = "off";
-  }
-
+  if (verdict !== "unknown") slots[23] = verdict;
   return slots;
 }
 
-export function NeighborhoodPulseStory({
-  area,
-  snapshot,
-  fresh,
-  visualState,
-  hasLiveReports,
-}: Props) {
+export function NeighborhoodPulseStory({ area, snapshot, verdict }: Props) {
   const t = useTranslations();
-  const withPower = fresh ? (snapshot?.community.with_power ?? 0) : 0;
-  const withoutPower = fresh ? (snapshot?.community.without_power ?? 0) : 0;
-  const totalReports = withPower + withoutPower;
-
+  const hasLiveReports = verdict !== "unknown";
+  const visualState = hasLiveReports ? verdict : "quiet";
   const slots = useMemo(
-    () => computeHourlySlots(snapshot, fresh),
-    [snapshot, fresh],
+    () => computeHourlySlots(snapshot, verdict),
+    [snapshot, verdict],
   );
-
-  const litWindowCount = useMemo(() => {
-    const totalWindows = BUILDINGS.length * 2;
-    if (hasLiveReports && totalReports > 0) {
-      return Math.round((withPower / totalReports) * totalWindows);
-    }
-    if (visualState === "on") return totalWindows;
-    if (visualState === "off") return 0;
-    return -1;
-  }, [hasLiveReports, withPower, totalReports, visualState]);
+  const withPower = snapshot?.community.with_power ?? 0;
+  const totalReports = withPower + (snapshot?.community.without_power ?? 0);
+  const litWindowCount =
+    hasLiveReports && totalReports > 0
+      ? Math.round((withPower / totalReports) * BUILDINGS.length * 2)
+      : -1;
 
   const ribbonLabel = !area
     ? t("২৪ ঘণ্টার ফিতা: এখনো এলাকা বাছাই হয়নি")
@@ -133,7 +116,7 @@ export function NeighborhoodPulseStory({
         </div>
         <p className="editorial-ribbon-legend">
           {t(
-            "এলাকা বাছলে দেখাবে: সবুজ = ছিল, লাল = ছিল না, হলুদ = ঘোষিত লোডশেডিং, ধূসর = তথ্য নেই",
+            "সবুজ ও লাল বিদ্যুৎ থাকা ও না থাকার রিপোর্ট বোঝায়। হলুদ ঘোষিত সময়, ধূসর অনিশ্চিত।",
           )}
         </p>
       </section>

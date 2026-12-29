@@ -1,3 +1,4 @@
+import villageIndex from "./nearby-evidence/sylhet-village-index.json";
 import type { MetadataRoute } from "next";
 import { siteOrigin } from "./site-metadata";
 
@@ -18,9 +19,17 @@ const PUBLIC_ROUTES: Array<{
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return PUBLIC_ROUTES.map(({ path, changeFrequency, priority }) => ({
-    url: new URL(path, siteOrigin).href,
-    changeFrequency,
-    priority,
-  }));
+  return [
+    ...PUBLIC_ROUTES.map(({ path, changeFrequency, priority }) => ({
+      url: new URL(path, siteOrigin).href,
+      changeFrequency,
+      priority,
+    })),
+    ...villageIndex.list.map(([id]) => ({
+      url: new URL("/villages/" + encodeURIComponent(String(id)), siteOrigin)
+        .href,
+      changeFrequency: "monthly" as const,
+      priority: 0.4,
+    })),
+  ];
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { guestPlaceKey } from "./area-route-state";
 import { useTranslations } from "./language";
 
 import {
@@ -118,6 +119,10 @@ function AreaStore({
   const sessionEpoch = useRef(0);
   const currentScope = useRef(scope);
   currentScope.current = scope;
+  const guestLink =
+    !requested &&
+    params.has("neighborhood") &&
+    (path === "/services" || path === "/notices");
   const areaId = scoped ? preference.area?.id || "" : "";
 
   useEffect(() => {
@@ -265,6 +270,10 @@ function AreaStore({
             })
           : { area: await verifiedArea(id), unavailable: null };
         if (!current()) return;
+        if (next.area)
+          try {
+            localStorage.removeItem(guestPlaceKey);
+          } catch {}
         if (!account) {
           try {
             window.localStorage.setItem(guestKey, id);
@@ -360,7 +369,12 @@ function AreaStore({
       // Restored selections can have a bare URL. Save that selection in the
       // current entry before pushing the next one, so Back can restore it.
       const previous = new URLSearchParams(window.location.search);
-      if (areaId && areaId !== id && !previous.get("location_id")) {
+      if (
+        areaId &&
+        areaId !== id &&
+        !previous.get("location_id") &&
+        !previous.has("neighborhood")
+      ) {
         previous.set("location_id", areaId);
         setParams(previous, { replace: true });
       }
@@ -368,6 +382,7 @@ function AreaStore({
       resolveLink(`${previousPath}:${id}`);
       setParams((old) => {
         old.set("location_id", id);
+        old.delete("neighborhood");
         old.delete("page");
         return old;
       });
@@ -382,7 +397,7 @@ function AreaStore({
   return (
     <Context.Provider
       value={{
-        area: scoped ? preference.area : null,
+        area: scoped && !guestLink ? preference.area : null,
         loading:
           checking ||
           !scoped ||

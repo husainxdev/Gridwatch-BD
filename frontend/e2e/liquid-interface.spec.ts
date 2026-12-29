@@ -5,13 +5,17 @@ test("the responsive overview keeps navigation and reading preferences usable", 
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/?preview=sample");
-  await expect(page.locator(".topbar-inner > nav")).toHaveCount(0);
+  const quick = page.getByRole("navigation", { name: "দ্রুত লিংক" });
+  await expect(quick).toBeVisible();
+  await expect(quick.getByRole("link")).toHaveCount(4);
   await expect(page.locator(".hero-headline")).toContainText("জিন্দাবাজার");
   await expect(page.locator(".hero-consensus")).toContainText(
     "নির্ভরযোগ্যতা উচ্চ",
   );
   await expect(page.locator(".hero-card .btn-share")).toBeVisible();
-  await expect(page.locator(".verdict-status-line")).toHaveText("বিদ্যুৎ আছে");
+  await expect(page.locator(".verdict-status-line")).toHaveText(
+    "রিপোর্ট অনুযায়ী বিদ্যুৎ আছে",
+  );
   await expect(page.locator(".search-icon")).toBeVisible();
   await expect(page.locator(".hero-consensus")).toContainText(
     "১৫ জনের মধ্যে ১৩ জন একমত",
@@ -24,9 +28,10 @@ test("the responsive overview keeps navigation and reading preferences usable", 
     .not.toBe(light);
   await expect(page.locator(".area-pill.active")).toHaveCSS(
     "background-color",
-    "rgb(248, 250, 252)",
+    "rgb(145, 188, 255)",
   );
   await page.setViewportSize({ width: 390, height: 800 });
+  await expect(quick).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     390,
   );

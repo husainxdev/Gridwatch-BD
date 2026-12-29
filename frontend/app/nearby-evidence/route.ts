@@ -90,7 +90,7 @@ export async function GET(request: Request) {
   }
   const ids = params.getAll("id");
   if (
-    ids.length > 2 ||
+    ids.length > 3 ||
     new Set(ids).size !== ids.length ||
     ids.some((id) => !uuid.test(id))
   )
@@ -119,6 +119,9 @@ export async function GET(request: Request) {
           const retrieved = Date.parse(d.retrieved_at);
           const recent =
             Number.isFinite(retrieved) &&
+            retrieved <= now &&
+            (!community.next_report_expiry_at ||
+              now < Date.parse(community.next_report_expiry_at)) &&
             now - retrieved <= 5 * 60000 &&
             Number.isFinite(last) &&
             now >= last &&

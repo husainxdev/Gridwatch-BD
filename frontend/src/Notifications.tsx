@@ -1,6 +1,7 @@
 "use client";
 
-import { usePlaceLabel, useTranslations } from "./language";
+import { filterInbox, type ReadFilter } from "./inbox-filter";
+import { useLanguage, usePlaceLabel, useTranslations } from "./language";
 
 import { useEffect, useState } from "react";
 import { formatNumber } from "./bangla";
@@ -94,6 +95,10 @@ export function NotificationsPage() {
   const inbox = usePolling<Inbox>(`/api/notifications?page=${page}`, userId);
   const unread = useUnread(userId);
 
+  const [filter, setFilter] = useState<ReadFilter>("all");
+  const en = useLanguage().locale === "en";
+  const messages = inbox.data?.items ?? [];
+  const shown = filterInbox(messages, filter);
   const inboxUnread = inbox.data?.unread;
   const badgeUnread = unread.data?.unread;
   const refreshBadge = unread.refresh;
@@ -144,7 +149,37 @@ export function NotificationsPage() {
           {error || inbox.error}
         </p>
       )}
+      {inbox.error && (
+        <Button type="button" onClick={() => void inbox.refresh()}>
+          {en ? "Retry" : "আবার চেষ্টা করুন"}
+        </Button>
+      )}
       {inbox.loading && <NotificationSkeleton />}
+      {!!messages.length && (
+        <fieldset className="inbox-filter">
+          <legend>{en ? "On this page" : "এই পাতায়"}</legend>
+          {(["all", "unread", "read"] as const).map((key, i) => (
+            <button
+              type="button"
+              key={key}
+              aria-pressed={filter === key}
+              onClick={() => setFilter(key)}
+            >
+              {(en ? ["All", "Unread", "Read"] : ["সব", "অপঠিত", "পঠিত"])[i]} ·{" "}
+              {filterInbox(messages, key).length.toLocaleString(
+                en ? "en" : "bn",
+              )}
+            </button>
+          ))}
+        </fieldset>
+      )}
+      {!!messages.length && !shown.length && (
+        <p role="status">
+          {en
+            ? "No matching messages on this page."
+            : "এই পাতায় এই ধরনের কোনো বার্তা নেই।"}
+        </p>
+      )}
       {!inbox.loading && !inbox.error && !inbox.data?.items.length && (
         <Card title={t("নতুন কোনো বার্তা নেই")}>
           <p>
@@ -154,9 +189,9 @@ export function NotificationsPage() {
           </p>
         </Card>
       )}
-      {!!inbox.data?.items.length && (
+      {!!shown.length && (
         <ul className="notification-list">
-          {inbox.data.items.map((item) => (
+          {shown.map((item) => (
             <li key={item.id}>
               <Surface
                 as="article"

@@ -19,6 +19,7 @@ export function HomeOverview({
     failed,
     waking,
     board,
+    target,
     refresh,
     refreshing,
   } = useOverviewData(params);
@@ -29,6 +30,15 @@ export function HomeOverview({
       fresh={communityFresh}
       samplePreview={samplePreview}
       initialTime={initialTime}
+      savedAt={
+        board.offlineCached || (board.error && board.data)
+          ? board.retrievedAt
+          : null
+      }
+      fromCache={board.offlineCached}
+      loading={target.loading}
+      summaryLoading={summary.loading}
+      summaryFailed={!!summary.error || summary.stale}
       failed={failed || board.stale}
       waking={waking}
       summary={summary.stale ? null : summary.data}

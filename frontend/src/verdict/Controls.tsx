@@ -1,10 +1,18 @@
+import { nearbyEvidence } from "../json-request";
+import { parseWards, type Ward } from "./ward-evidence";
+import { parseVillagePage, type Village } from "./village-page";
+import {
+  recentLabels,
+  searchState,
+  hierarchy,
+  aliasKey as areaSearchKey,
+} from "./search-state";
 import {
   neighborhoods,
   searchNeighborhoods,
   type Neighborhood,
 } from "./neighborhoods";
 import { searchUtilityContacts } from "../sylhet-official-contacts";
-import { pinKey, placePinKey } from "./pins";
 import { useEffect, useRef, useState } from "react";
 import { LuSearch, LuShare2, LuX, LuPin, LuBell } from "react-icons/lu";
 import toast from "react-hot-toast";
@@ -39,12 +47,6 @@ export function read(key: string) {
   }
 }
 
-function areaSearchKey(name: string | null | undefined) {
-  return (name ?? "")
-    .normalize("NFKC")
-    .toLocaleLowerCase()
-    .replace(/[^\p{L}\p{N}\p{M}]/gu, "");
-}
 function spellingDistance(left: string, right: string) {
   const a = Array.from(left),
     b = Array.from(right);
@@ -69,31 +71,55 @@ function spellingDistance(left: string, right: string) {
 export function Search({ select }: { select: (id: string) => void }) {
   const { l, name, en } = useLabels();
   const input = useRef<HTMLInputElement>(null);
+  const { user, checking } = useSession();
+  const historyKey = "gw:recent-areas:" + (user?.id ?? "guest");
+  const [recent, setRecent] = useState<string[]>([]);
+  useEffect(() => {
+    setRecent([]);
+    if (checking) return;
+    try {
+      setRecent(recentLabels(sessionStorage.getItem(historyKey)));
+    } catch {
+      /* Search works without storage. */
+    }
+  }, [historyKey, checking]);
+  function saveRecent(labels: string[]) {
+    if (checking) return;
+    setRecent(labels);
+    try {
+      if (labels.length)
+        sessionStorage.setItem(historyKey, JSON.stringify(labels));
+      else sessionStorage.removeItem(historyKey);
+    } catch {
+      /* Session memory only. */
+    }
+  }
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
   const [query, setQuery] = useState(""),
-    [active, setActive] = useState(-1),
+    [activeKey, setActiveKey] = useState<string | null>(null),
     [open, setOpen] = useState(false);
   const [items, setItems] = useState<Location[] | null>(null);
   const [failed, setFailed] = useState(false);
-  type VillageMatch = { id: string; name_en: string; upazila: string | null };
-  type WardMatch = { id: string; name_bn: string; name_en: string | null };
-  const [villages, setVillages] = useState<VillageMatch[]>([]);
-  const [wards, setWards] = useState<WardMatch[]>([]);
+
+  const [villages, setVillages] = useState<Village[]>([]);
+  const [wards, setWards] = useState<Ward[]>([]);
   const [villageReady, setVillageReady] = useState(false);
   const [villageTotal, setVillageTotal] = useState(0);
+  const [retry, setRetry] = useState(0);
+  const [villageFailed, setVillageFailed] = useState(false);
   const term = query.trim();
-  const prefix = term.normalize("NFKC").toLocaleLowerCase();
+  const prefix = areaSearchKey(term) || term;
   const includes = (v: string | null | undefined) =>
-    v?.normalize("NFKC").toLocaleLowerCase().includes(prefix);
+    areaSearchKey(v).includes(prefix);
   const starts = (v: string | null | undefined) =>
-    v?.normalize("NFKC").toLocaleLowerCase().startsWith(prefix);
+    areaSearchKey(v).startsWith(prefix);
   const showPower = () => {
     document
       .querySelector("#gw .hero-card")
       ?.scrollIntoView({ block: "start", behavior: "auto" });
   };
-  const jumpVillage = (v?: VillageMatch) => {
+  const jumpVillage = (v?: Village) => {
     if (v) {
       window.location.assign("/villages/" + encodeURIComponent(v.id));
       return;
@@ -122,7 +148,7 @@ export function Search({ select }: { select: (id: string) => void }) {
       [place.bn, place.en, ...place.aliases].some(starts),
   );
   const scored =
-    !exactTown && inputKey.length >= 4
+    !exactTown && inputKey.length >= 4 && inputKey.length <= 60
       ? neighborhoods
           .map((place) => ({
             place,
@@ -142,6 +168,11 @@ export function Search({ select }: { select: (id: string) => void }) {
       ...(exactTown ? [exactTown] : []),
       ...(closest ? [closest] : []),
       ...shortlist,
+      ...neighborhoods.filter(
+        (place) =>
+          inputKey.length >= 2 &&
+          townKey(place).some((key) => key.startsWith(inputKey)),
+      ),
       ...scored.map((item) => item.place),
     ]),
   ];
@@ -172,7 +203,7 @@ export function Search({ select }: { select: (id: string) => void }) {
             key: ward.id,
             label: en ? (ward.name_en ?? ward.name_bn) : ward.name_bn,
             detail: l("সিলেট সিটি", "Sylhet city"),
-            kind: l("ওয়ার্ড", "Ward"),
+            kind: l("যাচাই করা ওয়ার্ড", "Verified ward"),
             pick: () => {
               select(ward.id);
               showPower();
@@ -187,8 +218,11 @@ export function Search({ select }: { select: (id: string) => void }) {
           .map((area) => ({
             key: area.id,
             label: name(area),
-            detail: "",
-            kind: l("এলাকা", "Area"),
+            detail: area.ancestor_names?.join(" › ") ?? "",
+            kind:
+              area.kind === "ward"
+                ? l("যাচাই করা ওয়ার্ড", "Verified ward")
+                : l("যাচাই করা এলাকা", "Verified area"),
             pick: () => {
               select(area.id);
               showPower();
@@ -198,10 +232,10 @@ export function Search({ select }: { select: (id: string) => void }) {
     : [];
   const villageChoices: Choice[] = villages.map((v) => ({
     key: v.id,
-    label: v.name_en,
+    label: (en ? (v.name_en ?? v.name_bn) : (v.name_bn ?? v.name_en))!,
     detail:
       v.upazila?.replace(/ Upazila$/, "") ?? l("সিলেট জেলা", "Sylhet district"),
-    kind: l("গ্রাম", "Village"),
+    kind: l("জনশুমারির গ্রাম", "Census fallback"),
     pick: () => jumpVillage(v),
   }));
   const utilityChoices: Choice[] =
@@ -239,7 +273,7 @@ export function Search({ select }: { select: (id: string) => void }) {
               {
                 key: "all-village-matches",
                 label: l("গ্রামের সব মিল দেখুন", "See all matching villages"),
-                kind: l("গ্রাম", "Village"),
+                kind: l("জনশুমারির গ্রাম", "Census fallback"),
                 detail: "",
                 pick: () => jumpVillage(),
               },
@@ -247,43 +281,52 @@ export function Search({ select }: { select: (id: string) => void }) {
           : []),
       ]
     : [];
+  // A later response can insert wards before an already highlighted village.
+  const active = matches.findIndex((match) => match.key === activeKey);
   useEffect(() => {
     if (!open || wards.length) return;
     const c = new AbortController();
-    void fetch("/nearby-evidence", { signal: c.signal })
-      .then((r) => (r.ok ? r.json() : null))
+    void nearbyEvidence(c.signal)
       .then((data) => {
-        if (!c.signal.aborted && data?.wards) setWards(data.wards);
+        if (!c.signal.aborted) setWards(parseWards(data));
       })
       .catch(() => {});
     return () => c.abort();
-  }, [open, wards.length]);
+  }, [open, wards.length, retry]);
   useEffect(() => {
     if (!term || !open) return;
     const c = new AbortController();
+    setVillageFailed(false);
+    setVillages([]);
+    setVillageTotal(0);
+    setFailed(false);
+    setVillageReady(false);
+    setItems(null);
     const timer = setTimeout(() => {
-      void fetch(
-        "/nearby-evidence?" +
-          new URLSearchParams({ view: "villages", search: term }),
-        { signal: c.signal },
+      void nearbyEvidence(
+        c.signal,
+        new URLSearchParams({ view: "villages", search: term }),
       )
-        .then((r) => (r.ok ? r.json() : null))
         .then((data) => {
+          const page = parseVillagePage(data, 1);
           if (!c.signal.aborted) {
-            setVillages(data?.items ?? []);
-            setVillageTotal(data?.total ?? 0);
+            setVillages(page.items);
+            setVillageTotal(page.total);
             setVillageReady(true);
           }
         })
         .catch(() => {
-          if (!c.signal.aborted) setVillageReady(true);
+          if (!c.signal.aborted) {
+            setVillageFailed(true);
+            setVillageReady(true);
+          }
         });
     }, 75);
     return () => {
       clearTimeout(timer);
       c.abort();
     };
-  }, [term, open]);
+  }, [query, open, retry, en]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (
@@ -303,13 +346,21 @@ export function Search({ select }: { select: (id: string) => void }) {
     const c = new AbortController();
     const timer = setTimeout(
       () =>
-        api<{ items: { area: Location }[] }>(
+        api<{ items: { area: Location; ancestors?: Location[] }[] }>(
           "/api/areas/suggest?q=" + encodeURIComponent(term) + "&limit=8",
           { signal: c.signal },
           false,
         )
           .then((r) => {
-            if (!c.signal.aborted) setItems(r.items.map((s) => s.area));
+            if (!c.signal.aborted)
+              setItems(
+                r.items.map((s) => ({
+                  ...s.area,
+                  ancestor_names: s.ancestors
+                    ? [hierarchy(s.ancestors, en)]
+                    : s.area.ancestor_names,
+                })),
+              );
           })
           .catch(() => {
             if (!c.signal.aborted) {
@@ -323,16 +374,37 @@ export function Search({ select }: { select: (id: string) => void }) {
       clearTimeout(timer);
       c.abort();
     };
-  }, [term, open]);
+  }, [query, open, retry, en]);
   function pick(index: number) {
-    matches[index]?.pick();
+    const choice = matches[index];
+    setActiveKey(null);
+    if (choice && choice.key !== "all-village-matches")
+      saveRecent(recentLabels(JSON.stringify(recent), choice.label));
+    choice?.pick();
     setQuery("");
     setOpen(false);
     setItems(null);
   }
   const shown = open && !!term;
+  const historyOpen = open && !term && recent.length > 0 && !checking;
+  const phase = searchState(
+    items !== null,
+    villageReady,
+    failed || villageFailed,
+    matches.length,
+  );
   return (
-    <div className="search-wrap" role="search" aria-busy={!ready}>
+    <div
+      className="search-wrap"
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) {
+          setActiveKey(null);
+          setOpen(false);
+        }
+      }}
+      role="search"
+      aria-busy={!ready}
+    >
       <div className="search-input-box">
         <button
           className="search-icon"
@@ -358,6 +430,7 @@ export function Search({ select }: { select: (id: string) => void }) {
           )}
           aria-label={l("এলাকা খুঁজুন", "Search areas")}
           role="combobox"
+          aria-autocomplete="list"
           aria-expanded={shown}
           aria-controls="matches"
           aria-activedescendant={
@@ -366,7 +439,7 @@ export function Search({ select }: { select: (id: string) => void }) {
           value={query}
           onFocus={() => setOpen(true)}
           onClick={() => setOpen(true)}
-          onBlur={() => setOpen(false)}
+
           onChange={(e) => {
             setQuery(e.target.value);
             setItems(null);
@@ -375,10 +448,21 @@ export function Search({ select }: { select: (id: string) => void }) {
             setVillageReady(false);
             setFailed(false);
             setOpen(true);
-            setActive(-1);
+            setActiveKey(null);
           }}
           onKeyDown={(e) => {
+            if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+            if (
+              !shown &&
+              term &&
+              (e.key === "ArrowDown" || e.key === "ArrowUp")
+            ) {
+              e.preventDefault();
+              setOpen(true);
+              return;
+            }
             if (e.key === "Escape") {
+              setActiveKey(null);
               setOpen(false);
               return;
             }
@@ -403,7 +487,7 @@ export function Search({ select }: { select: (id: string) => void }) {
                       ? 0
                       : -1;
               if (index >= 0) pick(index);
-              else setActive(0);
+              else setActiveKey(matches[0].key);
             }
             if (["ArrowDown", "ArrowUp"].includes(e.key)) {
               e.preventDefault();
@@ -414,7 +498,7 @@ export function Search({ select }: { select: (id: string) => void }) {
                     : 0
                   : (active + matches.length + (e.key === "ArrowUp" ? -1 : 1)) %
                     matches.length;
-              setActive(i);
+              setActiveKey(matches[i].key);
               document
                 .getElementById("match" + i)
                 ?.scrollIntoView({ block: "nearest" });
@@ -424,65 +508,152 @@ export function Search({ select }: { select: (id: string) => void }) {
         <span className="search-kbd">/</span>
       </div>
       <div
-        role="listbox"
-        id="matches"
-        className={"search-dropdown search-place-menu" + (shown ? " open" : "")}
+        className={
+          "search-dropdown search-place-menu" +
+          (shown || historyOpen ? " open" : "")
+        }
       >
-        {matches.length ? (
-          matches.map((match, i) => (
+        {historyOpen && (
+          <div className="local-days recent-areas">
+            <strong>
+              {l("সম্প্রতি বাছাই করা এলাকা", "Recently selected areas")}
+            </strong>
+            {recent.map((label) => (
+              <button
+                type="button"
+                key={label}
+                onClick={() => {
+                  input.current?.focus();
+                  setQuery(label);
+                  setActiveKey(null);
+                  setItems(null);
+                  setVillageReady(false);
+                  setVillages([]);
+                  setVillageTotal(0);
+                  setOpen(true);
+                }}
+              >
+                {label}
+              </button>
+            ))}
             <button
-              key={match.key}
-              role="option"
-              aria-selected={active === i}
-              id={"match" + i}
-              tabIndex={-1}
-              className={"search-item" + (active === i ? " focused" : "")}
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => pick(i)}
+              type="button"
+              onClick={() => {
+                saveRecent([]);
+                input.current?.focus();
+              }}
             >
-              <span>
-                <strong>{match.label}</strong>
-                {match.detail && <small>{match.detail}</small>}
-              </span>
-              <i>{match.kind}</i>
+              {l("ইতিহাস মুছুন", "Clear history")}
             </button>
-          ))
-        ) : (
-          <div className="search-item">
-            {failed && villageReady
-              ? l("খোঁজা যায়নি। আবার চেষ্টা করুন", "Search failed. Try again")
-              : items && villageReady
-                ? l(
-                    "এলাকা পাওয়া যায়নি। বানান বদলে দেখুন",
-                    "No results. Try another spelling",
-                  )
-                : l("খুঁজছি…", "Searching…")}
           </div>
         )}
+        {shown && (
+          <div role="status" aria-live="polite">
+            {phase === "loading"
+              ? l("খুঁজছি…", "Searching…")
+              : phase === "error"
+                ? l("খোঁজা যায়নি। আবার চেষ্টা করুন", "Search failed. Try again")
+                : phase === "no_match"
+                  ? l(
+                      "এলাকা পাওয়া যায়নি। বানান বদলে দেখুন",
+                      "No results. Try another spelling",
+                    )
+                  : null}
+          </div>
+        )}
+        {shown && phase === "error" && (
+          <button
+            type="button"
+            onClick={() => {
+              input.current?.focus();
+              setRetry((n) => n + 1);
+            }}
+          >
+            {l("আবার চেষ্টা করুন", "Retry")}
+          </button>
+        )}
+        {shown && phase === "no_match" && (
+          <a href={"/areas?search=" + encodeURIComponent(term)}>
+            {l("এলাকার তালিকা", "Search directory")}
+          </a>
+        )}
+        <div
+          role="listbox"
+          id="matches"
+          aria-label={l("এলাকার ফলাফল", "Area results")}
+        >
+          {matches.length
+            ? matches.map((match, i) => (
+                <button
+                  key={match.key}
+                  role="option"
+                  aria-selected={active === i}
+                  id={"match" + i}
+                  tabIndex={-1}
+                  className={"search-item" + (active === i ? " focused" : "")}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => pick(i)}
+                >
+                  <span>
+                    <strong>{match.label}</strong>
+                    {match.detail && <small>{match.detail}</small>}
+                  </span>
+                  <i>{match.kind}</i>
+                </button>
+              ))
+            : null}
+        </div>
       </div>
     </div>
   );
 }
 
+export function buildWhatsAppShareUrl({
+  message,
+  sample,
+  neighborhoodEn,
+  locationId,
+  origin,
+}: {
+  message: string;
+  sample: boolean;
+  neighborhoodEn?: string;
+  locationId?: string;
+  origin: string;
+}) {
+  const url = new URL("/", origin);
+  if (sample) url.searchParams.set("preview", "sample");
+  if (neighborhoodEn) url.searchParams.set("neighborhood", neighborhoodEn);
+  else if (locationId) url.searchParams.set("location_id", locationId);
+  const text = message + " " + url.href;
+  return "https://wa.me/?text=" + encodeURIComponent(text);
+}
+
 export function Actions({
+  prefs,
+  setAlertPref,
+  alertsAvailable,
+  message,
   pins,
   update,
   neighborhood,
   sample,
 }: {
   neighborhood?: Neighborhood;
+  prefs: boolean[];
+  setAlertPref: (index: number, value: boolean) => void;
+  alertsAvailable: boolean;
   sample: boolean;
+  message: string;
   pins: string[];
   update: (ids: string[]) => void;
 }) {
   const { l, name } = useLabels(),
     { area, open } = useSelectedArea();
-  const { user } = useSession();
   const modal = useRef<HTMLDialogElement>(null);
-  const [prefs, setPrefs] = useState([false, false]);
   const locationKey = neighborhood ? "place:" + neighborhood.en : area?.id;
-  const key = "gw_alerts_" + (user?.id ?? "guest") + ":" + locationKey;
   const pinned = !!locationKey && pins.includes(locationKey);
+  const [feedback, setFeedback] = useState("");
   async function share() {
     const url = new URL("/", window.location.origin);
     if (sample) url.searchParams.set("preview", "sample");
@@ -490,14 +661,22 @@ export function Actions({
     else if (area) url.searchParams.set("location_id", area.id);
     try {
       if (navigator.share)
-        await navigator.share({ title: "GridWatch BD", url: url.href });
+        await navigator.share({
+          title: "GridWatch BD",
+          text: message,
+          url: url.href,
+        });
       else {
-        await navigator.clipboard.writeText(url.href);
+        await navigator.clipboard.writeText(message + " " + url.href);
         toast.success(l("লিংক কপি হয়েছে", "Link copied"));
       }
+      setFeedback(l("শেয়ারের তথ্য প্রস্তুত", "Share details ready"));
     } catch (error) {
-      if (!(error instanceof Error && error.name === "AbortError"))
-        toast.error(l("শেয়ার করা যায়নি", "Could not share"));
+      setFeedback(
+        error instanceof Error && error.name === "AbortError"
+          ? ""
+          : l("শেয়ার করা যায়নি", "Could not share"),
+      );
     }
   }
   return (
@@ -512,10 +691,6 @@ export function Actions({
             ? pins.filter((id) => id !== locationKey)
             : [locationKey, ...pins];
           update(ids);
-          store(
-            neighborhood ? placePinKey(user?.id) : pinKey(user?.id),
-            JSON.stringify(ids),
-          );
         }}
       >
         <LuPin size={16} aria-hidden />{" "}
@@ -526,12 +701,12 @@ export function Actions({
         id="btn-alert"
         onClick={(e) => {
           if (!locationKey) return open(e.currentTarget);
-          setPrefs([0, 1].map((i) => read(key + i) === "true"));
           modal.current?.showModal();
         }}
       >
         <LuBell size={16} aria-hidden /> {l("অ্যালার্ট", "Alerts")}
       </button>
+      {feedback && <span role="status">{feedback}</span>}
       <button className="btn-share" type="button" onClick={() => void share()}>
         <LuShare2 size={16} aria-hidden /> {l("শেয়ার", "Share")}
       </button>
@@ -569,10 +744,13 @@ export function Actions({
                 <div className="alert-row-title">{label}</div>
                 <div className="alert-row-sub">
                   {i === 0
-                    ? l("এলাকায় বিদ্যুৎ ফেরার খবর", "Power restoration updates")
+                    ? l(
+                        "অধিকাংশ রিপোর্ট নেই থেকে আছে হলে",
+                        "Reports shift from mostly off to mostly on",
+                      )
                     : l(
-                        "লোডশেডিং বা বিভ্রাট শুরুর খবর",
-                        "Power interruption updates",
+                        "অধিকাংশ রিপোর্ট আছে থেকে নেই হলে",
+                        "Reports shift from mostly on to mostly off",
                       )}
                 </div>
               </div>
@@ -581,11 +759,11 @@ export function Actions({
                   type="checkbox"
                   role="switch"
                   aria-label={label}
-                  checked={prefs[i]}
+                  disabled={!alertsAvailable}
+                  checked={alertsAvailable && prefs[i]}
                   onChange={(e) => {
                     const checked = e.target.checked;
-                    setPrefs(prefs.map((x, j) => (j === i ? checked : x)));
-                    store(key + i, String(checked));
+                    setAlertPref(i, checked);
                   }}
                 />
                 <span className="switch-slider" />
@@ -593,10 +771,15 @@ export function Actions({
             </div>
           ))}
           <p className="alert-demo-note">
-            {l(
-              "পছন্দ এই ব্রাউজারে রাখা হয়। পুশ অ্যালার্ট এখনো চালু হয়নি।",
-              "Preferences are stored in this browser. Push alerts are unavailable.",
-            )}
+            {alertsAvailable
+              ? l(
+                  "পেজ খোলা থাকলে স্থানীয় রিপোর্টের পরিবর্তন দেখাবে। এটি বিদ্যুৎ অফিসের তথ্য বা পুশ নোটিফিকেশন নয়।",
+                  "Messages appear while this page is open. Community reports only. No utility confirmation or push notifications.",
+                )
+              : l(
+                  "বার্তা পেতে লাইভ পেজে যাচাই করা এলাকা বাছুন।",
+                  "Select a verified area outside sample mode to enable messages.",
+                )}
           </p>
         </div>
       </dialog>

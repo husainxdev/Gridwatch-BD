@@ -1519,7 +1519,7 @@
   "মানচিত্র": "Map",
   "কোন এলাকা থেকে রিপোর্ট আসছে": "See where reports are coming from",
   "মানুষের রিপোর্ট সরকারি তথ্য নয়।": "Community reports are not official utility data.",
-  "এলাকা বাছলে দেখাবে: সবুজ = ছিল, লাল = ছিল না, হলুদ = ঘোষিত লোডশেডিং, ধূসর = তথ্য নেই": "Choose an area to view: green = on, red = off, gold = scheduled outage, gray = unknown",
+  "সবুজ ও লাল বিদ্যুৎ থাকা ও না থাকার রিপোর্ট বোঝায়। হলুদ ঘোষিত সময়, ধূসর অনিশ্চিত।": "Green and red indicate reports of power on and off. Gold indicates a planned window. Gray means unknown.",
   "ডেমো: উপরের পাওয়ার বোতাম চাপলে জানালাগুলো জ্বলে বা নেভে।": "Demo: tap the power button above to light up or dim the windows.",
   "মূল নোটিশ, এলাকার তালিকা ও ব্যক্তিগত রিপোর্ট কীভাবে যাচাই ও পড়া হয় তা তথ্যের উৎস পাতায় দেখুন।": "See how official notices, area lists, and community reports are verified on the Data Sources page.",
   "এলাকার অবস্থা": "Area status",

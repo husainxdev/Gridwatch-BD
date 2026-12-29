@@ -15,6 +15,7 @@ from . import evidence_contracts as public_out
 from .admin_workspace import router as admin_workspace_router
 from .api import router as api_router
 from .area_insights import router as area_insights_router
+from .area_review import router as area_review_router
 from .area_suggest import router as area_suggest_router
 from .auth import router as auth_router
 from .config import NETLIFY_SITE, VERCEL_SITE, deployment_tag, get_settings
@@ -31,6 +32,7 @@ from .evidence_contracts import (
 from .managed_notices import router as managed_notices_router
 from .models import DemoArea
 from .notifications import router as notifications_router
+from .pgcb_live import router as pgcb_live_router
 from .planning import router as planning_router
 from .registry import public_router as public_registry_router
 from .registry import router as registry_router
@@ -202,9 +204,11 @@ app.include_router(evidence_router)
 app.include_router(api_router)
 app.include_router(area_insights_router)
 app.include_router(area_suggest_router)
+app.include_router(area_review_router)
 app.include_router(admin_workspace_router)
 app.include_router(planning_router)
 app.include_router(notifications_router)
+app.include_router(pgcb_live_router)
 app.include_router(managed_notices_router)
 app.include_router(registry_router)
 app.include_router(public_registry_router)

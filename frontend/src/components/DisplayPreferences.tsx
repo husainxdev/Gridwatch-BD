@@ -3,6 +3,7 @@
 import { useLanguage } from "../language";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { newerBuild } from "../area-tools";
 import { setNumeralStyle } from "../bangla";
 import { OFFLINE_CACHE_EVENT } from "../client";
 import { LuCheck, LuChevronDown, LuX } from "../icons";
@@ -241,7 +242,9 @@ export function DisplayPreferences() {
           <div>
             <span id={`${id}-data`}>{t("লাইট মোড")}</span>
             <small id={`${id}-data-help`}>
-              {t("কাচের প্রভাব ও অ্যানিমেশন বন্ধ রাখুন")}
+              {locale === "en"
+                ? "Reduce motion and skip optional home weather and grid feeds"
+                : "অ্যানিমেশন কমান এবং হোমপেজে আবহাওয়া ও জাতীয় গ্রিডের তথ্য লোড বন্ধ রাখুন"}
             </small>
           </div>
           <Button
@@ -308,7 +311,39 @@ export function DisplayPreferences() {
 }
 
 export function OfflineBanner() {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
+  const [updateReady, setUpdateReady] = useState(false);
+  useEffect(() => {
+    const revision = process.env.GRIDWATCH_BUILD_REVISION ?? "";
+    if (!/^[a-f0-9]{40}$/.test(revision)) return;
+    const controller = new AbortController();
+    let last = 0;
+    async function check() {
+      if (!navigator.onLine || document.hidden || Date.now() - last < 60000)
+        return;
+      last = Date.now();
+      try {
+        const response = await fetch("/release-info", {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        if (!response.ok) return;
+        const release = await response.json();
+        if (release.service === "gridwatch-web")
+          setUpdateReady(newerBuild(revision, release.revision));
+      } catch {
+        /* Offline or unavailable release metadata is not evidence of an update. */
+      }
+    }
+    void check();
+    const timer = window.setInterval(check, 900000);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      controller.abort();
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, []);
   const [offline, setOffline] = useState(false);
   const [servedCache, setServedCache] = useState(false);
 
@@ -330,6 +365,17 @@ export function OfflineBanner() {
     };
   }, []);
 
+  if (updateReady && !offline && !servedCache)
+    return (
+      <div className="offline-banner" role="status">
+        {locale === "en"
+          ? "A different version is available. Save your work first."
+          : "নতুন সংস্করণ পাওয়া গেছে। আগে কাজ সংরক্ষণ করুন।"}{" "}
+        <button type="button" onClick={() => window.location.reload()}>
+          {locale === "en" ? "Reload" : "আবার লোড করুন"}
+        </button>
+      </div>
+    );
   return offline || servedCache ? (
     <p className="offline-banner" role="status">
       {t("অফলাইন, সর্বশেষ সংরক্ষিত তথ্য দেখানো হচ্ছে।")}

@@ -54,5 +54,13 @@ test("public area observation expires without a successful network refresh", asy
   await page.route("**/api/area-overview?**", (route) => route.abort());
   await page.clock.fastForward(125000);
   await expect(status).toHaveAttribute("data-state", "stale");
+  await expect(page.locator(".power-ribbon-cell").last()).toHaveAttribute(
+    "data-kind",
+    "unknown",
+  );
+  await expect(page.locator(".skyline-stage")).toHaveAttribute(
+    "data-state",
+    "quiet",
+  );
   await expect(status).toContainText("লাইভ অবস্থা এখন নিশ্চিত নয়");
 });

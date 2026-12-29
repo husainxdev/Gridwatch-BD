@@ -249,3 +249,21 @@ export function SylhetDistrictMap() {
     </svg>
   );
 }
+
+export function DistrictList() {
+  const { l } = useLabels();
+  return (
+    <details className="district-options">
+      <summary>
+        {l("তালিকা থেকে এলাকা বাছুন", "Choose an area from the list")}
+      </summary>
+      <ul>
+        {data.regions.map(({ locationId, bn, en: english }) => (
+          <li key={locationId}>
+            <a href={details(locationId)}>{l(bn, english)}</a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
