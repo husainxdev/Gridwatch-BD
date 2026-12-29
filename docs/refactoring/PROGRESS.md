@@ -18,3 +18,14 @@ Tests use the bundled village index, a disposable database and local responses. 
 ## Local verification
 
 The production build, TypeScript check, formatting check, 38 Node tests and 22 Playwright cases passed. Browser coverage used search-integrity, village-search, area-autocomplete, step3-live-status, verdict and responsive-release. The full GitHub Actions suite and production deployment were outside this batch.
+
+## Batch 2 — dashboard and schedule cards
+
+Baseline commit `3fea384`. Six existing dashboard cases passed before refactoring. The desktop reference showed the original source icon below its label. Captures covered 320, 390, 768 and 1280 CSS pixels. The updated source link keeps them together with a 44px minimum touch height. The dashboard remains stacked on phones and uses a two-column layout where space permits.
+
+- [x] Consolidate conflicting base dimensions, responsive grid rules and repeated action styles in `frontend/src/area-first.css`.
+- [x] Use `ScheduleBrief` for both dashboard and standalone layouts. Keep the official source link, local date shortcuts, access to the area selector and existing navigation.
+- [x] Derive upcoming, empty and unconfirmed states in `summarizeSchedule`. Keep cached and fallback records separate from verified upcoming announcements. Retain the disclaimer about current power status.
+- [x] Reuse the two Dhaka timestamp formatters and the day formatter across renders. On local Node 24, the median for 1,000 calls to `bst` across five runs changed from 235 ms to 2.54 ms with two alternating timestamps and locales. This measures only formatter work. Whole-page speed remains unmeasured.
+
+Local production build, TypeScript, formatting, 40 Node tests and 36 focused browser cases passed. External feeds were blocked. No live data or production writes were used.
