@@ -1487,7 +1487,11 @@
 }
 /* Public information pages share the dashboard scale. Leave account forms and
    admin controls to their own layouts. */
-#gw #main.services:has(> .service-refresh):not([data-page="/admin"]) {
+#gw
+  #main.services:has(> .service-refresh):not(
+    [data-page="/admin"],
+    [data-page="/activities"]
+  ) {
   gap: var(--card-gap);
   padding-block-start: var(--card-gap);
 
@@ -1529,11 +1533,14 @@
     margin-block: 0;
     line-height: 1.55;
   }
-  & :is(.service-directory, .area-explorer, .help-steps, .source-stat-grid) {
+  & :is(.service-directory, .help-steps, .source-stat-grid) {
     gap: var(--card-gap);
   }
+  & .area-explorer {
+    gap: max(1rem, var(--card-gap));
+  }
   & .service-refresh {
-    min-height: 44px;
+    min-height: 48px;
     padding-inline: 0.875rem;
     font-size: 0.9375rem;
     border-radius: 0.75rem;
@@ -1577,7 +1584,7 @@
   }
   #gw .explorer-quick button {
     justify-content: space-between;
-    min-height: 44px;
+    min-height: 48px;
     padding: 0.5rem;
     font-size: 0.9375rem;
     white-space: normal;
@@ -1592,7 +1599,7 @@
   font-size: 0.9375rem;
   line-height: 1.4;
   padding: 0.5rem 0.75rem;
-  min-height: 44px;
+  min-height: 48px;
   text-wrap: balance;
 }
 @container directory (max-width: 34rem) {
