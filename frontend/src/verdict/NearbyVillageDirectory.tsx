@@ -1,4 +1,5 @@
 "use client";
+import { nearbyEvidence } from "../json-request";
 import { useEffect, useState } from "react";
 import { LuChevronRight } from "react-icons/lu";
 
@@ -36,10 +37,9 @@ export function NearbyVillageDirectory({
       search: query,
       page: String(page),
     });
-    void fetch("/nearby-evidence?" + params, { signal: controller.signal })
-      .then(async (response) => {
-        if (!response.ok) throw new Error("Village directory unavailable");
-        const value = parseVillagePage(await response.json(), page);
+    void nearbyEvidence(controller.signal, params)
+      .then((data) => {
+        const value = parseVillagePage(data, page);
         if (!controller.signal.aborted) setResult(value);
       })
       .catch(() => {

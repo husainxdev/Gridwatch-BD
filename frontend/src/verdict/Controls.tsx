@@ -1,3 +1,5 @@
+import { nearbyEvidence } from "../json-request";
+import { parseWards, type Ward } from "./ward-evidence";
 import { parseVillagePage, type Village } from "./village-page";
 import {
   recentLabels,
@@ -99,9 +101,9 @@ export function Search({ select }: { select: (id: string) => void }) {
     [open, setOpen] = useState(false);
   const [items, setItems] = useState<Location[] | null>(null);
   const [failed, setFailed] = useState(false);
-  type WardMatch = { id: string; name_bn: string; name_en: string | null };
+
   const [villages, setVillages] = useState<Village[]>([]);
-  const [wards, setWards] = useState<WardMatch[]>([]);
+  const [wards, setWards] = useState<Ward[]>([]);
   const [villageReady, setVillageReady] = useState(false);
   const [villageTotal, setVillageTotal] = useState(0);
   const [retry, setRetry] = useState(0);
@@ -259,14 +261,13 @@ export function Search({ select }: { select: (id: string) => void }) {
   useEffect(() => {
     if (!open || wards.length) return;
     const c = new AbortController();
-    void fetch("/nearby-evidence", { signal: c.signal })
-      .then((r) => (r.ok ? r.json() : null))
+    void nearbyEvidence(c.signal)
       .then((data) => {
-        if (!c.signal.aborted && data?.wards) setWards(data.wards);
+        if (!c.signal.aborted) setWards(parseWards(data));
       })
       .catch(() => {});
     return () => c.abort();
-  }, [open, wards.length]);
+  }, [open, wards.length, retry]);
   useEffect(() => {
     if (!term || !open) return;
     const c = new AbortController();
@@ -277,12 +278,10 @@ export function Search({ select }: { select: (id: string) => void }) {
     setVillageReady(false);
     setItems(null);
     const timer = setTimeout(() => {
-      void fetch(
-        "/nearby-evidence?" +
-          new URLSearchParams({ view: "villages", search: term }),
-        { signal: c.signal },
+      void nearbyEvidence(
+        c.signal,
+        new URLSearchParams({ view: "villages", search: term }),
       )
-        .then((r) => (r.ok ? r.json() : null))
         .then((data) => {
           const page = parseVillagePage(data, 1);
           if (!c.signal.aborted) {

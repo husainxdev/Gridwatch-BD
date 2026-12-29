@@ -69,3 +69,13 @@ Local Next production builds in browser-test mode produced five CSS chunks each.
 On Node 24.22.3, formatting 1,000 minute-spaced instants alternating Bangla and English produced identical strings. Median time over five runs was 61.92 ms before and 14.56 ms after. This measures formatting alone.
 
 Baseline 12 Chromium cases passed. Final checks passed for 45 Node tests, 31 focused Chromium cases, TypeScript, formatting and the production build. Before and after menu and footer captures matched pixel-for-pixel at 320, 390, 768 and 1280 CSS pixels. Other pages were not exhaustively compared. Tests used disposable PostgreSQL with external feeds blocked.
+
+## Batch 7 — API errors, loading and reconnection
+
+Baseline 217465b. The existing 20-second API timeout ended at the response headers. Nearby ward and village reads had no client deadline. Comparison responses were assigned directly to UI state, and the weather page could wait for the next 15-minute poll after reconnecting.
+
+- Keep the shared timeout and caller cancellation active during JSON reads. Preserve 204 and non-JSON HTTP error responses. A timeout does not automatically replay a write or establish whether it reached the server.
+- Validate list identities and ordered ward comparisons before rendering them. Keep the selected wards available for a manual retry. Continue to use the village parser for census pages.
+- Keep active polling listeners connected when a second consumer mounts after a 404. Mark retained weather stale on disconnect, abort the pending read and request fresh data on reconnect.
+
+Local production build, TypeScript, Prettier, 50 Node tests and 26 focused Chromium tests passed with disposable PostgreSQL and external feeds blocked. Browser tests covered slow notice loading, offline weather recovery, partial ward comparisons, sessions, report retries and search. Real mobile networks and production services were outside the test scope.
