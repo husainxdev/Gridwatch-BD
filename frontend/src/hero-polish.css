@@ -33,37 +33,6 @@
   flex: none;
 }
 
-.verdict-live-wave {
-  transform-origin: center;
-  animation: verdict-signal-wave 1.8s ease-out infinite;
-}
-
-.verdict-live-wave-outer {
-  animation-delay: 240ms;
-}
-
-@keyframes verdict-signal-wave {
-  0%,
-  100% {
-    opacity: 0.55;
-    transform: scaleX(0.94);
-  }
-  45% {
-    opacity: 1;
-    transform: scaleX(1.05);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .verdict-live-wave {
-    animation: none;
-  }
-}
-
-:root[data-low-data="true"] .verdict-live-wave {
-  animation: none;
-}
-
 #gw .verdict-status-line {
   margin: 4px 0 0;
   font-size: clamp(0.95rem, 2vw, 1.2rem);
@@ -691,47 +660,6 @@
   stroke-width: 0.6;
   opacity: 0.29;
 }
-#gw .verdict-orbit-dots {
-  fill: currentColor;
-}
-#gw .verdict-orbit-dots circle {
-  opacity: 0.24;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-@media (prefers-reduced-motion: no-preference) {
-  #gw .verdict-orbit-dots circle {
-    animation: verdict-orbit-pulse 3.6s linear infinite;
-  }
-  #gw .verdict-orbit-dots circle:nth-child(2) {
-    animation-delay: 0.6s;
-  }
-  #gw .verdict-orbit-dots circle:nth-child(3) {
-    animation-delay: 1.2s;
-  }
-  #gw .verdict-orbit-dots circle:nth-child(4) {
-    animation-delay: 1.8s;
-  }
-  #gw .verdict-orbit-dots circle:nth-child(5) {
-    animation-delay: 2.4s;
-  }
-  #gw .verdict-orbit-dots circle:nth-child(6) {
-    animation-delay: 3s;
-  }
-}
-@keyframes verdict-orbit-pulse {
-  0%,
-  25%,
-  100% {
-    opacity: 0.24;
-    transform: scale(0.8);
-  }
-  9% {
-    opacity: 0.94;
-    transform: scale(1.16);
-  }
-}
-
 :root:not([data-theme="dark"]) #gw main .area-pills {
   --verdict-pill-ink: var(--hero-area-hover-ink);
   --verdict-pill-edge: var(--grid-line);
@@ -888,47 +816,11 @@
   font-variant-numeric: tabular-nums;
   color: var(--text);
 }
-#gw .sylhet-power-track,
-#gw .sylhet-rain-track {
-  position: relative;
-  margin-top: 6px;
-}
 #gw .sylhet-schedule-view svg:not(.bmd-link svg) {
   display: block;
   width: 100%;
   height: 72px;
   overflow: visible;
-}
-#gw .sylhet-power-track path {
-  fill: none;
-  stroke: var(--sylhet-track);
-  stroke-opacity: 0.58;
-  stroke-width: 2;
-  vector-effect: non-scaling-stroke;
-}
-#gw .sylhet-power-stops {
-  display: grid;
-  grid-template-columns: repeat(24, minmax(0, 1fr));
-  gap: 2px;
-  padding-inline: 2.5%;
-  position: absolute;
-  inset: 48px 0 auto;
-  pointer-events: none;
-}
-#gw .sylhet-power-stops i {
-  height: 7px;
-  border-radius: 2px;
-  background: var(--chart-unknown);
-}
-#gw .sylhet-power-stops i[data-state="on"] {
-  background: var(--chart-power);
-}
-#gw .sylhet-power-stops i:is([data-state="warn"], [data-state="off"]) {
-  background: var(--chart-outage);
-}
-#gw .sylhet-power-stops i[data-selected="true"] {
-  outline: 1px solid var(--text);
-  outline-offset: 1px;
 }
 #gw .sylhet-schedule-view input {
   width: 100%;
@@ -939,20 +831,6 @@
 #gw .sylhet-schedule-view input:focus-visible {
   outline: 2px solid var(--sylhet-track);
   outline-offset: 3px;
-}
-#gw .sylhet-rain-track :is(.surma-ripple, .surma-line) {
-  fill: none;
-  stroke: var(--sylhet-track);
-  stroke-width: 2.4;
-}
-#gw .sylhet-rain-track .surma-ripple {
-  stroke-opacity: 0.38;
-  stroke-width: 1.6;
-}
-#gw .sylhet-rain-track .surma-point {
-  fill: var(--sylhet-track);
-  stroke: var(--surface-muted);
-  stroke-width: 2;
 }
 #gw .sylhet-schedule-view p {
   margin: 5px 0 2px;
@@ -1112,13 +990,6 @@
 }
 #gw .orbit-inner {
   stroke-opacity: 0.2;
-}
-#gw .orbit-ticks {
-  fill: none;
-  stroke: var(--orbit-ink);
-  opacity: 0.56;
-  stroke-width: 1.6;
-  stroke-dasharray: 1 3;
 }
 #gw .orbit-sweep {
   transform-origin: 90px 90px;
@@ -1434,9 +1305,6 @@
 }
 #gw .sylhet-info-pair .power-evidence-clock {
   padding: 5px;
-}
-#gw .sylhet-schedule-column + .verdict-nearby-card {
-  grid-column: 1/-1;
 }
 #gw .rain-weather-symbol {
   display: block;
@@ -1789,38 +1657,6 @@
     rgb(255 255 255 / 0.12)
   );
   padding: 15px;
-}
-#gw .village-search-strip {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 44px;
-  padding-inline: 10px;
-  border: 1px solid rgb(120 130 168 / 0.3);
-  border-radius: 9px;
-  background: var(--surface-muted);
-  color: var(--text-muted);
-}
-#gw .nearby-village-directory .village-search-strip input {
-  border: 0;
-  min-height: 40px;
-  padding-inline: 0;
-  background: none;
-  flex: 1;
-  outline: none;
-}
-#gw .village-search-strip:focus-within {
-  outline: 2px solid #8f80b4;
-  outline-offset: 2px;
-}
-#gw .village-search-strip > button {
-  display: grid;
-  place-items: center;
-  padding: 4px;
-  border: 0;
-  background: none;
-  color: inherit;
-  cursor: pointer;
 }
 #gw .nearby-village-names {
   display: grid;

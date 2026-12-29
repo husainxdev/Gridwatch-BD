@@ -1,5 +1,6 @@
 "use client";
-import { useState, useEffect, useRef } from "react";
+import { calendarLabels } from "../display-time";
+import { useMemo, useState, useEffect, useRef } from "react";
 import { bst } from "../verdict/status-summary";
 import { transition, samples, monthDays, type Point } from "../area-tools";
 
@@ -314,9 +315,17 @@ export function MonthPicker({
   useEffect(() => {
     setMonth((day || today).slice(0, 7));
   }, [day, today]);
-  const days = monthDays(month);
-  const date = new Date(days[0] + "T00:00:00Z");
-  const locale = en ? "en-GB" : "bn-BD";
+  const labels = useMemo(() => calendarLabels(en), [en]);
+  const days = useMemo(
+    () =>
+      monthDays(month).map((day, i) => ({
+        day,
+        title: labels.full(Date.parse(day + "T00:00:00Z")),
+        number: labels.number(i + 1),
+      })),
+    [month, labels],
+  );
+  const date = new Date(month + "-01T00:00:00Z");
   function move(delta: number) {
     date.setUTCMonth(date.getUTCMonth() + delta);
     setMonth(date.toISOString().slice(0, 7));
@@ -337,13 +346,7 @@ export function MonthPicker({
         >
           ‹
         </button>
-        <strong aria-live="polite">
-          {date.toLocaleDateString(locale, {
-            timeZone: "UTC",
-            month: "long",
-            year: "numeric",
-          })}
-        </strong>
+        <strong aria-live="polite">{labels.month(date)}</strong>
         <button
           type="button"
           disabled={month === "2100-12"}
@@ -360,28 +363,20 @@ export function MonthPicker({
           textAlign: "center",
         }}
       >
-        {Array.from({ length: 7 }, (_, i) => (
-          <small key={i}>
-            {new Date(Date.UTC(2024, 0, 7 + i)).toLocaleDateString(locale, {
-              weekday: "short",
-              timeZone: "UTC",
-            })}
-          </small>
+        {labels.weekdays.map((name, i) => (
+          <small key={i}>{name}</small>
         ))}
-        {days.map((d, i) => (
+        {days.map(({ day: d, title, number }, i) => (
           <button
             type="button"
             key={d}
-            title={new Date(d + "T00:00:00Z").toLocaleDateString(locale, {
-              dateStyle: "full",
-              timeZone: "UTC",
-            })}
+            title={title}
             aria-current={d === today ? "date" : undefined}
             aria-pressed={day === d}
             style={{ gridColumn: i ? undefined : date.getUTCDay() + 1 }}
             onClick={() => choose(d)}
           >
-            {(i + 1).toLocaleString(locale)}
+            {number}
           </button>
         ))}
       </div>
