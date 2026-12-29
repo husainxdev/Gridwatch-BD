@@ -2,11 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   shareText,
+  pulseVerdict,
   provenance,
   observation,
   deriveAreaVerdict as verdict,
   tier,
   planned,
+  summarizeSchedule,
   bst,
 } from "./status-summary.ts";
 test("separate sources and sample", () => {
@@ -104,3 +106,86 @@ test("last check is distinct from observation", () =>
     shareText("Area", "unknown", false, false, "", "12 BST", true),
     /unverified · Last checked 12 BST/,
   ));
+
+test("the report skyline and current hour require the same signal as the home page", () => {
+  const summary = {
+    ...c,
+    window_minutes: 30,
+    with_power: 5,
+    without_power: 4,
+    unique_reporters: 9,
+    low_confidence: false,
+  };
+  assert.equal(pulseVerdict(summary, true, now), "unknown");
+  const strong = { ...summary, with_power: 6, unique_reporters: 10 };
+  assert.equal(pulseVerdict(strong, true, now), "on");
+  assert.equal(
+    pulseVerdict({ ...strong, with_power: 4, without_power: 6 }, true, now),
+    "off",
+  );
+  for (const change of [
+    { unique_reporters: 2 },
+    { low_confidence: true },
+    { latest_observed_at: null },
+    { next_report_expiry_at: new Date(now).toISOString() },
+  ])
+    assert.equal(pulseVerdict({ ...strong, ...change }, true, now), "unknown");
+  assert.equal(pulseVerdict(strong, false, now), "unknown");
+  assert.equal(pulseVerdict(strong, true, now + 1800000), "unknown");
+});
+
+const upcoming = {
+  title: "Test maintenance",
+  starts_at: "2026-01-02T01:00:00Z",
+  ends_at: "2026-01-02T02:00:00Z",
+  source_url: "https://example.org/test",
+  coverage_label: "Test area",
+};
+const schedule = {
+  available: true,
+  next_notice: upcoming,
+  notice_source_status: {
+    state: "verified_notice",
+    checked_at: c.latest_observed_at,
+  },
+};
+test("upcoming requires verification, availability and a valid future window", () => {
+  const result = summarizeSchedule(schedule, now, false);
+  assert.equal(result.state, "upcoming");
+  assert.equal(result.checkedAt, c.latest_observed_at);
+  for (const changes of [
+    { available: false },
+    { notice_source_status: { state: "stale", checked_at: null } },
+    { next_notice: { ...upcoming, ends_at: upcoming.starts_at } },
+    { next_notice: { ...upcoming, starts_at: "invalid" } },
+  ])
+    assert.equal(
+      summarizeSchedule({ ...schedule, ...changes }, now, false).state,
+      "unconfirmed",
+    );
+  assert.equal(
+    summarizeSchedule(schedule, Date.parse(upcoming.starts_at), false).state,
+    "unconfirmed",
+  );
+});
+test("unavailable data and fallback records never become upcoming or confirmed empty", () => {
+  const cached = summarizeSchedule(schedule, now, true);
+  assert.equal(cached.state, "unconfirmed");
+  assert.equal(cached.notice?.title, upcoming.title);
+  const empty = { ...schedule, next_notice: null };
+  assert.equal(summarizeSchedule(empty, now, false).state, "empty");
+  assert.equal(summarizeSchedule(empty, now, true).state, "unconfirmed");
+  assert.equal(summarizeSchedule(null, now, false).state, "unconfirmed");
+  const record = summarizeSchedule(
+    {
+      ...empty,
+      schedules: {
+        items: [{ ...upcoming, notice: upcoming, status_label: "Cancelled" }],
+      },
+    },
+    now,
+    false,
+  );
+  assert.equal(record.state, "unconfirmed");
+  assert.equal(record.notice?.title, upcoming.title);
+});

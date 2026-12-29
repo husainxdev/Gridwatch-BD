@@ -1,3 +1,6 @@
+import { nearbyEvidence } from "../json-request";
+import { parseWards, type Ward } from "./ward-evidence";
+import { parseVillagePage, type Village } from "./village-page";
 import {
   recentLabels,
   searchState,
@@ -94,14 +97,13 @@ export function Search({ select }: { select: (id: string) => void }) {
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
   const [query, setQuery] = useState(""),
-    [active, setActive] = useState(-1),
+    [activeKey, setActiveKey] = useState<string | null>(null),
     [open, setOpen] = useState(false);
   const [items, setItems] = useState<Location[] | null>(null);
   const [failed, setFailed] = useState(false);
-  type VillageMatch = { id: string; name_en: string; upazila: string | null };
-  type WardMatch = { id: string; name_bn: string; name_en: string | null };
-  const [villages, setVillages] = useState<VillageMatch[]>([]);
-  const [wards, setWards] = useState<WardMatch[]>([]);
+
+  const [villages, setVillages] = useState<Village[]>([]);
+  const [wards, setWards] = useState<Ward[]>([]);
   const [villageReady, setVillageReady] = useState(false);
   const [villageTotal, setVillageTotal] = useState(0);
   const [retry, setRetry] = useState(0);
@@ -117,7 +119,7 @@ export function Search({ select }: { select: (id: string) => void }) {
       .querySelector("#gw .hero-card")
       ?.scrollIntoView({ block: "start", behavior: "auto" });
   };
-  const jumpVillage = (v?: VillageMatch) => {
+  const jumpVillage = (v?: Village) => {
     if (v) {
       window.location.assign("/villages/" + encodeURIComponent(v.id));
       return;
@@ -230,7 +232,7 @@ export function Search({ select }: { select: (id: string) => void }) {
     : [];
   const villageChoices: Choice[] = villages.map((v) => ({
     key: v.id,
-    label: v.name_en,
+    label: (en ? (v.name_en ?? v.name_bn) : (v.name_bn ?? v.name_en))!,
     detail:
       v.upazila?.replace(/ Upazila$/, "") ?? l("সিলেট জেলা", "Sylhet district"),
     kind: l("জনশুমারির গ্রাম", "Census fallback"),
@@ -254,17 +256,18 @@ export function Search({ select }: { select: (id: string) => void }) {
           : []),
       ]
     : [];
+  // A later response can insert wards before an already highlighted village.
+  const active = matches.findIndex((match) => match.key === activeKey);
   useEffect(() => {
     if (!open || wards.length) return;
     const c = new AbortController();
-    void fetch("/nearby-evidence", { signal: c.signal })
-      .then((r) => (r.ok ? r.json() : null))
+    void nearbyEvidence(c.signal)
       .then((data) => {
-        if (!c.signal.aborted && data?.wards) setWards(data.wards);
+        if (!c.signal.aborted) setWards(parseWards(data));
       })
       .catch(() => {});
     return () => c.abort();
-  }, [open, wards.length]);
+  }, [open, wards.length, retry]);
   useEffect(() => {
     if (!term || !open) return;
     const c = new AbortController();
@@ -275,17 +278,15 @@ export function Search({ select }: { select: (id: string) => void }) {
     setVillageReady(false);
     setItems(null);
     const timer = setTimeout(() => {
-      void fetch(
-        "/nearby-evidence?" +
-          new URLSearchParams({ view: "villages", search: term }),
-        { signal: c.signal },
+      void nearbyEvidence(
+        c.signal,
+        new URLSearchParams({ view: "villages", search: term }),
       )
-        .then((r) => (r.ok ? r.json() : null))
         .then((data) => {
-          if (!Array.isArray(data?.items)) throw new Error("Invalid response");
+          const page = parseVillagePage(data, 1);
           if (!c.signal.aborted) {
-            setVillages(data?.items ?? []);
-            setVillageTotal(data?.total ?? 0);
+            setVillages(page.items);
+            setVillageTotal(page.total);
             setVillageReady(true);
           }
         })
@@ -351,6 +352,7 @@ export function Search({ select }: { select: (id: string) => void }) {
   }, [query, open, retry, en]);
   function pick(index: number) {
     const choice = matches[index];
+    setActiveKey(null);
     if (choice && choice.key !== "all-village-matches")
       saveRecent(recentLabels(JSON.stringify(recent), choice.label));
     choice?.pick();
@@ -370,7 +372,10 @@ export function Search({ select }: { select: (id: string) => void }) {
     <div
       className="search-wrap"
       onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+        if (!e.currentTarget.contains(e.relatedTarget)) {
+          setActiveKey(null);
+          setOpen(false);
+        }
       }}
       role="search"
       aria-busy={!ready}
@@ -400,6 +405,7 @@ export function Search({ select }: { select: (id: string) => void }) {
           )}
           aria-label={l("এলাকা খুঁজুন", "Search areas")}
           role="combobox"
+          aria-autocomplete="list"
           aria-expanded={shown}
           aria-controls="matches"
           aria-activedescendant={
@@ -417,10 +423,21 @@ export function Search({ select }: { select: (id: string) => void }) {
             setVillageReady(false);
             setFailed(false);
             setOpen(true);
-            setActive(-1);
+            setActiveKey(null);
           }}
           onKeyDown={(e) => {
+            if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+            if (
+              !shown &&
+              term &&
+              (e.key === "ArrowDown" || e.key === "ArrowUp")
+            ) {
+              e.preventDefault();
+              setOpen(true);
+              return;
+            }
             if (e.key === "Escape") {
+              setActiveKey(null);
               setOpen(false);
               return;
             }
@@ -445,7 +462,7 @@ export function Search({ select }: { select: (id: string) => void }) {
                       ? 0
                       : -1;
               if (index >= 0) pick(index);
-              else setActive(0);
+              else setActiveKey(matches[0].key);
             }
             if (["ArrowDown", "ArrowUp"].includes(e.key)) {
               e.preventDefault();
@@ -456,7 +473,7 @@ export function Search({ select }: { select: (id: string) => void }) {
                     : 0
                   : (active + matches.length + (e.key === "ArrowUp" ? -1 : 1)) %
                     matches.length;
-              setActive(i);
+              setActiveKey(matches[i].key);
               document
                 .getElementById("match" + i)
                 ?.scrollIntoView({ block: "nearest" });
@@ -483,7 +500,7 @@ export function Search({ select }: { select: (id: string) => void }) {
                 onClick={() => {
                   input.current?.focus();
                   setQuery(label);
-                  setActive(-1);
+                  setActiveKey(null);
                   setItems(null);
                   setVillageReady(false);
                   setVillages([]);
@@ -535,7 +552,11 @@ export function Search({ select }: { select: (id: string) => void }) {
             {l("এলাকার তালিকা", "Search directory")}
           </a>
         )}
-        <div role="listbox" id="matches">
+        <div
+          role="listbox"
+          id="matches"
+          aria-label={l("এলাকার ফলাফল", "Area results")}
+        >
           {matches.length
             ? matches.map((match, i) => (
                 <button

@@ -172,8 +172,9 @@ export function usePolling<T>(path: string | null, userId: string) {
   const entry = useMemo(() => {
     if (!path || typeof window === "undefined") return null;
     const key = `${userId}:${path}`;
-    if (entries.get(key)?.state.status === 404) {
-      entries.get(key)?.stop();
+    const existing = entries.get(key);
+    if (existing?.state.status === 404 && !existing.listeners.size) {
+      existing.stop();
       entries.delete(key);
     }
     if (!entries.has(key)) {

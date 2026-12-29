@@ -27,16 +27,18 @@ export function provenance(
           : "এখনো যাচাই করা স্থানীয় রিপোর্ট বা সরকারি নোটিশ নেই",
       ];
 }
+const dhakaClock = (locale: string) =>
+  new Intl.DateTimeFormat(locale, {
+    timeZone: "Asia/Dhaka",
+    dateStyle: "medium",
+    timeStyle: "short",
+    hourCycle: "h23",
+  });
+const clocks = { en: dhakaClock("en-GB"), bn: dhakaClock("bn-BD") };
 export function bst(value?: string | null, en = true) {
-  if (!value || !Number.isFinite(Date.parse(value))) return "";
-  return (
-    new Intl.DateTimeFormat(en ? "en-GB" : "bn-BD", {
-      timeZone: "Asia/Dhaka",
-      dateStyle: "medium",
-      timeStyle: "short",
-      hourCycle: "h23",
-    }).format(new Date(value)) + " BST"
-  );
+  const stamp = Date.parse(value ?? "");
+  if (!Number.isFinite(stamp)) return "";
+  return clocks[en ? "en" : "bn"].format(stamp) + " BST";
 }
 export function observation(
   c:
@@ -86,21 +88,19 @@ export function tier(total: number, ratio: number) {
         ? "medium"
         : "low";
 }
-export function planned(
-  n?: {
-    title: string;
-    source_url: string;
-    starts_at: string;
-    ends_at: string;
-    coverage_label: string;
-  } | null,
-  s?: {
-    notice: { title: string; source_url: string };
-    starts_at: string;
-    ends_at: string;
-    coverage_label: string;
-  },
-) {
+type WindowDetails = {
+  starts_at: string;
+  ends_at: string;
+  coverage_label: string;
+};
+type OriginalNotice = { title: string; source_url: string };
+type PlannedNotice = WindowDetails & OriginalNotice;
+type ScheduleEntry = WindowDetails & {
+  notice: OriginalNotice;
+  status_label?: string;
+};
+
+export function planned(n?: PlannedNotice | null, s?: ScheduleEntry) {
   return (
     n ??
     (s
@@ -108,6 +108,37 @@ export function planned(
       : null)
   );
 }
+// Only a verified, future next_notice can be promoted. A schedule list
+// entry may be cancelled or historical and remains a reference only.
+export function summarizeSchedule(
+  selected: {
+    available: boolean;
+    next_notice?: PlannedNotice | null;
+    schedules?: { items: ScheduleEntry[] };
+    notice_source_status?: { state: string; checked_at: string | null };
+  } | null,
+  now: number,
+  unavailable: boolean,
+) {
+  const source = selected?.notice_source_status;
+  const next = selected?.next_notice;
+  const notice = planned(next, selected?.schedules?.items[0]);
+  const checkedAt = source?.checked_at;
+  if (!unavailable && selected?.available) {
+    if (next && source?.state === "verified_notice") {
+      const start = Date.parse(next.starts_at);
+      if (start > now && Date.parse(next.ends_at) > start)
+        return { state: "upcoming", notice: next, checkedAt } as const;
+    }
+    if (
+      !notice &&
+      (source?.state === "verified_notice" || source?.state === "no_notices")
+    )
+      return { state: "empty", notice: null, checkedAt } as const;
+  }
+  return { state: "unconfirmed", notice, checkedAt } as const;
+}
+
 export function shareText(
   area: string,
   state: "on" | "off" | "unknown",
@@ -141,4 +172,29 @@ export function shareText(
         ? "time unconfirmed"
         : "সময় অনিশ্চিত";
   return ["GridWatch BD", area, status, time].join(" · ");
+}
+
+export function pulseVerdict(
+  summary:
+    | {
+        latest_observed_at: string | null;
+        window_minutes: number;
+        next_report_expiry_at?: string | null;
+        with_power: number;
+        without_power: number;
+        unique_reporters: number;
+        low_confidence: boolean;
+      }
+    | undefined,
+  fresh: boolean,
+  now: number,
+) {
+  if (!summary) return "unknown";
+  return deriveAreaVerdict({
+    on: summary.with_power,
+    off: summary.without_power,
+    unique: summary.unique_reporters,
+    lowConfidence: summary.low_confidence,
+    current: observation(summary, now, fresh) === "current",
+  });
 }

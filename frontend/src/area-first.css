@@ -111,16 +111,15 @@
 :root #gw main .area-pills .area-pill.neighborhood-pill:hover {
   border-color: var(--grid-accent);
 }
-#gw .area-feature {
+#gw main .area-feature {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-  margin-block: 18px;
+  gap: 12px;
+  margin-block: 12px;
 }
 @media (min-width: 1000px) {
-  #gw .area-feature {
+  #gw main .area-feature[data-dashboard="false"][data-scheduled="true"] {
     grid-template-columns: minmax(0, 2fr) minmax(282px, 1fr);
-    gap: 20px;
   }
 }
 :root #gw main .area-feature #area-status-view.home-status-card[data-status],
@@ -147,7 +146,46 @@
 #gw #area-status-view .verdict-status-line {
   color: var(--grid-ink);
 }
+#gw .report-actions .report-preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  background: var(--grid-tint);
+  color: var(--grid-ink);
+  border: 1px solid var(--grid-line);
+  padding: 12px;
+  border-radius: 14px;
+}
+#gw .report-preview p {
+  flex: 1 1 22rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+#gw .report-actions .report-result button {
+  min-height: 44px;
+  padding: 8px 14px;
+  background: var(--grid-card);
+  color: var(--grid-accent);
+  border: 1px solid var(--grid-line);
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: normal;
+}
+#gw .report-actions .report-result .report-confirm {
+  background: var(--grid-accent);
+  color: var(--grid-card);
+  border-color: transparent;
+}
+#gw .report-actions .report-result button:focus-visible {
+  outline: 2px solid var(--grid-accent);
+  outline-offset: 2px;
+}
 #gw #area-status-view .report-actions .btn-report {
+  min-height: 48px;
+  font-weight: 700;
   border: 1px solid var(--grid-line);
   color: var(--grid-ink);
   background: var(--grid-card);
@@ -156,26 +194,26 @@
   background: var(--grid-tint);
   border-color: var(--grid-accent);
 }
-#gw .schedule-brief {
+#gw main .schedule-brief {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 14px;
-  padding: clamp(18px, 2vw, 28px);
+  gap: 8px;
+  padding: 16px;
   overflow-wrap: anywhere;
   color: var(--grid-ink);
-  font-size: 1.05rem;
+  font-size: 1rem;
   line-height: 1.55;
 }
-#gw .schedule-brief h2 {
+#gw main .schedule-brief h2 {
   display: flex;
   gap: 10px;
   align-items: center;
   margin: 0;
   width: 100%;
-  font-size: 1.35rem;
+  font-size: 1.16rem;
   line-height: 1.4;
-  padding-bottom: 14px;
+  padding-bottom: 6px;
   border-bottom: 1px solid var(--grid-line);
 }
 #gw .schedule-brief h2 svg {
@@ -192,6 +230,15 @@
 #gw .schedule-brief a {
   color: var(--grid-accent);
   font-weight: 700;
+}
+#gw .schedule-brief .schedule-source {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  align-self: flex-start;
+  gap: 6px;
+  min-height: 44px;
+  text-underline-offset: 3px;
 }
 #gw .schedule-brief .schedule-action {
   display: flex;
@@ -211,7 +258,7 @@
   text-decoration: underline;
 }
 #gw main .bottom-grid {
-  gap: 20px;
+  gap: 14px;
 }
 #gw main .bottom-grid .coverage-metrics a {
   background: var(--grid-tint);
@@ -539,22 +586,6 @@
 }
 
 /* Local evidence first, then district navigation and national context. */
-#gw main .area-feature {
-  margin-block: 12px;
-  gap: 12px;
-}
-#gw main .schedule-brief {
-  padding: 16px;
-  gap: 8px;
-  font-size: 1rem;
-}
-#gw main .schedule-brief h2 {
-  padding-bottom: 6px;
-  font-size: 1.16rem;
-}
-#gw main .area-feature[data-scheduled="false"] {
-  grid-template-columns: minmax(0, 1fr);
-}
 @media (min-width: 850px) {
   #gw
     .area-feature[data-dashboard="false"][data-scheduled="false"]
@@ -578,13 +609,6 @@
   line-height: 1.5;
   margin-block: 4px;
   color: var(--grid-muted);
-}
-#gw #area-status-view .report-actions .btn-report {
-  min-height: 48px;
-  font-weight: 700;
-}
-#gw main .bottom-grid {
-  gap: 14px;
 }
 #gw main .bottom-grid > .coverage-summary {
   grid-column: 1 / -1;
@@ -881,9 +905,6 @@
 }
 
 /* Keep the selected area's reports and schedule ahead of submission controls. */
-#gw main .area-feature[data-dashboard="true"] {
-  grid-template-columns: minmax(0, 1fr);
-}
 #gw #area-status-view .dashboard-overview {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
@@ -987,9 +1008,6 @@
 #gw .dashboard-overview .previous-notice {
   display: grid;
   gap: 4px;
-}
-#gw .dashboard-overview .schedule-brief .schedule-action {
-  margin-top: auto;
 }
 #gw .area-feature[data-dashboard="true"] .dashboard-checked {
   color: var(--grid-muted);
@@ -1135,9 +1153,6 @@
   min-height: 44px;
 }
 @media (max-width: 480px) {
-  #gw .dashboard-overview {
-    gap: 0.6rem;
-  }
   #gw .dashboard-overview :is(.report-breakdown, .schedule-brief) {
     padding: 0.85rem;
   }
@@ -1406,6 +1421,19 @@
   }
 }
 
+#gw .search-place-menu :is(.recent-areas button),
+#gw .search-place-menu > :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding-inline: 12px;
+  color: var(--grid-accent);
+}
+#gw .verdict-search-control .search-input:focus-visible {
+  outline: 3px solid var(--grid-accent);
+  outline-offset: 2px;
+}
 /* Keep result labels readable on both the picker and the directory. */
 #gw main .search-place-menu.open,
 #gw .area-suggestion-panel {

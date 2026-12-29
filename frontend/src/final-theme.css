@@ -2070,10 +2070,62 @@ body {
 }
 
 #gw .gw-month {
+  container: month / inline-size;
   grid-column: 1/-1;
   max-width: 28rem;
   width: 100%;
   min-width: 0;
+}
+#gw .month-days {
+  --month-columns: 7;
+  display: grid;
+  grid-template-columns: repeat(var(--month-columns), minmax(0, 1fr));
+  text-align: center;
+  gap: 4px;
+}
+#gw .month-days button {
+  grid-column: var(--day-start);
+  scroll-margin-block: 6rem;
+}
+#gw .month-weekday {
+  display: none;
+}
+#gw .month-days > small {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+@container month (width < 388px) {
+  #gw .month-days {
+    --month-columns: 4;
+  }
+  #gw .month-days > small {
+    display: none;
+  }
+  #gw .gw-month .month-days button {
+    grid-column: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    line-height: 1.3;
+    background: var(--grid-page);
+    border-color: var(--grid-line);
+    min-height: 54px;
+  }
+  #gw .month-weekday {
+    display: block;
+    font-weight: 500;
+    font-size: 0.8125rem;
+  }
+}
+#gw .gw-month .month-days button[aria-pressed="true"] {
+  background: var(--grid-accent);
+  color: var(--grid-card);
+}
+#gw .gw-month .month-days button:focus-visible {
+  outline: 2px solid var(--grid-ink);
+  outline-offset: 1px;
 }
 #gw .gw-month button {
   min-height: 44px;

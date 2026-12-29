@@ -2,6 +2,7 @@
 <html lang="bn">
   <head>
     <meta charset="utf-8" />
+    <meta name="robots" content="noindex,nofollow" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>অফলাইন · GridWatch BD</title>
     <style>
@@ -66,7 +67,12 @@
         margin: 0 0 20px;
         color: var(--secondary);
       }
-      a {
+      a,
+      button {
+        font: inherit;
+        border: 0;
+        cursor: pointer;
+        margin: 4px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -78,7 +84,8 @@
         font-weight: 600;
         text-decoration: none;
       }
-      a:focus-visible {
+      a:focus-visible,
+      button:focus-visible {
         outline: 3px solid var(--secondary);
         outline-offset: 3px;
       }
@@ -86,23 +93,29 @@
   </head>
   <body>
     <main>
-      <span class="badge" id="offline-badge">অফলাইন · পুরোনো কপি</span>
+      <span class="badge" id="offline-badge">অফলাইন</span>
       <h1>ইন্টারনেট সংযোগ নেই</h1>
       <p>
         এই পাতাটি আগে সংরক্ষিত হয়নি। হোম পেজে গেলে আগে দেখা পুরোনো সংরক্ষিত
         তথ্য (যদি থাকে) দেখতে পারবেন — সেটি লাইভ তথ্য নয়।
       </p>
+      <button type="button" hidden>আবার চেষ্টা করুন</button>
       <a href="/">এলাকার তথ্যে যান</a>
     </main>
     <script>
+      const retry = document.querySelector("button");
+      if (location.pathname !== "/offline.html") {
+        retry.hidden = false;
+        retry.addEventListener("click", () => location.reload());
+      }
       try {
         if (localStorage.getItem("gw_v2_theme") === "dark")
           document.documentElement.dataset.theme = "dark";
         if (localStorage.getItem("gridwatch-language") === "en") {
           document.documentElement.lang = "en";
+          retry.textContent = "Retry";
           document.title = "Offline · GridWatch BD";
-          document.getElementById("offline-badge").textContent =
-            "Offline · Old cached copy";
+          document.getElementById("offline-badge").textContent = "Offline";
           document.querySelector("h1").textContent = "No internet connection";
           document.querySelector("main p").textContent =
             "This page has not been saved for offline use. Previously viewed public data on the homepage may still open as an old cached copy — it is not live.";

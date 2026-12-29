@@ -1,17 +1,14 @@
 "use client";
+import { dhakaTime } from "../display-time";
 import { useEffect, useState } from "react";
 
-type Ward = { id: string; name_bn: string; name_en: string | null };
-type Reading = {
-  id: string;
-  available: boolean;
-  checked?: number | null;
-  on?: number | null;
-  off?: number | null;
-  lowConfidence?: boolean;
-  next?: { start: string; end: string; title: string; url: string } | null;
-};
-
+import { nearbyEvidence } from "../json-request";
+import {
+  parseWards,
+  parseReadings,
+  type Ward,
+  type Reading,
+} from "./ward-evidence";
 export function NearbyWardCompare({
   en,
   selectedId,
@@ -32,24 +29,16 @@ export function NearbyWardCompare({
   const label = (ward: Ward) =>
     en ? (ward.name_en ?? ward.name_bn) : ward.name_bn;
   const count = (n: number) => n.toLocaleString(en ? "en-GB" : "bn-BD");
-  const time = (t: string | number) =>
-    new Date(t).toLocaleTimeString(en ? "en-GB" : "bn-BD", {
-      timeZone: "Asia/Dhaka",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-    });
+  const time = (t: string | number) => dhakaTime(t, en);
   useEffect(() => {
     if (wards.length) return;
     const controller = new AbortController();
-    void fetch("/nearby-evidence", { signal: controller.signal })
-      .then(async (r) => {
-        if (!r.ok) throw new Error();
-        const value = (await r.json()) as { wards: Ward[] };
+    void nearbyEvidence(controller.signal)
+      .then((data) => {
+        const list = parseWards(data);
         if (controller.signal.aborted) return;
-        if (!value.wards.length) throw new Error();
-        setWards(value.wards);
-        if (selectedId && value.wards.some((w) => w.id === selectedId))
+        setWards(list);
+        if (selectedId && list.some((w) => w.id === selectedId))
           setLeft(selectedId);
       })
       .catch(() => {
@@ -62,11 +51,10 @@ export function NearbyWardCompare({
     const controller = new AbortController();
     const params = new URLSearchParams();
     requested.forEach((id) => params.append("id", id));
-    void fetch("/nearby-evidence?" + params, { signal: controller.signal })
-      .then(async (r) => {
-        if (!r.ok) throw new Error();
-        const value = (await r.json()) as { evidence: Reading[] };
-        if (!controller.signal.aborted) setReadings(value.evidence);
+    void nearbyEvidence(controller.signal, params)
+      .then((data) => {
+        if (!controller.signal.aborted)
+          setReadings(parseReadings(data, requested));
       })
       .catch(() => {
         if (!controller.signal.aborted) setError(true);
@@ -177,17 +165,18 @@ export function NearbyWardCompare({
       {error && (
         <p role="status">
           {l("তথ্য পাওয়া যায়নি।", "Information unavailable.")}{" "}
-          {!wards.length && (
-            <button
-              type="button"
-              onClick={() => {
-                setError(false);
-                setAttempt((i) => i + 1);
-              }}
-            >
-              {l("আবার চেষ্টা করুন", "Retry")}
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => {
+              setError(false);
+              if (requested.length) {
+                setLoading(true);
+                setRequested([...requested]);
+              } else setAttempt((i) => i + 1);
+            }}
+          >
+            {l("আবার চেষ্টা করুন", "Retry")}
+          </button>
         </p>
       )}
       {loading && (

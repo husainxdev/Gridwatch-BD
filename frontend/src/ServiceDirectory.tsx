@@ -14,6 +14,7 @@ import { formatNumber } from "./bangla";
 import { LuArrowRight, LuCalendar, LuChevronDown, LuRefreshCw } from "./icons";
 import { shortTime } from "./client";
 import { AreaFinder } from "./components/AreaFinder";
+import { pulseVerdict } from "./verdict/status-summary";
 import { NeighborhoodPulseStory } from "./components/NeighborhoodPulseStory";
 import { RegionalMap } from "./components/RegionalMap";
 import { DistrictList, SylhetDistrictMap } from "./verdict/SylhetDistrictMap";
@@ -57,6 +58,7 @@ export function ServiceDirectory() {
   const placeLabel = usePlaceLabel();
   const t = useTranslations();
   const [params, setParams] = useSearchParams();
+  const villageQuery = params.get("village")?.trim() ?? "";
   const {
     selection,
     selected,
@@ -106,34 +108,18 @@ export function ServiceDirectory() {
   const activities = selected
     ? `/activities?location_id=${encodeURIComponent(selected)}`
     : "/activities";
-  const heroWithPower = communityFresh
-    ? (snapshot?.community.with_power ?? 0)
-    : 0;
-  const heroWithoutPower = communityFresh
-    ? (snapshot?.community.without_power ?? 0)
-    : 0;
-  const heroTotalReports = heroWithPower + heroWithoutPower;
-  const hasLiveHeroReports = Boolean(
-    selection.area &&
+  const pulse = pulseVerdict(
+    snapshot?.community,
     communityFresh &&
-    snapshot?.community &&
-    !snapshot.community.low_confidence &&
-    heroTotalReports > 0,
+      !!snapshot?.available &&
+      !board.error &&
+      snapshot.area.id === selected,
+    Date.now(),
   );
-  const heroVisualState: "idle" | "quiet" | "on" | "off" | "mixed" =
-    !selection.area
-      ? "idle"
-      : !hasLiveHeroReports
-        ? "quiet"
-        : heroWithPower > heroWithoutPower
-          ? "on"
-          : heroWithoutPower > heroWithPower
-            ? "off"
-            : "mixed";
   const hasRealPulseData = Boolean(
     selected &&
     snapshot &&
-    (hasLiveHeroReports ||
+    (pulse !== "unknown" ||
       snapshot.schedules.items.length > 0 ||
       snapshot.recent_reports.length > 0),
   );
@@ -179,7 +165,17 @@ export function ServiceDirectory() {
                 selection.area?.kind === "ward" ? selection.area.id : undefined
               }
             />
-            <NearbyVillageDirectory en={!bn} />
+            <NearbyVillageDirectory
+              key={villageQuery}
+              en={!bn}
+              query={villageQuery}
+              onClear={() =>
+                setParams((previous) => {
+                  previous.delete("village");
+                  return previous;
+                })
+              }
+            />
           </section>
         </>
       )}
@@ -266,9 +262,7 @@ export function ServiceDirectory() {
                     <NeighborhoodPulseStory
                       area={selection.area}
                       snapshot={snapshot}
-                      fresh={communityFresh}
-                      visualState={heroVisualState}
-                      hasLiveReports={hasLiveHeroReports}
+                      verdict={pulse}
                     />
                   )}
                   {snapshot && !snapshot.available && (

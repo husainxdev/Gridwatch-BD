@@ -89,6 +89,16 @@ for (const [width, lang, dark] of [
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(width);
+    const card = overview.locator(".schedule-brief");
+    await expect(page.locator("#schedule-title")).toHaveCount(1);
+    expect(await card.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+      true,
+    );
+    const links = card.getByRole("link");
+    await expect(links).toHaveCount(4);
+    for (const link of await links.all()) {
+      expect((await link.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+    }
     if (process.env.DASHBOARD_SHOTS)
       await hero.screenshot({
         path: "/tmp/dashboard-" + width + ".png",

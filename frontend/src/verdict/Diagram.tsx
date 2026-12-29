@@ -1,66 +1,9 @@
-import { useState, useEffect } from "react";
+import { dhakaTime } from "../display-time";
+import { useState } from "react";
 import { LuExternalLink } from "react-icons/lu";
 import type { AreaStatus } from "../evidence-types";
-import { api } from "../client";
 import { sampleRain } from "./preview-data";
-export type Weather = { time: number; rain: number | null; storm: boolean };
-export function useSylhetWeather(revision: number) {
-  return useWeatherForecast(revision).data;
-}
-export function useWeatherForecast(revision: number, enabled = true) {
-  const [result, setResult] = useState<{
-    data: Weather[];
-    received: number;
-    failed: boolean;
-    revision: number;
-  }>({ data: [], received: 0, failed: false, revision: -1 });
-  useEffect(() => {
-    if (!enabled) return;
-    const controller = new AbortController();
-    let pending = false;
-    let last = 0;
-    async function load() {
-      if (document.hidden || pending) return;
-      pending = true;
-      try {
-        const response = await api<Weather[]>(
-          "/sylhet-weather",
-          { signal: controller.signal },
-          false,
-        );
-        if (!controller.signal.aborted) {
-          if (!Array.isArray(response) || !response.length)
-            throw new Error("Unavailable");
-          last = Date.now();
-          setResult({
-            failed: false,
-            data: response,
-            received: last,
-            revision,
-          });
-        }
-      } catch {
-        if (!controller.signal.aborted)
-          setResult((old) => ({ ...old, failed: true, revision }));
-      } finally {
-        pending = false;
-      }
-    }
-    void load();
-    const timer = setInterval(load, 900000);
-    const resume = () => {
-      if (Date.now() - last >= 900000) void load();
-    };
-    document.addEventListener("visibilitychange", resume);
-    return () => {
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", resume);
-      controller.abort();
-    };
-  }, [revision, enabled]);
-  return { ...result, loading: result.revision !== revision };
-}
-export const hour = 3600000;
+import { hour, type Weather } from "../weather-status";
 export function Diagram({
   en,
   now,
@@ -89,13 +32,7 @@ export function Diagram({
   const [rainPick, setRainPick] = useState<number | null>(null);
   const l = (bn: string, eng: string) => (en ? eng : bn);
   const num = (v: number) => v.toLocaleString(en ? "en" : "bn");
-  const clock = (time: number) =>
-    new Date(time).toLocaleTimeString(en ? "en-GB" : "bn-BD", {
-      timeZone: "Asia/Dhaka",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-    });
+  const clock = (time: number) => dhakaTime(time, en);
   const sampleStart = Math.floor(sampleTime / 60000) * 60000 + 150 * 60000;
   const notice = data?.next_notice;
   const n = sample
