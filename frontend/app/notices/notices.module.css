@@ -1,16 +1,16 @@
 .page {
   display: grid;
-  gap: clamp(0.85rem, 2.5vw, 1.5rem);
+  gap: var(--card-gap);
   min-width: 0;
 }
 
 .page :global(.notice-overview) {
   min-width: 0;
   border: 1px solid var(--border-strong);
-  border-radius: clamp(1.05rem, 3vw, 1.65rem);
+  border-radius: var(--card-radius);
   background: linear-gradient(
     150deg,
-    color-mix(in srgb, var(--surface-solid) 92%, #ab75cc),
+    color-mix(in srgb, var(--surface-solid) 94%, var(--grid-accent)),
     var(--surface-solid) 66%
   );
   box-shadow: var(--shadow-sm);
@@ -24,12 +24,12 @@
   border-radius: 0;
   background: transparent;
   box-shadow: none;
-  padding: clamp(0.9rem, 3.5vw, 1.65rem);
+  padding: var(--card-inset);
 }
 
 .page :global(.notice-overview .ui-page-title) {
   color: var(--light-heading-violet, var(--text));
-  font-size: clamp(1.65rem, 4.8vw, 2.65rem);
+  font-size: var(--page-heading);
   line-height: 1.2;
 }
 
