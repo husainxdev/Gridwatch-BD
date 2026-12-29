@@ -1,0 +1,49 @@
+import { test, expect } from "@playwright/test";
+test.use({ serviceWorkers: "block" });
+
+test("late verified suggestions do not change the highlighted census village", async ({
+  page,
+}) => {
+  let release!: () => void;
+  const delayed = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/api/areas/suggest?**", async (route) => {
+    await delayed;
+    await route.fulfill({
+      json: {
+        items: [
+          {
+            area: {
+              id: "00000000-0000-4000-8000-000000000001",
+              kind: "ward",
+              name_en: "Test ward",
+              name_bn: "টেস্ট ওয়ার্ড",
+              aliases: [],
+            },
+          },
+        ],
+      },
+    });
+  });
+  await page.goto("/");
+  const input = page.locator("#area-search");
+  const village = page.getByRole("option").filter({ hasText: "Nachharatpur" });
+  try {
+    await input.fill("Nachharatpur");
+    await expect(village).toBeVisible();
+    await input.press("ArrowDown");
+    await expect(village).toHaveAttribute("aria-selected", "true");
+  } finally {
+    release();
+  }
+  await expect(page.locator("#matches [role=option]")).toHaveCount(2);
+  await expect(village).toHaveAttribute("aria-selected", "true");
+  await expect(input).toHaveAttribute(
+    "aria-activedescendant",
+    (await village.getAttribute("id")) ?? "",
+  );
+  await input.press("Enter");
+  await expect(page).toHaveURL(/\/villages\//);
+  await expect(page.locator("#village-name")).toHaveText("Nachharatpur");
+});
