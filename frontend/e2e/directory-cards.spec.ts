@@ -69,6 +69,7 @@ test("area cards fit each viewport and keep independent keyboard disclosures", a
   await page.goto("/areas");
   await expect(cards).toHaveCount(4);
   await page.evaluate(() => document.fonts.ready.then(() => true));
+  await expect(cards.first().locator(".explorer-path")).toHaveText("Sylhet");
   for (const width of [320, 768, 1280]) {
     await page.setViewportSize({ width, height: 950 });
     expect(
@@ -80,5 +81,28 @@ test("area cards fit each viewport and keep independent keyboard disclosures", a
       await page
         .locator(".explorer-cards")
         .screenshot({ path: "/tmp/gw-cards-dark.png", animations: "disabled" });
+  }
+});
+
+test("IME composition owns Escape and clearing text keeps active directory filters", async ({
+  page,
+}) => {
+  await page.goto("/areas?branch=portal&kind=district&search=Sylhet");
+  const input = page.locator("#directory-query");
+  await expect(page.locator(".explorer-card").first()).toBeVisible();
+  await input.focus();
+  await input.dispatchEvent("compositionstart");
+  await input.dispatchEvent("keydown", { key: "Escape", isComposing: true });
+  await input.dispatchEvent("compositionend");
+  await expect(input).toHaveValue("Sylhet");
+  for (const clear of ["escape", "button"]) {
+    await input.fill("Sylhet");
+    if (clear === "escape") await input.press("Escape");
+    else await page.locator(".explorer-clear").click();
+    await expect(input).toBeFocused();
+    await expect(input).toHaveValue("");
+    await expect(page.locator(".explorer-card")).toHaveCount(4);
+    await expect(page.locator(".explorer-kind select")).toHaveValue("district");
+    await expect(page).toHaveURL(/branch=portal&kind=district$/);
   }
 });

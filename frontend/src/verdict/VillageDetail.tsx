@@ -7,13 +7,20 @@ export function VillageDetail({
   upazila,
   union,
   source,
+  page,
 }: {
   name: string;
   upazila: string | null;
   union: string | null;
   source: string;
+  page: number | null;
 }) {
-  const { l } = useLabels();
+  const { l, num } = useLabels();
+  const hierarchy = [
+    [l("জেলা", "District"), l("সিলেট", "Sylhet")],
+    [l("উপজেলা", "Upazila"), upazila],
+    [l("ইউনিয়ন", "Union"), union],
+  ] as const;
   return (
     <section className="village-detail" aria-labelledby="village-name">
       <a
@@ -34,21 +41,13 @@ export function VillageDetail({
         <h1 id="village-name">{name}</h1>
       </header>
       <dl>
-        <div>
-          <dt>{l("জেলা", "District")}</dt>
-          <dd>{l("সিলেট", "Sylhet")}</dd>
-        </div>
-        {upazila && (
-          <div>
-            <dt>{l("উপজেলা", "Upazila")}</dt>
-            <dd>{upazila}</dd>
-          </div>
-        )}
-        {union && (
-          <div>
-            <dt>{l("ইউনিয়ন", "Union")}</dt>
-            <dd>{union}</dd>
-          </div>
+        {hierarchy.map(([label, value]) =>
+          value?.trim() ? (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ) : null,
         )}
       </dl>
       <div className="village-detail-status">
@@ -63,8 +62,16 @@ export function VillageDetail({
           )}
         </p>
       </div>
-      <a href={source} target="_blank" rel="noopener noreferrer">
-        {l("জনশুমারির মূল পাতা দেখুন", "View original census page")}
+      <a
+        href={page ? source + "#page=" + page : source}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <span>
+          {l("জনশুমারির মূল নথি", "Original census document")}
+          {page && l(" · পৃষ্ঠা ", " · Page ")}
+          {page && num(page)}
+        </span>
         <LuExternalLink aria-hidden="true" />
       </a>
     </section>
