@@ -14,7 +14,13 @@ test("Area search, alerts, theme, vote, refresh and map", async ({ page }) => {
   );
   await page.locator("#btn-pin").click();
   await page.locator("#btn-alert").click();
-  await page.locator(".switch-slider").first().click();
+  const restoration = page.getByRole("switch", {
+    name: "বিদ্যুৎ এলে জানান",
+    exact: true,
+  });
+  await expect(restoration).not.toBeChecked();
+  await restoration.click();
+  await expect(restoration).toBeChecked();
   await page.keyboard.press("Escape");
   await page.locator("#theme-toggle").click();
   await page.reload();
@@ -24,7 +30,7 @@ test("Area search, alerts, theme, vote, refresh and map", async ({ page }) => {
     "true",
   );
   await page.locator("#btn-alert").click();
-  await expect(page.getByRole("switch").first()).toBeChecked();
+  await expect(restoration).toBeChecked();
   await page.keyboard.press("Escape");
   const submission = page.waitForResponse(
     (r) =>
@@ -34,6 +40,8 @@ test("Area search, alerts, theme, vote, refresh and map", async ({ page }) => {
     .locator(".report-actions")
     .getByRole("button", { name: "বিদ্যুৎ আছে", exact: true })
     .click();
+  await expect(page.locator(".report-result")).toContainText("BST");
+  await page.getByRole("button", { name: "নিশ্চিত করে পাঠান" }).click();
   expect((await submission).ok()).toBeTruthy();
   await expect(page.locator(".report-result")).toContainText(
     "রিপোর্ট জমা হয়েছে",

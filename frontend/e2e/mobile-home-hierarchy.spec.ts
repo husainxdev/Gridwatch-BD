@@ -52,8 +52,12 @@ for (const width of [360, 375, 390, 430]) {
       const card = page.locator("#area-status-view");
       const report = card.locator(".report-actions > button");
       const utility = card.locator(".home-status-utilities > button");
-      await expect(card.locator(".verdict-live-badge")).toContainText(
-        "রিপোর্ট",
+      await expect(card.getByText("LIVE", { exact: true })).toHaveCount(0);
+      await expect(card.locator(".verdict-live-badge")).toHaveText(
+        "যাচাই হয়নি",
+      );
+      await expect(card.locator("[data-provenance]")).toContainText(
+        "রিপোর্ট ও নোটিশ যাচাই করা যায়নি",
       );
       await expect(card.locator(".verdict-sylhet-clock")).toBeVisible();
       await expect(card.locator(".verdict-bridge-silhouette")).toBeAttached();
@@ -97,9 +101,7 @@ for (const width of [360, 375, 390, 430]) {
       await expect(card).not.toHaveCSS("box-shadow", "none");
       await expect(card).toHaveCSS(
         "background-color",
-        theme === "dark"
-          ? "rgba(24, 18, 31, 0.94)"
-          : "rgba(255, 255, 255, 0.78)",
+        theme === "dark" ? "rgb(17, 36, 68)" : "rgb(255, 255, 255)",
       );
       await expect(card).not.toHaveCSS("border-top-color", "rgba(0, 0, 0, 0)");
       for (const button of await report.all()) {
@@ -215,4 +217,35 @@ test("live refresh still refetches data without submitting a report", async ({
   const before = noticeRequests;
   await page.locator("#area-status-view .btn-refresh").click();
   await expect.poll(() => noticeRequests).toBeGreaterThan(before);
+});
+
+test("district list and map lead to the same areas with keyboard access", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/");
+  const map = page.locator("#sylhet-neighborhood-map");
+  const toggle = map.locator("summary");
+  await toggle.focus();
+  await page.keyboard.press("Enter");
+  const links = map.locator("li a");
+  await expect(links).toHaveCount(14);
+  await page.keyboard.press("Tab");
+  await expect(links.first()).toBeFocused();
+  const destinations = await map
+    .locator("a[data-region]")
+    .evaluateAll((nodes) => nodes.map((n) => n.getAttribute("href")));
+  expect(
+    await links.evaluateAll((nodes) =>
+      nodes.map((n) => n.getAttribute("href")),
+    ),
+  ).toEqual(destinations);
+  expect(
+    await links.evaluateAll((nodes) =>
+      nodes.every((n) => n.getBoundingClientRect().height >= 44),
+    ),
+  ).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
 });

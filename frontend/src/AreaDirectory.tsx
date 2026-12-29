@@ -1,6 +1,6 @@
 "use client";
 
-import { useLanguage, usePlaceLabel, useTranslations } from "./language";
+import { usePlaceLabel, useTranslations } from "./language";
 import { formatNumber, uiLabel } from "./bangla";
 import {
   PageHeading,
@@ -22,10 +22,10 @@ import {
   LuLayers,
   LuCircleCheck,
 } from "./icons";
-import { api, ApiError, shortTime, type Page } from "./client";
+import { api, ApiError, type Page } from "./client";
 import { usePageRevision } from "./navigation";
 import { Link, useSearchParams } from "./navigation";
-import { usePolling } from "./polling";
+import { DirectoryCard } from "./components/DirectoryCard";
 
 export type DirectoryPlace = {
   id: string;
@@ -190,8 +190,18 @@ export function AreaDirectory() {
       ...(value.trim() ? { search: value.trim() } : {}),
     });
   }
+  function clearQuery() {
+    setQuery("");
+    setParams({
+      branch,
+      ...(kind ? { kind } : {}),
+      ...(parent ? { parent } : {}),
+    });
+    input.current?.focus();
+  }
   function submit(event: FormEvent) {
     event.preventDefault();
+    if (composing) return;
     setParams({
       branch,
       ...(query.trim() ? { search: query.trim() } : {}),
@@ -250,9 +260,10 @@ export function AreaDirectory() {
               onCompositionStart={() => setComposing(true)}
               onCompositionEnd={() => setComposing(false)}
               onKeyDown={(event) => {
-                if (event.key === "Escape") {
-                  searchFor("");
-                  input.current?.focus();
+                if (composing || event.nativeEvent.isComposing) return;
+                if (event.key === "Escape" && query) {
+                  event.preventDefault();
+                  clearQuery();
                 }
                 if (event.key === "ArrowDown" && !busy) {
                   event.preventDefault();
@@ -267,10 +278,7 @@ export function AreaDirectory() {
                 type="button"
                 className="explorer-clear"
                 aria-label={t("অনুসন্ধান মুছুন")}
-                onClick={() => {
-                  searchFor("");
-                  input.current?.focus();
-                }}
+                onClick={clearQuery}
               >
                 <LuX aria-hidden="true" />
               </button>
@@ -469,98 +477,17 @@ export function AreaDirectory() {
             ) : data?.items.length ? (
               <ul className="directory-results explorer-cards">
                 {data.items.map((place) => (
-                  <li className="explorer-card" key={place.id}>
-                    <div className="explorer-card-top">
-                      <span className="explorer-place-icon">
-                        <LuMapPin aria-hidden="true" />
-                      </span>
-                      <span
-                        className={`explorer-status ${place.branch === "census2022" ? "historical" : place.reportable ? "checked" : "pending"}`}
-                      >
-                        {place.branch === "census2022" ? (
-                          t("২০২২ সালের তালিকা")
-                        ) : place.reportable ? (
-                          <>
-                            <LuCircleCheck aria-hidden="true" />
-                            {t(" প্রশাসনিক পরিচয় যাচাইকৃত")}
-                          </>
-                        ) : (
-                          t("পরিচয় যাচাই বাকি")
-                        )}
-                      </span>
-                    </div>
-                    <h3>{name(place)}</h3>
-                    <span className="explorer-type">
-                      {t(labels[place.kind]) || uiLabel(place.kind, t)}
-                      {place.name_bn &&
-                      place.name_en &&
-                      place.name_bn !== place.name_en
-                        ? ` · ${place.name_en}`
-                        : ""}
-                    </span>
-                    <p className="explorer-path">
-                      {place.ancestors.map((node) => node.name).join(" › ") ||
-                        t("সিলেট বিভাগের তালিকা")}
-                    </p>
-                    {place.branch === "census2022" && (
-                      <p className="explorer-card-note">
-                        {t(
-                          "ঐতিহাসিক এলাকার পরিচয়; বর্তমান বিদ্যুৎ রিপোর্টের সঙ্গে যুক্ত নয়।",
-                        )}
-                      </p>
-                    )}
-                    <div className="explorer-card-actions">
-                      {place.children_count > 0 && (
-                        <Button
-                          className="btn-sm btn-outline"
-                          onClick={() => browse(place.id, place.branch)}
-                        >
-                          {t("উপ-এলাকা (")}
-                          {number(place.children_count)})
-                          <LuArrowRight aria-hidden="true" />
-                        </Button>
-                      )}
-                      {place.reportable && place.location_id && (
-                        <Link
-                          className="explorer-power-link"
-                          to={`/?location_id=${place.location_id}`}
-                        >
-                          {t("বিদ্যুৎ তথ্য দেখুন")}
-                          <LuArrowRight aria-hidden="true" />
-                        </Link>
-                      )}
-                    </div>
-                    <details className="explorer-source">
-                      <summary>{t("পরিচয় ও মূল উৎস")}</summary>
-                      <p>
-                        {place.branch === "census2022"
-                          ? t(
-                              "জনশুমারি ২০২২ · উৎস নথির পৃষ্ঠা {0}। প্রতিটি পৃষ্ঠার সঙ্গে মিল পুনরায় যাচাই করা হয়নি।",
-                              place.pdf_page_claimed,
-                            )
-                          : place.reportable
-                            ? t(
-                                "এই নাম সরকারি উৎসের সঙ্গে মিলেছে। প্রশাসনিক পরিচয় থেকে বিদ্যুৎ সরবরাহের সীমানা নির্ধারণ করা হয় না।",
-                              )
-                            : t(
-                                "মূল তালিকায় এই নাম আছে; বর্তমান প্রশাসনিক পরিচয় যাচাই বাকি থাকায় রিপোর্ট দেওয়া যাবে না।",
-                              )}
-                      </p>
-                      <a
-                        href={place.source_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {place.branch === "census2022"
-                          ? t("জনশুমারির মূল নথি")
-                          : t("সরকারি উৎস খুলুন")}
-                        <LuExternalLink aria-hidden="true" />
-                      </a>
-                    </details>
-                    {place.reportable && place.location_id && (
-                      <FeederDetails locationId={place.location_id} />
-                    )}
-                  </li>
+                  <DirectoryCard
+                    key={place.id}
+                    place={place}
+                    title={name(place)}
+                    typeLabel={
+                      labels[place.kind]
+                        ? t(labels[place.kind])
+                        : uiLabel(place.kind, t)
+                    }
+                    browse={browse}
+                  />
                 ))}
               </ul>
             ) : (
@@ -684,84 +611,5 @@ export function AreaDirectory() {
         </details>
       )}
     </div>
-  );
-}
-
-type ReviewedFeeder = {
-  id: string;
-  feeder_name: string;
-  office_name: string;
-  coverage_description: string;
-  source_url: string;
-  verified_at: string;
-};
-
-function FeederDetails({ locationId }: { locationId: string }) {
-  const { locale } = useLanguage();
-  const copy = (bn: string, en: string) => (locale === "bn" ? bn : en);
-  const [open, setOpen] = useState(false);
-  const feeders = usePolling<ReviewedFeeder[]>(
-    open ? `/api/locations/${encodeURIComponent(locationId)}/feeders` : null,
-    "public",
-  );
-  return (
-    <details
-      className="explorer-source"
-      onToggle={(event) => setOpen(event.currentTarget.open)}
-    >
-      <summary>{copy("ফিডারের তথ্য", "Feeder information")}</summary>
-      {open && (
-        <>
-          {feeders.loading ? (
-            <p role="status">
-              {copy("ফিডারের তথ্য খোঁজা হচ্ছে…", "Loading feeders…")}
-            </p>
-          ) : feeders.error || feeders.stale ? (
-            <>
-              <p role="status">
-                {copy(
-                  "ফিডারের তথ্য যাচাই করা যায়নি।",
-                  "Feeder information could not be checked.",
-                )}
-              </p>
-              <Button
-                type="button"
-                className="btn-sm btn-outline"
-                onClick={() => void feeders.refresh()}
-              >
-                {copy("আবার চেষ্টা করুন", "Retry")}
-              </Button>
-            </>
-          ) : feeders.data?.length ? (
-            <ul>
-              {feeders.data.map((feeder) => (
-                <li key={feeder.id}>
-                  <strong>{feeder.feeder_name}</strong>
-                  <p>
-                    {feeder.office_name} · {feeder.coverage_description}
-                  </p>
-                  <p>
-                    {copy("যাচাই হয়েছে", "Reviewed")} ·{" "}
-                    <time dateTime={feeder.verified_at}>
-                      {shortTime(feeder.verified_at)}
-                    </time>
-                  </p>
-                  <a href={feeder.source_url} target="_blank" rel="noreferrer">
-                    {copy("মূল উৎস", "Original source")}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p>
-              {copy(
-                "ফিডার যাচাই বাকি। ওয়ার্ডের নাম দিয়ে ফিডার ধরে নেওয়া যায় না।",
-                "Feeder verification is pending. A ward name alone does not identify its feeder.",
-              )}
-            </p>
-          )}
-        </>
-      )}
-    </details>
   );
 }

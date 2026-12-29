@@ -215,3 +215,52 @@ test.describe("375px mobile", () => {
     await expectCalendarFile(download);
   });
 });
+
+for (const minutes of [15, 30])
+  test("opt-in calendar alarm " + minutes, async ({ page, baseURL }) => {
+    const { card } = await loadNotice(page, baseURL!, "eligible");
+    await card.getByLabel("Calendar reminder").selectOption(String(minutes));
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      card.getByRole("button", { name: buttonName }).click(),
+    ]);
+    const content = await readFile(await download.path(), "utf8");
+    expect(content).toContain(
+      "BEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:-PT" + minutes + "M\r\n",
+    );
+    expect(content).toContain("URL:" + sourceUrl);
+  });
+
+test("an empty issuer filter can be cleared without losing the selected area", async ({
+  page,
+  baseURL,
+}) => {
+  const { card } = await loadNotice(page, baseURL!, "eligible");
+  await page.route("**/api/notices?**", (route) => {
+    const params = new URL(route.request().url()).searchParams;
+    if (!params.has("office")) return route.fallback();
+    return route.fulfill({
+      json: {
+        items: [],
+        page: 1,
+        page_size: 10,
+        total: 0,
+        source_status: {
+          state: "no_notices",
+          checked_at: instant,
+          last_successful_check_at: instant,
+        },
+      },
+    });
+  });
+  const office = page.getByLabel("Issuer / office");
+  await office.selectOption("Fictional utility");
+  await page
+    .getByRole("button", { name: "View all notices", exact: true })
+    .click();
+  await expect(office).toHaveValue("");
+  await expect(card).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(areaId));
+  if (process.env.GW5_CAPTURE)
+    await page.screenshot({ path: "/tmp/gw5-notice.png" });
+});

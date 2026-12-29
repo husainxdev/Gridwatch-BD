@@ -30,17 +30,30 @@ test("guest report retries are idempotent and rapid taps send only one request",
     button.click();
     button.click();
   });
+  const confirm = card.getByRole("button", { name: "নিশ্চিত করে পাঠান" });
+  await expect(confirm).toBeVisible();
+  expect(requests).toHaveLength(0);
+  await card.getByRole("button", { name: "বাতিল" }).click();
+  expect(requests).toHaveLength(0);
+  await off.click();
+  await confirm.evaluate((button: HTMLButtonElement) => {
+    button.click();
+    button.click();
+  });
   await expect(card.getByRole("status")).toBeVisible();
   expect(requests).toHaveLength(1);
   await off.click();
+  await confirm.click();
   await expect(card.getByText("রিপোর্ট জমা হয়েছে")).toBeVisible();
   expect(requests).toHaveLength(2);
   expect(requests[0]).toBe(requests[1]);
   await off.click();
+  await confirm.click();
   await expect(card.getByRole("status")).toContainText(
     "আপনি ইতিমধ্যে রিপোর্ট করেছেন",
   );
   await on.click();
+  await confirm.click();
   await expect(card.getByText("রিপোর্ট জমা হয়েছে")).toBeVisible();
 });
 
@@ -62,6 +75,33 @@ test("signed-in home reports use the personal endpoint", async ({ page }) => {
       r.request().method() === "POST",
   );
   await card.getByRole("button", { name: "বিদ্যুৎ নেই", exact: true }).click();
+  await card.getByRole("button", { name: "নিশ্চিত করে পাঠান" }).click();
   expect((await response).status()).toBe(201);
   await expect(card.getByText("রিপোর্ট জমা হয়েছে")).toBeVisible();
+});
+
+test("changing area and coming back discards an unconfirmed report", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await selectReportArea(page);
+  const card = page.locator(".report-actions");
+  await card.locator('[data-report="off"]').click();
+  const confirm = card.getByRole("button", { name: "নিশ্চিত করে পাঠান" });
+  await expect(confirm).toBeVisible();
+  for (const width of [320, 768, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    const preview = card.locator(".report-preview");
+    expect(
+      await preview.evaluate((el) => el.scrollWidth <= el.clientWidth),
+    ).toBe(true);
+    for (const button of await preview.getByRole("button").all())
+      expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    if (process.env.GW5_CAPTURE)
+      await card.screenshot({ path: "/tmp/gw5-report-" + width + ".png" });
+  }
+  await page.locator(".area-pill").first().click();
+  await expect(confirm).toHaveCount(0);
+  await selectReportArea(page);
+  await expect(confirm).toHaveCount(0);
 });

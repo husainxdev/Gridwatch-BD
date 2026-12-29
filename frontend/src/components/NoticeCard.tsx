@@ -3,6 +3,7 @@
 import { useLanguage, usePlaceLabel, useTranslations } from "../language";
 
 import { useId, useState, type FormEvent } from "react";
+import { LuMessageCircle } from "react-icons/lu";
 import { api, shortTime } from "../client";
 import type { Notice } from "../evidence-types";
 import { LuCalendar, LuClock, LuMapPin } from "../icons";
@@ -20,9 +21,32 @@ export function NoticeCard({
   feedback?: boolean;
   calendarEligible?: boolean;
 }) {
+  const { locale } = useLanguage();
+  const en = locale === "en";
   const placeLabel = usePlaceLabel();
   const t = useTranslations();
   const schedule = notice.schedule;
+  const areaSummary = schedule
+    ? schedule.coverage.length
+      ? schedule.coverage.map((item) => placeLabel(item.name_bn)).join(" / ")
+      : placeLabel(schedule.location_name)
+    : "";
+  const timeSummary = schedule
+    ? `${shortTime(schedule.starts_at)} — ${shortTime(schedule.ends_at)}`
+    : "";
+  const waText = [
+    schedule?.status === "cancelled"
+      ? en
+        ? "Cancelled schedule"
+        : "বাতিল সময়সূচি"
+      : "",
+    `GridWatch BD — ${notice.title}`,
+    areaSummary ? `${en ? "Area" : "এলাকা"}: ${areaSummary}` : "",
+    timeSummary ? `${en ? "Time" : "সময়"}: ${timeSummary}` : "",
+    notice.source_url || "https://gridwatch-bd.vercel.app/notices",
+  ]
+    .filter(Boolean)
+    .join("\n");
   return (
     <Card title={notice.title} className="notice-result-card">
       {schedule && (
@@ -59,7 +83,10 @@ export function NoticeCard({
           </p>
           {!!schedule.history?.length && (
             <details>
-              <summary>{t("পরিবর্তনের ইতিহাস")}</summary>
+              <summary>
+                {t("পরিবর্তনের ইতিহাস")} (
+                {schedule.history.length.toLocaleString(locale)})
+              </summary>
               <ul>
                 {schedule.history.map((change, index) => (
                   <li key={`${change.changed_at}-${index}`}>
@@ -73,6 +100,19 @@ export function NoticeCard({
                       }[change.change_type],
                     )}{" "}
                     · {shortTime(change.changed_at)}
+                    {change.change_type === "cancelled" &&
+                      change.previous_starts_at &&
+                      !change.new_starts_at && (
+                        <p>
+                          {locale === "en" ? "Cancelled window" : "বাতিল সময়"}{" "}
+                          ·{" "}
+                          <del>
+                            {shortTime(change.previous_starts_at)}
+                            {change.previous_ends_at &&
+                              " — " + shortTime(change.previous_ends_at)}
+                          </del>
+                        </p>
+                      )}
                     {change.previous_starts_at && change.new_starts_at && (
                       <p>
                         {t("শুরুর সময়")} ·{" "}
@@ -96,6 +136,17 @@ export function NoticeCard({
       )}
       {notice.body && <p>{notice.body}</p>}
       <NoticeProvenance notice={notice} linkLabel={t("মূল নোটিশ খুলুন")} />
+      <div className="inline-actions notice-card-share">
+        <a
+          className="verdict-whatsapp-link"
+          href={`https://wa.me/?text=${encodeURIComponent(waText)}`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          <LuMessageCircle size={15} aria-hidden="true" />
+          {en ? "Share on WhatsApp" : "হোয়াটসঅ্যাপে শেয়ার করুন"}
+        </a>
+      </div>
       {calendarEligible && <NoticeCalendar notice={notice} />}
       {feedback && <NoticeFeedback id={notice.id} />}
     </Card>
@@ -106,11 +157,12 @@ function NoticeCalendar({ notice }: { notice: Notice }) {
   const { locale } = useLanguage();
   const en = locale === "en";
   const hint = useId();
+  const [lead, setLead] = useState<0 | 15 | 30>(0);
   const [failed, setFailed] = useState(false);
   if (!buildNoticeCalendar(notice, Date.now(), locale) && !failed) return null;
 
   function download() {
-    const file = buildNoticeCalendar(notice, Date.now(), locale);
+    const file = buildNoticeCalendar(notice, Date.now(), locale, lead);
     if (!file || !navigator.onLine) {
       setFailed(true);
       return;
@@ -139,6 +191,33 @@ function NoticeCalendar({ notice }: { notice: Notice }) {
 
   return (
     <div>
+      <label className="gw-reminder">
+        {en ? "Calendar reminder" : "ক্যালেন্ডার রিমাইন্ডার"}
+        <select
+          value={lead}
+          onChange={(e) => setLead(Number(e.target.value) as 0 | 15 | 30)}
+        >
+          <option value="0">{en ? "Off" : "বন্ধ"}</option>
+          {([15, 30] as const).map((m) => (
+            <option
+              key={m}
+              value={m}
+              disabled={!buildNoticeCalendar(notice, Date.now(), locale, m)}
+            >
+              {en
+                ? m + " minutes before"
+                : m.toLocaleString("bn") + " মিনিট আগে"}
+            </option>
+          ))}
+        </select>
+      </label>
+      {lead > 0 && (
+        <small>
+          {en
+            ? "Import the file into a calendar that supports alerts. If the reminder time has passed, choose a shorter interval."
+            : "ফাইলটি অ্যালার্ট সমর্থিত ক্যালেন্ডারে যোগ করুন। সময় পেরিয়ে গেলে ছোট ব্যবধান বেছে নিন।"}
+        </small>
+      )}
       <Button
         className="btn-outline"
         type="button"

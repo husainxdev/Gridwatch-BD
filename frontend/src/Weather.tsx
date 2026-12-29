@@ -1,20 +1,28 @@
 "use client";
-import { useState } from "react";
+import { bst } from "./verdict/status-summary";
+import { forecastWindow, weatherStatus } from "./weather-status";
+import { useEffect, useState } from "react";
 import { LuCloudRain, LuCloudLightning, LuExternalLink } from "react-icons/lu";
 import { usePageRevision } from "./navigation";
 import { useLabels } from "./verdict/Controls";
-import { hour, useWeatherForecast } from "./verdict/Diagram";
+import { useWeatherForecast } from "./useWeatherForecast";
 import { Button, PageBanner, PageHeading, Surface } from "./components/ui";
 
 export default function Weather() {
   const { en, l, num } = useLabels();
   const [retry, setRetry] = useState(0);
   const revision = usePageRevision();
-  const { data, loading, received } = useWeatherForecast(revision + retry);
-  const start = Math.floor(received / hour) * hour;
-  const rows = data.filter(
-    (item) => item.time >= start && item.time < start + 24 * hour,
+  const { data, loading, received, failed } = useWeatherForecast(
+    revision + retry,
   );
+  const [now, setNow] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 15000);
+    return () => clearInterval(timer);
+  }, []);
+  const clock = Math.max(received, now);
+  const stale = weatherStatus(received, failed, clock) === "stale";
+  const rows = forecastWindow(data, clock, 24);
   const time = new Intl.DateTimeFormat(en ? "en-GB" : "bn-BD", {
     timeZone: "Asia/Dhaka",
     weekday: "short",
@@ -45,7 +53,24 @@ export default function Weather() {
         </div>
       </PageBanner>
       <Surface className="panel" aria-busy={loading}>
-        {loading ? (
+        {!!received && (
+          <p role="status">
+            {l("শেষ যাচাই", "Last checked")} ·{" "}
+            {bst(new Date(received).toISOString(), en)}{" "}
+            {stale && rows.length > 0 && (
+              <>
+                {l("পুরোনো তথ্য", "Stale")}{" "}
+                <Button
+                  disabled={loading}
+                  onClick={() => setRetry((v) => v + 1)}
+                >
+                  {l("আবার চেষ্টা করুন", "Retry")}
+                </Button>
+              </>
+            )}
+          </p>
+        )}
+        {loading && !rows.length ? (
           <p role="status">{l("পূর্বাভাস আসছে…", "Loading forecast…")}</p>
         ) : !rows.length ? (
           <div role="status" className="inline-actions">
@@ -56,7 +81,12 @@ export default function Weather() {
           </div>
         ) : (
           <table className="forecast">
-            <caption>{l("বাংলাদেশ সময়", "Bangladesh time")}</caption>
+            <caption>
+              {l(
+                "ঘণ্টা শেষের সময় · বাংলাদেশ সময়",
+                "Hour ending · Bangladesh time",
+              )}
+            </caption>
             <thead>
               <tr>
                 <th scope="col">{l("সময়", "Time")}</th>
@@ -88,7 +118,9 @@ export default function Weather() {
                     )}
                   </td>
                   <td>
-                    {row.storm ? (
+                    {row.storm === null ? (
+                      l("তথ্য নেই", "Unknown")
+                    ) : row.storm ? (
                       <span className="badge badge-warning">
                         <LuCloudLightning aria-hidden />
                         {l("সম্ভাবনা আছে", "Forecast")}

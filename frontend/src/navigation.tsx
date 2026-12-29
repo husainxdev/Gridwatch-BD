@@ -28,9 +28,14 @@ export function NavLink({
   ...props
 }: LinkProps & { end?: boolean }) {
   const pathname = usePathname();
-  const active = end
-    ? pathname === to
-    : pathname === to || pathname.startsWith(to + "/");
+  const search = useNextSearchParams();
+  const [target, query] = to.split("?");
+  // Service sections are separate destinations. Area and filter parameters
+  // only change the content of a destination.
+  const section = new URLSearchParams(query).get("section");
+  const active =
+    (pathname === target || (!end && pathname.startsWith(target + "/"))) &&
+    (!section || section === search.get("section"));
   return (
     <Link
       to={to}
@@ -113,6 +118,8 @@ const returnRoutes = new Set([
   "/privacy",
   "/areas",
   "/tools",
+  "/services",
+  "/weather",
 ]);
 export function safeReturnPath(value: string | null): string {
   if (

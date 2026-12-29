@@ -1,3 +1,4 @@
+import { requestJson, RequestTimeout } from "./json-request";
 import { documentLocale, translate } from "./locale";
 import { displayDigits, apiErrorLabel } from "./bangla";
 
@@ -302,32 +303,20 @@ export async function api<T>(
       if (["POST", "PUT", "DELETE", "PATCH"].includes(method))
         headers.set("X-CSRF-Token", csrf());
 
-      const timeoutController = new AbortController();
-      let timedOut = false;
-      const onCallerAbort = () => timeoutController.abort();
-      if (callerSignal) {
-        if (callerSignal.aborted) timeoutController.abort();
-        else
-          callerSignal.addEventListener("abort", onCallerAbort, { once: true });
-      }
-      const timeoutId = setTimeout(() => {
-        timedOut = true;
-        timeoutController.abort();
-      }, perAttemptTimeoutMs);
-
       let response: Response;
+      let body: unknown;
       try {
-        response = await fetch(base + path, {
-          ...fetchInit,
-          method,
-          signal: timeoutController.signal,
-          headers,
-          credentials: "same-origin",
-        });
+        ({ response, data: body } = await requestJson(
+          base + path,
+          {
+            ...fetchInit,
+            method,
+            headers,
+            credentials: "same-origin",
+          },
+          perAttemptTimeoutMs,
+        ));
       } catch (error) {
-        clearTimeout(timeoutId);
-        callerSignal?.removeEventListener("abort", onCallerAbort);
-
         if (callerSignal?.aborted) {
           settled = true;
           clearTimeout(wakingTimer);
@@ -354,18 +343,22 @@ export async function api<T>(
           continue;
         }
 
-        if (timedOut) {
+        if (error instanceof RequestTimeout) {
           return finishWithError(
             new ApiError(apiErrorLabel(504, ""), 504, "error_timeout"),
           );
         }
 
-        return finishWithError(
-          new ApiError(apiErrorLabel(502, ""), 502, "error_server"),
-        );
-      } finally {
-        clearTimeout(timeoutId);
-        callerSignal?.removeEventListener("abort", onCallerAbort);
+        if (
+          isIdempotentGet &&
+          (error instanceof SyntaxError || error instanceof TypeError)
+        ) {
+          return finishWithError(
+            new ApiError(apiErrorLabel(502, ""), 502, "error_server"),
+          );
+        }
+
+        throw error;
       }
 
       if (
@@ -420,7 +413,7 @@ export async function api<T>(
 
         let detail = "অনুরোধটি সম্পন্ন করা যায়নি।";
         try {
-          const data = await response.json();
+          const data = body as { fields?: unknown; detail?: unknown };
           detail = Array.isArray(data.fields)
             ? data.fields
                 .map(
@@ -463,7 +456,7 @@ export async function api<T>(
       settled = true;
       clearTimeout(wakingTimer);
       onPhaseChange?.("success");
-      return response.status === 204 ? (undefined as T) : await response.json();
+      return response.status === 204 ? (undefined as T) : (body as T);
     }
 
     return finishWithError(

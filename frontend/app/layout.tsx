@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { translate } from "../src/locale";
 import {
   defaultRobots,
@@ -19,6 +19,14 @@ import "../src/footer-polish.css";
 import "../src/hero-polish.css";
 import "../src/light-backdrop.css";
 import "../src/mobile-home.css";
+import "../src/area-first.css";
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#1854c9" },
+    { media: "(prefers-color-scheme: dark)", color: "#09152c" },
+  ],
+};
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getSiteLocale();
@@ -40,6 +48,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     metadataBase: new URL(siteOrigin),
+    applicationName: "GridWatch BD",
+    icons: { apple: "/app-icon-192.png" },
     title,
     description,
     robots: defaultRobots,

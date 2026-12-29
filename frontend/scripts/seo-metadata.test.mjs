@@ -43,6 +43,9 @@ test("sitemap.ts publishes canonical https://gridwatch-bd.vercel.app URLs withou
   const siteMetadata = { siteOrigin: "https://gridwatch-bd.vercel.app" };
   const { default: sitemap } = loadTsModule("../app/sitemap.ts", {
     "./site-metadata": siteMetadata,
+    "./nearby-evidence/sylhet-village-index.json": {
+      list: [["bbs22:91-60-784-525-268"]],
+    },
   });
 
   const entries = sitemap();

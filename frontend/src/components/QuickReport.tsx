@@ -17,7 +17,12 @@ import { SkeletonLine } from "./Skeleton";
 import { AreaControl } from "./AreaControl";
 import { useCommunityFreshness } from "./LiveAreaStatus";
 
-type ReportKind = "power_off" | "power_back" | "still_off" | "fluctuating";
+import {
+  preview,
+  correction,
+  type PreviewKind as ReportKind,
+} from "../report-preview";
+import { bst } from "../verdict/status-summary";
 
 type Pulse = { recent: CommunitySummary; without_power_by_interval: number[] };
 
@@ -135,6 +140,7 @@ function ReportPanel({
         : crypto.randomUUID();
     pending.current = { key, area: area.id, kind };
     inFlight.current = true;
+    setDraft(null);
     setBusy(action);
     setLocalReport("");
     setReceipt(null);
@@ -182,11 +188,52 @@ function ReportPanel({
   const pulseFresh = useCommunityFreshness(recent, pulse.stale);
   const buckets = pulse.data?.without_power_by_interval ?? [];
 
+  const [draft, setDraft] = useState<ReturnType<typeof preview> | null>(null);
+  // Discard area-specific UI without dropping an in-flight retry key.
+  useEffect(() => {
+    setDraft(null);
+    setError("");
+    setLocalReport("");
+    setReceipt(null);
+  }, [area?.id]);
+  function stage(kind: ReportKind) {
+    if (!area) return;
+    setError("");
+    setLocalReport("");
+    setDraft(preview(area.id, kind, Date.now()));
+  }
   if (inline) {
     const fluctuating = heroStatus === "on";
     const disabled = loading || checking || busy !== null;
+    const en = locale === "en";
+    const current = receipt?.location_id === area?.id ? receipt : null;
+    const opposite = current && correction(current.kind);
+    function confirmDraft() {
+      if (!area || !draft || draft.area !== area.id || disabled) return;
+      setDraft(null);
+      if (draft.kind !== "fluctuating") {
+        void send(draft.kind);
+        return;
+      }
+      setReceipt(null);
+      setError("");
+      try {
+        localStorage.setItem("gridwatch-fluctuation:" + area.id, draft.time);
+        setLocalReport(
+          locale === "bn"
+            ? "ওঠানামার তথ্য এই ডিভাইসে রাখা হয়েছে। কমিউনিটির ভোট অপরিবর্তিত।"
+            : "Fluctuation recorded on this device. Community votes are unchanged.",
+        );
+      } catch {
+        setError(
+          locale === "bn"
+            ? "এই ডিভাইসে তথ্য রাখা যায়নি।"
+            : "Could not save on this device.",
+        );
+      }
+    }
     const feedback =
-      error || localReport || (receipt && t("রিপোর্ট জমা হয়েছে"));
+      error || localReport || (current && t("রিপোর্ট জমা হয়েছে"));
     return (
       <>
         {(
@@ -204,7 +251,7 @@ function ReportPanel({
             onClick={(e) => {
               if (onChooseConnection) return onChooseConnection();
               if (!area) return open(e.currentTarget);
-              void send(kind);
+              stage(kind);
             }}
           >
             <Icon size={19} aria-hidden />
@@ -220,28 +267,10 @@ function ReportPanel({
             if (onChooseConnection) return onChooseConnection();
             if (!area) return open(e.currentTarget);
             if (!fluctuating) {
-              void send(user ? "still_off" : "power_off", "still_off");
+              stage(user ? "still_off" : "power_off");
               return;
             }
-            setReceipt(null);
-            setError("");
-            try {
-              localStorage.setItem(
-                "gridwatch-fluctuation:" + area.id,
-                new Date().toISOString(),
-              );
-              setLocalReport(
-                locale === "bn"
-                  ? "ওঠানামার তথ্য এই ডিভাইসে রাখা হয়েছে। কমিউনিটির ভোট অপরিবর্তিত।"
-                  : "Fluctuation recorded on this device. Community votes are unchanged.",
-              );
-            } catch {
-              setError(
-                locale === "bn"
-                  ? "এই ডিভাইসে তথ্য রাখা যায়নি।"
-                  : "Could not save on this device.",
-              );
-            }
+            stage("fluctuating");
           }}
         >
           {fluctuating ? (
@@ -259,14 +288,66 @@ function ReportPanel({
                 ? "এখনো আসেনি"
                 : "Still out"}
         </button>
-        {feedback && (
+        {area && draft?.area === area.id && (
+          <div className="report-result report-preview">
+            <p role="status">
+              {placeLabel(area.name_bn, area.name_en)} ·{" "}
+              {t(
+                {
+                  power_back: "বিদ্যুৎ আছে",
+                  power_off: "বিদ্যুৎ নেই",
+                  still_off: "এখনো আসেনি",
+                  fluctuating: "বারবার যাচ্ছে-আসছে",
+                }[draft.kind],
+              )}{" "}
+              · {en ? "Preview time" : "প্রিভিউ সময়"} {bst(draft.time, en)}
+            </p>
+            <button
+              className="report-confirm"
+              type="button"
+              disabled={disabled}
+              onClick={confirmDraft}
+            >
+              {draft.kind === "fluctuating"
+                ? en
+                  ? "Save on device"
+                  : "ডিভাইসে রাখুন"
+                : en
+                  ? "Confirm & send"
+                  : "নিশ্চিত করে পাঠান"}
+            </button>
+            <button type="button" onClick={() => setDraft(null)}>
+              {en ? "Cancel" : "বাতিল"}
+            </button>
+          </div>
+        )}
+        {feedback && !draft && (
           <p className="report-result" role="status">
-            {feedback}
+            {feedback}{" "}
+            {current && (
+              <>
+                {bst(current.observed_at, en)}{" "}
+                {opposite && (
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => stage(opposite)}
+                  >
+                    {en
+                      ? "Correct with a new report"
+                      : "নতুন রিপোর্ট দিয়ে সংশোধন"}
+                  </button>
+                )}
+              </>
+            )}
           </p>
         )}
       </>
     );
   }
+  const fix =
+    receipt && receipt.location_id === area?.id && correction(receipt.kind);
+  const en = locale === "en";
   return (
     <Card
       title={t("নিজের সংযোগের অবস্থা জানান")}
@@ -374,7 +455,7 @@ function ReportPanel({
               {t("বিদ্যুৎ অফিসে যোগাযোগ")}
             </a>
             <div className="report-feedback" role="status" aria-live="polite">
-              {receipt ? (
+              {receipt && receipt.location_id === area.id ? (
                 <>
                   <p>{t("ধন্যবাদ, আপনার সংযোগের রিপোর্ট জমা হয়েছে।")}</p>
                   <p>
@@ -387,6 +468,35 @@ function ReportPanel({
                       shortTime(receipt.observed_at),
                     )}
                   </p>
+                  {fix &&
+                    (draft?.area === area.id && draft.kind === fix ? (
+                      <div>
+                        <p>
+                          {placeLabel(area.name_bn, area.name_en)} ·{" "}
+                          {t(
+                            fix === "power_back"
+                              ? "বিদ্যুৎ আছে"
+                              : "বিদ্যুৎ নেই",
+                          )}{" "}
+                          · {bst(draft.time, en)}
+                        </p>
+                        <p>
+                          {en
+                            ? "Sends a new report and keeps the original."
+                            : "আগেরটি রেখে নতুন রিপোর্ট পাঠানো হবে।"}
+                        </p>
+                        <Button type="button" onClick={() => void send(fix)}>
+                          {en ? "Confirm & send" : "নিশ্চিত করে পাঠান"}
+                        </Button>
+                        <Button type="button" onClick={() => setDraft(null)}>
+                          {en ? "Cancel" : "বাতিল"}
+                        </Button>
+                      </div>
+                    ) : (
+                      <Button type="button" onClick={() => stage(fix)}>
+                        {en ? "Correct report" : "রিপোর্ট সংশোধন"}
+                      </Button>
+                    ))}
                 </>
               ) : busy ? (
                 t("রিপোর্ট জমা হচ্ছে…")
