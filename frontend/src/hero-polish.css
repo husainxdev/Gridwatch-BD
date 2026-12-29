@@ -2086,57 +2086,24 @@
 
 /* Shared top navigation: keep the current page distinct from a hovered link. */
 #gw .site-menu-popup {
-  --menu-glass-base: rgb(250 253 255 / 0.94);
-  --menu-glass-glow: rgb(226 238 254 / 0.72);
-  --menu-glass-edge: rgb(93 127 157 / 0.25);
-  --menu-glass-hover: var(--hero-area-hover);
-  --menu-glass-hover-ink: var(--hero-area-hover-ink);
-  --menu-glass-hover-edge: var(--hero-area-hover-edge);
-  --menu-glass-selected: rgb(225 218 250 / 0.92);
-  --menu-glass-ink: #233c56;
-  --menu-glass-focus: #607db0;
-  background:
-    linear-gradient(150deg, var(--menu-glass-glow), transparent 65%),
-    var(--menu-glass-base);
-  border-color: var(--menu-glass-edge);
-  box-shadow: 0 12px 34px rgb(36 58 86 / 0.16);
-  backdrop-filter: blur(14px) saturate(125%);
-}
-#gw[data-theme="dark"] .site-menu-popup {
-  --menu-glass-base: rgb(19 28 44 / 0.96);
-  --menu-glass-glow: rgb(52 62 104 / 0.56);
-  --menu-glass-edge: rgb(159 171 214 / 0.26);
-  --menu-glass-hover: linear-gradient(112deg, #392c57, #514070);
-  --menu-glass-hover-ink: #f5edff;
-  --menu-glass-hover-edge: #876bad;
-  --menu-glass-selected: rgb(72 58 115 / 0.9);
-  --menu-glass-ink: #eef4ff;
-  --menu-glass-focus: #a6bdf1;
+  background: var(--grid-card);
+  border-color: var(--grid-line);
+  box-shadow: 0 12px 34px rgb(16 40 82 / 0.16);
 }
 #gw .site-menu-popup nav a {
-  color: var(--menu-glass-ink);
   border: 1px solid transparent;
   transition:
     background-color 0.17s ease,
     border-color 0.17s ease;
 }
-#gw .site-menu-popup nav a[aria-current="page"] {
-  background-color: var(--menu-glass-selected);
-  border-color: var(--menu-glass-edge);
-  font-weight: 800;
-}
-#gw .site-menu-popup :is(nav a, .site-menu-more summary):focus-visible {
-  outline: 2px solid var(--menu-glass-focus);
+#gw .site-menu-popup :is(a, .site-menu-more summary):focus-visible {
+  outline: 2px solid var(--grid-accent);
   outline-offset: 1px;
 }
 @media (hover: hover) {
-  #gw
-    .site-menu-popup
-    :is(nav a:not([aria-current="page"]), .site-menu-more summary):hover {
-    color: var(--menu-glass-hover-ink);
-    background: var(--menu-glass-hover);
-    border-color: var(--menu-glass-hover-edge);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.17);
+  #gw .site-menu-popup .site-menu-more summary:hover {
+    background: var(--grid-tint);
+    color: var(--grid-ink);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2332,10 +2299,6 @@
 :root[data-theme="dark"] #gw main .hero-card .hero-weather,
 :root[data-theme="dark"] #gw main :is(.panel, .card-surface) {
   background: var(--night-panel-deep);
-}
-:root[data-theme="dark"] #gw .site-menu-popup {
-  --menu-glass-base: rgb(16 9 20 / 0.98);
-  --menu-glass-glow: rgb(53 28 68 / 0.15);
 }
 
 /* Keep the directory, district map, and decorative motion in the night palette. */

@@ -29,3 +29,13 @@ Baseline commit `3fea384`. Six existing dashboard cases passed before refactorin
 - [x] Reuse the two Dhaka timestamp formatters and the day formatter across renders. On local Node 24, the median for 1,000 calls to `bst` across five runs changed from 235 ms to 2.54 ms with two alternating timestamps and locales. This measures only formatter work. Whole-page speed remains unmeasured.
 
 Local production build, TypeScript, formatting, 40 Node tests and 36 focused browser cases passed. External feeds were blocked. No live data or production writes were used.
+
+## Batch 3 — header, footer and navigation
+
+At baseline 5364424, two new browser checks reproduced missing active navigation for reports with a guest area and an open menu after keyboard focus left it.
+
+- [x] Share area-aware links across the header, mobile dock, menu and extracted SiteFooter. Distinguish service sections when marking the current link.
+- [x] Close the popup when focus moves outside and preserve Escape focus restoration. Use shared theme colors and 44px minimum menu targets.
+- [x] Check captures at 320, 390, 768 and 1280 CSS pixels across light and dark themes.
+
+Local production build, TypeScript, formatting, 41 Node tests and 42 focused Chromium cases passed with an isolated database and external feeds blocked. Other browser engines, physical devices and production were not tested.
