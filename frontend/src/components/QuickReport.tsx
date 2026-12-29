@@ -17,9 +17,12 @@ import { SkeletonLine } from "./Skeleton";
 import { AreaControl } from "./AreaControl";
 import { useCommunityFreshness } from "./LiveAreaStatus";
 
-import { preview, correction } from "../report-preview";
+import {
+  preview,
+  correction,
+  type PreviewKind as ReportKind,
+} from "../report-preview";
 import { bst } from "../verdict/status-summary";
-type ReportKind = "power_off" | "power_back" | "still_off" | "fluctuating";
 
 type Pulse = { recent: CommunitySummary; without_power_by_interval: number[] };
 
@@ -186,6 +189,13 @@ function ReportPanel({
   const buckets = pulse.data?.without_power_by_interval ?? [];
 
   const [draft, setDraft] = useState<ReturnType<typeof preview> | null>(null);
+  // Discard area-specific UI without dropping an in-flight retry key.
+  useEffect(() => {
+    setDraft(null);
+    setError("");
+    setLocalReport("");
+    setReceipt(null);
+  }, [area?.id]);
   function stage(kind: ReportKind) {
     if (!area) return;
     setError("");
@@ -279,7 +289,7 @@ function ReportPanel({
                 : "Still out"}
         </button>
         {area && draft?.area === area.id && (
-          <div className="report-result" style={{ gridColumn: "1 / -1" }}>
+          <div className="report-result report-preview">
             <p role="status">
               {placeLabel(area.name_bn, area.name_en)} ·{" "}
               {t(
@@ -292,7 +302,12 @@ function ReportPanel({
               )}{" "}
               · {en ? "Preview time" : "প্রিভিউ সময়"} {bst(draft.time, en)}
             </p>
-            <button type="button" disabled={disabled} onClick={confirmDraft}>
+            <button
+              className="report-confirm"
+              type="button"
+              disabled={disabled}
+              onClick={confirmDraft}
+            >
               {draft.kind === "fluctuating"
                 ? en
                   ? "Save on device"

@@ -31,7 +31,8 @@ import { Link, useSearchParams } from "../navigation";
 import type { AreaStatus } from "../evidence-types";
 import { QuickReport } from "../components/QuickReport";
 import { SylhetClock } from "./SylhetClock";
-import { hour, useWeatherForecast } from "./Diagram";
+import { useWeatherForecast } from "../useWeatherForecast";
+import { forecastWindow, weatherStatus } from "../weather-status";
 import {
   Actions,
   buildWhatsAppShareUrl,
@@ -355,13 +356,11 @@ export default function Verdict({
     age === 0
       ? l("এইমাত্র", "Just now")
       : num(age) + l(" মিনিট আগে", " min ago");
-  const upcomingWeather = forecast.data.filter(
-    (point) =>
-      point.time >= Math.floor(now / hour) * hour &&
-      point.time < now + 2 * hour,
-  );
+  const upcomingWeather = forecastWindow(forecast.data, now, 2);
   const showWeather =
-    sample || (!forecast.failed && upcomingWeather.some(({ storm }) => storm));
+    sample ||
+    (weatherStatus(forecast.received, forecast.failed, now) === "current" &&
+      upcomingWeather.some(({ storm }) => storm));
   const justRefreshed = lastRefresh > 0 && now - lastRefresh < 3000;
   const chipStatuses = {
     on: l("বিদ্যুৎ আছে", "Power on"),

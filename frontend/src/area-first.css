@@ -146,6 +146,43 @@
 #gw #area-status-view .verdict-status-line {
   color: var(--grid-ink);
 }
+#gw .report-actions .report-preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  background: var(--grid-tint);
+  color: var(--grid-ink);
+  border: 1px solid var(--grid-line);
+  padding: 12px;
+  border-radius: 14px;
+}
+#gw .report-preview p {
+  flex: 1 1 22rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+#gw .report-actions .report-result button {
+  min-height: 44px;
+  padding: 8px 14px;
+  background: var(--grid-card);
+  color: var(--grid-accent);
+  border: 1px solid var(--grid-line);
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: normal;
+}
+#gw .report-actions .report-result .report-confirm {
+  background: var(--grid-accent);
+  color: var(--grid-card);
+  border-color: transparent;
+}
+#gw .report-actions .report-result button:focus-visible {
+  outline: 2px solid var(--grid-accent);
+  outline-offset: 2px;
+}
 #gw #area-status-view .report-actions .btn-report {
   min-height: 48px;
   font-weight: 700;

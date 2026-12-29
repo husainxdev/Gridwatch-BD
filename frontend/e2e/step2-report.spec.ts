@@ -79,3 +79,29 @@ test("signed-in home reports use the personal endpoint", async ({ page }) => {
   expect((await response).status()).toBe(201);
   await expect(card.getByText("রিপোর্ট জমা হয়েছে")).toBeVisible();
 });
+
+test("changing area and coming back discards an unconfirmed report", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await selectReportArea(page);
+  const card = page.locator(".report-actions");
+  await card.locator('[data-report="off"]').click();
+  const confirm = card.getByRole("button", { name: "নিশ্চিত করে পাঠান" });
+  await expect(confirm).toBeVisible();
+  for (const width of [320, 768, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    const preview = card.locator(".report-preview");
+    expect(
+      await preview.evaluate((el) => el.scrollWidth <= el.clientWidth),
+    ).toBe(true);
+    for (const button of await preview.getByRole("button").all())
+      expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    if (process.env.GW5_CAPTURE)
+      await card.screenshot({ path: "/tmp/gw5-report-" + width + ".png" });
+  }
+  await page.locator(".area-pill").first().click();
+  await expect(confirm).toHaveCount(0);
+  await selectReportArea(page);
+  await expect(confirm).toHaveCount(0);
+});

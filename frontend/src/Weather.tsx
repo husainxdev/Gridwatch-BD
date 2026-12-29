@@ -1,11 +1,11 @@
 "use client";
 import { bst } from "./verdict/status-summary";
-import { weatherStatus } from "./weather-status";
+import { forecastWindow, weatherStatus } from "./weather-status";
 import { useEffect, useState } from "react";
 import { LuCloudRain, LuCloudLightning, LuExternalLink } from "react-icons/lu";
 import { usePageRevision } from "./navigation";
 import { useLabels } from "./verdict/Controls";
-import { hour, useWeatherForecast } from "./verdict/Diagram";
+import { useWeatherForecast } from "./useWeatherForecast";
 import { Button, PageBanner, PageHeading, Surface } from "./components/ui";
 
 export default function Weather() {
@@ -20,11 +20,9 @@ export default function Weather() {
     const timer = setInterval(() => setNow(Date.now()), 15000);
     return () => clearInterval(timer);
   }, []);
-  const stale = weatherStatus(received, failed, now) === "stale";
-  const start = Math.floor(received / hour) * hour;
-  const rows = data.filter(
-    (item) => item.time >= start && item.time < start + 24 * hour,
-  );
+  const clock = Math.max(received, now);
+  const stale = weatherStatus(received, failed, clock) === "stale";
+  const rows = forecastWindow(data, clock, 24);
   const time = new Intl.DateTimeFormat(en ? "en-GB" : "bn-BD", {
     timeZone: "Asia/Dhaka",
     weekday: "short",
@@ -59,7 +57,7 @@ export default function Weather() {
           <p role="status">
             {l("শেষ যাচাই", "Last checked")} ·{" "}
             {bst(new Date(received).toISOString(), en)}{" "}
-            {stale && (
+            {stale && rows.length > 0 && (
               <>
                 {l("পুরোনো তথ্য", "Stale")}{" "}
                 <Button
@@ -83,7 +81,12 @@ export default function Weather() {
           </div>
         ) : (
           <table className="forecast">
-            <caption>{l("বাংলাদেশ সময়", "Bangladesh time")}</caption>
+            <caption>
+              {l(
+                "ঘণ্টা শেষের সময় · বাংলাদেশ সময়",
+                "Hour ending · Bangladesh time",
+              )}
+            </caption>
             <thead>
               <tr>
                 <th scope="col">{l("সময়", "Time")}</th>
@@ -115,7 +118,9 @@ export default function Weather() {
                     )}
                   </td>
                   <td>
-                    {row.storm ? (
+                    {row.storm === null ? (
+                      l("তথ্য নেই", "Unknown")
+                    ) : row.storm ? (
                       <span className="badge badge-warning">
                         <LuCloudLightning aria-hidden />
                         {l("সম্ভাবনা আছে", "Forecast")}
