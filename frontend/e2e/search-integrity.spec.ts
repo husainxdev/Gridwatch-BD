@@ -64,3 +64,25 @@ test("malformed village pages offer recovery instead of a false empty directory"
     /Nachharatpur/,
   );
 });
+
+test("clearing the village filter updates the URL and Back restores the list", async ({
+  page,
+}) => {
+  const directory = page.locator("#nearby-village-directory");
+  const filtered =
+    "/services?section=find&village=Nachharatpur#nearby-village-directory";
+  await page.goto(filtered);
+  await expect(directory.locator(".village-entry-link")).toHaveText(
+    /Nachharatpur/,
+  );
+  await directory.getByRole("button", { name: "সব গ্রাম" }).click();
+  await expect(directory.locator(".village-entry-link")).toHaveCount(8);
+  await expect(page).toHaveURL(
+    /\/services\?section=find#nearby-village-directory$/,
+  );
+  await page.goBack();
+  await expect(page).toHaveURL(filtered);
+  await expect(directory.locator(".village-entry-link")).toHaveText(
+    /Nachharatpur/,
+  );
+});

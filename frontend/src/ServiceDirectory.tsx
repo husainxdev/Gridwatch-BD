@@ -57,6 +57,7 @@ export function ServiceDirectory() {
   const placeLabel = usePlaceLabel();
   const t = useTranslations();
   const [params, setParams] = useSearchParams();
+  const villageQuery = params.get("village")?.trim() ?? "";
   const {
     selection,
     selected,
@@ -179,7 +180,17 @@ export function ServiceDirectory() {
                 selection.area?.kind === "ward" ? selection.area.id : undefined
               }
             />
-            <NearbyVillageDirectory en={!bn} />
+            <NearbyVillageDirectory
+              key={villageQuery}
+              en={!bn}
+              query={villageQuery}
+              onClear={() =>
+                setParams((previous) => {
+                  previous.delete("village");
+                  return previous;
+                })
+              }
+            />
           </section>
         </>
       )}
