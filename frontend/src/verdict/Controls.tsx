@@ -1,3 +1,4 @@
+import { parseVillagePage, type Village } from "./village-page";
 import {
   recentLabels,
   searchState,
@@ -98,9 +99,8 @@ export function Search({ select }: { select: (id: string) => void }) {
     [open, setOpen] = useState(false);
   const [items, setItems] = useState<Location[] | null>(null);
   const [failed, setFailed] = useState(false);
-  type VillageMatch = { id: string; name_en: string; upazila: string | null };
   type WardMatch = { id: string; name_bn: string; name_en: string | null };
-  const [villages, setVillages] = useState<VillageMatch[]>([]);
+  const [villages, setVillages] = useState<Village[]>([]);
   const [wards, setWards] = useState<WardMatch[]>([]);
   const [villageReady, setVillageReady] = useState(false);
   const [villageTotal, setVillageTotal] = useState(0);
@@ -117,7 +117,7 @@ export function Search({ select }: { select: (id: string) => void }) {
       .querySelector("#gw .hero-card")
       ?.scrollIntoView({ block: "start", behavior: "auto" });
   };
-  const jumpVillage = (v?: VillageMatch) => {
+  const jumpVillage = (v?: Village) => {
     if (v) {
       window.location.assign("/villages/" + encodeURIComponent(v.id));
       return;
@@ -230,7 +230,7 @@ export function Search({ select }: { select: (id: string) => void }) {
     : [];
   const villageChoices: Choice[] = villages.map((v) => ({
     key: v.id,
-    label: v.name_en,
+    label: (en ? (v.name_en ?? v.name_bn) : (v.name_bn ?? v.name_en))!,
     detail:
       v.upazila?.replace(/ Upazila$/, "") ?? l("সিলেট জেলা", "Sylhet district"),
     kind: l("জনশুমারির গ্রাম", "Census fallback"),
@@ -284,10 +284,10 @@ export function Search({ select }: { select: (id: string) => void }) {
       )
         .then((r) => (r.ok ? r.json() : null))
         .then((data) => {
-          if (!Array.isArray(data?.items)) throw new Error("Invalid response");
+          const page = parseVillagePage(data, 1);
           if (!c.signal.aborted) {
-            setVillages(data?.items ?? []);
-            setVillageTotal(data?.total ?? 0);
+            setVillages(page.items);
+            setVillageTotal(page.total);
             setVillageReady(true);
           }
         })

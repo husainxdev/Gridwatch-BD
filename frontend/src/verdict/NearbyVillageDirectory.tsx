@@ -2,21 +2,11 @@
 import { useEffect, useState } from "react";
 import { LuChevronRight } from "react-icons/lu";
 
-type Village = {
-  id: string;
-  name_bn: string | null;
-  name_en: string | null;
-  upazila: string | null;
-  union: string | null;
-  source_url: string | null;
-};
-type VillagePage = {
-  items: Village[];
-  total: number;
-  page: number;
-  pageSize: number;
-  catalogTotal: number;
-};
+import {
+  parseVillagePage,
+  type VillagePage,
+  type Village,
+} from "./village-page";
 
 export function NearbyVillageDirectory({ en }: { en: boolean }) {
   const [query, setQuery] = useState("");
@@ -58,7 +48,7 @@ export function NearbyVillageDirectory({ en }: { en: boolean }) {
     void fetch("/nearby-evidence?" + params, { signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error("Village directory unavailable");
-        const value = (await response.json()) as VillagePage;
+        const value = parseVillagePage(await response.json(), page);
         if (!controller.signal.aborted) setResult(value);
       })
       .catch(() => {

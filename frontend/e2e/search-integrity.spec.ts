@@ -47,3 +47,20 @@ test("late verified suggestions do not change the highlighted census village", a
   await expect(page).toHaveURL(/\/villages\//);
   await expect(page.locator("#village-name")).toHaveText("Nachharatpur");
 });
+test("malformed village pages offer recovery instead of a false empty directory", async ({
+  page,
+}) => {
+  let broken = true;
+  await page.route("**/nearby-evidence?view=villages*", (route) =>
+    broken ? route.fulfill({ json: { error: "bad page" } }) : route.continue(),
+  );
+  await page.goto("/services?section=find&village=Nachharatpur");
+  const directory = page.locator("#nearby-village-directory");
+  const retry = directory.getByRole("button", { name: "আবার চেষ্টা করুন" });
+  await expect(retry).toBeVisible();
+  broken = false;
+  await retry.click();
+  await expect(directory.locator(".village-entry-link")).toHaveText(
+    /Nachharatpur/,
+  );
+});
