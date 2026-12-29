@@ -1928,7 +1928,7 @@ dialog.reading-panel {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 42px;
+  min-height: 44px;
   padding: 7px 10px;
 }
 .site-menu-more,
@@ -1945,7 +1945,6 @@ dialog.reading-panel {
 }
 .site-menu-emergency a {
   padding: 2px 0;
-  min-height: 32px;
 }
 .service-refresh {
   justify-self: end;
