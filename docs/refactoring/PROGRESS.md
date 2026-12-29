@@ -39,3 +39,13 @@ At baseline 5364424, two new browser checks reproduced missing active navigation
 - [x] Check captures at 320, 390, 768 and 1280 CSS pixels across light and dark themes.
 
 Local production build, TypeScript, formatting, 41 Node tests and 42 focused Chromium cases passed with an isolated database and external feeds blocked. Other browser engines, physical devices and production were not tested.
+
+## Batch 4 — directory search, cards and village details
+
+Baseline commit `48f7e1e`. The existing village route already used a single shell. The directory already had responsive columns, independent disclosures and error recovery.
+
+- [x] Let the input method handle composition keys. Clearing the query by button or Escape preserves directory filters and input focus. The all-districts action still resets filters.
+- [x] Extract DirectoryCard and keep census records ineligible for power and feeder actions. Apply the existing place label formatter to ancestor names on cards and historical matches. Untranslated names fall back to the source spelling.
+- [x] Omit blank hierarchy fields on village details and show the indexed PDF page alongside the original source link when valid. The number comes from the bundled index. The PDF contents were not independently checked.
+
+Local production build, TypeScript, formatting, 41 Node tests and 17 Chromium cases passed. Tests used a disposable database, blocked external feeds and simulated input composition. Physical keyboards and mobile devices were not tested.

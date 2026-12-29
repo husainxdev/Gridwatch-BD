@@ -18,7 +18,14 @@ export default async function Page({
       name={name}
       upazila={typeof upazila === "string" ? upazila : null}
       union={typeof union === "string" ? union : null}
-      source={villageIndex.source + "#page=" + pdfPage}
+      source={villageIndex.source}
+      page={
+        typeof pdfPage === "number" &&
+        Number.isSafeInteger(pdfPage) &&
+        pdfPage > 0
+          ? pdfPage
+          : null
+      }
     />
   );
 }
