@@ -624,7 +624,12 @@ function UpcomingAreaNotice({ area }: { area: string }) {
     <Card title={copy("পরবর্তী ঘোষিত সময়সূচি", "Next announced schedule")}>
       {overview.loading ? (
         <SkeletonMessage>
-          {copy("সময়সূচি খোঁজা হচ্ছে…", "Loading schedule…")}
+          {overview.phase === "waking_backend"
+            ? copy(
+                "সার্ভার চালু হচ্ছে, একটু অপেক্ষা করুন…",
+                "Waking up server, please wait…",
+              )
+            : copy("সময়সূচি খোঁজা হচ্ছে…", "Loading schedule…")}
         </SkeletonMessage>
       ) : unavailable ? (
         <>

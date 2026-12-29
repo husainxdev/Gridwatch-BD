@@ -349,7 +349,11 @@ export function DashboardView({
             </strong>
             <span aria-live="polite">
               {dashboard.loading && !data ? (
-                <SkeletonLine />
+                dashboard.phase === "waking_backend" ? (
+                  t("সার্ভার চালু হচ্ছে, একটু অপেক্ষা করুন…")
+                ) : (
+                  <SkeletonLine />
+                )
               ) : data &&
                 communityFresh &&
                 data.community.unique_reporters > 0 &&
