@@ -55,3 +55,47 @@ export function newerBuild(current: string, next: unknown) {
     next !== current
   );
 }
+
+// Use UTC civil dates so navigation is independent of the device time zone.
+export function moveCalendarDay(day: string, key: string, columns: number) {
+  const date = new Date(day + "T00:00:00Z");
+  const n = date.getUTCDate();
+  const offset = columns === 7 ? date.getUTCDay() : (n - 1) % columns;
+  switch (key) {
+    case "ArrowRight":
+      date.setUTCDate(n + 1);
+      break;
+    case "ArrowLeft":
+      date.setUTCDate(n - 1);
+      break;
+    case "ArrowDown":
+      date.setUTCDate(n + columns);
+      break;
+    case "ArrowUp":
+      date.setUTCDate(n - columns);
+      break;
+    case "Home":
+      date.setUTCDate(Math.max(1, n - offset));
+      break;
+    case "End": {
+      const last = new Date(
+        Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0),
+      ).getUTCDate();
+      date.setUTCDate(Math.min(last, n + columns - 1 - offset));
+      break;
+    }
+    case "PageUp":
+    case "PageDown": {
+      date.setUTCMonth(date.getUTCMonth() + (key === "PageUp" ? -1 : 1), 1);
+      const last = new Date(
+        Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0),
+      ).getUTCDate();
+      date.setUTCDate(Math.min(n, last));
+      break;
+    }
+    default:
+      return null;
+  }
+  const next = date.toISOString().slice(0, 10);
+  return next < "2000-01-01" || next > "2100-12-31" ? day : next;
+}

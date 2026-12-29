@@ -405,6 +405,7 @@ export function Search({ select }: { select: (id: string) => void }) {
           )}
           aria-label={l("এলাকা খুঁজুন", "Search areas")}
           role="combobox"
+          aria-autocomplete="list"
           aria-expanded={shown}
           aria-controls="matches"
           aria-activedescendant={
@@ -425,6 +426,16 @@ export function Search({ select }: { select: (id: string) => void }) {
             setActiveKey(null);
           }}
           onKeyDown={(e) => {
+            if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+            if (
+              !shown &&
+              term &&
+              (e.key === "ArrowDown" || e.key === "ArrowUp")
+            ) {
+              e.preventDefault();
+              setOpen(true);
+              return;
+            }
             if (e.key === "Escape") {
               setActiveKey(null);
               setOpen(false);
@@ -541,7 +552,11 @@ export function Search({ select }: { select: (id: string) => void }) {
             {l("এলাকার তালিকা", "Search directory")}
           </a>
         )}
-        <div role="listbox" id="matches">
+        <div
+          role="listbox"
+          id="matches"
+          aria-label={l("এলাকার ফলাফল", "Area results")}
+        >
           {matches.length
             ? matches.map((match, i) => (
                 <button

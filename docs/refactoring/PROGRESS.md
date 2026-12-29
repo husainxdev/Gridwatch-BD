@@ -79,3 +79,13 @@ Baseline 217465b. The existing 20-second API timeout ended at the response heade
 - Keep active polling listeners connected when a second consumer mounts after a 404. Mark retained weather stale on disconnect, abort the pending read and request fresh data on reconnect.
 
 Local production build, TypeScript, Prettier, 50 Node tests and 26 focused Chromium tests passed with disposable PostgreSQL and external feeds blocked. Browser tests covered slow notice loading, offline weather recovery, partial ward comparisons, sessions, report retries and search. Real mobile networks and production services were outside the test scope.
+
+## Batch 8 — keyboard access and touch targets
+
+Baseline d8ef9f5. Three focused browser checks reproduced a calendar that ignored arrow keys, 38px-wide date buttons at 320px, and the search popup closing on Escape during input composition.
+
+- The calendar has one tab stop among the dates. Arrow keys move focus by day or displayed row. Home and End move to the row boundaries. Page Up and Page Down change months and clamp to the last valid day. Enter and Space select a date.
+- A narrow calendar uses four columns with weekday labels on the date buttons. Larger calendars retain seven weekday columns. Navigation follows the visible columns.
+- Area search leaves composition keys to the input method. Arrow Down and Arrow Up reopen a closed results list when a search term remains. Search actions have larger touch targets and the listbox has a localized accessible name.
+
+Final local production build, TypeScript, formatting, 52 Node tests and 39 focused Chromium cases passed. Calendar buttons measured at least 44 by 44 CSS pixels at widths 320, 390, 768 and 1280. The compact English dark calendar passed the scoped axe checks. Tests used simulated touch, local data and blocked external feeds. No physical device or screen reader walkthrough was performed.

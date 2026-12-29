@@ -86,3 +86,32 @@ test("clearing the village filter updates the URL and Back restores the list", a
     /Nachharatpur/,
   );
 });
+
+test("area search respects composition and reopens from the keyboard", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const input = page.locator("#area-search");
+  const icon = page.locator(".search-input-box button.search-icon");
+  await expect(icon).toBeEnabled();
+  expect((await icon.boundingBox())!.width).toBeGreaterThanOrEqual(44);
+  expect((await icon.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await input.fill("Nachharatpur");
+  const option = page
+    .getByRole("option")
+    .filter({ hasText: "Nachharatpur" })
+    .first();
+  await expect(option).toBeVisible();
+  await input.dispatchEvent("keydown", { key: "Escape", isComposing: true });
+  await expect(input).toHaveAttribute("aria-expanded", "true", {
+    timeout: 2000,
+  });
+  await input.press("Escape");
+  await expect(input).toHaveAttribute("aria-expanded", "false");
+  await input.press("ArrowDown");
+  await expect(option).toBeVisible();
+  await expect(input).toBeFocused();
+  await expect(
+    page.getByRole("listbox", { name: "এলাকার ফলাফল" }),
+  ).toBeVisible();
+});
