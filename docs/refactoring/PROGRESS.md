@@ -49,3 +49,13 @@ Baseline commit `48f7e1e`. The existing village route already used a single shel
 - [x] Omit blank hierarchy fields on village details and show the indexed PDF page alongside the original source link when valid. The number comes from the bundled index. The PDF contents were not independently checked.
 
 Local production build, TypeScript, formatting, 41 Node tests and 17 Chromium cases passed. Tests used a disposable database, blocked external feeds and simulated input composition. Physical keyboards and mobile devices were not tested.
+
+## Batch 5 — weather, notices and reporting
+
+Baseline commit `e8cf9f5`. The original forecast hook kept rows on network failure but accepted malformed rows. The weather page used the retrieval hour as the first forecast timestamp, including a completed interval. Filtering notices by issuer alone could display the unfiltered empty message. Stored report previews could reappear on returning to an area.
+
+- [x] Separate forecast fetching from the diagram. Validate time order, precipitation and storm values before replacing the previous forecast. Display unknown storm codes when absent. Filter by interval end and suppress stale storm prompts on the home page.
+- [x] Share the notice reset handler with the empty state. Clear the issuer, search, schedule filters, sort and pagination while retaining the selected area.
+- [x] Clear draft, receipt and feedback when the area changes. Preserve the request lock and retry key. Give confirmation and cancellation separate touch targets.
+
+The final local production build, TypeScript, formatting, 43 Node tests and 26 Chromium cases passed. Report and weather checks covered 320, 768 and 1280 CSS pixels. Fixtures and disposable PostgreSQL were used. External feeds and physical devices were not tested.

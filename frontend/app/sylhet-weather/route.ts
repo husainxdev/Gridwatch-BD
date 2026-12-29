@@ -25,7 +25,7 @@ export async function GET() {
         return {
           time: Date.parse(time + "+06:00"),
           rain: Number.isFinite(rain) && rain >= 0 && rain <= 100 ? rain : null,
-          storm: [95, 96, 99].includes(code),
+          storm: Number.isInteger(code) ? [95, 96, 99].includes(code) : null,
         };
       }),
     );
