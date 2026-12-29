@@ -1,3 +1,4 @@
+import { dhakaTime } from "../display-time";
 import { useState } from "react";
 import { LuExternalLink } from "react-icons/lu";
 import type { AreaStatus } from "../evidence-types";
@@ -31,13 +32,7 @@ export function Diagram({
   const [rainPick, setRainPick] = useState<number | null>(null);
   const l = (bn: string, eng: string) => (en ? eng : bn);
   const num = (v: number) => v.toLocaleString(en ? "en" : "bn");
-  const clock = (time: number) =>
-    new Date(time).toLocaleTimeString(en ? "en-GB" : "bn-BD", {
-      timeZone: "Asia/Dhaka",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-    });
+  const clock = (time: number) => dhakaTime(time, en);
   const sampleStart = Math.floor(sampleTime / 60000) * 60000 + 150 * 60000;
   const notice = data?.next_notice;
   const n = sample

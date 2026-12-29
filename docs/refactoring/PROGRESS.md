@@ -59,3 +59,13 @@ Baseline commit `e8cf9f5`. The original forecast hook kept rows on network failu
 - [x] Clear draft, receipt and feedback when the area changes. Preserve the request lock and retry key. Give confirmation and cancellation separate touch targets.
 
 The final local production build, TypeScript, formatting, 43 Node tests and 26 Chromium cases passed. Report and weather checks covered 320, 768 and 1280 CSS pixels. Fixtures and disposable PostgreSQL were used. External feeds and physical devices were not tested.
+
+## Batch 6 — CSS and repeated formatting
+
+Baseline 2ce879d. Removed the unimported reference palette, selectors for retired UI, unused animations and superseded footer declarations. Reused the Dhaka time formatter in the diagram and ward comparison. The notice calendar now reuses localized date labels while the month and language are unchanged.
+
+Local Next production builds in browser-test mode produced five CSS chunks each. The baseline was rebuilt from a Git archive with the same dependencies. Combined CSS fell from 279,588 to 266,718 bytes. Summing individually gzip-compressed chunks gave 50,874 and 48,947 bytes. These totals cover all CSS chunks across routes.
+
+On Node 24.22.3, formatting 1,000 minute-spaced instants alternating Bangla and English produced identical strings. Median time over five runs was 61.92 ms before and 14.56 ms after. This measures formatting alone.
+
+Baseline 12 Chromium cases passed. Final checks passed for 45 Node tests, 31 focused Chromium cases, TypeScript, formatting and the production build. Before and after menu and footer captures matched pixel-for-pixel at 320, 390, 768 and 1280 CSS pixels. Other pages were not exhaustively compared. Tests used disposable PostgreSQL with external feeds blocked.

@@ -1,4 +1,5 @@
 "use client";
+import { dhakaTime } from "../display-time";
 import { useEffect, useState } from "react";
 
 type Ward = { id: string; name_bn: string; name_en: string | null };
@@ -32,13 +33,7 @@ export function NearbyWardCompare({
   const label = (ward: Ward) =>
     en ? (ward.name_en ?? ward.name_bn) : ward.name_bn;
   const count = (n: number) => n.toLocaleString(en ? "en-GB" : "bn-BD");
-  const time = (t: string | number) =>
-    new Date(t).toLocaleTimeString(en ? "en-GB" : "bn-BD", {
-      timeZone: "Asia/Dhaka",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-    });
+  const time = (t: string | number) => dhakaTime(t, en);
   useEffect(() => {
     if (wards.length) return;
     const controller = new AbortController();
