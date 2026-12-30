@@ -532,11 +532,7 @@
   #gw .topbar-inner:has(.account-avatar) .brand .brand-name {
     display: inline-flex;
   }
-  :root:is(
-      [data-font-size="large"],
-      [data-font-size="xlarge"],
-      [data-font-size="xl"]
-    )
+  :root:is([data-font-size="large"], [data-font-size="larger"])
     #gw
     .topbar-inner:has(.guest-access)
     .brand
@@ -544,12 +540,35 @@
     display: none;
   }
 }
-@media (max-width: 410px) {
+@media (max-width: 460px) {
+  #gw .topbar-inner {
+    padding-inline: 8px;
+    gap: 4px;
+  }
+  #gw .topbar .brand {
+    gap: 4px;
+    min-width: 0;
+  }
+  #gw .topbar .brand .topbar-gridwatch-mark {
+    width: 20px;
+    height: 20px;
+  }
   #gw .topbar .brand .brand-name {
-    font-size: 0.84rem;
+    font-size: 0.72rem;
+    letter-spacing: -0.03em;
   }
   #gw .topbar .brand .topbar-gridwatch-country {
     display: none;
+  }
+  #gw .site-header .top-actions {
+    gap: 0;
+  }
+  #gw .guest-access {
+    gap: 2px;
+  }
+  #gw .guest-access a {
+    font-size: 0.75rem;
+    padding-inline: 4px;
   }
 }
 @media (max-width: 375px) {
