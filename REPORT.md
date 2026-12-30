@@ -93,7 +93,7 @@
 ---
 
 ## ৬. ডেস্কটপ (`1280px`) ও মোবাইল (`360px`) স্ক্রিনশট
-- **ডেস্কটপ (উপরের অংশ, `1280px`):** [final-p7-desktop-1280-top.png](file:///C:/Users/USER/.gemini/antigravity/brain/cc93fe76-c202-40de-b58e-dc740660f578/scratch/final-p7-desktop-1280-top.png)
-- **ডেস্কটপ (সম্পূর্ণ পেজ, `1280px`):** [final-p7-desktop-1280-full.png](file:///C:/Users/USER/.gemini/antigravity/brain/cc93fe76-c202-40de-b58e-dc740660f578/scratch/final-p7-desktop-1280-full.png)
-- **মোবাইল (উপরের অংশ, `360px`):** [final-p7-mobile-360-top.png](file:///C:/Users/USER/.gemini/antigravity/brain/cc93fe76-c202-40de-b58e-dc740660f578/scratch/final-p7-mobile-360-top.png)
-- **মোবাইল (সম্পূর্ণ পেজ, `360px`):** [final-p7-mobile-360-full.png](file:///C:/Users/USER/.gemini/antigravity/brain/cc93fe76-c202-40de-b58e-dc740660f578/scratch/final-p7-mobile-360-full.png)
+- **ডেস্কটপ (উপরের অংশ, `1280px`):** `final-p7-desktop-1280-top.png` (লোকাল রিভিউ আর্কাইভে সংরক্ষিত)
+- **ডেস্কটপ (সম্পূর্ণ পেজ, `1280px`):** `final-p7-desktop-1280-full.png` (লোকাল রিভিউ আর্কাইভে সংরক্ষিত)
+- **মোবাইল (উপরের অংশ, `360px`):** `final-p7-mobile-360-top.png` (লোকাল রিভিউ আর্কাইভে সংরক্ষিত)
+- **মোবাইল (সম্পূর্ণ পেজ, `360px`):** `final-p7-mobile-360-full.png` (লোকাল রিভিউ আর্কাইভে সংরক্ষিত)
