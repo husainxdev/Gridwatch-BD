@@ -1627,3 +1627,71 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Audit fixes: /sources & AreaControl contrast, /services search bar, /weather header, mobile / badge */
+#gw .services .source-stat-grid .panel strong,
+#gw .services .selected-area .dashboard-area-copy strong {
+  color: var(--grid-ink);
+  opacity: 1;
+  -webkit-text-fill-color: currentColor;
+}
+
+#gw .services .home-area-search {
+  display: grid;
+  gap: 0.5rem;
+}
+
+#gw .services .home-area-search-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+#gw .services .home-area-search-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  width: 100%;
+}
+
+#gw .services .home-area-search-field .search-icon {
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--grid-muted);
+}
+
+#gw .services .home-area-search-field input {
+  width: 100%;
+  min-width: 0;
+  padding-left: 2.375rem;
+}
+
+#gw .services .home-area-search-form .btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+#gw .services .forecast thead th {
+  word-break: normal;
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
+@media (max-width: 40rem), (pointer: coarse) {
+  #gw .search-kbd {
+    display: none;
+  }
+}
+
+#gw .hero-card,
+#gw .panel,
+#gw .card,
+#gw .source-stat-grid > *,
+#gw .selected-area {
+  transition: none;
+}

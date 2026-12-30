@@ -91,7 +91,7 @@ export default function Weather() {
               <tr>
                 <th scope="col">{l("সময়", "Time")}</th>
                 <th scope="col">{l("বৃষ্টির সম্ভাবনা", "Rain chance")}</th>
-                <th scope="col">{l("বজ্রঝড়", "Thunderstorms")}</th>
+                <th scope="col">{l("বজ্রঝড়", "Storms")}</th>
               </tr>
             </thead>
             <tbody>

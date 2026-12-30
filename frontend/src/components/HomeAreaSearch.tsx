@@ -138,25 +138,27 @@ export function HomeAreaSearch({ cities }: { cities: string[] }) {
           if (ready && input.current) open(input.current, query.trim());
         }}
       >
-        <LuSearch className="search-icon" aria-hidden="true" />
-        <TextInput
-          ref={input}
-          id="home-area-search"
-          disabled={!ready}
-          aria-label={t("এলাকার নাম")}
-          placeholder={
-            narrow
-              ? t("এলাকা বা ওয়ার্ড")
-              : locale === "en"
-                ? "Enter an area, e.g. Sylhet, Ward 1"
-                : "এলাকার নাম লিখুন, যেমন: সিলেট, ওয়ার্ড ১"
-          }
-          value={query}
-          onChange={(event) => {
-            cancelListening();
-            setQuery(event.target.value);
-          }}
-        />
+        <div className="home-area-search-field">
+          <LuSearch className="search-icon" aria-hidden="true" />
+          <TextInput
+            ref={input}
+            id="home-area-search"
+            disabled={!ready}
+            aria-label={t("এলাকার নাম")}
+            placeholder={
+              narrow
+                ? t("এলাকা বা ওয়ার্ড")
+                : locale === "en"
+                  ? "Enter an area, e.g. Sylhet, Ward 1"
+                  : "এলাকার নাম লিখুন, যেমন: সিলেট, ওয়ার্ড ১"
+            }
+            value={query}
+            onChange={(event) => {
+              cancelListening();
+              setQuery(event.target.value);
+            }}
+          />
+        </div>
         <Button
           className="btn-outline"
           type="button"
