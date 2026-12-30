@@ -52,8 +52,7 @@ try {
   const previewHeaders = await vercelPreview.headers();
   assert(
     previewHeaders[0].headers.some(
-      (h) =>
-        h.key === "X-Robots-Tag" && h.value === "noindex, nofollow",
+      (h) => h.key === "X-Robots-Tag" && h.value === "noindex, nofollow",
     ),
     "Preview Vercel build must inject X-Robots-Tag: noindex, nofollow globally",
   );
