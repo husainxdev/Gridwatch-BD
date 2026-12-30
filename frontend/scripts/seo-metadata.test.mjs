@@ -107,9 +107,39 @@ test("site-metadata.ts and layout.tsx emit canonical URL, indexable robots, and 
   assert.ok(layoutSource.includes("robots: defaultRobots"));
   assert.ok(layoutSource.includes("GridWatch BD | এলাকার বিদ্যুৎ আপডেট"));
   assert.ok(layoutSource.includes("GridWatch BD | Local Power Updates"));
+  assert.ok(layoutSource.includes('"bn-BD": "/"'));
+  assert.ok(layoutSource.includes('"x-default": "/"'));
+  assert.ok(layoutSource.includes('type="application/ld+json"'));
+  assert.ok(layoutSource.includes('"@type": "WebApplication"'));
+  assert.ok(layoutSource.includes('"@type": "Dataset"'));
 });
 
-test("built /robots.txt, /sitemap.xml, and / return HTTP 200 without noindex", async (t) => {
+test("robots.ts blocks all crawling on Vercel preview deployments", () => {
+  const prevVercel = process.env.VERCEL;
+  const prevEnv = process.env.VERCEL_ENV;
+  try {
+    process.env.VERCEL = "1";
+    process.env.VERCEL_ENV = "preview";
+    const siteMetadata = { siteOrigin: "https://gridwatch-bd.vercel.app" };
+    const { default: robots } = loadTsModule("../app/robots.ts", {
+      "./site-metadata": siteMetadata,
+    });
+    const config = robots();
+    assert.deepEqual(config, {
+      rules: {
+        userAgent: "*",
+        disallow: "/",
+      },
+    });
+  } finally {
+    if (prevVercel === undefined) delete process.env.VERCEL;
+    else process.env.VERCEL = prevVercel;
+    if (prevEnv === undefined) delete process.env.VERCEL_ENV;
+    else process.env.VERCEL_ENV = prevEnv;
+  }
+});
+
+test("built /robots.txt, /sitemap.xml, /, and 404 routes return expected HTTP statuses and SEO headers", async (t) => {
   if (!existsSync(new URL("../.next/BUILD_ID", import.meta.url))) {
     t.skip("Run after next build to verify HTTP responses");
     return;
@@ -174,6 +204,11 @@ test("built /robots.txt, /sitemap.xml, and / return HTTP 200 without noindex", a
 
     const homeRes = await fetch(`http://127.0.0.1:${port}/`);
     assert.equal(homeRes.status, 200);
+    assert.ok(
+      !(homeRes.headers.get("x-robots-tag") ?? "")
+        .toLowerCase()
+        .includes("noindex"),
+    );
     const homeHtml = await homeRes.text();
     assert.ok(!homeHtml.toLowerCase().includes("noindex"));
     assert.ok(
@@ -181,10 +216,25 @@ test("built /robots.txt, /sitemap.xml, and / return HTTP 200 without noindex", a
         'rel="canonical" href="https://gridwatch-bd.vercel.app"',
       ),
     );
+    assert.ok(homeHtml.includes('hrefLang="bn-BD"'));
+    assert.ok(homeHtml.includes('hrefLang="x-default"'));
+    assert.ok(homeHtml.includes('type="application/ld+json"'));
     assert.ok(homeHtml.includes('property="og:locale" content="bn_BD"'));
     assert.ok(
       homeHtml.includes('property="og:locale:alternate" content="en_US"'),
     );
+
+    const notFoundRes = await fetch(
+      `http://127.0.0.1:${port}/this-page-does-not-exist-404`,
+      { redirect: "manual" },
+    );
+    assert.equal(notFoundRes.status, 404);
+
+    const missingVillageRes = await fetch(
+      `http://127.0.0.1:${port}/villages/non-existent-village-id`,
+      { redirect: "manual" },
+    );
+    assert.equal(missingVillageRes.status, 404);
   } finally {
     server.kill();
   }

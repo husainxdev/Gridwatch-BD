@@ -14,6 +14,7 @@ const PUBLIC_ROUTES: Array<{
   { path: "/tools", changeFrequency: "weekly", priority: 0.7 },
   { path: "/weather", changeFrequency: "hourly", priority: 0.65 },
   { path: "/services", changeFrequency: "monthly", priority: 0.65 },
+  { path: "/national-electricity", changeFrequency: "daily", priority: 0.6 },
   { path: "/help", changeFrequency: "monthly", priority: 0.6 },
   { path: "/privacy", changeFrequency: "monthly", priority: 0.5 },
 ];
