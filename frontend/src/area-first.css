@@ -474,27 +474,92 @@
   }
 }
 @media (max-width: 640px) {
-  #gw .guest-access a {
-    font-size: 0.82rem;
-    padding: 4px 7px;
+  #gw .topbar-inner {
+    gap: 6px;
+    padding-inline: 12px;
+  }
+  #gw .topbar .brand {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  #gw .topbar .brand .topbar-gridwatch-mark {
+    width: 24px;
+    height: 24px;
+  }
+  #gw .topbar .brand .brand-name {
+    display: inline-flex;
+    align-items: baseline;
+    font-size: 0.94rem;
+    letter-spacing: -0.01em;
     white-space: nowrap;
   }
+  #gw .topbar .brand .topbar-gridwatch-circuit {
+    display: none;
+  }
+  #gw .site-header .top-actions {
+    gap: 2px;
+  }
+  #gw .site-header .top-actions .icon-btn {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    min-width: 44px;
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+  }
+  #gw .site-header .top-actions .icon-btn:hover,
+  #gw .site-header .top-actions .icon-btn:focus-visible {
+    background: var(--grid-tint);
+  }
   #gw .guest-access {
-    /* Reserve the same space before and after the Bangla font loads. */
-    /* Keep room for the logo, gutters and three 44px controls at 125% text. */
-    inline-size: min(7.5rem, 100vw - 190px);
+    inline-size: auto;
     gap: 4px;
   }
   #gw .guest-access a {
-    flex: 1 0 auto;
-    padding-inline: 4px;
+    font-size: 0.8rem;
+    padding: 0 8px;
+    min-height: 44px;
+    white-space: nowrap;
+    flex: 0 0 auto;
+    border-radius: 10px;
   }
+  #gw .guest-access a:first-child {
+    background: transparent;
+    border-color: transparent;
+  }
+  #gw .topbar-inner:has(.guest-access) .brand .brand-name,
+  #gw .topbar-inner:has(.account-avatar) .brand .brand-name {
+    display: inline-flex;
+  }
+  :root[data-font-size]
+    #gw
+    .topbar-inner:has(.guest-access)
+    .brand
+    .brand-name {
+    display: none;
+  }
+}
+@media (max-width: 410px) {
+  #gw .topbar .brand .brand-name {
+    font-size: 0.84rem;
+  }
+  #gw .topbar .brand .topbar-gridwatch-country {
+    display: none;
+  }
+}
+@media (max-width: 375px) {
   #gw .topbar-inner:has(.guest-access) .brand .brand-name {
     display: none;
   }
-
-  #gw .topbar-inner:has(.account-avatar) .brand .brand-name {
-    display: none;
+  #gw .guest-access {
+    inline-size: min(7.5rem, 100vw - 190px);
+    gap: 4px;
+  }
+  :root #gw .site-header .top-actions .guest-access a {
+    font-size: 0.78rem;
+    padding-inline: 2px;
+    flex: 1 0 auto;
   }
 }
 :root[data-theme] #gw #main .auth-portal .panel h1 {
@@ -1626,4 +1691,71 @@
   #gw:lang(en) .area-explorer .explorer-tabs {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* Audit fixes: /sources & AreaControl contrast, /services search bar, /weather header, mobile / badge */
+#gw .services .source-stat-grid .panel strong,
+#gw .services .selected-area .dashboard-area-copy strong {
+  color: var(--grid-ink);
+  opacity: 1;
+  -webkit-text-fill-color: currentColor;
+}
+
+#gw .services .home-area-search {
+  display: grid;
+  gap: 0.5rem;
+}
+
+#gw .services .home-area-search-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+#gw .services .home-area-search-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  width: 100%;
+}
+
+#gw .services .home-area-search-field .search-icon {
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--grid-muted);
+}
+
+#gw .services .home-area-search-field input {
+  width: 100%;
+  min-width: 0;
+  padding-left: 2.375rem;
+}
+
+#gw .services .home-area-search-form .btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+#gw .services .forecast thead th {
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+@media (max-width: 40rem), (pointer: coarse) {
+  #gw .search-kbd {
+    display: none;
+  }
+}
+
+#gw .hero-card,
+#gw .panel,
+#gw .card,
+#gw .source-stat-grid > *,
+#gw .selected-area {
+  transition: none;
 }

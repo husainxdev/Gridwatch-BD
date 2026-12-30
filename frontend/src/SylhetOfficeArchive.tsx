@@ -103,7 +103,8 @@ export function SylhetOfficeArchive() {
             <summary>
               <strong>{l(names[office.id] ?? office.name, office.name)}</strong>
               <span className="office-notice-count">
-                {num(office.items.length)} {l("টি", "entries")}
+                {num(office.items.length)}{" "}
+                {l("টি", office.items.length === 1 ? "entry" : "entries")}
               </span>
             </summary>
             {!office.available || !office.complete ? (
