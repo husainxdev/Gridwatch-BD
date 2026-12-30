@@ -1,0 +1,34 @@
+name: Ingest PGCB Live Grid
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pgcb-live-ingest
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Trigger /api/internal/ingest on production
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          SITE_ORIGIN: https://gridwatch-bd.vercel.app
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "::notice::CRON_SECRET repository secret is not configured yet; skipping scheduled ingestion."
+            exit 0
+          fi
+          curl --fail-with-body --silent --show-error \
+            --max-time 30 \
+            -X POST \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            "${SITE_ORIGIN}/api/internal/ingest"
+          echo ""

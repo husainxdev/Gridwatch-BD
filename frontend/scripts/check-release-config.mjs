@@ -128,6 +128,25 @@ try {
       (h) => h.key === "Cache-Control" && h.value === "no-store",
     ),
   );
+  const publicGridRule = netlifyHeaders.find(
+    (rule) => rule.source === "/api/v1/grid/:path*",
+  );
+  assert(
+    publicGridRule?.headers.some(
+      (h) =>
+        h.key === "Vercel-CDN-Cache-Control" &&
+        h.value === "public, s-maxage=180, stale-while-revalidate=600",
+    ),
+    "Public grid endpoints must set Vercel-CDN-Cache-Control",
+  );
+  assert(
+    publicGridRule?.headers.some(
+      (h) =>
+        h.key === "Cache-Control" &&
+        h.value === "public, max-age=60, must-revalidate",
+    ),
+    "Public grid endpoints must set browser Cache-Control",
+  );
   for (const invalid of [
     { GRIDWATCH_API_TARGET: "" },
     { GRIDWATCH_API_TARGET: "http://backend.example.com" },
