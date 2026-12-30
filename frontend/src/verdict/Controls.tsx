@@ -426,7 +426,7 @@ export function Search({ select }: { select: (id: string) => void }) {
           autoComplete="off"
           placeholder={l(
             "এলাকা, ওয়ার্ড বা ফিডার খুঁজুন…",
-            "Search neighborhoods, wards or feeders…",
+            "Search area, ward or feeder…",
           )}
           aria-label={l("এলাকা খুঁজুন", "Search areas")}
           role="combobox"
