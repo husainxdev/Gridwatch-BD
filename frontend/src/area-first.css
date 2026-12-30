@@ -1849,24 +1849,19 @@
 
 #gw .service-directory .service-switch {
   display: flex;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  scrollbar-width: none;
+  flex-wrap: wrap;
   gap: 4px;
   padding: 4px;
   max-width: 100%;
 }
 
-#gw .service-directory .service-switch::-webkit-scrollbar {
-  display: none;
-}
-
 #gw .service-directory .service-switch a {
-  flex: 0 0 auto;
-  white-space: nowrap;
+  flex: 1 1 auto;
+  min-width: 0;
   min-height: 44px;
-  padding: 6px 14px;
+  padding: 6px 12px;
   border-radius: 10px;
+  text-align: center;
 }
 
 #gw .service-directory .service-switch a[aria-current="page"] {
