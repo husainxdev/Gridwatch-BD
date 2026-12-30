@@ -169,6 +169,77 @@ test("Adapter A parses multi-row India/Nuclear columns, half-hour peaks, and rec
   assert.equal(logged.length, 1);
 });
 
+test("Adapter A ignores PGCB commented-out Demand/Loadshed columns without shifting cells", () => {
+  const html = `
+    <table>
+      <thead>
+        <tr>
+          <th rowspan="2">Date</th>
+          <th rowspan="2">Time</th>
+          <th rowspan="2">Generation(MW)</th>
+          <!--th rowspan="2">Demand(MW)</th>
+          <th rowspan="2">Loadshed</th-->
+          <th rowspan="2">Gas</th>
+          <th rowspan="2">Liquid Fuel</th>
+          <th rowspan="2">Coal</th>
+          <th rowspan="2">Hydro</th>
+          <th rowspan="2">Solar</th>
+          <th rowspan="2">Wind</th>
+          <th rowspan="2">Nuclear</th>
+          <th rowspan="1" colspan="3">India</th>
+          <th rowspan="2">Nepal</th>
+          <th rowspan="2">Remarks</th>
+        </tr>
+        <tr>
+          <th>Bheramara HVDC</th>
+          <th>Tripura</th>
+          <th>Adani</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>30-12-2026</td>
+          <td>20:00:00</td>
+          <td>11714</td>
+          <!--td></td-->
+          <!--<td>-11714.00</td>
+          <td>0</td>-->
+          <td>4508</td>
+          <td>177</td>
+          <td>4421</td>
+          <td>46</td>
+          <td>0</td>
+          <td>0</td>
+          <td>270</td>
+          <td>895</td>
+          <td>118</td>
+          <td>1279</td>
+          <td>0</td>
+          <td></td>
+        </tr>
+      </tbody>
+    </table>
+  `;
+
+  const result = parseGenerationHtml(html);
+  assert.equal(result.records.length, 1);
+  assert.equal(result.warnings.length, 0);
+  const row = result.records[0];
+  assert.equal(row.generationMw, 11714);
+  assert.equal(row.gasMw, 4508);
+  assert.equal(row.liquidFuelMw, 177);
+  assert.equal(row.coalMw, 4421);
+  assert.equal(row.nuclearMw, 270);
+  assert.deepEqual(row.indiaImports, {
+    bheramaraHvdc: 895,
+    tripura: 118,
+    adani: 1279,
+    total: 2292,
+  });
+  assert.equal(row.reconciliation.discrepancyMw, 0);
+  assert.equal(row.reconciliation.includesImports, true);
+});
+
 test("Adapter B parses Bengali demand/supply/loadshed with mixed digits, header whitespace, and em-dash", () => {
   const html = `
     <table>
@@ -176,9 +247,9 @@ test("Adapter B parses Bengali demand/supply/loadshed with mixed digits, header 
         <tr>
           <th>তারিখ</th>
           <th>সময়</th>
-          <th>চাহিদা (মেঃওঃ)</th>
+          <th>চাহিদা (মেঃওঃ) সাব-স্টেশন প্রান্তে</th>
           <th>সরবরাহ (মেঃ ওঃ)</th>
-          <th>লোডশেডিং (মে.ও.)</th>
+          <th>লোডশেড (মেঃ ওঃ)</th>
           <th>মন্তব্য</th>
         </tr>
       </thead>

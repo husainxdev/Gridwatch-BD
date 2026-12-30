@@ -112,7 +112,7 @@ const LOADSHED_MATCHERS: Record<LoadShedColumnKey, RegExp[]> = {
   time: [/\btime\b/, /সময়|সময়/],
   demand: [/\bdemand\b/, /চাহিদা/],
   supply: [/\bsupply\b/, /\bgeneration\b/, /সরবরাহ|উৎপাদন/],
-  loadShedding: [/load[\s-]*shed/, /লোড[\s-]*শেডিং/],
+  loadShedding: [/load[\s-]*shed/, /লোড[\s-]*শেড(?:িং)?/],
   remarks: [/remark/, /মন্তব্য/],
 };
 

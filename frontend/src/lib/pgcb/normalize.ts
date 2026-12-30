@@ -280,6 +280,7 @@ function expandRowGrid(rawRows: ParsedTableCell[][]): string[][] {
 export function parseHtmlTables(html: string): ParsedHtmlTable[] {
   const tables: ParsedHtmlTable[] = [];
   const withoutScripts = html
+    .replace(/<!--[\s\S]*?-->/g, "")
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
     .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "");
 
