@@ -503,8 +503,8 @@
     border-color: transparent;
     background: transparent;
     box-shadow: none;
-    min-width: 40px;
-    width: 40px;
+    min-width: 44px;
+    width: 44px;
     min-height: 44px;
     padding: 0;
   }
@@ -532,31 +532,34 @@
   #gw .topbar-inner:has(.account-avatar) .brand .brand-name {
     display: inline-flex;
   }
+  :root[data-font-size]
+    #gw
+    .topbar-inner:has(.guest-access)
+    .brand
+    .brand-name {
+    display: none;
+  }
 }
-@media (max-width: 390px) {
+@media (max-width: 410px) {
   #gw .topbar .brand .brand-name {
     font-size: 0.84rem;
   }
   #gw .topbar .brand .topbar-gridwatch-country {
     display: none;
   }
-  :root #gw .site-header .top-actions .guest-access a {
-    font-size: 0.74rem;
-    padding: 0 6px;
-    min-width: auto;
-  }
-  :root #gw .site-header .top-actions .icon-btn {
-    min-width: 36px;
-    width: 36px;
-  }
 }
-@media (max-width: 350px) {
-  #gw .topbar .brand .brand-name {
-    font-size: 0.72rem;
+@media (max-width: 375px) {
+  #gw .topbar-inner:has(.guest-access) .brand .brand-name {
+    display: none;
   }
-  :root #gw .site-header .top-actions .icon-btn {
-    min-width: 34px;
-    width: 34px;
+  #gw .guest-access {
+    inline-size: min(7.5rem, 100vw - 190px);
+    gap: 4px;
+  }
+  :root #gw .site-header .top-actions .guest-access a {
+    font-size: 0.78rem;
+    padding-inline: 2px;
+    flex: 1 0 auto;
   }
 }
 :root[data-theme] #gw #main .auth-portal .panel h1 {
@@ -1741,7 +1744,6 @@
 #gw .services .forecast thead th {
   word-break: normal;
   overflow-wrap: normal;
-  white-space: nowrap;
 }
 
 @media (max-width: 40rem), (pointer: coarse) {
