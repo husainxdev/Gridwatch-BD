@@ -9,6 +9,7 @@ const source = transpileModule(
 ).outputText;
 const keys = [
   "VERCEL",
+  "VERCEL_ENV",
   "NETLIFY",
   "CONTEXT",
   "COMMIT_REF",
@@ -36,12 +37,25 @@ async function config(env) {
 try {
   const base = {
     VERCEL: "1",
+    VERCEL_ENV: "production",
     GRIDWATCH_API_TARGET: "https://backend.example.com",
     VERCEL_GIT_COMMIT_SHA: "a".repeat(40),
   };
   const good = await config(base);
   const headers = await good.headers();
   assert(headers[0].headers.some((h) => h.key === "Strict-Transport-Security"));
+  assert(
+    !headers[0].headers.some((h) => h.key.toLowerCase() === "x-robots-tag"),
+    "Production Vercel build must not set global X-Robots-Tag",
+  );
+  const vercelPreview = await config({ ...base, VERCEL_ENV: "preview" });
+  const previewHeaders = await vercelPreview.headers();
+  assert(
+    previewHeaders[0].headers.some(
+      (h) => h.key === "X-Robots-Tag" && h.value === "noindex, nofollow",
+    ),
+    "Preview Vercel build must inject X-Robots-Tag: noindex, nofollow globally",
+  );
   const rewrites = await good.rewrites();
   assert.deepEqual(rewrites.afterFiles, [
     {

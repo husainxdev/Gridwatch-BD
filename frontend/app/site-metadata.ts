@@ -4,14 +4,46 @@ import { languagePreference, supportedLocale } from "../src/locale";
 
 export const siteOrigin = "https://gridwatch-bd.vercel.app";
 
-export const defaultRobots: NonNullable<Metadata["robots"]> = {
-  index: true,
-  follow: true,
-  googleBot: {
-    index: true,
-    follow: true,
-  },
-};
+export function isPreviewDeployment(): boolean {
+  return (
+    process.env.VERCEL === "1" &&
+    Boolean(process.env.VERCEL_ENV) &&
+    process.env.VERCEL_ENV !== "production"
+  );
+}
+
+export const defaultRobots: NonNullable<Metadata["robots"]> =
+  isPreviewDeployment()
+    ? {
+        index: false,
+        follow: false,
+        googleBot: {
+          index: false,
+          follow: false,
+        },
+      }
+    : {
+        index: true,
+        follow: true,
+        googleBot: {
+          index: true,
+          follow: true,
+        },
+      };
+
+export function pageAlternates(
+  path: string,
+): NonNullable<Metadata["alternates"]> {
+  const canonical = path === "/" ? "/" : path;
+  return {
+    canonical,
+    languages: {
+      "bn-BD": canonical,
+      en: canonical,
+      "x-default": canonical,
+    },
+  };
+}
 
 export async function getSiteLocale() {
   return supportedLocale((await cookies()).get(languagePreference)?.value);
@@ -66,7 +98,7 @@ export async function publicMetadata(
     title,
     description,
     robots: defaultRobots,
-    alternates: { canonical: path },
+    alternates: pageAlternates(path),
     ...shareMetadata(locale, title, description, path),
   };
 }

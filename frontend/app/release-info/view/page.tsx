@@ -1,7 +1,20 @@
-import { getSiteLocale } from "../../site-metadata";
+import { getSiteLocale, publicMetadata } from "../../site-metadata";
 import { releaseInfo } from "../release";
 import { Revision } from "./Revision";
 import { LuLayers } from "../../../src/icons";
+
+export const generateMetadata = () =>
+  publicMetadata(
+    "/release-info",
+    [
+      "সংস্করণের তথ্য",
+      "GridWatch BD ওয়েবসাইটের বর্তমান প্রকাশনা ও পরিবেশের তথ্য দেখুন।",
+    ],
+    [
+      "Release information",
+      "View the current GridWatch BD service build revision and deployment environment.",
+    ],
+  );
 
 export default async function Page() {
   const bn = (await getSiteLocale()) === "bn";

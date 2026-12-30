@@ -62,6 +62,10 @@ if (hosted) {
     throw new Error("Hosted release requires one matching full source commit");
   }
 }
+const isNonProdVercel =
+  process.env.VERCEL === "1" &&
+  Boolean(process.env.VERCEL_ENV) &&
+  process.env.VERCEL_ENV !== "production";
 const config: NextConfig = {
   // Bind static metadata and the localized server page to the same public build ID.
   env: {
@@ -109,6 +113,9 @@ const config: NextConfig = {
           ...(hosted
             ? [{ key: "Strict-Transport-Security", value: "max-age=31536000" }]
             : []),
+          ...(isNonProdVercel
+            ? [{ key: "X-Robots-Tag", value: "noindex, nofollow" }]
+            : []),
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "X-Frame-Options", value: "DENY" },
@@ -145,7 +152,10 @@ const config: NextConfig = {
       },
       {
         source: "/api/:path*",
-        headers: [{ key: "Cache-Control", value: "no-store" }],
+        headers: [
+          { key: "Cache-Control", value: "no-store" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        ],
       },
     ];
   },

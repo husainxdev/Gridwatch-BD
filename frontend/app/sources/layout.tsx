@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { getSiteLocale, shareMetadata } from "../site-metadata";
+import {
+  defaultRobots,
+  getSiteLocale,
+  pageAlternates,
+  shareMetadata,
+} from "../site-metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getSiteLocale();
@@ -17,7 +22,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title,
     description,
-    alternates: { canonical: "/sources" },
+    robots: defaultRobots,
+    alternates: pageAlternates("/sources"),
     ...shareMetadata(locale, title, description, "/sources"),
   };
 }
