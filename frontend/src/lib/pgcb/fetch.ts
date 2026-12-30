@@ -1,3 +1,6 @@
+import https from "node:https";
+import tls from "node:tls";
+import { PGCB_INTERMEDIATE_CA_PEM } from "./pgcb-ca.ts";
 import { PgcbFetchError } from "./schemas.ts";
 
 export const PGCB_ALLOWED_HOST = "erp.powergrid.gov.bd";
@@ -15,6 +18,13 @@ export interface PgcbFetchOptions {
 }
 
 const RETRYABLE_HTTP_STATUSES = new Set([408, 429, 500, 502, 503, 504]);
+const MAX_REDIRECTS = 3;
+
+const pgcbHttpsAgent = new https.Agent({
+  ca: [...tls.rootCertificates, PGCB_INTERMEDIATE_CA_PEM],
+  rejectUnauthorized: true,
+  keepAlive: false,
+});
 
 function defaultSleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -32,8 +42,96 @@ function assertAllowedPgcbUrl(rawUrl: string): URL {
 }
 
 /**
+ * Strict-TLS Node HTTPS fetcher that includes PGCB's public Sectigo
+ * intermediate CA (omitted by erp.powergrid.gov.bd's server handshake) while
+ * keeping full certificate verification (`rejectUnauthorized: true`) enabled.
+ */
+async function defaultPgcbHttpsFetch(
+  input: string | URL | Request,
+  init?: RequestInit,
+): Promise<Response> {
+  let currentUrl = typeof input === "string" ? input : input.toString();
+  const signal = init?.signal ?? undefined;
+  const headersObj = (init?.headers ?? {}) as Record<string, string>;
+
+  for (let redirects = 0; redirects <= MAX_REDIRECTS; redirects += 1) {
+    assertAllowedPgcbUrl(currentUrl);
+    const result = await new Promise<{
+      status: number;
+      location?: string;
+      body: string;
+    }>((resolve, reject) => {
+      if (signal?.aborted) {
+        const abortErr = new Error("The operation was aborted");
+        abortErr.name = "AbortError";
+        reject(abortErr);
+        return;
+      }
+
+      const req = https.request(
+        currentUrl,
+        {
+          method: "GET",
+          agent: pgcbHttpsAgent,
+          headers: headersObj,
+          signal,
+        },
+        (res) => {
+          const status = res.statusCode ?? 0;
+          const location = res.headers.location;
+          if (status >= 300 && status < 400 && location) {
+            res.resume();
+            resolve({ status, location, body: "" });
+            return;
+          }
+
+          const chunks: Buffer[] = [];
+          let totalBytes = 0;
+          res.on("data", (chunk: Buffer) => {
+            totalBytes += chunk.length;
+            if (totalBytes > PGCB_MAX_RESPONSE_BYTES) {
+              req.destroy(new Error("PGCB HTML response exceeded size limit"));
+              return;
+            }
+            chunks.push(chunk);
+          });
+          res.on("end", () => {
+            resolve({
+              status,
+              body: Buffer.concat(chunks).toString("utf8"),
+            });
+          });
+          res.on("error", reject);
+        },
+      );
+
+      req.on("error", reject);
+      req.end();
+    });
+
+    if (result.status >= 300 && result.status < 400 && result.location) {
+      currentUrl = new URL(result.location, currentUrl).href;
+      assertAllowedPgcbUrl(currentUrl);
+      continue;
+    }
+
+    const response = new Response(result.body, {
+      status: result.status,
+      headers: { "content-type": "text/html; charset=utf-8" },
+    });
+    Object.defineProperty(response, "url", { value: currentUrl });
+    return response;
+  }
+
+  throw new PgcbFetchError("Too many PGCB redirects", {
+    url: currentUrl,
+    attempts: 1,
+  });
+}
+
+/**
  * Fetches official PGCB HTML with an 8s AbortController timeout, bounded
- * exponential backoff retries (max 2 retries), and strict host/size guards.
+ * exponential backoff retries (max 2 retries), and strict host/size/TLS guards.
  */
 export async function fetchPgcbHtml(
   url: string,
@@ -47,7 +145,7 @@ export async function fetchPgcbHtml(
     options.maxRetries ?? PGCB_DEFAULT_MAX_RETRIES,
   );
   const baseBackoffMs = options.baseBackoffMs ?? PGCB_DEFAULT_BASE_BACKOFF_MS;
-  const fetchImpl = options.fetchImpl ?? fetch;
+  const fetchImpl = options.fetchImpl ?? defaultPgcbHttpsFetch;
   const sleep = options.sleep ?? defaultSleep;
 
   let lastError: unknown;
