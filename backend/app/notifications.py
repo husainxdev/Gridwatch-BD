@@ -13,11 +13,16 @@ from sqlalchemy.orm import Session
 from .db import get_db
 from .evidence_contracts import Notice as NoticeResponse
 from .evidence_service import notice_json, public_notice
+from .limiting import limit_write
 from .models import Location, Notice, Notification, NotificationPreference, User
 from .notification_service import KINDS, lock_notification_changes
 from .security import current_user, now
 
-router = APIRouter(prefix="/api/notifications", tags=["site notifications"])
+router = APIRouter(
+    prefix="/api/notifications",
+    tags=["site notifications"],
+    dependencies=[Depends(limit_write)],
+)
 
 
 class Preferences(BaseModel):

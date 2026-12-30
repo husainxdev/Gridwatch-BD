@@ -14,6 +14,7 @@ from sqlalchemy import func, insert, or_, select, text
 
 from .config import get_settings
 from .models import DirectoryDataset, DirectoryPlace, Location
+from .utility_contacts import SYLHET_BILINGUAL_LOCATION_ALIASES
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE_FILE = ROOT / "data/sylhet-locations.source.sqlite"
@@ -227,6 +228,7 @@ def import_supplied_directory(db, path=SOURCE_FILE):
             raise ValueError("Ambiguous existing location; no source changes committed")
         row_review = review["portal_rows"][row["id"]]
         ancestors = aliases_by_id.get(row["parent_id"], [])
+        extra_bilingual = SYLHET_BILINGUAL_LOCATION_ALIASES.get(bn or "", ())
         aliases = list(
             dict.fromkeys(
                 [
@@ -236,6 +238,7 @@ def import_supplied_directory(db, path=SOURCE_FILE):
                         en,
                         row["id"].replace("/", " "),
                         " ".join([*ancestors, bn]),
+                        *extra_bilingual,
                     ]
                     if value and 2 <= len(value) <= 160
                 ]

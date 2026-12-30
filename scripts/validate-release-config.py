@@ -52,6 +52,11 @@ assert (
 assert f'VERCEL_SITE = "{origin}"' in (root / "backend/app/config.py").read_text()
 assert provider["backend"]["public_origin"] is None
 assert "reload" not in provider["backend"]["start_command"]
+assert "--workers 1" in provider["backend"]["start_command"]
+assert provider["backend"]["health_check_path"] == "/healthz"
+render_manifest = (root / "render.yaml").read_text(encoding="utf-8")
+assert "--workers 1" in render_manifest
+assert "healthCheckPath: /healthz" in render_manifest
 assert package["dependencies"]["next"] == "16.4.5"
 lock = json.loads((root / "frontend/package-lock.json").read_text())
 assert (

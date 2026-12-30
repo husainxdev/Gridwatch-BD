@@ -11,10 +11,13 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .db import get_db
+from .limiting import limit_write
 from .models import EvidenceAudit, User
 from .security import admin_user, current_user, now
 
-router = APIRouter(prefix="/api", tags=["area review"])
+router = APIRouter(
+    prefix="/api", tags=["area review"], dependencies=[Depends(limit_write)]
+)
 
 
 class Suggestion(BaseModel):

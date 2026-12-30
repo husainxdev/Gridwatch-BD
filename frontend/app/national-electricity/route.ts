@@ -1,6 +1,7 @@
 import snapshot from "../../src/electricity-snapshot.json";
 
 // Public, annual World Development Indicators only. Never merge with local notices.
+export const runtime = "nodejs";
 export const dynamic = "force-static";
 export const revalidate = 86400;
 

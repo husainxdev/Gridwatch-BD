@@ -1,8 +1,9 @@
 """Publication, provenance and administrative coverage for electricity evidence."""
 
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from fastapi import HTTPException
 from sqlalchemy import and_, func, or_, select, text, true
@@ -11,6 +12,35 @@ from .config import get_settings
 from .data_mode import evidence_visibility
 from .models import Location, Notice, NoticeSourceCheck, Schedule
 from .security import now
+
+DHAKA = ZoneInfo("Asia/Dhaka")
+
+
+def dhaka_now(instant: datetime | None = None) -> datetime:
+    """Convert an aware instant into Asia/Dhaka; reject naive datetimes."""
+    value = now() if instant is None else instant
+    if value.tzinfo is None or value.utcoffset() is None:
+        raise ValueError("Timezone-aware datetime required; naive UTC is prohibited")
+    return value.astimezone(DHAKA)
+
+
+def dhaka_today_date(instant: datetime | None = None) -> date:
+    """Resolve today's calendar date strictly in Asia/Dhaka (UTC+6)."""
+    return dhaka_now(instant).date()
+
+
+def dhaka_today_window(instant: datetime | None = None) -> tuple[datetime, datetime]:
+    """Return [00:00, next 00:00) for today in Asia/Dhaka."""
+    start = dhaka_now(instant).replace(hour=0, minute=0, second=0, microsecond=0)
+    return start, start + timedelta(days=1)
+
+
+def dhaka_next_7_days_window(
+    instant: datetime | None = None,
+) -> tuple[datetime, datetime]:
+    """Return [today 00:00, today 00:00 + 7 days) strictly in Asia/Dhaka."""
+    start, _ = dhaka_today_window(instant)
+    return start, start + timedelta(days=7)
 
 
 def escape_like(value: str) -> str:
@@ -118,6 +148,19 @@ def apply_notice_action(notice, action, actor_id, instant):
         notice.lifecycle = "withdrawn" if action == "withdraw" else "archived"
 
 
+def is_notice_stale(notice, instant: datetime | None = None) -> bool:
+    instant = instant or now()
+    if notice_status(notice, instant) != "published":
+        return True
+    reference = notice.verified_at or notice.fetched_at or notice.published_at
+    if reference is None:
+        return True
+    if notice.valid_to is not None and instant < notice.valid_to:
+        return False
+    stale_after = timedelta(hours=get_settings().notice_source_stale_hours)
+    return (instant - reference) > stale_after
+
+
 def notice_json(notice, instant=None, *, private=False, include_body=True):
     instant = instant or now()
     fields = serialize(notice)
@@ -127,9 +170,12 @@ def notice_json(notice, instant=None, *, private=False, include_body=True):
     if not include_body:
         del fields["body"]
     return fields | {
+        "source_type": "official_notice",
         "source_name": notice.publisher,
         "published_at_source": notice.published_at,
         "fetched_at": notice.fetched_at,
+        "last_verified_at": notice.verified_at,
+        "is_stale": is_notice_stale(notice, instant),
         "status": notice_status(notice, instant),
         "verified": notice.verification_status == "verified",
     }
@@ -293,11 +339,22 @@ def schedule_state(schedule, instant, notice=None):
 
 
 def schedule_json(schedule, instant=None, notice=None):
+    instant = instant or now()
     entire = schedule.coverage_scope == "entire_administrative_area"
+    scheduled_start_at, scheduled_end_at = effective_window(schedule, notice)
     return (
         serialize(schedule)
-        | schedule_state(schedule, instant or now(), notice)
+        | schedule_state(schedule, instant, notice)
         | {
+            "scheduled_start_at": scheduled_start_at,
+            "scheduled_end_at": scheduled_end_at,
+            "actual_started_at": None,
+            "actual_restored_at": None,
+            "source_type": "official_notice",
+            "source_name": notice.publisher if notice else None,
+            "source_url": notice.source_url if notice else None,
+            "last_verified_at": notice.verified_at if notice else None,
+            "is_stale": is_notice_stale(notice, instant) if notice else None,
             "category_label": category_label(schedule.category),
             "coverage_scope_label": "মূল ঘোষণায় সমগ্র নির্বাচিত প্রশাসনিক এলাকার আওতা"
             if entire
@@ -420,10 +477,13 @@ def report_json(
         "age_minutes": max(
             0, int((instant - report.observed_at).total_seconds() // 60)
         ),
+        "source_type": "community_reports",
         "source_name": "ব্যবহারকারীর ব্যক্তিগত পর্যবেক্ষণ",
         "source_url": None,
         "published_at_source": None,
         "fetched_at": instant,
+        "last_verified_at": None,
+        "is_stale": status == "expired",
         "valid_from": report.observed_at,
         "valid_to": valid_to,
         "status": status,

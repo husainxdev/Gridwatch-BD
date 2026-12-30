@@ -2,7 +2,7 @@
 
 import unicodedata
 import uuid
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timedelta
 from hashlib import sha256
 from typing import Literal
 
@@ -45,6 +45,7 @@ from .evidence_service import (
     area_coverage,
     build_location_coverage,
     category_label,
+    dhaka_today_window,
     effective_window,
     escape_like,
     load_shedding_schedule,
@@ -59,7 +60,7 @@ from .evidence_service import (
     serialize,
     started_notices,
 )
-from .limiting import limit_guest_report, limit_report
+from .limiting import limit_guest_report, limit_report, limit_write
 from .models import (
     EvidenceAudit,
     Location,
@@ -82,7 +83,11 @@ from .planned_week import dhaka_day, planned_week
 from .schema_version import FLUCTUATION_SCHEMA
 from .security import admin_user, current_user, now
 
-router = APIRouter(prefix="/api", tags=["notices and observations"])
+router = APIRouter(
+    prefix="/api",
+    tags=["notices and observations"],
+    dependencies=[Depends(limit_write)],
+)
 
 
 def audit(db, actor, item, action):
@@ -208,19 +213,18 @@ class VersionBody(BaseModel):
 )
 def home_summary(db: Session = Depends(get_db)):
     instant = now()
-    dhaka = timezone(timedelta(hours=6))
-    start = instant.astimezone(dhaka).replace(hour=0, minute=0, second=0, microsecond=0)
+    start, tomorrow = dhaka_today_window(instant)
     relevant = (
         schedule_query()
         .with_only_columns(Schedule.location_id, Schedule.coverage)
         .where(
             Schedule.status == "announced",
-            Schedule.starts_at < start + timedelta(days=1),
+            Schedule.starts_at < tomorrow,
             Schedule.ends_at > start,
             load_shedding_schedule(),
             or_(
                 Notice.valid_from.is_(None),
-                Notice.valid_from < start + timedelta(days=1),
+                Notice.valid_from < tomorrow,
             ),
             or_(Notice.valid_to.is_(None), Notice.valid_to > start),
             func.greatest(Schedule.starts_at, Notice.valid_from)
@@ -446,6 +450,10 @@ def notice_list(
                 "category": schedule.category,
                 "starts_at": schedule.starts_at,
                 "ends_at": schedule.ends_at,
+                "scheduled_start_at": effective_window(schedule, notice)[0],
+                "scheduled_end_at": effective_window(schedule, notice)[1],
+                "actual_started_at": None,
+                "actual_restored_at": None,
                 "status": schedule.status,
                 "category_label": category_label(schedule.category),
                 "history": history.get(schedule.id, []),

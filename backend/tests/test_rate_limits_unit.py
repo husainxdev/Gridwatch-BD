@@ -129,3 +129,28 @@ def test_community_summary_enforces_min_reporters_and_never_fakes_power_on():
     assert confirmed["low_confidence"] is False
     assert confirmed["unique_reporters"] == 3
     assert confirmed["evidence_label"] == "restoration_reports"
+
+
+def test_report_json_supports_fluctuating_kind_label():
+    from app.evidence_service import report_json
+    from app.models import Report
+
+    instant = datetime.now(UTC)
+    report = Report(
+        id=uuid.uuid4(),
+        user_id=None,
+        location_id=uuid.uuid4(),
+        kind="fluctuating",
+        observed_at=instant,
+        created_at=instant,
+        idempotency_key=uuid.uuid4(),
+        moderation="accepted",
+        device_hash="0" * 64,
+        note="",
+        is_demo=False,
+        version=1,
+    )
+    payload = report_json(report, instant, location_name="সিলেট")
+    assert payload["kind"] == "fluctuating"
+    assert payload["kind_label"] == "বারবার যাচ্ছে-আসছে"
+    assert payload["source_type"] == "community_reports"

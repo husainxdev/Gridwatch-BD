@@ -4,6 +4,15 @@ import { languagePreference, supportedLocale } from "../src/locale";
 
 export const siteOrigin = "https://gridwatch-bd.vercel.app";
 
+export const defaultRobots: NonNullable<Metadata["robots"]> = {
+  index: true,
+  follow: true,
+  googleBot: {
+    index: true,
+    follow: true,
+  },
+};
+
 export async function getSiteLocale() {
   return supportedLocale((await cookies()).get(languagePreference)?.value);
 }
@@ -14,11 +23,16 @@ export function shareMetadata(
   description: string,
   path: string,
 ): Pick<Metadata, "openGraph" | "twitter"> {
+  const imageAlt =
+    locale === "en"
+      ? "GridWatch BD — Sylhet Electricity Notices & Local Power Updates (সিলেটের বিদ্যুৎ আপডেট)"
+      : "GridWatch BD — সিলেটের বিদ্যুৎ নোটিশ ও সংযোগ আপডেট (Sylhet Local Power Updates)";
   return {
     openGraph: {
       type: "website",
       siteName: "GridWatch BD",
       locale: locale === "en" ? "en_US" : "bn_BD",
+      alternateLocale: locale === "en" ? ["bn_BD"] : ["en_US"],
       url: new URL(path, siteOrigin),
       title,
       description,
@@ -27,7 +41,7 @@ export function shareMetadata(
           url: new URL("/share-image", siteOrigin),
           width: 1200,
           height: 630,
-          alt: "GridWatch BD",
+          alt: imageAlt,
         },
       ],
     },
@@ -51,6 +65,7 @@ export async function publicMetadata(
   return {
     title,
     description,
+    robots: defaultRobots,
     alternates: { canonical: path },
     ...shareMetadata(locale, title, description, path),
   };

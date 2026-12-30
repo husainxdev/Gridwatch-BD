@@ -1,6 +1,6 @@
 "use client";
 
-import { usePlaceLabel, useTranslations } from "./language";
+import { useLanguage, usePlaceLabel, useTranslations } from "./language";
 import { formatNumber, uiLabel } from "./bangla";
 import {
   PageHeading,
@@ -13,6 +13,7 @@ import {
   LuArrowRight,
   LuArrowLeft,
   LuMapPin,
+  LuPhone,
   LuSearch,
   LuX,
   LuChevronRight,
@@ -26,6 +27,11 @@ import { api, ApiError, type Page } from "./client";
 import { usePageRevision } from "./navigation";
 import { Link, useSearchParams } from "./navigation";
 import { DirectoryCard } from "./components/DirectoryCard";
+import {
+  searchUtilityContacts,
+  toTelHref,
+  utilityBoundaryNote,
+} from "./sylhet-official-contacts";
 
 export type DirectoryPlace = {
   id: string;
@@ -66,6 +72,7 @@ const labels: Record<string, string> = {
 };
 const number = (value: number) => formatNumber(value);
 export function AreaDirectory() {
+  const { locale } = useLanguage();
   const t = useTranslations();
   const placeLabel = usePlaceLabel();
   const name = (place: DirectoryPlace) =>
@@ -88,6 +95,7 @@ export function AreaDirectory() {
   const [current, setCurrent] = useState<DirectoryPlace | null>(null);
   const [error, setError] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [waking, setWaking] = useState(false);
   const [loadedKey, setLoadedKey] = useState("");
   const [attempt, setAttempt] = useState(0);
   const revision = usePageRevision();
@@ -133,6 +141,7 @@ export function AreaDirectory() {
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
+    setWaking(false);
     setData(null);
     setCurrent(null);
     setError(0);
@@ -148,6 +157,11 @@ export function AreaDirectory() {
     Promise.all([
       api<Page<DirectoryPlace>>(`/api/directory?${queryParams}`, {
         signal: controller.signal,
+        onPhaseChange: (phase) => {
+          if (!controller.signal.aborted) {
+            setWaking(phase === "waking_backend");
+          }
+        },
       }),
       parent
         ? api<DirectoryPlace>(`/api/directory/${parent}`, {
@@ -168,6 +182,7 @@ export function AreaDirectory() {
       .finally(() => {
         if (!controller.signal.aborted) {
           setLoading(false);
+          setWaking(false);
           setLoadedKey(requestKey);
         }
       });
@@ -432,7 +447,9 @@ export function AreaDirectory() {
               </SectionHeading>
               <span role="status">
                 {busy
-                  ? t("খোঁজা হচ্ছে…")
+                  ? waking
+                    ? t("সার্ভার চালু হচ্ছে, একটু অপেক্ষা করুন…")
+                    : t("খোঁজা হচ্ছে…")
                   : error
                     ? ""
                     : data
@@ -440,6 +457,63 @@ export function AreaDirectory() {
                       : ""}
               </span>
             </div>
+            {search.trim().length >= 2 &&
+              (() => {
+                const matchedUtilities = searchUtilityContacts(search).slice(
+                  0,
+                  2,
+                );
+                if (!matchedUtilities.length) return null;
+                const isEn = locale === "en";
+                return (
+                  <div
+                    className="explorer-note"
+                    aria-label={
+                      isEn
+                        ? "Matching utility office contacts"
+                        : "সংশ্লিষ্ট বিদ্যুৎ অফিসের যোগাযোগ"
+                    }
+                  >
+                    <LuPhone aria-hidden="true" />
+                    <div>
+                      <strong>
+                        {isEn
+                          ? "Matching Sylhet utility office"
+                          : "সংশ্লিষ্ট সিলেট বিদ্যুৎ অফিস"}
+                      </strong>
+                      {matchedUtilities.map((office) => (
+                        <div key={office.id}>
+                          <span>
+                            {isEn ? office.provider[1] : office.provider[0]} —{" "}
+                            {isEn ? office.label[1] : office.label[0]}:{" "}
+                          </span>
+                          {office.phones.map((num, idx) => (
+                            <span key={num}>
+                              {idx > 0 ? " / " : ""}
+                              <a className="notice-call" href={toTelHref(num)}>
+                                {isEn
+                                  ? num
+                                  : num.replace(
+                                      /\d/g,
+                                      (d) => "০১২৩৪৫৬৭৮৯"[Number(d)],
+                                    )}
+                              </a>
+                            </span>
+                          ))}
+                        </div>
+                      ))}
+                      <small>
+                        {isEn ? utilityBoundaryNote[1] : utilityBoundaryNote[0]}{" "}
+                        <Link
+                          to={`/notices?contact=${encodeURIComponent(search)}#sylhet-contacts`}
+                        >
+                          {isEn ? "All office numbers" : "সব অফিস নম্বর"}
+                        </Link>
+                      </small>
+                    </div>
+                  </div>
+                );
+              })()}
             {busy ? (
               <div
                 className="explorer-skeletons"

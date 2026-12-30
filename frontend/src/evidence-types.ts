@@ -1,9 +1,21 @@
 // Wire contracts from backend/app/evidence_contracts.py.
+export type AreaPowerStatus =
+  | "VERIFIED_SCHEDULED_OUTAGE"
+  | "CONFIRMED_OUTAGE"
+  | "UNVERIFIED_USER_REPORTS"
+  | "UNKNOWN";
+
+export type EvidenceSourceType =
+  "official_notice" | "verified_event" | "community_reports" | "none";
+
 export type Evidence = {
+  source_type?: EvidenceSourceType | null;
   source_name: string | null;
   source_url: string | null;
   published_at_source: string | null;
   fetched_at: string | null;
+  last_verified_at?: string | null;
+  is_stale?: boolean | null;
   valid_from: string | null;
   valid_to: string | null;
   status: "draft" | "published" | "expired";
@@ -39,6 +51,10 @@ export type SchedulePreview = {
   category_label: string;
   starts_at: string;
   ends_at: string;
+  scheduled_start_at?: string;
+  scheduled_end_at?: string;
+  actual_started_at?: string | null;
+  actual_restored_at?: string | null;
   status: string;
   status_label: string;
   status_badge: string | null;
@@ -58,8 +74,11 @@ export type Notice = Evidence & {
   id: string;
   title: string;
   body?: string | null;
+  source_type?: "official_notice";
   source_name: string;
   source_url: string;
+  last_verified_at?: string | null;
+  is_stale?: boolean;
   publisher: string;
   published_at: string | null;
   lifecycle: string;
@@ -105,6 +124,15 @@ export type Schedule = {
   coverage_scope_label: string;
   starts_at: string;
   ends_at: string;
+  scheduled_start_at?: string;
+  scheduled_end_at?: string;
+  actual_started_at?: string | null;
+  actual_restored_at?: string | null;
+  source_type?: "official_notice";
+  source_name?: string | null;
+  source_url?: string | null;
+  last_verified_at?: string | null;
+  is_stale?: boolean | null;
   status: string;
   window_state: string;
   status_label: string;
@@ -156,6 +184,14 @@ export type CommunitySummary = {
 };
 
 export type AreaStatus = Evidence & {
+  area_status: AreaPowerStatus;
+  source_type: EvidenceSourceType;
+  last_verified_at: string | null;
+  is_stale: boolean;
+  scheduled_start_at: string | null;
+  scheduled_end_at: string | null;
+  actual_started_at: string | null;
+  actual_restored_at: string | null;
   notice_source_status: NoticeSourceStatus;
   area: Location;
   available: boolean;
@@ -164,9 +200,15 @@ export type AreaStatus = Evidence & {
   schedules: Page<AreaSchedule> & { from: string; until: string };
   next_notice?: {
     title: string;
+    source_type?: "official_notice";
+    source_name?: string;
     source_url: string;
+    last_verified_at?: string | null;
+    is_stale?: boolean;
     starts_at: string;
     ends_at: string;
+    scheduled_start_at?: string;
+    scheduled_end_at?: string;
     coverage_label: string;
   } | null;
   community: CommunitySummary;
