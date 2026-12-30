@@ -16,7 +16,14 @@ export async function generateMetadata({
   searchParams,
 }: HomeProps): Promise<Metadata> {
   const { preview } = await searchParams;
-  const alternates = { canonical: "/" };
+  const alternates = {
+    canonical: "/",
+    languages: {
+      "bn-BD": "/",
+      en: "/",
+      "x-default": "/",
+    },
+  };
   if (!isSample(preview)) return { alternates };
   const locale = await getSiteLocale();
   const title =
