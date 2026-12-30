@@ -1535,5 +1535,12 @@
   "নোটিশ আনা যায়নি": "Could not load notices",
   "নোটিশ আনা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।": "Could not load notices. Check your internet connection and try again.",
   "এলাকা বেছে নিন…": "Choose an area…",
-  "সব এলাকা থেকে খুঁজুন…": "Browse all areas…"
+  "সব এলাকা থেকে খুঁজুন…": "Browse all areas…",
+  "জাতীয় প্রেক্ষাপট · সারা দেশ (পিজিসিবি ও বিশ্বব্যাংক)": "National context · All Bangladesh (PGCB & World Bank)",
+  "বাংলাদেশের জাতীয় বিদ্যুৎ প্রেক্ষাপট · {0}": "Bangladesh national electricity context · {0}",
+  "এটি পিজিসিবি ও বিশ্বব্যাংকের জাতীয় পর্যায়ের সারা দেশের বছরভিত্তিক হিসাব—সিলেটের স্থানীয় কোনো এলাকার বর্তমান বিদ্যুৎ অবস্থা নয়।": "This is national-level all-Bangladesh annual context (PGCB & World Bank) — not the current local electricity status of any Sylhet area.",
+  "এটি পিজিসিবি ও বিশ্বব্যাংকের জাতীয় পর্যায়ের সারা দেশের প্রেক্ষাপট—সিলেটের স্থানীয় কোনো এলাকার বর্তমান বিদ্যুৎ অবস্থা নয়।": "This is national-level all-Bangladesh context (PGCB & World Bank) — not the current local electricity status of any Sylhet area.",
+  "সার্ভার চালু হচ্ছে, একটু অপেক্ষা করুন…": "Waking up server, please wait…",
+  "ইন্টারনেট সংযোগ নেই। সংযোগ এলে আবার চেষ্টা করুন।": "No internet connection. Reconnect and try again.",
+  "ওয়ার্ডের তালিকা আনা যায়নি। আবার চেষ্টা করুন।": "Could not load ward list. Please try again."
 }

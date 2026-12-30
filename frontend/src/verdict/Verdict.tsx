@@ -74,6 +74,7 @@ export default function Verdict({
   samplePreview,
   initialTime,
   failed,
+  waking = false,
   loading,
   savedAt,
   fromCache,
@@ -88,6 +89,7 @@ export default function Verdict({
   samplePreview: boolean;
   initialTime: number;
   failed: boolean;
+  waking?: boolean;
   loading: boolean;
   savedAt: string | null;
   fromCache: boolean;
@@ -580,12 +582,26 @@ export default function Verdict({
                 {areaName}
               </h2>
               <p className="verdict-status-line">
-                {state === "unknown"
+                {!sample &&
+                !preview &&
+                selected?.area_status === "VERIFIED_SCHEDULED_OUTAGE"
                   ? l(
-                      "বিদ্যুতের অবস্থা এখনো নিশ্চিত নয়",
-                      "Electricity status is not yet confirmed",
+                      "অফিসিয়াল নোটিশ অনুযায়ী বিদ্যুৎ বন্ধের সময় চলছে",
+                      "Scheduled outage window in progress (official notice)",
                     )
-                  : label(state)}
+                  : !sample &&
+                      !preview &&
+                      selected?.area_status === "CONFIRMED_OUTAGE"
+                    ? l(
+                        "যাচাইকৃত বিদ্যুৎ বিভ্রাট চলছে",
+                        "Confirmed power outage in progress",
+                      )
+                    : state === "unknown"
+                      ? l(
+                          "বিদ্যুতের অবস্থা এখনো নিশ্চিত নয়",
+                          "Electricity status is not yet confirmed",
+                        )
+                      : label(state)}
               </p>
               {selected && !preview && (fromCache || savedAt) && (
                 <div className="offline-evidence">
@@ -903,6 +919,14 @@ export default function Verdict({
               </small>
             )}
           </header>
+          {waking && !failed && !summaryFailed && !sample && !summary && (
+            <p role="status">
+              {l(
+                "সার্ভার চালু হচ্ছে, একটু অপেক্ষা করুন…",
+                "Waking up server, please wait…",
+              )}
+            </p>
+          )}
           {(failed || summaryFailed) && !sample && (
             <div className="power-notice-error" role="alert">
               <strong>

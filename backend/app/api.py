@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from . import evidence_contracts as contracts
 from .db import get_db
+from .limiting import limit_write
 from .models import (
     Activity,
     FeederMapping,
@@ -26,7 +27,9 @@ from .models import (
 )
 from .security import admin_user, current_user, now
 
-router = APIRouter(prefix="/api", tags=["operational data"])
+router = APIRouter(
+    prefix="/api", tags=["operational data"], dependencies=[Depends(limit_write)]
+)
 KINDS = {
     "division": {None},
     "district": {"division"},
@@ -211,6 +214,10 @@ def event_json(r):
         "location_id": r.location_id,
         "started_at": r.started_at,
         "restored_at": r.restored_at,
+        "actual_started_at": r.started_at,
+        "actual_restored_at": r.restored_at,
+        "scheduled_start_at": None,
+        "scheduled_end_at": None,
         "start_evidence": r.start_evidence,
         "restoration_evidence": r.restoration_evidence,
         "verified_at": r.verified_at,

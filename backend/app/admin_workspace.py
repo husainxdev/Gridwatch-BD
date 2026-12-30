@@ -21,6 +21,7 @@ from .evidence_service import (
     schedule_json,
     serialize,
 )
+from .limiting import limit_write
 from .managed_notices import managed_schedule_json
 from .models import (
     EvidenceAudit,
@@ -34,7 +35,11 @@ from .models import (
 )
 from .security import admin_user, now
 
-router = APIRouter(prefix="/api/admin", tags=["admin workspace"])
+router = APIRouter(
+    prefix="/api/admin",
+    tags=["admin workspace"],
+    dependencies=[Depends(limit_write)],
+)
 MODELS = {
     "notices": Notice,
     "schedules": Schedule,
