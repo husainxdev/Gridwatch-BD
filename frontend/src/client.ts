@@ -199,7 +199,7 @@ export const DEFAULT_GET_TIMEOUT_MS = 45000;
 export const DEFAULT_MUTATION_TIMEOUT_MS = 20000;
 export const MAX_GET_RETRIES = 2;
 const DEFAULT_GET_RETRY_BACKOFF_MS = [350, 800] as const;
-const RETRYABLE_GET_STATUSES = new Set([408, 429, 500, 502, 503, 504]);
+const RETRYABLE_GET_STATUSES = new Set([408, 502, 504]);
 
 export type ApiOptions = RequestInit & {
   onPhaseChange?: (phase: FetchPhase) => void;
