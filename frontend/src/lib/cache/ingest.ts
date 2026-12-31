@@ -413,11 +413,19 @@ export async function getGridHealth(
   const nowMs = (deps.now ?? Date.now)();
   const checkedAtIso = new Date(nowMs).toISOString();
 
-  const [pingResult, meta, latest] = await Promise.all([
+  let [pingResult, meta, latest] = await Promise.all([
     redis.ping(),
     readJsonKey<StoredIngestMeta>(redis, REDIS_KEY_META),
     readJsonKey<StoredLatestSnapshot>(redis, REDIS_KEY_LATEST),
   ]);
+
+  if (!redis.configured && !meta && !latest) {
+    await runPgcbIngestion({ redis });
+    [meta, latest] = await Promise.all([
+      readJsonKey<StoredIngestMeta>(redis, REDIS_KEY_META),
+      readJsonKey<StoredLatestSnapshot>(redis, REDIS_KEY_LATEST),
+    ]);
+  }
 
   const lastSuccessIso = meta?.lastSuccessIso ?? latest?.updatedAtIso ?? null;
   const staleMinutes = computeStaleMinutes(lastSuccessIso, nowMs);

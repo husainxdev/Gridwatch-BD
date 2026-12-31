@@ -74,6 +74,8 @@ function readUpstashConfig(): UpstashConfig | null {
   return { url, token };
 }
 
+let sharedFallbackMemoryClient: RedisCommandClient | null = null;
+
 /**
  * Lightweight Upstash Redis REST client with AbortController timeout.
  * Works on both Node.js and Edge runtimes without extra dependencies.
@@ -84,7 +86,10 @@ export function createUpstashClient(
   timeoutMs = 4_000,
 ): RedisCommandClient {
   if (!config) {
-    return createMemoryRedisClient(false);
+    if (!sharedFallbackMemoryClient) {
+      sharedFallbackMemoryClient = createMemoryRedisClient(false);
+    }
+    return sharedFallbackMemoryClient;
   }
 
   async function command<T = unknown>(
