@@ -1,26 +1,63 @@
 import { NextResponse } from "next/server";
 import { getGridHistory } from "../../../../../src/lib/cache/ingest";
 import {
-  HISTORY_WINDOW_HOURS,
   NO_STORE_HEADERS,
   PUBLIC_GRID_CACHE_HEADERS,
 } from "../../../../../src/lib/cache/pgcb-store";
+import {
+  buildRateLimitHeaders,
+  checkSlidingWindowRateLimit,
+  extractClientIp,
+} from "../../../../../src/lib/security/rate-limit";
+import {
+  parseGridHistoryQuery,
+  sanitizeApiError,
+} from "../../../../../src/lib/security/query-validation";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 export async function GET(request: Request) {
-  const { searchParams } = new URL(request.url);
-  const rawHours = searchParams.get("hours");
-  const parsed = rawHours
-    ? Number.parseInt(rawHours, 10)
-    : HISTORY_WINDOW_HOURS;
-  const hours = Number.isFinite(parsed) ? parsed : HISTORY_WINDOW_HOURS;
+  const ip = extractClientIp(request);
+  const rl = await checkSlidingWindowRateLimit(ip);
+  const rlHeaders = buildRateLimitHeaders(rl);
 
-  const payload = await getGridHistory(hours);
-  const headers =
-    payload.status === "unavailable"
-      ? NO_STORE_HEADERS
-      : PUBLIC_GRID_CACHE_HEADERS;
-  return NextResponse.json(payload, { status: 200, headers });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      sanitizeApiError(
+        "RATE_LIMITED",
+        "Too many requests. Please retry after the indicated window.",
+      ),
+      { status: 429, headers: { ...NO_STORE_HEADERS, ...rlHeaders } },
+    );
+  }
+
+  const { searchParams } = new URL(request.url);
+  const validated = parseGridHistoryQuery(searchParams);
+  if (!validated.ok) {
+    return NextResponse.json(
+      { error: validated.error },
+      { status: 400, headers: { ...NO_STORE_HEADERS, ...rlHeaders } },
+    );
+  }
+
+  try {
+    const payload = await getGridHistory(validated.data.hours);
+    const cacheHeaders =
+      payload.status === "unavailable"
+        ? NO_STORE_HEADERS
+        : PUBLIC_GRID_CACHE_HEADERS;
+    return NextResponse.json(payload, {
+      status: 200,
+      headers: { ...cacheHeaders, ...rlHeaders },
+    });
+  } catch {
+    return NextResponse.json(
+      sanitizeApiError(
+        "INTERNAL_ERROR",
+        "Unable to load grid history at this time.",
+      ),
+      { status: 500, headers: { ...NO_STORE_HEADERS, ...rlHeaders } },
+    );
+  }
 }

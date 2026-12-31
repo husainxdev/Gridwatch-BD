@@ -99,7 +99,9 @@ jobs:
       - name: Lint and TypeScript typecheck
         run: |
           npm run lint
-          npx tsc --noEmit
+          npm run typecheck
+      - name: Run unit tests (PGCB parser, Redis cache, analytics, security)
+        run: npm test
       - name: Check Next.js release configuration
         run: npm run check:release
       - name: Build Next.js production bundle

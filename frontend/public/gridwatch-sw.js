@@ -18,6 +18,7 @@ const publicApi = new Set([
   "/api/directory/summary",
   "/api/area-insights",
 ]);
+const swrGridApiPrefix = "/api/v1/grid/";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -59,9 +60,13 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(navigate(request, url));
   } else if (
     url.pathname.startsWith("/_next/static/") ||
-    url.pathname.endsWith(".webp")
+    url.pathname.endsWith(".webp") ||
+    url.pathname.endsWith(".png") ||
+    url.pathname.endsWith(".svg")
   ) {
     event.respondWith(asset(request));
+  } else if (url.pathname.startsWith(swrGridApiPrefix)) {
+    event.respondWith(staleWhileRevalidateGrid(event, request, url));
   } else if (
     publicApi.has(url.pathname) ||
     /^\/api\/locations\/[a-f0-9-]{36}(?:\/(?:children|ancestors))?$/.test(
@@ -71,6 +76,54 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(publicData(request, url));
   }
 });
+
+async function staleWhileRevalidateGrid(event, request, url) {
+  const cache = await openCache();
+  const key = url.pathname + url.search;
+  const cached = await cache?.match(key).catch(() => null);
+
+  const networkPromise = fetch(
+    new Request(request, {
+      credentials: "omit",
+      headers: { Accept: "application/json" },
+    }),
+  )
+    .then(async (response) => {
+      if (
+        cache &&
+        response.status === 200 &&
+        !response.redirected &&
+        response.headers.get("content-type")?.includes("application/json")
+      ) {
+        const headers = new Headers(response.headers);
+        headers.set("X-GridWatch-Cached-At", new Date().toISOString());
+        const stamped = new Response(response.clone().body, {
+          status: response.status,
+          statusText: response.statusText,
+          headers,
+        });
+        await eventCache(cache, key, stamped, 90);
+      }
+      return response;
+    })
+    .catch(() => null);
+
+  if (cached) {
+    event.waitUntil(networkPromise);
+    return cached;
+  }
+
+  const networkResponse = await networkPromise;
+  if (networkResponse) return networkResponse;
+
+  return new Response(
+    JSON.stringify({
+      status: "unavailable",
+      detail: "Offline and no cached grid snapshot available yet.",
+    }),
+    { status: 503, headers: { "Content-Type": "application/json" } },
+  );
+}
 
 // Storage can be denied even when the network works.
 async function openCache() {

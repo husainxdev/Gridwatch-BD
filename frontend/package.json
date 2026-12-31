@@ -8,6 +8,9 @@
     "build": "next build",
     "format:check": "prettier --check src app e2e playwright.config.ts next.config.ts postcss.config.mjs tsconfig.json scripts",
     "lint": "next typegen && tsc --noEmit --noUnusedLocals --noUnusedParameters",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test src/lib/pgcb/pgcb.test.ts src/lib/cache/pgcb-store.test.ts src/lib/analytics/analytics.test.ts src/lib/security/security.test.ts",
+    "test:e2e": "playwright test e2e/grid-analytics.spec.ts",
     "start": "next start --hostname 127.0.0.1 --port 5173",
     "check:release": "node scripts/check-release-config.mjs"
   },

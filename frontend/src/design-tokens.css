@@ -145,3 +145,100 @@
     --card-inset: clamp(1rem, 2.5vw, 1.375rem);
   }
 }
+
+/* WCAG 2.2 AA Okabe-Ito-inspired dual-theme chart tokens (>= 4.5:1 text, >= 3.0:1 non-text) */
+:root {
+  --gw-series-generation: #005a9c;
+  --gw-series-demand: #b85000;
+  --gw-series-loadshed: #b42318;
+  --gw-series-gas: #006e51;
+  --gw-series-coal: #374151;
+  --gw-series-liquid: #8a2c6b;
+  --gw-series-hydro: #0369a1;
+  --gw-series-solar: #8c5a00;
+  --gw-series-wind: #0f766e;
+  --gw-series-nuclear: #6d28d9;
+  --gw-series-import: #9a3412;
+  --gw-chart-grid: rgba(15, 23, 42, 0.14);
+  --gw-chart-night: rgba(15, 23, 42, 0.06);
+  --gw-focus-ring: #005a9c;
+}
+
+:root[data-theme="dark"] {
+  --gw-series-generation: #60b5f7;
+  --gw-series-demand: #f5a623;
+  --gw-series-loadshed: #ff7b72;
+  --gw-series-gas: #34d399;
+  --gw-series-coal: #cbd5e1;
+  --gw-series-liquid: #f472b6;
+  --gw-series-hydro: #38bdf8;
+  --gw-series-solar: #fde047;
+  --gw-series-wind: #2dd4bf;
+  --gw-series-nuclear: #c4b5fd;
+  --gw-series-import: #fb923c;
+  --gw-chart-grid: rgba(241, 245, 249, 0.18);
+  --gw-chart-night: rgba(255, 255, 255, 0.05);
+  --gw-focus-ring: #60b5f7;
+}
+
+:root[data-theme="high-contrast"] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-muted: #f4f4f5;
+  --surface-solid: #ffffff;
+  --dialog: #ffffff;
+  --border: #000000;
+  --border-strong: #000000;
+  --text: #000000;
+  --text-secondary: #111111;
+  --text-muted: #111111;
+  --pill-active-bg: #000000;
+  --pill-active-text: #ffffff;
+  --topbar: #ffffff;
+  --topbar-border: #000000;
+  --gw-series-generation: #003e73;
+  --gw-series-demand: #8a3800;
+  --gw-series-loadshed: #990000;
+  --gw-series-gas: #004d38;
+  --gw-series-coal: #000000;
+  --gw-series-liquid: #6b0f4e;
+  --gw-series-hydro: #004c7a;
+  --gw-series-solar: #664200;
+  --gw-series-wind: #00544d;
+  --gw-series-nuclear: #4c1d95;
+  --gw-series-import: #7c2d12;
+  --gw-chart-grid: rgba(0, 0, 0, 0.28);
+  --gw-chart-night: rgba(0, 0, 0, 0.07);
+  --gw-focus-ring: #000000;
+}
+
+.gw-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+html[lang="bn"] .gw-analytics-root {
+  font-family:
+    "Noto Sans Bengali", "Hind Siliguri", "Inter", system-ui, sans-serif;
+  line-height: 1.68;
+}
+
+html[lang="en"] .gw-analytics-root {
+  font-family: "Inter", "Noto Sans Bengali", system-ui, sans-serif;
+  line-height: 1.55;
+}
+
+.gw-analytics-root :is(button, a, input, select, summary, [tabindex="0"]) {
+  scroll-margin-top: 5.5rem;
+}
+
+.gw-analytics-root
+  :is(button, a, input, select, summary, [tabindex="0"]):focus-visible {
+  outline: 3px solid var(--gw-focus-ring);
+  outline-offset: 2px;
+}
+
+.gw-touch-target {
+  min-height: 44px;
+  min-width: 44px;
+}
