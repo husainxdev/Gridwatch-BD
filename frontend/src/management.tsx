@@ -24,6 +24,7 @@ import {
   ButtonLink,
   RecordCard,
 } from "./components/ui";
+import { ConfirmModal } from "./components/ConfirmModal";
 import toast from "react-hot-toast";
 
 export function useRequest<T>(path: string) {
@@ -608,75 +609,94 @@ function ReviewForm({
   const placeLabel = usePlaceLabel();
   const t = useTranslations();
   const [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    [pendingPayload, setPendingPayload] = useState<{
+      version: number;
+      state: FormDataEntryValue | null;
+      reason: FormDataEntryValue | null;
+      candidate_event_id: FormDataEntryValue | null;
+    } | null>(null);
+
+  async function submitModeration() {
+    if (!pendingPayload || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      await api(`/api/admin/reports/${r.id}/moderate`, {
+        method: "POST",
+        body: JSON.stringify(pendingPayload),
+      });
+      toast.success(t("পর্যালোচনা সংরক্ষিত"));
+      setPendingPayload(null);
+      reload();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
-    <form
-      className="record form-stack"
-      onSubmit={async (e) => {
-        e.preventDefault();
-        if (busy) return;
-        const data = new FormData(e.currentTarget);
-        if (
-          !confirm(
-            t(
-              "এই পর্যালোচনা ব্যক্তিগত ইতিহাস পুনর্গণনা করবে। মূল পর্যবেক্ষণ সংরক্ষিত থাকবে। এগোবেন?",
-            ),
-          )
-        )
-          return;
-        setBusy(true);
-        setError("");
-        try {
-          await api(`/api/admin/reports/${r.id}/moderate`, {
-            method: "POST",
-            body: JSON.stringify({
-              version: r.version,
-              state: data.get("state"),
-              reason: data.get("reason"),
-              candidate_event_id: data.get("event") || null,
-            }),
+    <>
+      <ConfirmModal
+        open={pendingPayload !== null}
+        title={t("পর্যালোচনা নিশ্চিত করুন")}
+        message={t(
+          "এই পর্যালোচনা ব্যক্তিগত ইতিহাস পুনর্গণনা করবে। মূল পর্যবেক্ষণ সংরক্ষিত থাকবে। এগোবেন?",
+        )}
+        confirmLabel={t("পর্যালোচনা সংরক্ষণ")}
+        cancelLabel={t("বাতিল")}
+        busy={busy}
+        onConfirm={() => void submitModeration()}
+        onCancel={() => setPendingPayload(null)}
+      />
+      <form
+        className="record form-stack"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (busy) return;
+          const data = new FormData(e.currentTarget);
+          setPendingPayload({
+            version: r.version,
+            state: data.get("state"),
+            reason: data.get("reason"),
+            candidate_event_id: data.get("event") || null,
           });
-          toast.success(t("পর্যালোচনা সংরক্ষিত"));
-          reload();
-        } catch (e) {
-          setError((e as Error).message);
-        } finally {
-          setBusy(false);
-        }
-      }}
-    >
-      <strong>
-        {placeLabel(r.location_name)} · {uiLabel(r.kind, t)} ·{" "}
-        {uiLabel(r.moderation, t)}
-      </strong>
-      <CommunityReportBadge />
-      <span>
-        {t("পর্যবেক্ষণ: ")}
-        <ReportTimeAndArea report={r} />
-        {t(" · জমা:")} {shortTime(r.created_at)}
-      </span>
-      <p>{r.note}</p>
-      <ReportContext id={r.id} />
-      <label>
-        {t("পর্যালোচনার সিদ্ধান্ত")}
-        <Select name="state" defaultValue={r.moderation}>
-          <option value="accepted">{t("গৃহীত ব্যক্তিগত পর্যবেক্ষণ")}</option>
-          <option value="pending">{t("আরও পর্যালোচনা")}</option>
-          <option value="rejected">{t("সারাংশ থেকে বাদ")}</option>
-        </Select>
-      </label>
-      <label>
-        {t("কারণ")}
-        <TextInput name="reason" minLength={5} maxLength={500} required />
-      </label>
-      <label>
-        {t("সংশ্লিষ্ট ঘটনার পরিচয় নম্বর · খালি রাখলে সংযোগ সরবে")}
-        <TextInput name="event" defaultValue={r.candidate_event_id || ""} />
-      </label>
-      <Button disabled={busy}>{t("পর্যালোচনা সংরক্ষণ")}</Button>
-      {error && <p role="alert">{t(error)}</p>}
-      <AuditTrail entity="reports" id={r.id} />
-    </form>
+        }}
+      >
+        <strong>
+          {placeLabel(r.location_name)} · {uiLabel(r.kind, t)} ·{" "}
+          {uiLabel(r.moderation, t)}
+        </strong>
+        <CommunityReportBadge />
+        <span>
+          {t("পর্যবেক্ষণ: ")}
+          <ReportTimeAndArea report={r} />
+          {t(" · জমা:")} {shortTime(r.created_at)}
+        </span>
+        <p>{r.note}</p>
+        <ReportContext id={r.id} />
+        <label>
+          {t("পর্যালোচনার সিদ্ধান্ত")}
+          <Select name="state" defaultValue={r.moderation}>
+            <option value="accepted">{t("গৃহীত ব্যক্তিগত পর্যবেক্ষণ")}</option>
+            <option value="pending">{t("আরও পর্যালোচনা")}</option>
+            <option value="rejected">{t("সারাংশ থেকে বাদ")}</option>
+          </Select>
+        </label>
+        <label>
+          {t("কারণ")}
+          <TextInput name="reason" minLength={5} maxLength={500} required />
+        </label>
+        <label>
+          {t("সংশ্লিষ্ট ঘটনার পরিচয় নম্বর · খালি রাখলে সংযোগ সরবে")}
+          <TextInput name="event" defaultValue={r.candidate_event_id || ""} />
+        </label>
+        <Button disabled={busy}>{t("পর্যালোচনা সংরক্ষণ")}</Button>
+        {error && <p role="alert">{t(error)}</p>}
+        <AuditTrail entity="reports" id={r.id} />
+      </form>
+    </>
   );
 }
 function ReportContext({ id }: { id: string }) {

@@ -1,4 +1,7 @@
 @import "tailwindcss" source(none);
+@plugin "daisyui" {
+  themes: false;
+}
 @import "./layout.css";
 @source "../app";
 @source "./**/*.{ts,tsx}";
